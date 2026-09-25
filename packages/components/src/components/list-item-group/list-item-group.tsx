@@ -1,10 +1,11 @@
 import { PropertyValues } from "lit";
-import { LitElement, property, createEvent, h, JsxNode } from "@arcgis/lumina";
+import { LitElement, property, createEvent, h, JsxNode, state } from "@arcgis/lumina";
 import { MAX_COLUMNS } from "../list-item/resources";
 import { Scale } from "../types";
 import { useInteractive } from "../../controllers/useInteractive";
 import { CSS } from "./resources";
 import { styles } from "./list-item-group.scss";
+import { slotChangeHasAssignedElement } from "../../utils/dom";
 
 declare global {
   interface DeclareElements {
@@ -60,6 +61,12 @@ export class ListItemGroup extends LitElement {
   //#region Private Properties
 
   private interactiveContainer = useInteractive(this);
+
+  //#endregion
+
+  //#region State Properties
+
+  @state() hasSlottedHeading = false;
 
   //#endregion
 
@@ -122,6 +129,10 @@ export class ListItemGroup extends LitElement {
     this.calciteInternalListItemGroupDefaultSlotChange.emit();
   }
 
+  private handleHeadingSlotChange(event: Event): void {
+    this.hasSlottedHeading = slotChangeHasAssignedElement(event);
+  }
+
   //#endregion
 
   //#region Rendering
@@ -131,8 +142,13 @@ export class ListItemGroup extends LitElement {
     return (
       <this.interactiveContainer disabled={disabled}>
         <div class={CSS.container} role="row">
-          <div ariaColSpan={MAX_COLUMNS} class={CSS.heading} role="cell">
-            {heading}
+          <div
+            ariaColSpan={MAX_COLUMNS}
+            class={CSS.heading}
+            hidden={!(heading || this.hasSlottedHeading)}
+            role="cell"
+          >
+            {heading || <slot name="heading" onSlotChange={this.handleHeadingSlotChange} />}
           </div>
         </div>
         <slot onSlotChange={this.handleDefaultSlotChange} />
