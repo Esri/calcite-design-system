@@ -27,7 +27,7 @@ catalog:
   "@tokens-studio/sd-transforms": "2.0.3"
   "@types/cloudfour__simple-svg-placeholder": "1.1.2"
   "@types/jest-axe": "3.5.9"
-  "@types/node": "24.10.0"
+  "@types/node": "26.6.6"
   "@types/react": "18.3.12"
   "@types/react-dom": "18.3.1"
   "@types/semver": "7.7.1"
