@@ -94,6 +94,8 @@ The Associated Sass styling to go along with the component.
 Resources defined in `/src/my-component/resources.ts`.
 
 ```ts
+import { isTag } from "../resources";
+
 export const TEXT = {
   myString: "i18n string prop start with 'text'",
 };
@@ -101,7 +103,11 @@ export const TEXT = {
 export const CSS = {
   foo: "foo",
 };
+
+export const isExample = isTag("calcite-example");
 ```
+
+Component predicates are maintained automatically during lint, commit, build, and test preparation. They identify the component tag, not whether the element is upgraded or ready.
 
 ## E2E Test
 

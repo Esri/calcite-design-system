@@ -129,6 +129,9 @@ update_internal_custom_prop_doc() {
 sync_en_t9n_bundles
 update_t9n_manifest
 update_internal_custom_prop_doc
+if git diff --cached --name-only --diff-filter=ACDMR -- packages/components/src/components packages/components/support/sync-component-predicates.ts | grep -Eq '(^packages/components/src/components/[^/]+/([^/]+\.tsx|resources\.ts)$|^packages/components/support/sync-component-predicates\.ts$)'; then
+  node packages/components/support/sync-component-predicates.ts --fix --staged || exit 1
+fi
 lint-staged
 check_ui_icon_name_consistency
 check_ui_icon_keywords
