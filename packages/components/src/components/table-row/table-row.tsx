@@ -141,7 +141,7 @@ export class TableRow extends LitElement {
   /**
    * When `true`, the item will be hidden
    */
-  @property({ reflect: true }) itemHidden = false;
+  @property({ reflect: true, useDefault: true }) itemHidden = false;
 
   @property() bodyRowCount!: number;
 
@@ -151,15 +151,15 @@ export class TableRow extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
-  @property() interactionMode: TableInteractionMode = "interactive";
+  @property({ useDefault: true }) interactionMode: TableInteractionMode = "interactive";
 
-  @property() lastVisibleRow = false;
+  @property({ useDefault: true }) lastVisibleRow = false;
 
   @property() messages!: Table["messages"]["_overrides"];
 
-  @property() numbered = false;
+  @property({ useDefault: true }) numbered = false;
 
   @property() positionAll!: number;
 
@@ -173,14 +173,14 @@ export class TableRow extends LitElement {
 
   @property() scale!: Scale;
 
-  @property() stickyHeaderEnabled = false;
+  @property({ useDefault: true }) stickyHeaderEnabled = false;
 
   /**
    * When `true`, the component is selected.
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get selected(): boolean {
     return this._selected;
   }
@@ -196,7 +196,10 @@ export class TableRow extends LitElement {
 
   @property() selectedRowCountLocalized!: string;
 
-  @property() selectionMode: Extract<"multiple" | "single" | "none", SelectionMode> = "none";
+  @property({ useDefault: true }) selectionMode: Extract<
+    "multiple" | "single" | "none",
+    SelectionMode
+  > = "none";
 
   //#endregion
 
@@ -218,10 +221,6 @@ export class TableRow extends LitElement {
   //#endregion
 
   //#region Lifecycle
-
-  constructor() {
-    super();
-  }
 
   load(): void {
     this.listenOn<CustomEvent>(

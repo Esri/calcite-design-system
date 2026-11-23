@@ -459,7 +459,7 @@ export class Dialog extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) closeDisabled = false;
+  @property({ reflect: true, useDefault: true }) closeDisabled = false;
 
   /**
    * @public
@@ -479,13 +479,13 @@ export class Dialog extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) dragEnabled = false;
+  @property({ reflect: true, useDefault: true }) dragEnabled = false;
 
   /**
    * This internal property, managed by a containing calcite-shell, is used
    * to inform the component if special configuration or styles are needed
    */
-  @property({ reflect: true }) embedded = false;
+  @property({ reflect: true, useDefault: true }) embedded = false;
 
   /**
    * When `true`, disables the default close on escape behavior.
@@ -495,7 +495,7 @@ export class Dialog extends LitElement {
    * @public
    * @see [MDN - Dialog Accessibility](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog#accessibility).
    */
-  @property({ reflect: true }) escapeDisabled = false;
+  @property({ reflect: true, useDefault: true }) escapeDisabled = false;
 
   /**
    * @public
@@ -508,7 +508,7 @@ export class Dialog extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) fullscreenDisabled: boolean = false;
+  @property({ reflect: true, useDefault: true }) fullscreenDisabled: boolean = false;
 
   /**
    * @public
@@ -543,20 +543,20 @@ export class Dialog extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * When `true`, a busy indicator is displayed.
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) menuOpen = false;
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
   /**
    * @public
@@ -569,21 +569,21 @@ export class Dialog extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) modal = false;
+  @property({ reflect: true, useDefault: true }) modal = false;
 
   /**
    * When `true` and `modal` is `false`, prevents focus trapping.
    *
    * @public
    */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
   /**
    * When `true`, displays and positions the component.
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get open(): boolean {
     return this._open;
   }
@@ -599,47 +599,48 @@ export class Dialog extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) outsideCloseDisabled = false;
+  @property({ reflect: true, useDefault: true }) outsideCloseDisabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Specifies the component's placement.
    *
    * @public
    */
-  @property({ reflect: true }) placement: DialogPlacement = "center";
+  @property({ reflect: true, useDefault: true }) placement: DialogPlacement = "center";
 
   /**
    * When `true`, the component is resizable.
    *
    * @public
    */
-  @property({ reflect: true }) resizable = false;
+  @property({ reflect: true, useDefault: true }) resizable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the component's width.
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<Width, Scale> = "m";
+  @property({ reflect: true, useDefault: true }) width: Extract<Width, Scale> = "m";
 
   //#endregion
 

@@ -140,7 +140,7 @@ export class Chip extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) appearance: Extract<
+  @property({ reflect: true, useDefault: true }) appearance: Extract<
     "outline" | "outline-fill" | "solid",
     Appearance
   > = "solid";
@@ -149,26 +149,26 @@ export class Chip extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property({ reflect: true, useDefault: true }) closable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closed = false;
+  @property({ reflect: true, useDefault: true }) closed = false;
 
   /**
    * When `true`, the component closes when the Delete or Backspace key is pressed while focused.
    *
    * @public
    */
-  @property({ reflect: true }) closeOnDelete = false;
+  @property({ reflect: true, useDefault: true }) closeOnDelete = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * Specifies an icon to display.
@@ -181,20 +181,23 @@ export class Chip extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * When true, enables the chip to be focused, and allows the `calciteChipSelect` to emit.
    * This is set to `true` by a parent Chip Group component.
    */
-  @property() interactive = false;
+  @property({ useDefault: true }) interactive = false;
 
   /**
    * Specifies the kind of the component, which will apply to border and background if applicable.
    *
    * @public
    */
-  @property({ reflect: true }) kind: Extract<"brand" | "inverse" | "neutral", Kind> = "neutral";
+  @property({ reflect: true, useDefault: true }) kind: Extract<
+    "brand" | "inverse" | "neutral",
+    Kind
+  > = "neutral";
 
   /**
    * @public
@@ -215,20 +218,20 @@ export class Chip extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true`, the component is selected.
    *
    * @public
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * This internal property, managed by a containing `calcite-chip-group`, is
    * conditionally set based on the `selectionMode` of the parent
    */
-  @property() selectionMode: Extract<
+  @property({ useDefault: true }) selectionMode: Extract<
     "multiple" | "single" | "single-persist" | "none",
     SelectionMode
   > = "none";

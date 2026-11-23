@@ -30,6 +30,12 @@ Refer to the [Get started](https://developers.arcgis.com/calcite-design-system/g
 
 Refer to the [Framework integration](https://developers.arcgis.com/calcite-design-system/resources/frameworks/#typescript) resource page for guidance on setting up TypeScript.
 
+## Default property values
+
+Properties with defined construction-time defaults restore those defaults when the corresponding attributes are removed. Initial default values are not automatically reflected as attributes; explicitly setting a reflected property still updates its attribute, including when setting it to its default value. Properties without a construction-time default use ordinary attribute handling; later lifecycle fallbacks do not become captured reset defaults.
+
+When writing CSS selectors, account for omitted default attributes. For example, use `calcite-button:is([scale="m"], :not([scale]))` instead of `calcite-button[scale="m"]` to match medium buttons.
+
 ## Browser support
 
 <table>

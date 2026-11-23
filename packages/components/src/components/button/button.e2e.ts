@@ -40,10 +40,10 @@ it("renders as a button with default props", async () => {
   const iconEnd = await page.find(`calcite-button >>> .${CSS.iconEnd}`);
   const loader = await page.find(`calcite-button >>> .${CSS.buttonLoader} calcite-loader`);
 
-  expect(element).toEqualAttribute("kind", "brand");
-  expect(element).toEqualAttribute("appearance", "solid");
-  expect(element).toEqualAttribute("scale", "m");
-  expect(element).toEqualAttribute("width", "auto");
+  expect(await element.getProperty("kind")).toBe("brand");
+  expect(await element.getProperty("appearance")).toBe("solid");
+  expect(await element.getProperty("scale")).toBe("m");
+  expect(await element.getProperty("width")).toBe("auto");
   expect(elementAsLink).toBeNull();
   expect(elementAsButton).not.toBeNull();
   expect(iconStart).toBeNull();
@@ -81,10 +81,10 @@ it("renders as a link with default props", async () => {
   const iconEnd = await page.find(`calcite-button >>> .${CSS.iconEnd}`);
   const loader = await page.find(`calcite-button >>> .${CSS.buttonLoader} calcite-loader`);
 
-  expect(element).toEqualAttribute("kind", "brand");
-  expect(element).toEqualAttribute("appearance", "solid");
-  expect(element).toEqualAttribute("scale", "m");
-  expect(element).toEqualAttribute("width", "auto");
+  expect(await element.getProperty("kind")).toBe("brand");
+  expect(await element.getProperty("appearance")).toBe("solid");
+  expect(await element.getProperty("scale")).toBe("m");
+  expect(await element.getProperty("width")).toBe("auto");
   expect(elementAsLink).not.toBeNull();
   expect(elementAsButton).toBeNull();
   expect(iconStart).toBeNull();

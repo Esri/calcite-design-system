@@ -34,7 +34,7 @@
   --calcite-internal-card-footer-start-end-gap: var(--calcite-space-base);
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-card-header-text-container-padding-inline: var(--calcite-space-md);
   --calcite-internal-card-header-text-container-padding-block: var(--calcite-space-sm);
   --calcite-internal-card-header-text-container-padding-right: var(--calcite-space-base);

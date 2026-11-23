@@ -35,7 +35,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   & .chevron,
   & .page,
   & .ellipsis {

@@ -378,7 +378,7 @@ export class Table extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) bordered = false;
+  @property({ reflect: true, useDefault: true }) bordered = false;
 
   /**
    * Specifies an accessible title for the component.
@@ -393,28 +393,29 @@ export class Table extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) currentPage = 0;
+  @property({ reflect: true, useDefault: true }) currentPage = 0;
 
   /**
    * When `true`, number values are displayed with a group separator corresponding to the language and country format.
    *
    * @public
    */
-  @property({ reflect: true }) groupSeparator = false;
+  @property({ reflect: true, useDefault: true }) groupSeparator = false;
 
   /**
    * When `"interactive"`, allows focus and keyboard navigation of `table-header`s and `table-cell`s.  When `"static"`, prevents focus and keyboard navigation of `table-header`s and `table-cell`s when assistive technologies are not active. Selection affordances and slotted content within `table-cell`s remain focusable.
    *
    * @public
    */
-  @property({ reflect: true }) interactionMode: TableInteractionMode = "interactive";
+  @property({ reflect: true, useDefault: true }) interactionMode: TableInteractionMode =
+    "interactive";
 
   /**
    * Specifies the layout of the component.
    *
    * @public
    */
-  @property({ reflect: true }) layout: TableLayout = "auto";
+  @property({ reflect: true, useDefault: true }) layout: TableLayout = "auto";
 
   /**
    * @public
@@ -427,7 +428,7 @@ export class Table extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) numbered = false;
+  @property({ reflect: true, useDefault: true }) numbered = false;
 
   /**
    * Specifies the Unicode numeral system used by the component for localization.
@@ -441,13 +442,13 @@ export class Table extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) pageSize = 0;
+  @property({ reflect: true, useDefault: true }) pageSize = 0;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the component's selected items.
@@ -455,7 +456,7 @@ export class Table extends LitElement {
    * @public
    * @readonly
    */
-  @property() get selectedItems(): TableRow["el"][] {
+  @property({ useDefault: true }) get selectedItems(): TableRow["el"][] {
     return this._selectedItems;
   }
 
@@ -464,7 +465,7 @@ export class Table extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selectionDisplay: TableSelectionDisplay = "top";
+  @property({ reflect: true, useDefault: true }) selectionDisplay: TableSelectionDisplay = "top";
 
   /**
    * Specifies the selection mode of the component.
@@ -475,7 +476,7 @@ export class Table extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "none" | "multiple" | "single",
     SelectionMode
   > = "none";
@@ -485,14 +486,14 @@ export class Table extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) striped = false;
+  @property({ reflect: true, useDefault: true }) striped = false;
 
   /**
    * When `true`, displays the component's `table-header` slot as sticky while the component remains in view.
    *
    * @public
    */
-  @property({ reflect: true }) stickyHeader = false;
+  @property({ reflect: true, useDefault: true }) stickyHeader = false;
 
   //#endregion
 

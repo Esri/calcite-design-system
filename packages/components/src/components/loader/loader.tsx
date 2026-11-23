@@ -92,14 +92,14 @@ export class Loader extends LitElement {
   /**
    * Indicates whether the component is in a loading state.
    */
-  @property({ reflect: true }) complete = false;
+  @property({ reflect: true, useDefault: true }) complete = false;
 
   /**
    * When `true`, the component displays smaller.
    *
    * @public
    */
-  @property({ reflect: true }) inline = false;
+  @property({ reflect: true, useDefault: true }) inline = false;
 
   /**
    * @public
@@ -112,14 +112,14 @@ export class Loader extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * When not `inline`, displays text under the component's indicator.
    *
    * @public
    */
-  @property() text = "";
+  @property({ useDefault: true }) text = "";
 
   /**
    * Specifies the component type.
@@ -128,15 +128,17 @@ export class Loader extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) type: "indeterminate" | "determinate" | "determinate-value" =
-    "indeterminate";
+  @property({ reflect: true, useDefault: true }) type:
+    | "indeterminate"
+    | "determinate"
+    | "determinate-value" = "indeterminate";
 
   /**
    * The component's value. Valid only for `"determinate"` indicators. Percent complete of 100.
    *
    * @public
    */
-  @property() value = 0;
+  @property({ useDefault: true }) value = 0;
 
   // #endregion
 

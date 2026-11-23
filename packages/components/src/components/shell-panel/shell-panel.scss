@@ -41,47 +41,47 @@
     4px 0 8px -1px rgba(0, 0, 0, 0.08), 2px 0 4px -1px rgba(0, 0, 0, 0.04);
 }
 
-:host([layout="vertical"]) {
+:host(:is([layout="vertical"], :not([layout]))) {
   z-index: var(--calcite-shell-panel-z-index, calc(var(--calcite-z-index) + 1));
 }
 
-:host([layout="vertical"][display-mode="overlay"]) {
+:host(:is([layout="vertical"], :not([layout]))[display-mode="overlay"]) {
   z-index: var(--calcite-shell-panel-z-index, calc(var(--calcite-z-index-header) + 1));
 }
 
-:host([layout="vertical"][display-mode="float-all"]) .content {
+:host(:is([layout="vertical"], :not([layout]))[display-mode="float-all"]) .content {
   flex: 2;
 }
 
-:host([layout="vertical"]:not([display-mode="float-all"])) .width-s {
+:host(:is([layout="vertical"], :not([layout])):not([display-mode="float-all"])) .width-s {
   --calcite-internal-shell-panel-width: var(--calcite-shell-panel-width, 12vw);
   --calcite-internal-shell-panel-max-width: var(--calcite-shell-panel-max-width, 300px);
   --calcite-internal-shell-panel-min-width: var(--calcite-shell-panel-min-width, 150px);
 }
 
-:host([layout="vertical"][display-mode="float-all"]) .width-s {
+:host(:is([layout="vertical"], :not([layout]))[display-mode="float-all"]) .width-s {
   --calcite-internal-shell-panel-width: var(--calcite-shell-panel-width, 12vw);
   --calcite-internal-shell-panel-min-width: var(--calcite-shell-panel-min-width, 150px);
 }
 
-:host([layout="vertical"]:not([display-mode="float-all"])) .width-m {
+:host(:is([layout="vertical"], :not([layout])):not([display-mode="float-all"])) .width-m {
   --calcite-internal-shell-panel-width: var(--calcite-shell-panel-width, 20vw);
   --calcite-internal-shell-panel-max-width: var(--calcite-shell-panel-max-width, 420px);
   --calcite-internal-shell-panel-min-width: var(--calcite-shell-panel-min-width, 240px);
 }
 
-:host([layout="vertical"][display-mode="float-all"]) .width-m {
+:host(:is([layout="vertical"], :not([layout]))[display-mode="float-all"]) .width-m {
   --calcite-internal-shell-panel-width: var(--calcite-shell-panel-width, 20vw);
   --calcite-internal-shell-panel-min-width: var(--calcite-shell-panel-min-width, 240px);
 }
 
-:host([layout="vertical"]:not([display-mode="float-all"])) .width-l {
+:host(:is([layout="vertical"], :not([layout])):not([display-mode="float-all"])) .width-l {
   --calcite-internal-shell-panel-width: var(--calcite-shell-panel-width, 45vw);
   --calcite-internal-shell-panel-max-width: var(--calcite-shell-panel-max-width, 680px);
   --calcite-internal-shell-panel-min-width: var(--calcite-shell-panel-min-width, 340px);
 }
 
-:host([layout="vertical"][display-mode="float-all"]) .width-l {
+:host(:is([layout="vertical"], :not([layout]))[display-mode="float-all"]) .width-l {
   --calcite-internal-shell-panel-width: var(--calcite-shell-panel-width, 45vw);
   --calcite-internal-shell-panel-min-width: var(--calcite-shell-panel-min-width, 340px);
 }
@@ -147,12 +147,12 @@
   overflow: hidden;
 }
 
-:host([layout="vertical"][position="start"]) .float-all {
+:host(:is([layout="vertical"], :not([layout])):is([position="start"], :not([position]))) .float-all {
   border-inline-start: var(--calcite-border-width-sm) solid
     var(--calcite-shell-panel-border-color, var(--calcite-color-border-3));
 }
 
-:host([layout="vertical"][position="end"]) .float-all {
+:host(:is([layout="vertical"], :not([layout]))[position="end"]) .float-all {
   border-inline-end: var(--calcite-border-width-sm) solid
     var(--calcite-shell-border-color, var(--calcite-shell-panel-border-color, var(--calcite-color-border-3)));
 }
@@ -212,7 +212,7 @@
   @include shared.focus-normal();
 }
 
-:host([position="start"][layout="vertical"]) {
+:host(:is([position="start"], :not([position])):is([layout="vertical"], :not([layout]))) {
   .resize-handle {
     inline-size: var(--calcite-size-fixed-xxl);
     inset-inline-end: var(--calcite-internal-shell-panel-resize-handle-offset);
@@ -238,7 +238,7 @@
   }
 }
 
-:host([position="end"][layout="vertical"]) {
+:host([position="end"]:is([layout="vertical"], :not([layout]))) {
   .resize-handle {
     inline-size: var(--calcite-size-fixed-xxl);
     inset-inline-start: var(--calcite-internal-shell-panel-resize-handle-offset);
@@ -264,7 +264,7 @@
   }
 }
 
-:host([position="start"][layout="horizontal"]) {
+:host(:is([position="start"], :not([position]))[layout="horizontal"]) {
   .resize-handle {
     block-size: var(--calcite-size-fixed-xxl);
     inline-size: 100%;
@@ -368,13 +368,13 @@
     max-inline-size var(--calcite-animation-timing);
 }
 
-:host([layout="vertical"]:not([display-mode="float-all"])) .content {
+:host(:is([layout="vertical"], :not([layout])):not([display-mode="float-all"])) .content {
   inline-size: var(--calcite-internal-shell-panel-width);
   max-inline-size: var(--calcite-internal-shell-panel-max-width);
   min-inline-size: var(--calcite-internal-shell-panel-min-width);
 }
 
-:host([layout="vertical"][display-mode="float-all"]) .content {
+:host(:is([layout="vertical"], :not([layout]))[display-mode="float-all"]) .content {
   inline-size: var(--calcite-internal-shell-panel-width);
   min-inline-size: var(--calcite-internal-shell-panel-min-width);
 }
@@ -385,19 +385,19 @@
   min-block-size: var(--calcite-internal-shell-panel-min-height);
 }
 
-:host([resizable][layout="vertical"][position="start"]) {
+:host([resizable]:is([layout="vertical"], :not([layout])):is([position="start"], :not([position]))) {
   .content {
     padding-inline-end: var(--calcite-size-fixed-sm-plus);
   }
 }
 
-:host([resizable][layout="vertical"][position="end"]) {
+:host([resizable]:is([layout="vertical"], :not([layout]))[position="end"]) {
   .content {
     padding-inline-start: var(--calcite-size-fixed-sm-plus);
   }
 }
 
-:host([resizable][layout="horizontal"][position="start"]) {
+:host([resizable][layout="horizontal"]:is([position="start"], :not([position]))) {
   .content {
     padding-block-end: var(--calcite-size-fixed-sm-plus);
   }
@@ -429,7 +429,7 @@
   box-shadow: var(--calcite-shell-panel-shadow, var(--calcite-shadow-sm));
 }
 
-:host([layout="vertical"]) .content--overlay {
+:host(:is([layout="vertical"], :not([layout]))) .content--overlay {
   inset-block-start: var(--calcite-space-none);
   block-size: 100%;
 }
@@ -439,17 +439,17 @@
   inline-size: 100%;
 }
 
-:host([layout="vertical"][position="start"]) .content--overlay {
+:host(:is([layout="vertical"], :not([layout])):is([position="start"], :not([position]))) .content--overlay {
   inset-inline-start: 100%;
   box-shadow: var(--calcite-internal-shell-panel-shadow-inline-start);
 }
 
-:host([layout="vertical"][position="end"]) .content--overlay {
+:host(:is([layout="vertical"], :not([layout]))[position="end"]) .content--overlay {
   inset-inline-end: 100%;
   box-shadow: var(--calcite-internal-shell-panel-shadow-inline-end);
 }
 
-:host([layout="horizontal"][position="start"]) .content--overlay {
+:host([layout="horizontal"]:is([position="start"], :not([position]))) .content--overlay {
   inset-block-start: 100%;
   box-shadow: var(--calcite-internal-shell-panel-shadow-block-start);
 }
@@ -481,7 +481,7 @@
   margin-block: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
 }
 
-:host([position="start"]) .float--content,
+:host(:is([position="start"], :not([position]))) .float--content,
 :host([position="end"]) .float--content {
   ::slotted(calcite-panel),
   ::slotted(calcite-flow) {
@@ -495,7 +495,7 @@ slot[name="action-bar"]::slotted(calcite-action-bar),
   border: var(--calcite-border-width-sm) solid var(--calcite-shell-border-color, var(--calcite-color-border-3));
 }
 
-:host([position="start"]:not([slot="panel-end"])),
+:host(:is([position="start"], :not([position])):not([slot="panel-end"])),
 :host([position="end"][slot="panel-start"]) {
   slot[name="action-bar"]::slotted(calcite-action-bar),
   .content ::slotted(calcite-flow),
@@ -504,7 +504,7 @@ slot[name="action-bar"]::slotted(calcite-action-bar),
   }
 }
 
-:host([resizable][layout="vertical"]) {
+:host([resizable]:is([layout="vertical"], :not([layout]))) {
   .content ::slotted(calcite-flow),
   .content ::slotted(calcite-panel) {
     border-inline-start: none;
@@ -521,7 +521,7 @@ slot[name="action-bar"]::slotted(calcite-action-bar),
 }
 
 :host([position="end"]:not([slot="panel-start"])),
-:host([position="start"][slot="panel-end"]) {
+:host(:is([position="start"], :not([position]))[slot="panel-end"]) {
   slot[name="action-bar"]::slotted(calcite-action-bar),
   .content ::slotted(calcite-flow),
   .content ::slotted(calcite-panel) {
@@ -533,8 +533,8 @@ slot[name="action-bar"]::slotted(calcite-action-bar),
   border-inline: 0;
 }
 
-:host([layout="horizontal"][position="start"]) .content ::slotted(calcite-flow),
-:host([layout="horizontal"][position="start"]) .content ::slotted(calcite-panel) {
+:host([layout="horizontal"]:is([position="start"], :not([position]))) .content ::slotted(calcite-flow),
+:host([layout="horizontal"]:is([position="start"], :not([position]))) .content ::slotted(calcite-panel) {
   border-inline: 0;
   border-block-start: 0;
 }
@@ -545,7 +545,7 @@ slot[name="action-bar"]::slotted(calcite-action-bar),
   border-block-end: 0;
 }
 
-:host([display-mode="dock"]),
+:host(:is([display-mode="dock"], :not([display-mode]))),
 :host([display-mode="float-all"]),
 :host([display-mode="overlay"]) {
   .resize-handle-bar {

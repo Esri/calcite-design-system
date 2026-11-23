@@ -17,7 +17,7 @@
   --calcite-internal-action-line-height: 1rem;
   --calcite-internal-action-spacing: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
 }
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-action-font-size: var(--calcite-font-size-relative-base);
   --calcite-internal-action-min-height: var(--calcite-size-md);
   --calcite-internal-action-line-height: 1rem;
@@ -197,7 +197,7 @@
   }
 }
 
-:host([appearance="transparent"]) {
+:host(:is([appearance="transparent"], :not([appearance]))) {
   &:host([active]) .button {
     background-color: var(--calcite-action-background-color-press, var(--calcite-color-transparent-press));
   }

@@ -90,18 +90,18 @@ export class RadioButton extends LitElement implements LabelableComponent {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) checked = false;
+  @property({ reflect: true, useDefault: true }) checked = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * The focused state of the component.
    */
-  @property({ reflect: true }) focused = false;
+  @property({ reflect: true, useDefault: true }) focused = false;
 
   /**
    * @public
@@ -112,7 +112,7 @@ export class RadioButton extends LitElement implements LabelableComponent {
   /**
    * The hovered state of the component.
    */
-  @property({ reflect: true }) hovered = false;
+  @property({ reflect: true, useDefault: true }) hovered = false;
 
   /**
     @copyDoc
@@ -137,20 +137,20 @@ export class RadioButton extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the status of the input field, which determines message and icons.
    *
    * @public
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * The component's validation message.

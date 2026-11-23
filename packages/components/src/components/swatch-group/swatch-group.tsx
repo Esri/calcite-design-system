@@ -72,7 +72,7 @@ export class SwatchGroup extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -85,7 +85,7 @@ export class SwatchGroup extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the component's selected items.
@@ -93,7 +93,7 @@ export class SwatchGroup extends LitElement {
    * @public
    * @readonly
    */
-  @property() selectedItems: Swatch["el"][] = [];
+  @property({ useDefault: true }) selectedItems: Swatch["el"][] = [];
 
   /**
    * Specifies the selection mode of the component.
@@ -105,7 +105,7 @@ export class SwatchGroup extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "multiple" | "single" | "single-persist" | "none",
     SelectionMode
   > = "none";

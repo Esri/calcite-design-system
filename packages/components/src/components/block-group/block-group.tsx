@@ -124,14 +124,14 @@ export class BlockGroup extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, `calcite-block`s are sortable via a draggable button.
    *
    * @public
    */
-  @property({ reflect: true }) dragEnabled = false;
+  @property({ reflect: true, useDefault: true }) dragEnabled = false;
 
   /**
    * Specifies the component's group identifier.
@@ -154,13 +154,13 @@ export class BlockGroup extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the expansion mode of the component, where:
@@ -173,7 +173,7 @@ export class BlockGroup extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) expandMode: Extract<
+  @property({ reflect: true, useDefault: true }) expandMode: Extract<
     "single" | "single-persist" | "multiple",
     SelectionMode
   > = "multiple";
@@ -183,7 +183,7 @@ export class BlockGroup extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) sortDisabled = false;
+  @property({ reflect: true, useDefault: true }) sortDisabled = false;
 
   //#endregion
 

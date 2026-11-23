@@ -175,7 +175,7 @@ export class Shell extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) contentBehind = false;
+  @property({ reflect: true, useDefault: true }) contentBehind = false;
 
   // #endregion
 

@@ -36,7 +36,7 @@
   --calcite-internal-loader-value-line-height: 0.625rem; // 10px
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-stroke-width: 6;
   --calcite-internal-text-offset: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
   --calcite-internal-loader-font-size: var(--calcite-font-size-relative-md);
@@ -106,7 +106,7 @@
   transition: all var(--calcite-internal-animation-timing-fast) linear;
 }
 
-:host([type="indeterminate"]) {
+:host(:is([type="indeterminate"], :not([type]))) {
   .ring--progress {
     animation: loader-clockwise shared.scale-duration(--calcite-internal-animation-timing-slow, 2) linear infinite;
   }

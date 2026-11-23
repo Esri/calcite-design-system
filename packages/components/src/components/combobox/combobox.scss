@@ -31,7 +31,7 @@
   --calcite-internal-close-size: 1rem;
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   font-size: var(--calcite-font-size-relative-base);
 
   --calcite-internal-combobox-spacing-unit-l: var(--calcite-space-md);

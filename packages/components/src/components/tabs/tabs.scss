@@ -53,7 +53,7 @@ section {
   padding: var(--calcite-space-md);
 }
 
-:host([bordered][scale="m"]) section {
+:host([bordered]:is([scale="m"], :not([scale]))) section {
   padding: var(--calcite-space-sm);
 }
 

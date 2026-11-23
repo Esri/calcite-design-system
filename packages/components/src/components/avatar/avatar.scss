@@ -14,7 +14,7 @@
   inline-size: var(--calcite-space-2xl);
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   font-size: var(--calcite-font-size-relative-sm);
   block-size: var(--calcite-space-3xl);
   inline-size: var(--calcite-space-3xl);
