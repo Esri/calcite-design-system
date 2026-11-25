@@ -591,4 +591,38 @@ describe("accessibility", () => {
     await expect.element(triggerAction).toHaveFocus();
     await expect.element(el).toHaveProperty("open", false);
   });
+
+  it("does not steal focus from a sibling in the same shadow root when closing", async () => {
+    class ShadowActionMenu extends LitElement {
+      static tagName = "test-shadow-action-menu";
+
+      override render(): JsxNode {
+        return (
+          <>
+            <calcite-action-menu>
+              <calcite-action text="Add" />
+              <calcite-action text="Save" />
+            </calcite-action-menu>
+            <button type="button">Outside</button>
+          </>
+        );
+      }
+    }
+
+    await mount(ShadowActionMenu);
+    const menu = page.getBySelector("test-shadow-action-menu calcite-action-menu");
+    const outside = page.getByRole("button", { name: "Outside", exact: true });
+
+    await userEvent.keyboard("{Tab}{Enter}");
+    await expect.element(page.getByRole("menuitem", { name: "Add" })).toBeVisible();
+    await expect
+      .element(page.getByRole("menuitem").and(page.getBySelector(":focus")))
+      .toHaveAccessibleName("Add");
+
+    (outside.element() as HTMLButtonElement).focus();
+    (menu.element() as ActionMenu["el"]).open = false;
+
+    await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+    await expect.element(outside.and(page.getBySelector(":focus"))).toBeInTheDocument();
+  });
 });

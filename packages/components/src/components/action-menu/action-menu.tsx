@@ -264,8 +264,17 @@ export class ActionMenu extends LitElement {
       event.composedPath().includes(action),
     );
 
+    this.menuHasFocus = focusedActionIndex !== -1;
+
     if (focusedActionIndex !== -1) {
       this.activeMenuItemIndex = focusedActionIndex;
+    }
+  };
+
+  private handleActionFocusOut = (event: FocusEvent): void => {
+    // Preserve focus history when closing or removing content leaves no focus target.
+    if (event.relatedTarget) {
+      this.menuHasFocus = false;
     }
   };
 
@@ -926,6 +935,7 @@ export class ActionMenu extends LitElement {
           id={menuId}
           onClick={this.handleCalciteActionClick}
           onFocusIn={this.handleActionFocus}
+          onFocusOut={this.handleActionFocusOut}
           onKeyDown={this.menuKeyDown}
           role="menu"
           tabIndex={-1}

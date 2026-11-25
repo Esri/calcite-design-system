@@ -425,6 +425,21 @@ describe("wrapped actions", () => {
     await expect.element(overflowed.first()).toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "More" })).toBeVisible();
 
+    await userEvent.keyboard("{Tab}{End}");
+    await expect.element(focusedButton).toHaveAccessibleName("More");
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect
+      .element(page.getByRole("menuitem").and(page.getBySelector(":focus")))
+      .toHaveAccessibleName("Edit");
+    await userEvent.keyboard("{ArrowUp}");
+    await expect
+      .element(page.getByRole("menuitem").and(page.getBySelector(":focus")))
+      .toHaveAccessibleName("Delete");
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+    await expect.element(focusedButton).toHaveAccessibleName("More");
+
     await page.getByRole("button", { name: "More" }).click();
     await expect.element(page.getByRole("menuitem", { name: "Edit" })).toBeVisible();
 
