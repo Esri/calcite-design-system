@@ -941,6 +941,8 @@ export class ShellPanel extends LitElement {
       }
     };
 
+    const renderSeparatorInContent = displayMode === "overlay" || displayMode === "float-content";
+
     const contentNode = (
       <div class={CSS.contentContainer}>
         <div
@@ -963,8 +965,7 @@ export class ShellPanel extends LitElement {
           <div class={CSS.contentBody}>
             <slot />
           </div>
-          {/* Overlay renders the resize handle inside .content so it animates with the panel. */}
-          {displayMode === "overlay" ? separatorNode : null}
+          {renderSeparatorInContent ? separatorNode : null}
         </div>
       </div>
     );
@@ -996,8 +997,7 @@ export class ShellPanel extends LitElement {
         ref={this.containerRef}
       >
         {mainNodes}
-        {/* Overlay's resize handle is rendered inside .content instead (see above). */}
-        {displayMode === "overlay" ? null : separatorNode}
+        {renderSeparatorInContent ? null : separatorNode}
       </div>
     );
   }

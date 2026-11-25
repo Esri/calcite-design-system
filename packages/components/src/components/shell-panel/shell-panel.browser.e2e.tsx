@@ -532,7 +532,11 @@ describe("shell-panel updateSize public method", () => {
         .getBySelector(`:scope > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content}`)
         .element() as HTMLElement,
       handle: panelLocator
-        .getBySelector(`:scope > .${CSS.container} > .${CSS.resizeHandle}`)
+        .getBySelector(
+          panel.displayMode === "overlay" || panel.displayMode === "float-content"
+            ? `:scope > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content} > .${CSS.resizeHandle}`
+            : `:scope > .${CSS.container} > .${CSS.resizeHandle}`,
+        )
         .element() as HTMLElement,
     };
   }
@@ -916,7 +920,7 @@ describe("shell-panel updateSize public method", () => {
     expect(getComputedStyle(handle).touchAction).toBe("none");
   });
 
-  const overlayResizeHandleSelector = `:scope > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content} > .${CSS.resizeHandle}`;
+  const contentResizeHandleSelector = `:scope > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content} > .${CSS.resizeHandle}`;
 
   it.for([
     {
@@ -925,7 +929,11 @@ describe("shell-panel updateSize public method", () => {
     },
     {
       displayMode: "overlay",
-      handleSelector: overlayResizeHandleSelector,
+      handleSelector: contentResizeHandleSelector,
+    },
+    {
+      displayMode: "float-content",
+      handleSelector: contentResizeHandleSelector,
     },
   ] as const)(
     "renders the resize handle in the expected parent for $displayMode display mode",
@@ -954,7 +962,7 @@ describe("shell-panel updateSize public method", () => {
     const content = panelLocator
       .getBySelector(`:scope > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content}`)
       .element() as HTMLElement;
-    const handle = panelLocator.getBySelector(overlayResizeHandleSelector).element() as HTMLElement;
+    const handle = panelLocator.getBySelector(contentResizeHandleSelector).element() as HTMLElement;
     const widthBefore = content.getBoundingClientRect().width;
 
     handle.focus();
@@ -1233,7 +1241,7 @@ describe("shell-panel updateSize public method", () => {
     );
     const panelLocator = page.elementLocator(getShellPanelBySlot("panel-start"));
 
-    expect(panelLocator.getBySelector(overlayResizeHandleSelector).element()).toBeDefined();
+    expect(panelLocator.getBySelector(contentResizeHandleSelector).element()).toBeDefined();
     expect(
       panelLocator.getBySelector(`:scope > .${CSS.container} > .${CSS.resizeHandle}`).query(),
     ).toBeNull();

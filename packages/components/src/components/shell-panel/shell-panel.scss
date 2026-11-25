@@ -453,7 +453,11 @@
   }
 }
 
-:host([position="start"][layout="horizontal"][resizable]:not([collapsed]):not([display-mode="overlay"])) {
+:host(
+  [position="start"][layout="horizontal"][resizable]:not([collapsed]):not([display-mode="overlay"]):not(
+      [display-mode="float-content"]
+    )
+) {
   .content-container > .content {
     padding-block-end: var(--calcite-size-fixed-sm-plus);
   }
@@ -479,7 +483,11 @@
   }
 }
 
-:host([position="end"][layout="horizontal"][resizable]:not([collapsed]):not([display-mode="overlay"])) {
+:host(
+  [position="end"][layout="horizontal"][resizable]:not([collapsed]):not([display-mode="overlay"]):not(
+      [display-mode="float-content"]
+    )
+) {
   .content-container > .content {
     padding-block-start: var(--calcite-size-fixed-sm-plus);
   }
@@ -505,7 +513,11 @@
   }
 }
 
-:host([position="start"][layout="vertical"][resizable]:not([collapsed]):not([display-mode="overlay"])) {
+:host(
+  [position="start"][layout="vertical"][resizable]:not([collapsed]):not([display-mode="overlay"]):not(
+      [display-mode="float-content"]
+    )
+) {
   .content-container > .content {
     padding-inline-end: var(--calcite-size-fixed-sm-plus);
   }
@@ -531,7 +543,11 @@
   }
 }
 
-:host([position="end"][layout="vertical"][resizable]:not([collapsed]):not([display-mode="overlay"])) {
+:host(
+  [position="end"][layout="vertical"][resizable]:not([collapsed]):not([display-mode="overlay"]):not(
+      [display-mode="float-content"]
+    )
+) {
   .content-container > .content {
     padding-inline-start: var(--calcite-size-fixed-sm-plus);
   }
@@ -555,14 +571,6 @@
     inline-size: var(--calcite-size-fixed-xxl);
     block-size: 100%;
   }
-}
-
-// Shifts the bar by the float panel margin so it sits flush with the panel edge.
-:host([display-mode^="float"]:not([display-mode="float-all"])[resizable]) .container > .resize-handle {
-  --calcite-internal-shell-panel-resize-handle-offset: calc(
-    (var(--calcite-size-fixed-xxl) - var(--calcite-size-fixed-sm-plus)) / 2 * -1 +
-      var(--calcite-theme-space-sm, var(--calcite-spacing-sm))
-  );
 }
 
 ::slotted(calcite-panel),
@@ -661,7 +669,8 @@
   max-block-size: var(--calcite-internal-shell-panel-max-height);
 }
 
-:host([resizable][layout="vertical"][position="start"][display-mode="overlay"]) {
+:host([resizable][layout="vertical"][position="start"][display-mode="overlay"]),
+:host([resizable][layout="vertical"][position="start"][display-mode="float-content"]) {
   .content {
     padding-inline-end: var(
       --calcite-internal-shell-panel-content-padding-inline-end,
@@ -670,7 +679,8 @@
   }
 }
 
-:host([resizable][layout="vertical"][position="end"][display-mode="overlay"]) {
+:host([resizable][layout="vertical"][position="end"][display-mode="overlay"]),
+:host([resizable][layout="vertical"][position="end"][display-mode="float-content"]) {
   .content {
     padding-inline-start: var(--calcite-size-fixed-sm-plus);
   }
@@ -683,7 +693,8 @@
   }
 }
 
-:host([resizable][layout="horizontal"][position="start"][display-mode="overlay"]) {
+:host([resizable][layout="horizontal"][position="start"][display-mode="overlay"]),
+:host([resizable][layout="horizontal"][position="start"][display-mode="float-content"]) {
   .content {
     padding-block-end: var(--calcite-size-fixed-sm-plus);
   }
@@ -693,7 +704,8 @@
   }
 }
 
-:host([resizable][layout="horizontal"][position="end"][display-mode="overlay"]) {
+:host([resizable][layout="horizontal"][position="end"][display-mode="overlay"]),
+:host([resizable][layout="horizontal"][position="end"][display-mode="float-content"]) {
   .content {
     padding-block-start: var(--calcite-size-fixed-sm-plus);
   }
