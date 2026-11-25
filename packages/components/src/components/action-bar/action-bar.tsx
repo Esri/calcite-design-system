@@ -14,7 +14,6 @@ import { createRef } from "lit/directives/ref.js";
 import { useDirection } from "@arcgis/lumina/controllers";
 import {
   filterDirectChildren,
-  getSlotAssignedElements,
   getStylePixelValue,
   slotChangeGetAssignedElements,
 } from "../../utils/dom";
@@ -30,6 +29,11 @@ import type { Tooltip } from "../tooltip/tooltip";
 import { isTooltip } from "../tooltip/resources";
 import type { ActionGroup } from "../action-group/action-group";
 import { useFocusable } from "../../controllers/useFocusable";
+import {
+  compareActionOrder,
+  isActionHidden,
+  useActionChildren,
+} from "../../controllers/useActionRegistration";
 import { Action } from "../action/action";
 import { isAction } from "../action/resources";
 import { isActionGroup, SLOTS as ACTION_GROUP_SLOTS } from "../action-group/resources";
@@ -111,8 +115,31 @@ interface ActionBarSlots {
 }
 
 /**
+ * Custom elements wrapping `calcite-action`s or `calcite-action-group`s can be slotted directly into the component.
+ * The wrapped controls participate in keyboard navigation and expansion without the custom element implementing an additional interface.
+ * Multiple actions should be wrapped in a `calcite-action-group`.
+ *
+ * Custom elements must preserve the wrapped controls' layout. Additional padding, margins, gaps, positioning, or visual reordering around the controls are not supported.
+ *
  * @public
  * @docGroup Actions
+ * @example
+ * class CustomAction extends HTMLElement {
+ *   constructor() {
+ *     super();
+ *     const shadow = this.attachShadow({ mode: "open" });
+ *     shadow.innerHTML = `
+ *       <calcite-action text="Home" icon="home"></calcite-action>
+ *     `;
+ *   }
+ * }
+ *
+ * customElements.define("custom-action", CustomAction);
+ *
+ * @example
+ * <calcite-action-bar>
+ *   <custom-action></custom-action>
+ * </calcite-action-bar>
  */
 export class ActionBar extends LitElement {
   //#region Type-only metadata members
@@ -131,6 +158,20 @@ export class ActionBar extends LitElement {
   //#region Private Properties
 
   private actions: Action["el"][] = [];
+
+  private actionChildren = useActionChildren({
+    isChild: (element: Element): element is ActionBarItem =>
+      isAction(element) || isActionGroup(element) || isActionMenu(element),
+    onChange: () => {
+      this.syncDefaultSlot();
+      this.syncActionsStartSlot();
+      this.syncActionsEndSlot();
+      this.syncActionsAndOverflow();
+      this.syncNavigationItemTabIndexes();
+    },
+  })(this);
+
+  private actionTabIndexes = new Map<Action["el"], string | null>();
 
   private navigationItems: Array<Action["el"] | ActionMenu["el"]> = [];
 
@@ -668,6 +709,7 @@ export class ActionBar extends LitElement {
   }
 
   override disconnectedCallback(): void {
+    this.restoreActionTabIndexes([]);
     this.resizeObserver?.disconnect();
     if (this.lineMeasureFrame != null) {
       cancelAnimationFrame(this.lineMeasureFrame);
@@ -977,6 +1019,7 @@ export class ActionBar extends LitElement {
   }
 
   private handleDefaultSlotChange(): void {
+    this.actionChildren.refresh();
     this.syncSlotAndActions(() => this.syncDefaultSlot());
     this.updateGroups();
     this.updateNavigationItems();
@@ -989,11 +1032,13 @@ export class ActionBar extends LitElement {
   }
 
   private handleActionsEndSlotChange(): void {
+    this.actionChildren.refresh();
     this.syncSlotAndActions(() => this.syncActionsEndSlot());
     this.syncNavigationItemTabIndexes();
   }
 
   private handleActionsStartSlotChange(): void {
+    this.actionChildren.refresh();
     this.syncSlotAndActions(() => this.syncActionsStartSlot());
     this.syncNavigationItemTabIndexes();
   }
@@ -1058,13 +1103,7 @@ export class ActionBar extends LitElement {
       actionGroup,
       "calcite-action-menu",
     ).filter((actionMenu) => this.isNavigableActionMenu(actionMenu));
-    const navigationItems = [...actions, ...actionMenus].sort((itemA, itemB) =>
-      itemA === itemB
-        ? 0
-        : itemA.compareDocumentPosition(itemB) & Node.DOCUMENT_POSITION_FOLLOWING
-          ? -1
-          : 1,
-    );
+    const navigationItems = [...actions, ...actionMenus].sort(compareActionOrder);
 
     const { actionMenu } = actionGroup;
 
@@ -1082,8 +1121,7 @@ export class ActionBar extends LitElement {
   private isNavigableAction(action: Action["el"]): boolean {
     return (
       !action.disabled &&
-      !action.hidden &&
-      !action.inert &&
+      !isActionHidden(action) &&
       action.slot !== "menu-actions" &&
       !action.closest("calcite-action-menu")
     );
@@ -1095,8 +1133,7 @@ export class ActionBar extends LitElement {
       actionMenu.actions?.find((action) => action.slot === ACTION_MENU_SLOTS.trigger);
 
     return (
-      !actionMenu.hidden &&
-      !actionMenu.inert &&
+      !isActionHidden(actionMenu) &&
       !menuButtonEl?.disabled &&
       !menuButtonEl?.hidden &&
       !menuButtonEl?.inert
@@ -1109,6 +1146,7 @@ export class ActionBar extends LitElement {
       ...this.defaultSlotItems,
       ...this.actionsEnd,
     ]);
+    this.restoreActionTabIndexes(this.actions);
   }
 
   private syncActionsAndOverflow(): void {
@@ -1151,14 +1189,7 @@ export class ActionBar extends LitElement {
   }
 
   private getAssignedActionBarItems(slot?: HTMLSlotElement | null): ActionBarItem[] {
-    if (!slot) {
-      return [];
-    }
-
-    return getSlotAssignedElements(slot).filter(
-      (element): element is ActionBarItem =>
-        isAction(element) || isActionGroup(element) || isActionMenu(element),
-    );
+    return this.actionChildren.getChildren(slot ?? undefined);
   }
 
   private syncDefaultSlot(): void {
@@ -1187,11 +1218,11 @@ export class ActionBar extends LitElement {
   }
 
   private handleActionGroupActionsChange(event: CustomEvent<void>): void {
-    const group = event.target as ActionGroup["el"];
+    const group = event.composedPath().find(isActionGroup);
 
     const trackedGroups = this.getTrackedActionGroups();
 
-    if (!trackedGroups.includes(group)) {
+    if (!group || !trackedGroups.includes(group)) {
       return;
     }
 
@@ -1612,6 +1643,9 @@ export class ActionBar extends LitElement {
       const isActive = item === active;
 
       if (isAction(item)) {
+        if (!this.actionTabIndexes.has(item)) {
+          this.actionTabIndexes.set(item, item.getAttribute("tabindex"));
+        }
         if (isActive && !item.disabled && !item.hidden) {
           // action's internal button is tabbable by default, so we remove the attribute to avoid an extra tabbable element
           item.removeAttribute("tabindex");
@@ -1637,6 +1671,21 @@ export class ActionBar extends LitElement {
         }
       }
     });
+  }
+
+  private restoreActionTabIndexes(actions: Action["el"][]): void {
+    for (const [action, tabIndex] of this.actionTabIndexes) {
+      if (actions.includes(action) || (this.el.isConnected && action === this.expandToggleEl)) {
+        continue;
+      }
+
+      if (tabIndex === null) {
+        action.removeAttribute("tabindex");
+      } else {
+        action.setAttribute("tabindex", tabIndex);
+      }
+      this.actionTabIndexes.delete(action);
+    }
   }
 
   //#endregion

@@ -1,4 +1,5 @@
-import { Fragment, h, JsxNode } from "@arcgis/lumina";
+import { Fragment, h, JsxNode, LitElement, property } from "@arcgis/lumina";
+import { html } from "lit";
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { page, userEvent } from "vitest/browser";
@@ -22,6 +23,53 @@ import { SLOTS } from "./resources";
 import { ActionGroup } from "./action-group";
 
 mockConsole();
+
+class WrappedGroupAction extends LitElement {
+  static tagName = "test-wrapped-group-action";
+
+  @property() text = "Wrapped";
+
+  override render(): JsxNode {
+    return <calcite-action text={this.text} />;
+  }
+}
+
+describe("wrapped actions", () => {
+  it("applies selection semantics to actual actions and updates selection after removal", async () => {
+    const { el } = await mount<ActionGroup>(
+      html`
+        <calcite-action-group selection-mode="single-persist">
+          <test-wrapped-group-action text="First"></test-wrapped-group-action>
+          <test-wrapped-group-action text="Second"></test-wrapped-group-action>
+        </calcite-action-group>
+      `,
+      { dynamicComponents: [WrappedGroupAction] },
+    );
+    const first = page.getByRole("radio", { name: "First" });
+    const second = page.getByRole("radio", { name: "Second" });
+    const change = vi.fn();
+    el.addEventListener("calciteActionGroupChange", change);
+
+    await first.click();
+    await expect.element(first).toBeChecked();
+    expect(el.selectedActions).toHaveLength(1);
+
+    await second.click();
+    await expect.element(second).toBeChecked();
+    await expect.element(first).not.toBeChecked();
+    expect(el.selectedActions[0]).toHaveProperty("text", "Second");
+    expect(change).toHaveBeenCalledTimes(2);
+
+    const wrapper = el.lastElementChild!;
+    wrapper.remove();
+    await expect.poll(() => el.selectedActions).toEqual([]);
+
+    el.prepend(wrapper);
+    await expect.element(second).toBeChecked();
+    expect(el.selectedActions[0]).toHaveProperty("text", "Second");
+    expect(change).toHaveBeenCalledTimes(2);
+  });
+});
 
 function renderActionGroup(): JsxNode {
   return (

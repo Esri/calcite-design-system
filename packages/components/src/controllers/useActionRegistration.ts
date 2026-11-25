@@ -1,0 +1,229 @@
+import { makeGenericController } from "@arcgis/lumina/controllers";
+import type { LitElement } from "@arcgis/lumina";
+import type { Action } from "../components/action/action";
+import type { ActionGroup } from "../components/action-group/action-group";
+import { getSlotAssignedElements } from "../utils/dom";
+
+type ActionChild = Action["el"] | ActionGroup["el"];
+
+const actionChildConnectedEvent = "calciteInternalActionChildConnected";
+const actionContainerAvailableEvent = "calciteInternalActionContainerAvailable";
+const pendingAvailability = new WeakSet<Window>();
+
+interface ActionChildConnectedDetail {
+  child: ActionChild;
+  register: (parent: HTMLElement, disconnect: () => void) => void;
+}
+
+/** Announces a child; only an ancestor handling its event can claim ownership. */
+export const useActionRegistration = makeGenericController<void, Action | ActionGroup>((component, controller) => {
+  let parent: HTMLElement | undefined;
+  let disconnect: (() => void) | undefined;
+  let view: Window | null;
+
+  const connect = (): void => {
+    let registered = false;
+
+    component.el.dispatchEvent(
+      new CustomEvent<ActionChildConnectedDetail>(actionChildConnectedEvent, {
+        bubbles: true,
+        composed: true,
+        detail: {
+          child: component.el,
+          register: (nextParent, nextDisconnect) => {
+            registered = true;
+            if (parent === nextParent) {
+              return;
+            }
+
+            disconnect?.();
+            parent = nextParent;
+            disconnect = nextDisconnect;
+          },
+        },
+      }),
+    );
+
+    if (!registered) {
+      disconnect?.();
+      parent = undefined;
+      disconnect = undefined;
+    }
+  };
+  controller.onConnected(() => {
+    view = component.el.ownerDocument.defaultView;
+    view?.addEventListener(actionContainerAvailableEvent, connect);
+    connect();
+  });
+
+  controller.onLoaded(connect);
+
+  controller.onDisconnected(() => {
+    view?.removeEventListener(actionContainerAvailableEvent, connect);
+    disconnect?.();
+    parent = undefined;
+    disconnect = undefined;
+  });
+});
+
+interface ActionChildren<T extends Element> {
+  getChildren: (slot: HTMLSlotElement | undefined) => T[];
+  refresh: () => void;
+}
+
+/**
+ * Tracks registered children through wrappers while keeping other Calcite
+ * components' controls private. Direct slotted children retain their existing behavior.
+ */
+export const useActionChildren = <T extends Element>({
+  isChild,
+  onChange,
+}: {
+  isChild: (element: Element) => element is T;
+  onChange: () => void;
+}): ReturnType<typeof makeGenericController<ActionChildren<T>, LitElement>> =>
+  makeGenericController<ActionChildren<T>, LitElement>((component, controller) => {
+    const children = new Map<ActionChild, Element[]>();
+    let changeQueued = false;
+
+    const changed = (): void => {
+      if (changeQueued) {
+        return;
+      }
+
+      changeQueued = true;
+      queueMicrotask(() => {
+        changeQueued = false;
+        if (component.el.isConnected && component.hasUpdated) {
+          onChange();
+        }
+      });
+    };
+
+    const connect = (event: CustomEvent<ActionChildConnectedDetail>): void => {
+      const { child, register } = event.detail;
+      if (child === component.el) {
+        return;
+      }
+
+      const root = component.el.getRootNode();
+      if (
+        component.el.localName === "calcite-action-group" &&
+        root instanceof ShadowRoot &&
+        root.host.localName === "calcite-action-bar"
+      ) {
+        return;
+      }
+
+      // Groups pass other groups to the bar, but never adopt their actions.
+      if (!isChild(child)) {
+        return;
+      }
+
+      event.stopPropagation();
+      const eventPath = event.composedPath();
+      const path = eventPath
+        .slice(0, eventPath.indexOf(component.el))
+        .filter((element): element is Element => element instanceof Element);
+
+      if (
+        child.getRootNode() === component.el.shadowRoot ||
+        path.some(
+          (element) =>
+            element !== child &&
+            element.localName.startsWith("calcite-") &&
+            !(element.localName === "calcite-action-group" && element.getRootNode() === component.el.shadowRoot),
+        )
+      ) {
+        return;
+      }
+
+      register(component.el, () => {
+        if (children.delete(child)) {
+          changed();
+        }
+      });
+
+      const previousPath = children.get(child);
+      if (previousPath?.length === path.length && previousPath.every((element, index) => element === path[index])) {
+        return;
+      }
+
+      children.set(child, path);
+      changed();
+    };
+
+    const refresh = (): void => {
+      const view = component.el.ownerDocument.defaultView;
+      if (!view || pendingAvailability.has(view)) {
+        return;
+      }
+
+      pendingAvailability.add(view);
+      queueMicrotask(() => {
+        pendingAvailability.delete(view);
+        view.dispatchEvent(new CustomEvent(actionContainerAvailableEvent));
+      });
+    };
+
+    component.listen<CustomEvent<ActionChildConnectedDetail>>(actionChildConnectedEvent, connect);
+
+    controller.onConnected(() => {
+      refresh();
+    });
+
+    controller.onLoaded(refresh);
+
+    controller.onDisconnected(() => {
+      children.clear();
+      refresh();
+    });
+
+    return {
+      refresh,
+      getChildren: (slot) =>
+        slot
+          ? getSlotAssignedElements(slot).flatMap((assigned) =>
+              isChild(assigned)
+                ? [assigned]
+                : [...children]
+                    .filter(([child, path]) => child.isConnected && path.includes(assigned))
+                    .map(([child]) => child)
+                    .filter((child): child is ActionChild & T => isChild(child))
+                    .sort(compareActionOrder),
+            )
+          : [],
+    };
+  });
+
+/** Compares controls in different shadow roots using their composed ancestors. */
+export function compareActionOrder(a: Element, b: Element): number {
+  const aPath = getComposedAncestors(a);
+  const bPath = getComposedAncestors(b);
+  const index = aPath.findIndex((element, index) => element !== bPath[index]);
+  if (index === -1 || !bPath[index]) {
+    return aPath.length - bPath.length;
+  }
+
+  return aPath[index].compareDocumentPosition(bPath[index]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+}
+
+/** Includes hidden and inert state inherited through a control's wrappers. */
+export function isActionHidden(element: Element): boolean {
+  return getComposedAncestors(element).some(
+    (ancestor) => ancestor instanceof HTMLElement && (ancestor.hidden || ancestor.inert),
+  );
+}
+
+function getComposedAncestors(element: Element): Element[] {
+  const path = [element];
+  while (true) {
+    const root = element.getRootNode();
+    const parent = element.assignedSlot ?? element.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+    if (!parent) {
+      return path.reverse();
+    }
+    path.push(parent);
+    element = parent;
+  }
+}

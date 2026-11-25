@@ -17,12 +17,13 @@ import type {
   LogicalPlacement,
   OverlayPositioning,
 } from "../../controllers/useFloatingUi";
-import { getSlotAssignedElements, slotChangeHasAssignedElement } from "../../utils/dom";
+import { slotChangeHasAssignedElement } from "../../utils/dom";
 import { useT9n } from "../../controllers/useT9n";
 import type { Action } from "../action/action";
 import { isAction } from "../action/resources";
 import type { ActionMenu } from "../action-menu/action-menu";
 import { useFocusable } from "../../controllers/useFocusable";
+import { useActionChildren, useActionRegistration } from "../../controllers/useActionRegistration";
 import { SelectionMode } from "../types";
 import { Columns } from "./types";
 import T9nStrings from "./assets/t9n/messages.en.json";
@@ -117,6 +118,11 @@ export class ActionGroup extends LitElement {
   messages = useT9n<typeof T9nStrings>();
 
   private _actions: Action["el"][] = [];
+
+  private actionChildren = useActionChildren({
+    isChild: isAction,
+    onChange: () => this.syncActionsAndEmitChange(),
+  })(this);
 
   private focusSetter = useFocusable<this>()(this).setFocus;
 
@@ -319,6 +325,7 @@ export class ActionGroup extends LitElement {
 
   constructor() {
     super();
+    useActionRegistration(this);
     this.listen("click", this.handleActionClick);
   }
 
@@ -414,12 +421,8 @@ export class ActionGroup extends LitElement {
   }
 
   private syncActions(): void {
-    const defaultActions = this.defaultSlotRef.value
-      ? getSlotAssignedElements<Action["el"]>(this.defaultSlotRef.value, "calcite-action")
-      : [];
-    const menuActions = this.menuActionsSlotRef.value
-      ? getSlotAssignedElements<Action["el"]>(this.menuActionsSlotRef.value, "calcite-action")
-      : [];
+    const defaultActions = this.actionChildren.getChildren(this.defaultSlotRef.value);
+    const menuActions = this.actionChildren.getChildren(this.menuActionsSlotRef.value);
 
     this._actions = [...defaultActions, ...menuActions];
     this.syncSelectionState();
@@ -431,6 +434,7 @@ export class ActionGroup extends LitElement {
   }
 
   private handleDefaultSlotChange(): void {
+    this.actionChildren.refresh();
     this.syncActionsAndEmitChange();
   }
 

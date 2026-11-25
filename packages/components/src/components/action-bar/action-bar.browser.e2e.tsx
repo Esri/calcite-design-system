@@ -1,4 +1,5 @@
-import { Fragment, h, JsxNode, LitElement } from "@arcgis/lumina";
+import { Fragment, h, JsxNode, LitElement, property } from "@arcgis/lumina";
+import { html } from "lit";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { userEvent, page } from "vitest/browser";
 import { afterEach, beforeEach, describe, it, expect, onTestFinished, vi } from "vitest";
@@ -43,6 +44,394 @@ class ActionBarTestWrapper extends LitElement {
     );
   }
 }
+
+class WrappedAction extends LitElement {
+  static tagName = "test-wrapped-action";
+
+  @property() text = "Home";
+
+  @property({ type: Boolean }) disabled = false;
+
+  @property({ type: Boolean }) loading = false;
+
+  override render(): JsxNode {
+    return <calcite-action disabled={this.disabled} loading={this.loading} text={this.text} />;
+  }
+}
+
+class WrappedTooltipAction extends LitElement {
+  static tagName = "test-wrapped-tooltip-action";
+
+  @property() text = "Home";
+
+  override render(): JsxNode {
+    return (
+      <>
+        <calcite-action icon="home" id="tooltip-action" text={this.text} />
+        <calcite-tooltip placement="right" referenceElement="tooltip-action">
+          {this.text}
+        </calcite-tooltip>
+      </>
+    );
+  }
+}
+
+class WrappedActionGroup extends LitElement {
+  static tagName = "test-wrapped-action-group";
+
+  override render(): JsxNode {
+    return html`
+      <calcite-action-group label="Zoom">
+        <test-wrapped-action text="Zoom in"></test-wrapped-action>
+        <calcite-action text="Zoom out"></calcite-action>
+      </calcite-action-group>
+    `;
+  }
+}
+
+class WrappedOverflowGroup extends LitElement {
+  static tagName = "test-wrapped-overflow-group";
+
+  override render(): JsxNode {
+    return (
+      <calcite-action-group>
+        <calcite-action text="Add" />
+        <calcite-action text="Save" />
+        <calcite-action text="Delete" />
+        <calcite-action text="Edit" />
+      </calcite-action-group>
+    );
+  }
+}
+
+class WrappedActionWithContent extends LitElement {
+  static tagName = "test-wrapped-action-with-content";
+
+  override render(): JsxNode {
+    return (
+      <div>
+        <calcite-action id="wrapped-tool" text="Tool" />
+        <calcite-panel hidden>
+          <calcite-action id="panel-action" text="Panel action" />
+        </calcite-panel>
+        <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
+          <calcite-action id="nested-first" text="Nested first" />
+          <calcite-action text="Nested last" />
+        </calcite-action-bar>
+        <calcite-action-menu>
+          <calcite-action text="Menu action" />
+        </calcite-action-menu>
+      </div>
+    );
+  }
+}
+
+describe("wrapped actions", () => {
+  const focusedButton = page.getByRole("button").and(page.getBySelector(":focus"));
+
+  it("opens each wrapper's tooltip on focus and hover without losing toolbar focus", async () => {
+    await mount(
+      html`
+        <calcite-action-bar expand-toggle-disabled overflow-mode="none">
+          <test-wrapped-tooltip-action id="home-wrapper" text="Home"></test-wrapped-tooltip-action>
+          <calcite-action-group>
+            <test-wrapped-tooltip-action
+              id="locate-wrapper"
+              text="Locate"
+            ></test-wrapped-tooltip-action>
+          </calcite-action-group>
+        </calcite-action-bar>
+      `,
+      { dynamicComponents: [WrappedTooltipAction] },
+    );
+    const homeTooltip = page.getBySelector("#home-wrapper calcite-tooltip");
+    const locateTooltip = page.getBySelector("#locate-wrapper calcite-tooltip");
+
+    await userEvent.keyboard("{Tab}");
+    await expect.element(focusedButton).toHaveAccessibleName("Home");
+    await expect.element(homeTooltip).toHaveProperty("open", true);
+    await expect.element(homeTooltip).toBeVisible();
+    await expect.element(locateTooltip).toHaveProperty("open", false);
+
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Locate");
+    await expect.element(homeTooltip).toHaveProperty("open", false);
+    await expect.element(locateTooltip).toHaveProperty("open", true);
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(locateTooltip).toHaveProperty("open", false);
+    await expect.element(focusedButton).toHaveAccessibleName("Locate");
+
+    await userEvent.hover(page.getByRole("button", { name: "Home", exact: true }));
+    await expect.element(homeTooltip).toHaveProperty("open", true);
+    await userEvent.hover(page.getByRole("button", { name: "Locate", exact: true }));
+    await expect.element(homeTooltip).toHaveProperty("open", false);
+    await expect.element(locateTooltip).toHaveProperty("open", true);
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(locateTooltip).toHaveProperty("open", false);
+    await expect.element(focusedButton).toHaveAccessibleName("Locate");
+  });
+
+  it("skips disabled wrapped actions while preserving loading and keyboard activation", async () => {
+    await mount(
+      html`
+        <calcite-action-bar expand-toggle-disabled overflow-mode="none">
+          <calcite-action text="First"></calcite-action>
+          <test-wrapped-action id="disabled-wrapper" text="Disabled" disabled></test-wrapped-action>
+          <calcite-action-group>
+            <test-wrapped-action text="Loading" loading></test-wrapped-action>
+          </calcite-action-group>
+          <calcite-action text="Last"></calcite-action>
+        </calcite-action-bar>
+      `,
+      { dynamicComponents: [WrappedAction] },
+    );
+    const disabledAction = page
+      .getBySelector("#disabled-wrapper calcite-action")
+      .element() as Action["el"];
+    const loadingButton = page.getByRole("button", { name: "Loading", exact: true });
+    const activate = vi.fn();
+    loadingButton.element().addEventListener("click", activate);
+
+    await expect
+      .element(page.getByRole("button", { name: "Disabled", exact: true }))
+      .toBeDisabled();
+    await expect.element(loadingButton).toHaveAttribute("aria-busy", "true");
+    await userEvent.keyboard("{Tab}{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Loading");
+    await userEvent.keyboard("{Space}{Enter}");
+    expect(activate).toHaveBeenCalledTimes(2);
+
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Last");
+
+    disabledAction.disabled = false;
+    await expect.element(page.getByRole("button", { name: "Disabled", exact: true })).toBeEnabled();
+    await userEvent.keyboard("{Home}{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Disabled");
+  });
+
+  it("supports keyboard selection inside a wrapped group", async () => {
+    await mount(
+      html`
+        <calcite-action-bar expand-toggle-disabled overflow-mode="none">
+          <test-wrapped-action-group></test-wrapped-action-group>
+        </calcite-action-bar>
+      `,
+      { dynamicComponents: [WrappedAction, WrappedActionGroup] },
+    );
+    const group = page
+      .getBySelector("test-wrapped-action-group calcite-action-group")
+      .element() as ActionGroup["el"];
+    group.selectionMode = "single-persist";
+    const zoomIn = page.getByRole("radio", { name: "Zoom in" });
+    const zoomOut = page.getByRole("radio", { name: "Zoom out" });
+    const change = vi.fn();
+    group.addEventListener("calciteActionGroupChange", change);
+    await expect.element(zoomIn).toBeVisible();
+
+    await userEvent.keyboard("{Tab}{Space}");
+    await expect.element(zoomIn).toBeChecked();
+
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.element(zoomOut.and(page.getBySelector(":focus"))).toBeInTheDocument();
+    await userEvent.keyboard("{Space}");
+    await expect.element(zoomOut).toBeChecked();
+    await expect.element(zoomIn).not.toBeChecked();
+    expect(group.selectedActions).toHaveLength(1);
+    expect(group.selectedActions[0]).toHaveProperty("text", "Zoom out");
+    expect(change).toHaveBeenCalledTimes(2);
+  });
+
+  it("navigates actual actions in composed order and propagates group and expansion state", async () => {
+    const { el } = await mount<ActionBar>(
+      html`
+        <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
+          <calcite-action text="First"></calcite-action>
+          <test-wrapped-action></test-wrapped-action>
+          <test-wrapped-action-group></test-wrapped-action-group>
+          <calcite-action text="Last"></calcite-action>
+        </calcite-action-bar>
+      `,
+      { dynamicComponents: [WrappedAction, WrappedActionGroup] },
+    );
+
+    await userEvent.keyboard("{Tab}");
+    await expect.element(focusedButton).toHaveAccessibleName("First");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Home");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Zoom in");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Zoom out");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Last");
+
+    el.expanded = true;
+    el.layout = "horizontal";
+    el.scale = "l";
+
+    const zoomGroup = page.getBySelector("test-wrapped-action-group calcite-action-group");
+    await expect.element(zoomGroup).toHaveProperty("layout", "horizontal");
+    await expect.element(zoomGroup).toHaveProperty("scale", "l");
+    await expect.element(zoomGroup).toHaveProperty("expanded", true);
+    await expect
+      .element(page.getBySelector("calcite-action-bar > test-wrapped-action calcite-action"))
+      .toHaveProperty("textEnabled", true);
+    await expect
+      .element(page.getBySelector("test-wrapped-action-group calcite-action").first())
+      .toHaveProperty("textEnabled", true);
+
+    await userEvent.keyboard("{Home}{ArrowRight>2/}");
+    await expect.element(focusedButton).toHaveAccessibleName("Zoom in");
+
+    const wrapper = el.querySelector<HTMLElement>("test-wrapped-action")!;
+    wrapper.hidden = true;
+    await userEvent.keyboard("{Home}{ArrowRight}");
+    await expect.element(focusedButton).toHaveAccessibleName("Zoom in");
+
+    wrapper.hidden = false;
+    wrapper.inert = true;
+    await userEvent.keyboard("{Home}{ArrowRight}");
+    await expect.element(focusedButton).toHaveAccessibleName("Zoom in");
+  });
+
+  it("registers wrappers added after the bar, restores tab stops on removal, and reconnects", async () => {
+    const { el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
+        <calcite-action text="First" />
+      </calcite-action-bar>,
+      { dynamicComponents: [WrappedAction] },
+    );
+    const wrapper = document.createElement("test-wrapped-action");
+    el.append(wrapper);
+
+    const action = page.getBySelector("test-wrapped-action calcite-action");
+    await expect.element(action).toHaveAttribute("tabindex", "-1");
+    await userEvent.keyboard("{Tab}{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Home");
+    await userEvent.keyboard("{Home}");
+    await expect.element(action).toHaveAttribute("tabindex", "-1");
+
+    el.after(wrapper);
+    await expect.element(action).not.toHaveAttribute("tabindex");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("First");
+    await userEvent.keyboard("{Tab}");
+    await expect.element(focusedButton).toHaveAccessibleName("Home");
+
+    el.append(wrapper);
+    await userEvent.keyboard("{Tab}");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Home");
+  });
+
+  it("includes wrapped controls in the start and end slots", async () => {
+    await mount(
+      html`
+        <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
+          <test-wrapped-action slot="actions-start" text="Start"></test-wrapped-action>
+          <test-wrapped-action-group></test-wrapped-action-group>
+          <test-wrapped-action slot="actions-end" text="End"></test-wrapped-action>
+        </calcite-action-bar>
+      `,
+      { dynamicComponents: [WrappedAction, WrappedActionGroup] },
+    );
+
+    await expect
+      .element(page.getBySelector('test-wrapped-action[slot="actions-end"] calcite-action'))
+      .toHaveAttribute("tabindex", "-1");
+
+    await userEvent.keyboard("{Tab}");
+    await expect.element(focusedButton).toHaveAccessibleName("Start");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Zoom in");
+    await userEvent.keyboard("{End}");
+    await expect.element(focusedButton).toHaveAccessibleName("End");
+  });
+
+  it("does not adopt controls inside nested bars, panels, or menus", async () => {
+    const { el } = await mount<ActionBar>(
+      html`
+        <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
+          <calcite-action text="First"></calcite-action>
+          <test-wrapped-action-with-content></test-wrapped-action-with-content>
+          <calcite-action text="Last"></calcite-action>
+        </calcite-action-bar>
+      `,
+      { dynamicComponents: [WrappedActionWithContent] },
+    );
+
+    await userEvent.keyboard("{Tab}{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Tool");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Last");
+
+    el.expanded = true;
+    await expect.element(page.getBySelector("#wrapped-tool")).toHaveProperty("textEnabled", true);
+    await expect.element(page.getBySelector("#panel-action")).toHaveProperty("textEnabled", false);
+    await expect.element(page.getBySelector("#nested-first")).toHaveProperty("textEnabled", false);
+
+    await page.getByRole("button", { name: "Nested first", exact: true }).click();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Nested last");
+  });
+
+  it("moves ownership between bars without retaining managed tab stops", async () => {
+    const { el } = await mount<ActionBar>(
+      html`
+        <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
+          <calcite-action text="First"></calcite-action>
+          <test-wrapped-action></test-wrapped-action>
+        </calcite-action-bar>
+        <calcite-action-bar id="second-bar" expand-toggle-disabled overflow-actions-disabled>
+          <calcite-action text="Second"></calcite-action>
+        </calcite-action-bar>
+      `,
+      { dynamicComponents: [WrappedAction] },
+    );
+    const wrapper = el.querySelector("test-wrapped-action")!;
+    const secondBar = page.getBySelector("#second-bar").element();
+
+    secondBar.append(wrapper);
+    await userEvent.keyboard("{Tab>2/}{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Home");
+    await userEvent.keyboard("{Home}");
+    await expect.element(focusedButton).toHaveAccessibleName("Second");
+
+    el.append(wrapper);
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Second");
+
+    secondBar.after(wrapper);
+    await expect
+      .element(page.getBySelector("test-wrapped-action calcite-action"))
+      .not.toHaveAttribute("tabindex");
+  });
+
+  it("uses a wrapped group's own overflow menu without moving its actions across shadow roots", async () => {
+    const { el } = await mount<ActionBar>(
+      html`
+        <calcite-action-bar expand-toggle-disabled style="height: 140px">
+          <test-wrapped-overflow-group></test-wrapped-overflow-group>
+        </calcite-action-bar>
+      `,
+      { dynamicComponents: [WrappedOverflowGroup] },
+    );
+    const overflowed = page.getBySelector(
+      "test-wrapped-overflow-group calcite-action[slot='menu-actions']",
+    );
+    await expect.element(overflowed.first()).toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "More" })).toBeVisible();
+
+    await page.getByRole("button", { name: "More" }).click();
+    await expect.element(page.getByRole("menuitem", { name: "Edit" })).toBeVisible();
+
+    el.style.height = "1000px";
+    await expect.poll(() => overflowed.length).toBe(0);
+  });
+});
 
 describe("accessible", () => {
   describe("default", () => {

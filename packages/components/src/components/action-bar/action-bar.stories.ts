@@ -444,6 +444,140 @@ shadowSlottedHorizontal.parameters = {
   },
 };
 
+export const wrappedActions = (args: ActionBarStoryArgs): string => html`
+  <calcite-action-bar
+    ${boolean("expand-toggle-disabled", args.expandToggleDisabled)}
+    ${boolean("expanded", args.expanded)}
+    ${boolean("floating", args.floating)}
+    layout="${args.layout}"
+    scale="${args.scale}"
+    selection-appearance="${args.selectionAppearance}"
+  >
+    <action-bar-custom-zoom></action-bar-custom-zoom>
+    <action-bar-custom-home></action-bar-custom-home>
+    <calcite-action text="Information" icon="information"></calcite-action>
+  </calcite-action-bar>
+`;
+
+wrappedActions.beforeEach = (): void => {
+  if (!customElements.get("action-bar-custom-home")) {
+    customElements.define(
+      "action-bar-custom-home",
+      class extends HTMLElement {
+        constructor() {
+          super();
+          this.attachShadow({ mode: "open" }).innerHTML = html`
+            <calcite-action id="home" text="Home" icon="home"></calcite-action>
+            <calcite-tooltip placement="right" reference-element="home">Home</calcite-tooltip>
+          `;
+        }
+      },
+    );
+  }
+
+  if (!customElements.get("action-bar-custom-zoom")) {
+    customElements.define(
+      "action-bar-custom-zoom",
+      class extends HTMLElement {
+        constructor() {
+          super();
+          this.attachShadow({ mode: "open" }).innerHTML = html`
+            <calcite-action-group label="Zoom">
+              <calcite-action id="zoom-in" text="Zoom in" icon="plus"></calcite-action>
+              <calcite-tooltip placement="right" reference-element="zoom-in">Zoom in</calcite-tooltip>
+              <calcite-action id="zoom-out" text="Zoom out" icon="minus"></calcite-action>
+              <calcite-tooltip placement="right" reference-element="zoom-out">Zoom out</calcite-tooltip>
+            </calcite-action-group>
+          `;
+        }
+      },
+    );
+  }
+};
+
+export const wrappedActionsOverflow = (): string => html`
+  <style>
+    .wrapped-actions-overflow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--calcite-spacing-lg);
+    }
+
+    .wrapped-actions-overflow-example {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--calcite-spacing-sm);
+    }
+
+    .wrapped-actions-overflow-example > calcite-action-bar {
+      align-self: flex-start;
+    }
+
+    .wrapped-actions-overflow-label {
+      margin: 0;
+    }
+
+    .wrapped-actions-overflow-constrained {
+      block-size: 160px;
+    }
+
+    .wrapped-actions-overflow-roomy {
+      block-size: 320px;
+    }
+  </style>
+  <div class="wrapped-actions-overflow">
+    <section class="wrapped-actions-overflow-example" aria-labelledby="wrapped-actions-constrained-label">
+      <p class="wrapped-actions-overflow-label" id="wrapped-actions-constrained-label">Constrained space</p>
+      <calcite-action-bar expanded class="wrapped-actions-overflow-constrained">
+        <action-bar-custom-tools></action-bar-custom-tools>
+      </calcite-action-bar>
+    </section>
+    <section class="wrapped-actions-overflow-example" aria-labelledby="wrapped-actions-roomy-label">
+      <p class="wrapped-actions-overflow-label" id="wrapped-actions-roomy-label">More available space</p>
+      <calcite-action-bar expanded class="wrapped-actions-overflow-roomy">
+        <action-bar-custom-tools></action-bar-custom-tools>
+      </calcite-action-bar>
+    </section>
+  </div>
+`;
+
+wrappedActionsOverflow.beforeEach = (): void => {
+  if (!customElements.get("action-bar-custom-tools")) {
+    customElements.define(
+      "action-bar-custom-tools",
+      class extends HTMLElement {
+        constructor() {
+          super();
+          this.attachShadow({ mode: "open" }).innerHTML = html`
+            <calcite-action-group expanded label="Map tools">
+              <calcite-action id="layers" text-enabled text="Layers" icon="layers"></calcite-action>
+              <calcite-tooltip placement="right" reference-element="layers">Layers</calcite-tooltip>
+              <calcite-action id="basemaps" text-enabled text="Basemaps" icon="layer-basemap"></calcite-action>
+              <calcite-tooltip placement="right" reference-element="basemaps">Basemaps</calcite-tooltip>
+              <calcite-action id="bookmarks" text-enabled text="Bookmarks" icon="bookmark"></calcite-action>
+              <calcite-tooltip placement="right" reference-element="bookmarks">Bookmarks</calcite-tooltip>
+              <calcite-action id="measure" text-enabled text="Measure" icon="measure"></calcite-action>
+              <calcite-tooltip placement="right" reference-element="measure">Measure</calcite-tooltip>
+              <calcite-action id="print" text-enabled text="Print" icon="print"></calcite-action>
+              <calcite-tooltip placement="right" reference-element="print">Print</calcite-tooltip>
+              <calcite-action id="settings" text-enabled text="Settings" icon="gear"></calcite-action>
+              <calcite-tooltip placement="right" reference-element="settings">Settings</calcite-tooltip>
+            </calcite-action-group>
+          `;
+        }
+      },
+    );
+  }
+};
+
+wrappedActionsOverflow.parameters = {
+  chromatic: {
+    delay: 500,
+  },
+};
+
 export const withDefinedWidths = (): string => html`
   <style>
     calcite-action-bar {
