@@ -68,6 +68,9 @@ export const useActionRegistration = makeGenericController<void, Action | Action
 
 interface ActionChildren<T extends Element> {
   getChildren: (slot: HTMLSlotElement | undefined) => T[];
+  /**
+   * Forwarded slots can change ownership without reconnecting children, so they must re-register.
+   */
   refresh: () => void;
 }
 
@@ -208,11 +211,19 @@ export function compareActionOrder(a: Element, b: Element): number {
   return aPath[index].compareDocumentPosition(bPath[index]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
-/** Includes hidden and inert state inherited through a control's wrappers. */
+/** Includes hidden and inert ancestors, inactive fallback, and unassigned light DOM. */
 export function isActionHidden(element: Element): boolean {
-  return getComposedAncestors(element).some(
-    (ancestor) => ancestor instanceof HTMLElement && (ancestor.hidden || ancestor.inert),
-  );
+  return getComposedAncestors(element).some((ancestor) => {
+    if (ancestor instanceof HTMLElement && (ancestor.hidden || ancestor.inert)) {
+      return true;
+    }
+    if (ancestor.assignedSlot) {
+      return false;
+    }
+
+    const parent = ancestor.parentElement;
+    return !!parent?.shadowRoot || (parent instanceof HTMLSlotElement && parent.assignedNodes().length > 0);
+  });
 }
 
 function getComposedAncestors(element: Element): Element[] {

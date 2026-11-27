@@ -1,5 +1,5 @@
-import { Fragment, h, JsxNode, LitElement, property } from "@arcgis/lumina";
-import { html } from "lit";
+import { Fragment, h, JsxNode, LitElement } from "@arcgis/lumina";
+import { render } from "lit";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { userEvent, page } from "vitest/browser";
 import { afterEach, beforeEach, describe, it, expect, onTestFinished, vi } from "vitest";
@@ -31,6 +31,37 @@ import { CSS } from "./resources";
 
 mockConsole();
 
+customElements.define("test-action-content-wrapper", class extends HTMLElement {});
+
+function wrapActionContent(content: JsxNode): HTMLElement {
+  const wrapper = document.createElement("test-action-content-wrapper");
+  if (content instanceof HTMLElement) {
+    // The wrapper replaces the slotted element, so it must keep the same slot assignment.
+    wrapper.slot = content.slot;
+    content.replaceWith(wrapper);
+  }
+  render(content, wrapper.attachShadow({ mode: "open" }));
+  return wrapper;
+}
+
+const actionContentModes = [
+  { name: "unwrapped" },
+  {
+    name: "wrapped",
+    afterConnect(el: HTMLElement): void {
+      const items = el.parentElement!.querySelectorAll<HTMLElement>(
+        "calcite-action-bar > calcite-action, calcite-action-bar > calcite-action-group",
+      );
+
+      for (const item of items) {
+        wrapActionContent(item);
+      }
+    },
+  },
+];
+
+const focused = page.getBySelector(":focus-within");
+
 class ActionBarTestWrapper extends LitElement {
   static tagName = "action-bar-test-wrapper";
 
@@ -45,107 +76,113 @@ class ActionBarTestWrapper extends LitElement {
   }
 }
 
-class WrappedAction extends LitElement {
-  static tagName = "test-wrapped-action";
-
-  @property() text = "Home";
-
-  @property({ type: Boolean }) disabled = false;
-
-  @property({ type: Boolean }) loading = false;
-
-  override render(): JsxNode {
-    return <calcite-action disabled={this.disabled} loading={this.loading} text={this.text} />;
-  }
-}
-
-class WrappedTooltipAction extends LitElement {
-  static tagName = "test-wrapped-tooltip-action";
-
-  @property() text = "Home";
-
-  override render(): JsxNode {
-    return (
-      <>
-        <calcite-action icon="home" id="tooltip-action" text={this.text} />
-        <calcite-tooltip placement="right" referenceElement="tooltip-action">
-          {this.text}
-        </calcite-tooltip>
-      </>
-    );
-  }
-}
-
-class WrappedActionGroup extends LitElement {
-  static tagName = "test-wrapped-action-group";
-
-  override render(): JsxNode {
-    return html`
-      <calcite-action-group label="Zoom">
-        <test-wrapped-action text="Zoom in"></test-wrapped-action>
-        <calcite-action text="Zoom out"></calcite-action>
-      </calcite-action-group>
-    `;
-  }
-}
-
-class WrappedOverflowGroup extends LitElement {
-  static tagName = "test-wrapped-overflow-group";
-
-  override render(): JsxNode {
-    return (
-      <calcite-action-group>
-        <calcite-action text="Add" />
-        <calcite-action text="Save" />
-        <calcite-action text="Delete" />
-        <calcite-action text="Edit" />
-      </calcite-action-group>
-    );
-  }
-}
-
-class WrappedActionWithContent extends LitElement {
-  static tagName = "test-wrapped-action-with-content";
-
-  override render(): JsxNode {
-    return (
-      <div>
-        <calcite-action id="wrapped-tool" text="Tool" />
-        <calcite-panel hidden>
-          <calcite-action id="panel-action" text="Panel action" />
-        </calcite-panel>
-        <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
-          <calcite-action id="nested-first" text="Nested first" />
-          <calcite-action text="Nested last" />
-        </calcite-action-bar>
-        <calcite-action-menu>
-          <calcite-action text="Menu action" />
-        </calcite-action-menu>
-      </div>
-    );
-  }
-}
-
 describe("wrapped actions", () => {
   const focusedButton = page.getByRole("button").and(page.getBySelector(":focus"));
 
-  it("opens each wrapper's tooltip on focus and hover without losing toolbar focus", async () => {
+  it("preserves active state when activating an automatically overflowed action", async () => {
     await mount(
-      html`
-        <calcite-action-bar expand-toggle-disabled overflow-mode="none">
-          <test-wrapped-tooltip-action id="home-wrapper" text="Home"></test-wrapped-tooltip-action>
-          <calcite-action-group>
-            <test-wrapped-tooltip-action
-              id="locate-wrapper"
-              text="Locate"
-            ></test-wrapped-tooltip-action>
-          </calcite-action-group>
-        </calcite-action-bar>
-      `,
-      { dynamicComponents: [WrappedTooltipAction] },
+      <calcite-action-bar style={{ height: "120px" }}>
+        {wrapActionContent(
+          <calcite-action-group selection-mode="none">
+            <calcite-action icon="plus" text="Add" />
+            <calcite-action icon="trash" text="Delete" />
+            <calcite-action data-testid="save" icon="save" text="Save" />
+          </calcite-action-group>,
+        )}
+      </calcite-action-bar>,
     );
-    const homeTooltip = page.getBySelector("#home-wrapper calcite-tooltip");
-    const locateTooltip = page.getBySelector("#locate-wrapper calcite-tooltip");
+    const save = page.getByTestId("save");
+
+    await expect.element(save).toHaveAttribute("slot", "menu-actions");
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await save.click();
+
+    await expect.element(save).toHaveProperty("active", false);
+  });
+
+  it("skips inactive slot fallback and unassigned actions", async () => {
+    const wrapper = wrapActionContent(
+      <slot>
+        <div>
+          <calcite-action text="Fallback" />
+        </div>
+      </slot>,
+    );
+    render(
+      <>
+        <calcite-action data-testid="assigned-action" text="Actual" />
+        <calcite-action slot="missing" text="Unassigned" />
+      </>,
+      wrapper,
+    );
+    await mount(
+      <calcite-action-bar expand-toggle-disabled overflow-mode="none">
+        <calcite-action text="First" />
+        {wrapper}
+        <calcite-action text="Last" />
+      </calcite-action-bar>,
+    );
+
+    await userEvent.keyboard("{Tab}{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Actual");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Last");
+
+    page.getByTestId("assigned-action").element().remove();
+    await userEvent.keyboard("{ArrowUp}");
+    await expect.element(focusedButton).toHaveAccessibleName("Fallback");
+    await userEvent.keyboard("{ArrowUp}");
+    await expect.element(focusedButton).toHaveAccessibleName("First");
+  });
+
+  it("updates navigation when text hides or reveals a group's slot fallback", async () => {
+    const wrapper = wrapActionContent(
+      <slot>
+        <calcite-action text="Fallback" />
+      </slot>,
+    );
+    wrapper.append(" ");
+    await mount(
+      <calcite-action-bar expand-toggle-disabled overflow-mode="none">
+        <calcite-action text="First" />
+        <calcite-action-group>{wrapper}</calcite-action-group>
+        <calcite-action text="Last" />
+      </calcite-action-bar>,
+    );
+
+    await userEvent.keyboard("{Tab}{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Last");
+
+    wrapper.textContent = "";
+    await userEvent.keyboard("{ArrowUp}");
+    await expect.element(focusedButton).toHaveAccessibleName("Fallback");
+
+    await userEvent.keyboard("{Home}");
+    await expect.element(focusedButton).toHaveAccessibleName("First");
+    wrapper.append(" ");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Last");
+  });
+
+  it("opens each wrapper's tooltip on focus and hover without losing toolbar focus", async () => {
+    const tooltipAction = (text: string): HTMLElement =>
+      wrapActionContent(
+        <>
+          <calcite-action icon="home" id="tooltip-action" text={text} />
+          <calcite-tooltip data-testid={text} placement="right" referenceElement="tooltip-action">
+            {text}
+          </calcite-tooltip>
+        </>,
+      );
+
+    await mount(
+      <calcite-action-bar expand-toggle-disabled overflow-mode="none">
+        {tooltipAction("Home")}
+        <calcite-action-group>{tooltipAction("Locate")}</calcite-action-group>
+      </calcite-action-bar>,
+    );
+    const homeTooltip = page.getByTestId("Home");
+    const locateTooltip = page.getByTestId("Locate");
 
     await userEvent.keyboard("{Tab}");
     await expect.element(focusedButton).toHaveAccessibleName("Home");
@@ -175,21 +212,16 @@ describe("wrapped actions", () => {
 
   it("skips disabled wrapped actions while preserving loading and keyboard activation", async () => {
     await mount(
-      html`
-        <calcite-action-bar expand-toggle-disabled overflow-mode="none">
-          <calcite-action text="First"></calcite-action>
-          <test-wrapped-action id="disabled-wrapper" text="Disabled" disabled></test-wrapped-action>
-          <calcite-action-group>
-            <test-wrapped-action text="Loading" loading></test-wrapped-action>
-          </calcite-action-group>
-          <calcite-action text="Last"></calcite-action>
-        </calcite-action-bar>
-      `,
-      { dynamicComponents: [WrappedAction] },
+      <calcite-action-bar expand-toggle-disabled overflow-mode="none">
+        <calcite-action text="First" />
+        {wrapActionContent(<calcite-action disabled id="disabled-action" text="Disabled" />)}
+        <calcite-action-group>
+          {wrapActionContent(<calcite-action loading text="Loading" />)}
+        </calcite-action-group>
+        <calcite-action text="Last" />
+      </calcite-action-bar>,
     );
-    const disabledAction = page
-      .getBySelector("#disabled-wrapper calcite-action")
-      .element() as Action["el"];
+    const disabledAction = page.getBySelector("#disabled-action").element() as Action["el"];
     const loadingButton = page.getByRole("button", { name: "Loading", exact: true });
     const activate = vi.fn();
     loadingButton.element().addEventListener("click", activate);
@@ -212,49 +244,20 @@ describe("wrapped actions", () => {
     await expect.element(focusedButton).toHaveAccessibleName("Disabled");
   });
 
-  it("supports keyboard selection inside a wrapped group", async () => {
+  it("navigates mixed content in composed order and skips hidden or inert wrappers", async () => {
+    const wrapper = wrapActionContent(<calcite-action text="Home" />);
     await mount(
-      html`
-        <calcite-action-bar expand-toggle-disabled overflow-mode="none">
-          <test-wrapped-action-group></test-wrapped-action-group>
-        </calcite-action-bar>
-      `,
-      { dynamicComponents: [WrappedAction, WrappedActionGroup] },
-    );
-    const group = page
-      .getBySelector("test-wrapped-action-group calcite-action-group")
-      .element() as ActionGroup["el"];
-    group.selectionMode = "single-persist";
-    const zoomIn = page.getByRole("radio", { name: "Zoom in" });
-    const zoomOut = page.getByRole("radio", { name: "Zoom out" });
-    const change = vi.fn();
-    group.addEventListener("calciteActionGroupChange", change);
-    await expect.element(zoomIn).toBeVisible();
-
-    await userEvent.keyboard("{Tab}{Space}");
-    await expect.element(zoomIn).toBeChecked();
-
-    await userEvent.keyboard("{ArrowRight}");
-    await expect.element(zoomOut.and(page.getBySelector(":focus"))).toBeInTheDocument();
-    await userEvent.keyboard("{Space}");
-    await expect.element(zoomOut).toBeChecked();
-    await expect.element(zoomIn).not.toBeChecked();
-    expect(group.selectedActions).toHaveLength(1);
-    expect(group.selectedActions[0]).toHaveProperty("text", "Zoom out");
-    expect(change).toHaveBeenCalledTimes(2);
-  });
-
-  it("navigates actual actions in composed order and propagates group and expansion state", async () => {
-    const { el } = await mount<ActionBar>(
-      html`
-        <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
-          <calcite-action text="First"></calcite-action>
-          <test-wrapped-action></test-wrapped-action>
-          <test-wrapped-action-group></test-wrapped-action-group>
-          <calcite-action text="Last"></calcite-action>
-        </calcite-action-bar>
-      `,
-      { dynamicComponents: [WrappedAction, WrappedActionGroup] },
+      <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
+        <calcite-action text="First" />
+        {wrapper}
+        {wrapActionContent(
+          <calcite-action-group label="Zoom">
+            {wrapActionContent(<calcite-action text="Zoom in" />)}
+            <calcite-action text="Zoom out" />
+          </calcite-action-group>,
+        )}
+        <calcite-action text="Last" />
+      </calcite-action-bar>,
     );
 
     await userEvent.keyboard("{Tab}");
@@ -268,32 +271,13 @@ describe("wrapped actions", () => {
     await userEvent.keyboard("{ArrowDown}");
     await expect.element(focusedButton).toHaveAccessibleName("Last");
 
-    el.expanded = true;
-    el.layout = "horizontal";
-    el.scale = "l";
-
-    const zoomGroup = page.getBySelector("test-wrapped-action-group calcite-action-group");
-    await expect.element(zoomGroup).toHaveProperty("layout", "horizontal");
-    await expect.element(zoomGroup).toHaveProperty("scale", "l");
-    await expect.element(zoomGroup).toHaveProperty("expanded", true);
-    await expect
-      .element(page.getBySelector("calcite-action-bar > test-wrapped-action calcite-action"))
-      .toHaveProperty("textEnabled", true);
-    await expect
-      .element(page.getBySelector("test-wrapped-action-group calcite-action").first())
-      .toHaveProperty("textEnabled", true);
-
-    await userEvent.keyboard("{Home}{ArrowRight>2/}");
-    await expect.element(focusedButton).toHaveAccessibleName("Zoom in");
-
-    const wrapper = el.querySelector<HTMLElement>("test-wrapped-action")!;
     wrapper.hidden = true;
-    await userEvent.keyboard("{Home}{ArrowRight}");
+    await userEvent.keyboard("{Home}{ArrowDown}");
     await expect.element(focusedButton).toHaveAccessibleName("Zoom in");
 
     wrapper.hidden = false;
     wrapper.inert = true;
-    await userEvent.keyboard("{Home}{ArrowRight}");
+    await userEvent.keyboard("{Home}{ArrowDown}");
     await expect.element(focusedButton).toHaveAccessibleName("Zoom in");
   });
 
@@ -302,12 +286,11 @@ describe("wrapped actions", () => {
       <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
         <calcite-action text="First" />
       </calcite-action-bar>,
-      { dynamicComponents: [WrappedAction] },
     );
-    const wrapper = document.createElement("test-wrapped-action");
+    const wrapper = wrapActionContent(<calcite-action text="Home" />);
     el.append(wrapper);
 
-    const action = page.getBySelector("test-wrapped-action calcite-action");
+    const action = page.getBySelector("test-action-content-wrapper calcite-action");
     await expect.element(action).toHaveAttribute("tabindex", "-1");
     await userEvent.keyboard("{Tab}{ArrowDown}");
     await expect.element(focusedButton).toHaveAccessibleName("Home");
@@ -327,40 +310,27 @@ describe("wrapped actions", () => {
     await expect.element(focusedButton).toHaveAccessibleName("Home");
   });
 
-  it("includes wrapped controls in the start and end slots", async () => {
-    await mount(
-      html`
-        <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
-          <test-wrapped-action slot="actions-start" text="Start"></test-wrapped-action>
-          <test-wrapped-action-group></test-wrapped-action-group>
-          <test-wrapped-action slot="actions-end" text="End"></test-wrapped-action>
-        </calcite-action-bar>
-      `,
-      { dynamicComponents: [WrappedAction, WrappedActionGroup] },
-    );
-
-    await expect
-      .element(page.getBySelector('test-wrapped-action[slot="actions-end"] calcite-action'))
-      .toHaveAttribute("tabindex", "-1");
-
-    await userEvent.keyboard("{Tab}");
-    await expect.element(focusedButton).toHaveAccessibleName("Start");
-    await userEvent.keyboard("{ArrowDown}");
-    await expect.element(focusedButton).toHaveAccessibleName("Zoom in");
-    await userEvent.keyboard("{End}");
-    await expect.element(focusedButton).toHaveAccessibleName("End");
-  });
-
   it("does not adopt controls inside nested bars, panels, or menus", async () => {
     const { el } = await mount<ActionBar>(
-      html`
-        <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
-          <calcite-action text="First"></calcite-action>
-          <test-wrapped-action-with-content></test-wrapped-action-with-content>
-          <calcite-action text="Last"></calcite-action>
-        </calcite-action-bar>
-      `,
-      { dynamicComponents: [WrappedActionWithContent] },
+      <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
+        <calcite-action text="First" />
+        {wrapActionContent(
+          <div>
+            <calcite-action id="wrapped-tool" text="Tool" />
+            <calcite-panel hidden>
+              <calcite-action id="panel-action" text="Panel action" />
+            </calcite-panel>
+            <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
+              <calcite-action id="nested-first" text="Nested first" />
+              <calcite-action text="Nested last" />
+            </calcite-action-bar>
+            <calcite-action-menu>
+              <calcite-action text="Menu action" />
+            </calcite-action-menu>
+          </div>,
+        )}
+        <calcite-action text="Last" />
+      </calcite-action-bar>,
     );
 
     await userEvent.keyboard("{Tab}{ArrowDown}");
@@ -379,19 +349,18 @@ describe("wrapped actions", () => {
   });
 
   it("moves ownership between bars without retaining managed tab stops", async () => {
+    const wrapper = wrapActionContent(<calcite-action text="Home" />);
     const { el } = await mount<ActionBar>(
-      html`
+      <>
         <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
-          <calcite-action text="First"></calcite-action>
-          <test-wrapped-action></test-wrapped-action>
+          <calcite-action text="First" />
+          {wrapper}
         </calcite-action-bar>
-        <calcite-action-bar id="second-bar" expand-toggle-disabled overflow-actions-disabled>
-          <calcite-action text="Second"></calcite-action>
+        <calcite-action-bar expand-toggle-disabled id="second-bar" overflow-actions-disabled>
+          <calcite-action text="Second" />
         </calcite-action-bar>
-      `,
-      { dynamicComponents: [WrappedAction] },
+      </>,
     );
-    const wrapper = el.querySelector("test-wrapped-action")!;
     const secondBar = page.getBySelector("#second-bar").element();
 
     secondBar.append(wrapper);
@@ -406,45 +375,51 @@ describe("wrapped actions", () => {
 
     secondBar.after(wrapper);
     await expect
-      .element(page.getBySelector("test-wrapped-action calcite-action"))
+      .element(page.getBySelector("test-action-content-wrapper calcite-action"))
       .not.toHaveAttribute("tabindex");
   });
 
-  it("uses a wrapped group's own overflow menu without moving its actions across shadow roots", async () => {
-    const { el } = await mount<ActionBar>(
-      html`
-        <calcite-action-bar expand-toggle-disabled style="height: 140px">
-          <test-wrapped-overflow-group></test-wrapped-overflow-group>
+  it("reassigns wrapped actions between bars through forwarded slots", async () => {
+    const layout = document.createElement("div");
+    document.body.append(layout);
+    onTestFinished(() => layout.remove());
+
+    await mount(
+      <>
+        <calcite-action-bar expand-toggle-disabled overflow-mode="none">
+          <calcite-action text="First" />
+          <slot name="first" />
         </calcite-action-bar>
-      `,
-      { dynamicComponents: [WrappedOverflowGroup] },
+        <calcite-action-bar expand-toggle-disabled id="second-bar" overflow-mode="none">
+          <calcite-action text="Second" />
+          <slot name="second" />
+        </calcite-action-bar>
+      </>,
+      { parent: layout.attachShadow({ mode: "open" }) },
     );
-    const overflowed = page.getBySelector(
-      "test-wrapped-overflow-group calcite-action[slot='menu-actions']",
-    );
-    await expect.element(overflowed.first()).toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "More" })).toBeVisible();
+    const wrapper = wrapActionContent(<calcite-action text="Home" />);
+    wrapper.slot = "first";
+    layout.append(wrapper);
+    const action = page.getBySelector("test-action-content-wrapper calcite-action");
+    const secondBar = page.getBySelector("#second-bar").element() as ActionBar["el"];
 
-    await userEvent.keyboard("{Tab}{End}");
-    await expect.element(focusedButton).toHaveAccessibleName("More");
-    await userEvent.keyboard("{ArrowLeft}");
-    await expect
-      .element(page.getByRole("menuitem").and(page.getBySelector(":focus")))
-      .toHaveAccessibleName("Edit");
-    await userEvent.keyboard("{ArrowUp}");
-    await expect
-      .element(page.getByRole("menuitem").and(page.getBySelector(":focus")))
-      .toHaveAccessibleName("Delete");
+    await userEvent.keyboard("{Tab}{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Home");
 
-    await userEvent.keyboard("{Escape}");
-    await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
-    await expect.element(focusedButton).toHaveAccessibleName("More");
+    wrapper.slot = "second";
+    await page.getByRole("button", { name: "Second" }).click();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("Home");
 
-    await page.getByRole("button", { name: "More" }).click();
-    await expect.element(page.getByRole("menuitem", { name: "Edit" })).toBeVisible();
+    await page.getByRole("button", { name: "First" }).click();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(focusedButton).toHaveAccessibleName("First");
 
-    el.style.height = "1000px";
-    await expect.poll(() => overflowed.length).toBe(0);
+    secondBar.expanded = true;
+    await expect.element(action).toHaveProperty("textEnabled", true);
+
+    secondBar.expanded = false;
+    await expect.element(action).toHaveProperty("textEnabled", false);
   });
 });
 
@@ -627,7 +602,7 @@ describe("top layer placement", () => {
   );
 });
 
-describe("selection-mode", () => {
+describe.each(actionContentModes)("selection-mode ($name)", (mountOptions) => {
   it("automatically disables overflow when selection mode is enabled", async () => {
     await mount<"calcite-action-bar">(
       <calcite-action-bar expand-toggle-disabled layout="horizontal">
@@ -640,6 +615,7 @@ describe("selection-mode", () => {
           <calcite-action icon="sliders" text="Configure" />
         </calcite-action-group>
       </calcite-action-bar>,
+      mountOptions,
     );
 
     const actionGroup = page.getByTestId("selection-group");
@@ -656,30 +632,40 @@ describe("selection-mode", () => {
           <calcite-action icon="trash" text="Delete" />
         </calcite-action-group>
       </calcite-action-bar>,
+      mountOptions,
     );
 
-    const actions = page.getBySelector("calcite-action");
-    const action1 = actions.nth(0);
-    const action2 = actions.nth(1);
-    const action3 = actions.nth(2);
+    const action1 = page.getByRole("radio", { name: "Add" });
+    const action2 = page.getByRole("radio", { name: "Save" });
+    const action3 = page.getByRole("radio", { name: "Delete" });
+    const change = vi.fn();
+    const group = page
+      .getBySelector("calcite-action-group[selection-mode='single-persist']")
+      .element() as ActionGroup["el"];
+    group.addEventListener("calciteActionGroupChange", change);
 
-    await userEvent.click(action1);
-    await expect.element(action1).toHaveFocus();
+    await userEvent.keyboard("{Tab}{Space}");
+    await expect.element(action1.and(focused)).toBeInTheDocument();
+    await expect.element(action1).toBeChecked();
 
     await userEvent.keyboard("{ArrowRight}");
-    await expect.element(action2).toHaveFocus();
+    await expect.element(action2.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowLeft}");
-    await expect.element(action1).toHaveFocus();
+    await expect.element(action1.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{End}");
-    await expect.element(action3).toHaveFocus();
+    await expect.element(action3.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{Home}");
-    await expect.element(action1).toHaveFocus();
+    await expect.element(action1.and(focused)).toBeInTheDocument();
 
-    await userEvent.keyboard("{Enter}");
-    await expect.element(action1).toHaveProperty("active", true);
+    await userEvent.keyboard("{ArrowRight}{Enter}");
+    await expect.element(action2).toBeChecked();
+    await expect.element(action1).not.toBeChecked();
+    expect(group.selectedActions).toHaveLength(1);
+    expect(group.selectedActions[0]).toHaveProperty("text", "Save");
+    expect(change).toHaveBeenCalledTimes(2);
   });
 
   it("preserves four-arrow grid navigation for selection-mode none actions", async () => {
@@ -691,6 +677,7 @@ describe("selection-mode", () => {
           <calcite-action icon="trash" text="Delete" />
         </calcite-action-group>
       </calcite-action-bar>,
+      mountOptions,
     );
 
     const action1 = page.getByTestId("first-action");
@@ -699,16 +686,16 @@ describe("selection-mode", () => {
     await userEvent.click(action1);
 
     await userEvent.keyboard("{ArrowRight}");
-    await expect.element(action2).toHaveFocus();
+    await expect.element(action2.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowLeft}");
-    await expect.element(action1).toHaveFocus();
+    await expect.element(action1.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(action2).toHaveFocus();
+    await expect.element(action2.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowUp}");
-    await expect.element(action1).toHaveFocus();
+    await expect.element(action1.and(focused)).toBeInTheDocument();
   });
 
   it("cycles secondary-arrow navigation within a selectable group's actions", async () => {
@@ -720,6 +707,7 @@ describe("selection-mode", () => {
           <calcite-action icon="ellipsis" slot="menu-actions" text="Command" />
         </calcite-action-group>
       </calcite-action-bar>,
+      mountOptions,
     );
 
     const actionGroup = page.getByTestId("action-group").element() as ActionGroup["el"];
@@ -727,13 +715,13 @@ describe("selection-mode", () => {
     const secondAction = page.getByTestId("second-action");
 
     await userEvent.keyboard("{Tab}{ArrowRight}");
-    await expect.element(secondAction).toHaveFocus();
+    await expect.element(secondAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(firstAction).toHaveFocus();
+    await expect.element(firstAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowUp}");
-    await expect.element(secondAction).toHaveFocus();
+    await expect.element(secondAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowRight}");
     expect(actionGroup.actionMenu?.matches(":focus-within")).toBe(true);
@@ -753,21 +741,22 @@ describe("selection-mode", () => {
           <calcite-action icon="trash" label="Secondary nav delete" text="delete" />
         </calcite-action-group>
       </calcite-action-bar>,
+      mountOptions,
     );
 
     const action1 = page.getByTestId("secondary-nav-add");
 
     await userEvent.click(action1);
-    await expect.element(action1).toHaveFocus();
+    await expect.element(action1.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(action1).toHaveFocus();
+    await expect.element(action1.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(action1).toHaveFocus();
+    await expect.element(action1.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowUp}");
-    await expect.element(action1).toHaveFocus();
+    await expect.element(action1.and(focused)).toBeInTheDocument();
   });
 
   it("has single-persist and multiple selection modes", async () => {
@@ -783,9 +772,12 @@ describe("selection-mode", () => {
           <calcite-action icon="bookmark" text="Bookmarks" />
         </calcite-action-group>
       </calcite-action-bar>,
+      mountOptions,
     );
 
-    const actions = page.getBySelector("calcite-action");
+    const actions = page.getBySelector(
+      "calcite-action-group:not([selection-mode='none']) > calcite-action",
+    );
     const action1 = actions.nth(0);
     const action2 = actions.nth(1);
     const action3 = actions.nth(2);
@@ -948,7 +940,7 @@ describe("overflowing actions", () => {
     expect(overflowedActions.length).toBeGreaterThan(0);
   });
 
-  it("keeps vertical overflow stable across repeated calculations and resizing", async () => {
+  it.for(actionContentModes)("keeps vertical overflow stable ($name)", async (options) => {
     const { el } = await mount<ActionBar>(
       <calcite-action-bar expanded style={{ height: "300px" }}>
         <calcite-action-group style={{ "--calcite-internal-action-group-gap": "32px" }}>
@@ -959,6 +951,7 @@ describe("overflowing actions", () => {
           <calcite-action icon="layers" text="Layers" />
         </calcite-action-group>
       </calcite-action-bar>,
+      options,
     );
 
     await el.overflowActions();
@@ -973,6 +966,10 @@ describe("overflowing actions", () => {
     await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
 
     expect(overflowedActions.elements()).toEqual(initialOverflowedActions);
+
+    await page.getByRole("button", { name: "More" }).click();
+    await expect.element(page.getByRole("menuitem").first()).toBeVisible();
+    await userEvent.keyboard("{Escape}");
 
     el.style.height = "1000px";
     await el.overflowActions();
@@ -1226,30 +1223,34 @@ describe("overflowing actions", () => {
     await expect.poll(overflowedActionCount).toBeGreaterThan(overflowCountAtMediumWidth);
   });
 
-  it("does not select overflow actions in a selection-mode none group", async () => {
-    await mount(
-      <calcite-action-bar overflow-mode="none">
-        <calcite-action-group data-testid="selection-none-group" selection-mode="none">
-          <calcite-action icon="plus" text="Add" />
-          <calcite-action
-            data-testid="overflow-action"
-            icon="save"
-            slot="menu-actions"
-            text="Save"
-          />
-        </calcite-action-group>
-      </calcite-action-bar>,
-    );
+  it.for(actionContentModes)(
+    "does not select overflow actions in a selection-mode none group ($name)",
+    async (options) => {
+      await mount(
+        <calcite-action-bar overflow-mode="none">
+          <calcite-action-group data-testid="selection-none-group" selection-mode="none">
+            <calcite-action icon="plus" text="Add" />
+            <calcite-action
+              data-testid="overflow-action"
+              icon="save"
+              slot="menu-actions"
+              text="Save"
+            />
+          </calcite-action-group>
+        </calcite-action-bar>,
+        options,
+      );
 
-    const actionGroup = page.getByTestId("selection-none-group").element() as ActionGroup["el"];
-    const overflowAction = page.getByTestId("overflow-action");
+      const actionGroup = page.getByTestId("selection-none-group").element() as ActionGroup["el"];
+      const overflowAction = page.getByTestId("overflow-action");
 
-    actionGroup.menuOpen = true;
-    await userEvent.click(overflowAction);
+      actionGroup.menuOpen = true;
+      await userEvent.click(overflowAction);
 
-    await expect.element(overflowAction).toHaveProperty("active", false);
-    await expect.element(actionGroup).toHaveProperty("menuOpen", false);
-  });
+      await expect.element(overflowAction).toHaveProperty("active", false);
+      await expect.element(actionGroup).toHaveProperty("menuOpen", false);
+    },
+  );
 
   it("overflows actions from slotted actions-end groups", async () => {
     await mount<ActionBar>(
@@ -1645,6 +1646,9 @@ describe("per-group overflow-actions-disabled", () => {
     await expect.element(group1).toHaveProperty("overflowActionsDisabled", true);
     await expect.element(group2).toHaveProperty("overflowActionsDisabled", false);
   });
+});
+
+describe.each(actionContentModes)("keyboard navigation ($name)", (mountOptions) => {
   it("keeps actions tabbable when tabbing out", async () => {
     await mount(
       <>
@@ -1654,23 +1658,25 @@ describe("per-group overflow-actions-disabled", () => {
         </calcite-action-bar>
         <calcite-action icon="number-circle-3" text="third" />
       </>,
+      mountOptions,
     );
-    const actions = page.getBySelector("calcite-action");
+    const firstAction = page.getByRole("button", { name: "first" });
+    const thirdAction = page.getByRole("button", { name: "third" });
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(actions.nth(0)).toHaveFocus();
+    await expect.element(firstAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(actions.nth(2)).toHaveFocus();
+    await expect.element(thirdAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{Tab}");
     await expect.element(document.body).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
-    await expect.element(actions.nth(2)).toHaveFocus();
+    await expect.element(thirdAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
-    await expect.element(actions.nth(0)).toHaveFocus();
+    await expect.element(firstAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
     await expect.element(document.body).toHaveFocus();
@@ -1685,6 +1691,7 @@ describe("per-group overflow-actions-disabled", () => {
           <calcite-action icon="number-circle-3" text="third" />
         </calcite-action-menu>
       </calcite-action-bar>,
+      mountOptions,
     );
 
     const firstAction = page.getByTestId("first-action");
@@ -1697,14 +1704,14 @@ describe("per-group overflow-actions-disabled", () => {
 
     await userEvent.keyboard("{Tab}{ArrowRight}");
 
-    await expect.element(secondAction).toHaveFocus();
+    await expect.element(secondAction.and(focused)).toBeInTheDocument();
     await expect.element(firstAction).toHaveAttribute("tabindex", "-1");
     await expect.element(secondAction).not.toHaveAttribute("tabindex");
     await expect.element(actionMenu).toHaveAttribute("tabindex", "-1");
 
     await userEvent.keyboard("{ArrowRight}");
 
-    await expect.element(actionMenu).toHaveFocus();
+    await expect.element(actionMenu.and(focused)).toBeInTheDocument();
     await expect.element(firstAction).toHaveAttribute("tabindex", "-1");
     await expect.element(secondAction).toHaveAttribute("tabindex", "-1");
     await expect.element(actionMenu).not.toHaveAttribute("tabindex");
@@ -1713,6 +1720,11 @@ describe("per-group overflow-actions-disabled", () => {
   it("includes grouped actions and menus in named-slot navigation", async () => {
     await mount<ActionBar>(
       <calcite-action-bar expand-toggle-disabled layout="horizontal">
+        <calcite-action
+          data-testid="start-standalone-action"
+          slot={SLOTS.actionsStart}
+          text="Start"
+        />
         <calcite-action-group slot={SLOTS.actionsStart}>
           <calcite-action data-testid="start-action" icon="number-circle-1" text="start action" />
           <calcite-action-menu data-testid="start-menu" label="Start menu">
@@ -1726,15 +1738,19 @@ describe("per-group overflow-actions-disabled", () => {
             <calcite-action icon="number-circle-5" text="end menu action" />
           </calcite-action-menu>
         </calcite-action-group>
+        <calcite-action data-testid="end-standalone-action" slot={SLOTS.actionsEnd} text="End" />
       </calcite-action-bar>,
+      mountOptions,
     );
 
     const navigationItems = [
+      page.getByTestId("start-standalone-action"),
       page.getByTestId("start-action"),
       page.getByTestId("start-menu"),
       page.getByTestId("default-action"),
       page.getByTestId("end-action"),
       page.getByTestId("end-menu"),
+      page.getByTestId("end-standalone-action"),
     ];
 
     await expect.element(navigationItems[0]).not.toHaveAttribute("tabindex");
@@ -1747,7 +1763,7 @@ describe("per-group overflow-actions-disabled", () => {
 
     for (const item of navigationItems.slice(1)) {
       await userEvent.keyboard("{ArrowRight}");
-      await expect.element(item).toHaveFocus();
+      await expect.element(item.and(focused)).toBeInTheDocument();
     }
   });
 
@@ -1770,6 +1786,7 @@ describe("per-group overflow-actions-disabled", () => {
           </calcite-action-group>
         </calcite-action-bar>
       </>,
+      mountOptions,
     );
 
     const secondAction = page.getByTestId("second-bar-action");
@@ -1777,10 +1794,10 @@ describe("per-group overflow-actions-disabled", () => {
 
     await userEvent.keyboard("{Tab}");
     await userEvent.keyboard("{Tab}");
-    await expect.element(secondAction).toHaveFocus();
+    await expect.element(secondAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(secondNextAction).toHaveFocus();
+    await expect.element(secondNextAction.and(focused)).toBeInTheDocument();
   });
 
   it("tabs backward from the current action when multiple action bars are present", async () => {
@@ -1807,6 +1824,7 @@ describe("per-group overflow-actions-disabled", () => {
           </calcite-action-group>
         </calcite-action-bar>
       </>,
+      mountOptions,
     );
 
     const firstAction = page.getByTestId("first-bar-action");
@@ -1814,16 +1832,16 @@ describe("per-group overflow-actions-disabled", () => {
     const secondAction = page.getByTestId("second-bar-action");
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(firstAction).toHaveFocus();
+    await expect.element(firstAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(firstNextAction).toHaveFocus();
+    await expect.element(firstNextAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(secondAction).toHaveFocus();
+    await expect.element(secondAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
-    await expect.element(firstNextAction).toHaveFocus();
+    await expect.element(firstNextAction.and(focused)).toBeInTheDocument();
   });
 
   it("opens a focused action menu with Enter", async () => {
@@ -1836,18 +1854,17 @@ describe("per-group overflow-actions-disabled", () => {
           <calcite-action icon="number-circle-2" text="second" />
         </calcite-action-menu>
       </calcite-action-bar>,
+      mountOptions,
     );
 
     const firstAction = page.getByTestId("first-action");
-    const actionMenu = page.getByTestId("action-menu").element() as HTMLElement & {
-      open: boolean;
-    };
+    const actionMenu = page.getByTestId("action-menu");
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(firstAction).toHaveFocus();
+    await expect.element(firstAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(actionMenu).toHaveFocus();
+    await expect.element(actionMenu.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{Enter}");
     await expect.element(actionMenu).toHaveProperty("open", true);
@@ -1862,6 +1879,7 @@ describe("per-group overflow-actions-disabled", () => {
         </calcite-action-menu>
         <calcite-action data-testid="last-action" icon="number-circle-3" text="last" />
       </calcite-action-bar>,
+      mountOptions,
     );
 
     const actionMenu = page.getByTestId("action-menu");
@@ -1869,14 +1887,14 @@ describe("per-group overflow-actions-disabled", () => {
     const menuAction = page.getByTestId("menu-action");
 
     await userEvent.keyboard("{Tab}{ArrowDown}");
-    await expect.element(actionMenu).toHaveFocus();
+    await expect.element(actionMenu.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(lastAction).toHaveFocus();
+    await expect.element(lastAction.and(focused)).toBeInTheDocument();
     await expect.element(actionMenu).not.toHaveAttribute("open");
 
     await userEvent.keyboard("{ArrowUp}{ArrowRight}");
-    await expect.element(menuAction).toHaveFocus();
+    await expect.element(menuAction.and(focused)).toBeInTheDocument();
   });
 
   it("opens a focused overflow action menu at its last item in a vertical action bar", async () => {
@@ -1899,6 +1917,7 @@ describe("per-group overflow-actions-disabled", () => {
           />
         </calcite-action-group>
       </calcite-action-bar>,
+      mountOptions,
     );
 
     const firstAction = page.getByTestId("first-action");
@@ -1906,14 +1925,26 @@ describe("per-group overflow-actions-disabled", () => {
     const thirdAction = page.getByTestId("third-action");
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(firstAction).toHaveFocus();
+    await expect.element(firstAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowDown}");
     await userEvent.keyboard("{ArrowLeft}");
 
     await expect.element(overflowMenu).toBeVisible();
-    await expect.element(thirdAction).toHaveFocus();
+    await expect.element(thirdAction.and(focused)).toBeInTheDocument();
     await expect.element(thirdAction).toHaveAttribute("tabindex", "0");
+
+    await userEvent.keyboard("{ArrowUp}");
+    await expect.element(page.getByRole("menuitem").and(focused)).toHaveAccessibleName("second");
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(overflowMenu).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "More" }).and(focused))
+      .toBeInTheDocument();
+
+    await page.getByRole("button", { name: "More" }).click();
+    await expect.element(thirdAction).toBeVisible();
   });
 
   it("opens a focused overflow action menu at its first item in a vertical action bar", async () => {
@@ -1936,6 +1967,7 @@ describe("per-group overflow-actions-disabled", () => {
           />
         </calcite-action-group>
       </calcite-action-bar>,
+      mountOptions,
     );
 
     const firstAction = page.getByTestId("first-action");
@@ -1943,20 +1975,20 @@ describe("per-group overflow-actions-disabled", () => {
     const secondAction = page.getByTestId("second-action");
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(firstAction).toHaveFocus();
+    await expect.element(firstAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowDown}");
     await userEvent.keyboard("{ArrowRight}");
 
     await expect.element(overflowMenu).toBeVisible();
-    await expect.element(secondAction).toHaveFocus();
+    await expect.element(secondAction.and(focused)).toBeInTheDocument();
     await expect.element(secondAction).toHaveAttribute("tabindex", "0");
 
     await userEvent.keyboard("{Escape}");
     await expect.element(overflowMenu).not.toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowUp}");
-    await expect.element(firstAction).toHaveFocus();
+    await expect.element(firstAction.and(focused)).toBeInTheDocument();
   });
 
   it("tabs backward to the previous action menu when multiple action bars are present", async () => {
@@ -1981,27 +2013,28 @@ describe("per-group overflow-actions-disabled", () => {
           </calcite-action-group>
         </calcite-action-bar>
       </>,
+      mountOptions,
     );
 
     const firstAction = page.getByTestId("first-bar-action");
     const secondAction = page.getByTestId("second-bar-action");
-    const actionMenu = page.getByTestId("second-bar-menu").element() as HTMLElement;
+    const actionMenu = page.getByTestId("second-bar-menu");
     const thirdAction = page.getByTestId("third-bar-action");
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(firstAction).toHaveFocus();
+    await expect.element(firstAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(secondAction).toHaveFocus();
+    await expect.element(secondAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(actionMenu).toHaveFocus();
+    await expect.element(actionMenu.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(thirdAction).toHaveFocus();
+    await expect.element(thirdAction.and(focused)).toBeInTheDocument();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
-    await expect.element(actionMenu).toHaveFocus();
+    await expect.element(actionMenu.and(focused)).toBeInTheDocument();
   });
 });
 
@@ -2670,7 +2703,7 @@ describe("slot-change action tracking", () => {
     await expect.element(getEndGroup()).toHaveProperty("layout", "horizontal");
   });
 
-  it("syncs layout and scale to slotted groups in actions-start and actions-end", async () => {
+  it.for(actionContentModes)("syncs named-slot group state ($name)", async (options) => {
     const { el } = await mount<ActionBar>(
       <calcite-action-bar>
         <calcite-action-group slot={SLOTS.actionsStart}>
@@ -2680,22 +2713,22 @@ describe("slot-change action tracking", () => {
           <calcite-action icon="save" text="End" />
         </calcite-action-group>
       </calcite-action-bar>,
+      options,
     );
 
     const getSlottedStartGroup = (): ActionGroup["el"] =>
       page
-        .getBySelector("calcite-action-bar > calcite-action-group[slot='actions-start']")
+        .getBySelector("calcite-action-group[slot='actions-start']")
         .element() as ActionGroup["el"];
     const getSlottedEndGroup = (): ActionGroup["el"] =>
-      page
-        .getBySelector("calcite-action-bar > calcite-action-group[slot='actions-end']")
-        .element() as ActionGroup["el"];
+      page.getBySelector("calcite-action-group[slot='actions-end']").element() as ActionGroup["el"];
 
     await expect.element(getSlottedStartGroup()).toHaveProperty("layout", "vertical");
     await expect.element(getSlottedEndGroup()).toHaveProperty("layout", "vertical");
     await expect.element(getSlottedStartGroup()).toHaveProperty("scale", "m");
     await expect.element(getSlottedEndGroup()).toHaveProperty("scale", "m");
 
+    el.expanded = true;
     el.layout = "horizontal";
     el.scale = "l";
 
@@ -2703,6 +2736,8 @@ describe("slot-change action tracking", () => {
     await expect.element(getSlottedEndGroup()).toHaveProperty("layout", "horizontal");
     await expect.element(getSlottedStartGroup()).toHaveProperty("scale", "l");
     await expect.element(getSlottedEndGroup()).toHaveProperty("scale", "l");
+    await expect.element(getSlottedStartGroup()).toHaveProperty("expanded", true);
+    await expect.element(getSlottedEndGroup()).toHaveProperty("expanded", true);
   });
 
   it("syncs expanded state to action-menus in actions-start and actions-end", async () => {
@@ -2742,41 +2777,38 @@ describe("slot-change action tracking", () => {
     await expect.element(getEndMenu()).toHaveProperty("expanded", false);
   });
 
-  it("syncs expanded state when expand-toggle-disabled is true", async () => {
-    const { el, reRender } = await mount<ActionBar>(
+  it.for(actionContentModes)("expands standalone actions ($name)", async (options) => {
+    const { el } = await mount<ActionBar>(
       <calcite-action-bar expand-toggle-disabled>
-        <calcite-action icon="plus" text="Add" />
+        <calcite-action data-testid="standalone-action" icon="plus" text="Add" />
         <calcite-action-menu label="Start" slot={SLOTS.actionsStart}>
           <calcite-action icon="ellipsis" slot="trigger" text="Start menu" />
           <calcite-action icon="save" text="Save" />
         </calcite-action-menu>
       </calcite-action-bar>,
+      options,
     );
 
-    const action = page.getBySelector("calcite-action-bar > calcite-action").element() as
-      | Action["el"]
-      | undefined;
+    const action = page.getByTestId("standalone-action");
     const startMenu = page
       .getBySelector("calcite-action-bar > calcite-action-menu[slot='actions-start']")
       .element() as ActionMenu["el"];
 
-    expect(action?.textEnabled).toBe(false);
+    await expect.element(action).toHaveProperty("textEnabled", false);
     await expect.element(startMenu).toHaveProperty("expanded", false);
 
     el.expanded = true;
-    await reRender();
 
-    expect(action?.textEnabled).toBe(true);
+    await expect.element(action).toHaveProperty("textEnabled", true);
     await expect.element(startMenu).toHaveProperty("expanded", true);
 
     el.expanded = false;
-    await reRender();
 
-    expect(action?.textEnabled).toBe(false);
+    await expect.element(action).toHaveProperty("textEnabled", false);
     await expect.element(startMenu).toHaveProperty("expanded", false);
   });
 
-  it("applies expanded state to child actions when expanded is toggled", async () => {
+  it.for(actionContentModes)("propagates expansion to groups ($name)", async (options) => {
     const { el } = await mount<ActionBar>(
       <calcite-action-bar>
         <calcite-action-group>
@@ -2788,6 +2820,7 @@ describe("slot-change action tracking", () => {
           </calcite-action-menu>
         </calcite-action-group>
       </calcite-action-bar>,
+      options,
     );
 
     const actionBarAction = page.getBySelector("#my-action").element() as Action["el"];

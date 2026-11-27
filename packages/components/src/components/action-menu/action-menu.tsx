@@ -746,7 +746,8 @@ export class ActionMenu extends LitElement {
   }
 
   private handleCalciteActionClick(event: MouseEvent): void {
-    const action = this.navigableActions.find((action) => event.composedPath().includes(action));
+    const path = event.composedPath();
+    const action = this.navigableActions.find((action) => path.includes(action));
     if (!action) {
       return;
     }
@@ -758,7 +759,7 @@ export class ActionMenu extends LitElement {
     const isNonSelectableActionBarOverflowAction =
       action.slot === ACTION_GROUP_SLOTS.menuActions &&
       actionGroup?.selectionMode === "none" &&
-      !!actionGroup.closest("calcite-action-bar");
+      path.some(isActionBar);
     const isGroupManagedAction =
       !!actionGroup &&
       actionGroup.selectionMode !== "none" &&
