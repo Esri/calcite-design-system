@@ -23,7 +23,12 @@ import type { Action } from "../action/action";
 import { isAction } from "../action/resources";
 import type { ActionMenu } from "../action-menu/action-menu";
 import { useFocusable } from "../../controllers/useFocusable";
-import { useActionChildren, useActionRegistration } from "../../controllers/useActionRegistration";
+import {
+  compareActionOrder,
+  getActionSlottedElement,
+  useActionChildren,
+  useActionRegistration,
+} from "../../controllers/useActionRegistration";
 import { SelectionMode } from "../types";
 import { Columns } from "./types";
 import T9nStrings from "./assets/t9n/messages.en.json";
@@ -121,7 +126,7 @@ export class ActionGroup extends LitElement {
 
   private actionChildren = useActionChildren({
     isChild: isAction,
-    onChange: () => this.syncActionsAndEmitChange(),
+    onChange: () => this.handleRegisteredActionsChange(),
   })(this);
 
   private focusSetter = useFocusable<this>()(this).setFocus;
@@ -327,6 +332,11 @@ export class ActionGroup extends LitElement {
     super();
     useActionRegistration(this);
     this.listen("click", this.handleActionClick);
+    this.listen("calciteInternalActionMenuActionsChange", (event) => {
+      if (event.composedPath()[0] === this.actionMenu) {
+        this.handleRegisteredActionsChange();
+      }
+    });
   }
 
   override willUpdate(changes: PropertyValues<this>): void {
@@ -423,8 +433,15 @@ export class ActionGroup extends LitElement {
   private syncActions(): void {
     const defaultActions = this.actionChildren.getChildren(this.defaultSlotRef.value);
     const menuActions = this.actionChildren.getChildren(this.menuActionsSlotRef.value);
+    const wrappedMenuActions =
+      this.actionMenu?.actions?.filter(
+        (action) => getActionSlottedElement(action, this.el)?.slot === SLOTS.menuActions,
+      ) ?? [];
 
-    this._actions = [...defaultActions, ...menuActions];
+    this.menuActions = [...new Set([...menuActions, ...wrappedMenuActions])].sort(
+      compareActionOrder,
+    );
+    this._actions = [...defaultActions, ...this.menuActions];
     this.syncSelectionState();
   }
 
@@ -433,18 +450,29 @@ export class ActionGroup extends LitElement {
     this.calciteInternalActionGroupActionsChange.emit();
   }
 
+  private handleRegisteredActionsChange(): void {
+    const previousActions = this.actions;
+    const previousMenuActions = this.menuActions;
+    this.syncActions();
+
+    if (
+      previousActions.length !== this.actions.length ||
+      previousActions.some((action, index) => action !== this.actions[index]) ||
+      previousMenuActions.length !== this.menuActions.length ||
+      previousMenuActions.some((action, index) => action !== this.menuActions[index])
+    ) {
+      this.calciteInternalActionGroupActionsChange.emit();
+    }
+  }
+
   private handleDefaultSlotChange(): void {
     this.actionChildren.refresh();
     this.syncActionsAndEmitChange();
   }
 
   private handleMenuActionsSlotChange(event: Event): void {
-    const menuActions = (event.target as HTMLSlotElement)
-      .assignedElements({ flatten: true })
-      .filter((el): el is Action["el"] => isAction(el));
-
-    this.menuActions = menuActions;
     this.hasMenuActions = slotChangeHasAssignedElement(event);
+    this.actionChildren.refresh();
     this.syncActionsAndEmitChange();
   }
 

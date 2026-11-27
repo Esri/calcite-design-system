@@ -32,6 +32,7 @@ import { useFocusable } from "../../controllers/useFocusable";
 import {
   compareActionOrder,
   isActionHidden,
+  isActionOverflowed,
   useActionChildren,
 } from "../../controllers/useActionRegistration";
 import { Action } from "../action/action";
@@ -42,7 +43,13 @@ import { getOverflowCount } from "../../utils/overflow";
 import { type ActionMenu } from "../action-menu/action-menu";
 import T9nStrings from "./assets/t9n/messages.en.json";
 import { CSS, SLOTS } from "./resources";
-import { ActionBarItem, getWrapItemCrossOffset, overflowActions, queryActions } from "./utils";
+import {
+  ActionBarItem,
+  getActionGroupOverflowItems,
+  getWrapItemCrossOffset,
+  overflowActions,
+  queryActions,
+} from "./utils";
 import { styles } from "./action-bar.scss";
 
 declare global {
@@ -118,6 +125,7 @@ interface ActionBarSlots {
  * Custom elements wrapping `calcite-action`s or `calcite-action-group`s can be slotted directly into the component.
  * The wrapped controls participate in keyboard navigation and expansion without the custom element implementing an additional interface.
  * Multiple actions should be wrapped in a `calcite-action-group`.
+ * A group's direct children wrapping a single action can overflow as intact elements. Multi-action wrappers are not split across menus.
  *
  * Custom elements must preserve the wrapped controls' layout. Additional padding, margins, gaps, positioning, or visual reordering around the controls are not supported.
  *
@@ -207,9 +215,9 @@ export class ActionBar extends LitElement {
 
   private actionsEndGroups: ActionGroup["el"][] = [];
 
-  private automaticallyOverflowedActions: Action["el"][] = [];
+  private automaticallyOverflowedItems: HTMLElement[] = [];
 
-  private authoredMenuActions: Action["el"][] = [];
+  private authoredMenuItems: HTMLElement[] = [];
 
   private overflowPassId = 0;
 
@@ -748,15 +756,13 @@ export class ActionBar extends LitElement {
   }
 
   private getActionGroupItemCount(actionGroup: ActionGroup["el"]): number {
-    const directActionGroupActions = actionGroup.actions.filter(
-      (action) => action.parentElement === actionGroup,
-    );
+    const directActionGroupItems = getActionGroupOverflowItems(actionGroup);
     const directActionMenusCount = filterDirectChildren<ActionMenu["el"]>(
       actionGroup,
       "calcite-action-menu",
     ).length;
 
-    return directActionGroupActions.length + directActionMenusCount;
+    return directActionGroupItems.length + directActionMenusCount;
   }
 
   private expandedHandler(): void {
@@ -829,31 +835,34 @@ export class ActionBar extends LitElement {
     overflowCount: number;
   }): void {
     const overflowPassId = ++this.overflowPassId;
-    const directActions = actionGroups.flatMap((group) =>
-      group.actions.filter((action) => action.parentElement === group),
+    const items = actionGroups.flatMap(getActionGroupOverflowItems);
+    const elements = items.map(({ element }) => element);
+
+    this.automaticallyOverflowedItems = this.automaticallyOverflowedItems.filter((element) =>
+      elements.includes(element),
+    );
+    this.authoredMenuItems = this.authoredMenuItems.filter(
+      (element) => elements.includes(element) && element.slot === ACTION_GROUP_SLOTS.menuActions,
     );
 
-    this.automaticallyOverflowedActions = this.automaticallyOverflowedActions.filter((action) =>
-      directActions.includes(action),
-    );
-    this.authoredMenuActions = this.authoredMenuActions.filter(
-      (action) => directActions.includes(action) && action.slot === ACTION_GROUP_SLOTS.menuActions,
-    );
-
-    directActions.forEach((action) => {
+    elements.forEach((element) => {
       if (
-        action.slot === ACTION_GROUP_SLOTS.menuActions &&
-        !this.automaticallyOverflowedActions.includes(action) &&
-        !this.authoredMenuActions.includes(action)
+        element.slot === ACTION_GROUP_SLOTS.menuActions &&
+        !this.automaticallyOverflowedItems.includes(element) &&
+        !this.authoredMenuItems.includes(element)
       ) {
-        this.authoredMenuActions.push(action);
+        this.authoredMenuItems.push(element);
       }
     });
 
     const slotStateByGroup = new Map<ActionGroup["el"], string>();
     actionGroups.forEach((group) => {
-      const directActions = group.actions.filter((action) => action.parentElement === group);
-      slotStateByGroup.set(group, directActions.map((action) => action.slot ?? "").join("|"));
+      slotStateByGroup.set(
+        group,
+        getActionGroupOverflowItems(group)
+          .map(({ element }) => element.slot)
+          .join("|"),
+      );
     });
 
     overflowActions({
@@ -862,19 +871,22 @@ export class ActionBar extends LitElement {
       overflowCount,
     });
 
-    this.authoredMenuActions.forEach((action) => {
-      action.slot = ACTION_GROUP_SLOTS.menuActions;
-      action.textEnabled = true;
+    items.forEach(({ action, element }) => {
+      if (this.authoredMenuItems.includes(element)) {
+        element.slot = ACTION_GROUP_SLOTS.menuActions;
+        action.textEnabled = true;
+      }
     });
-    this.automaticallyOverflowedActions = directActions.filter(
-      (action) =>
-        action.slot === ACTION_GROUP_SLOTS.menuActions &&
-        !this.authoredMenuActions.includes(action),
+    this.automaticallyOverflowedItems = elements.filter(
+      (element) =>
+        element.slot === ACTION_GROUP_SLOTS.menuActions &&
+        !this.authoredMenuItems.includes(element),
     );
 
     actionGroups.forEach((group) => {
-      const directActions = group.actions.filter((action) => action.parentElement === group);
-      const nextSlotState = directActions.map((action) => action.slot ?? "").join("|");
+      const nextSlotState = getActionGroupOverflowItems(group)
+        .map(({ element }) => element.slot)
+        .join("|");
 
       if (slotStateByGroup.get(group) !== nextSlotState) {
         this.suppressedActionGroupActionsChange.set(group, overflowPassId);
@@ -1122,7 +1134,7 @@ export class ActionBar extends LitElement {
     return (
       !action.disabled &&
       !isActionHidden(action) &&
-      action.slot !== "menu-actions" &&
+      !isActionOverflowed(action) &&
       !action.closest("calcite-action-menu")
     );
   }

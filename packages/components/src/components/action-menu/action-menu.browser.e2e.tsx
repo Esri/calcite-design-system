@@ -17,6 +17,7 @@ import {
   themed,
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
+import { wrapActionContent } from "../../tests/utils/dom";
 import { CSS, SLOTS } from "./resources";
 import type { ActionMenu } from "./action-menu";
 import type { Action } from "../action/action";
@@ -136,32 +137,76 @@ it("applies menu item accessibility state when slotted actions change", async ()
   await expect.element(menuItem).toHaveProperty("tabIndex", -1);
 });
 
-it("updates actions when nested action-group actions change", async () => {
-  const actionsChange = vi.fn();
-
-  const { component, el } = await mount<"calcite-action-menu">(
-    <calcite-action-menu label="Test" oncalciteInternalActionMenuActionsChange={actionsChange}>
-      <calcite-action-group>
+it.for(["unwrapped", "wrapped"])(
+  "updates actions when nested action-group actions change (%s)",
+  async (mode) => {
+    const actionsChange = vi.fn();
+    const content = (
+      <calcite-action-group data-testid="group">
         <calcite-action icon="plus" text="Add" />
       </calcite-action-group>
+    );
+    const { el } = await mount<"calcite-action-menu">(
+      <calcite-action-menu label="Test" oncalciteInternalActionMenuActionsChange={actionsChange}>
+        {mode === "wrapped" ? wrapActionContent(content) : content}
+      </calcite-action-menu>,
+    );
+    const group = page.getByTestId("group").element();
+    const focusedItem = page.getByRole("menuitem").and(page.getBySelector(":focus"));
+
+    await expect.element(el).toHaveProperty("actions.length", 1);
+    await userEvent.keyboard("{Tab}{Enter}");
+    await expect.element(focusedItem).toHaveAccessibleName("Add");
+    actionsChange.mockClear();
+
+    group.insertAdjacentHTML(
+      "beforeend",
+      '<calcite-action icon="save" text="Save"></calcite-action>',
+    );
+
+    await expect.poll(() => el.actions.map((action) => action.text)).toEqual(["Add", "Save"]);
+    expect(actionsChange).toHaveBeenCalled();
+    await userEvent.keyboard("{End}");
+    await expect.element(focusedItem).toHaveAccessibleName("Save");
+
+    group.lastElementChild!.remove();
+
+    await expect.poll(() => el.actions.map((action) => action.text)).toEqual(["Add"]);
+    await expect.element(focusedItem).toHaveAccessibleName("Add");
+  },
+);
+
+it("skips hidden, inert, and inactive fallback actions inside wrappers", async () => {
+  const hiddenWrapper = wrapActionContent(<calcite-action text="Hidden" />);
+  hiddenWrapper.hidden = true;
+  const inertWrapper = wrapActionContent(<calcite-action text="Inert" />);
+  inertWrapper.inert = true;
+  const fallbackWrapper = wrapActionContent(
+    <slot>
+      <calcite-action text="Fallback" />
+    </slot>,
+  );
+  fallbackWrapper.append(" ");
+
+  await mount(
+    <calcite-action-menu label="Test">
+      <calcite-action text="First" />
+      {hiddenWrapper}
+      {inertWrapper}
+      {fallbackWrapper}
+      <calcite-action text="Last" />
     </calcite-action-menu>,
   );
+  const focusedItem = page.getByRole("menuitem").and(page.getBySelector(":focus"));
 
-  const group = page.getBySelector("calcite-action-menu > calcite-action-group").element();
+  await userEvent.keyboard("{Tab}{Enter}");
+  await expect.element(focusedItem).toHaveAccessibleName("First");
 
-  await expect.element(el).toHaveProperty("actions.length", 1);
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(focusedItem).toHaveAccessibleName("Last");
 
-  group.innerHTML = `
-    <calcite-action icon="plus" text="Add"></calcite-action>
-    <calcite-action icon="save" text="Save"></calcite-action>
-  `;
-
-  await component.updateComplete;
-
-  expect(actionsChange).toHaveBeenCalled();
-  await expect.element(el).toHaveProperty("actions.length", 2);
-  await expect.element(el).toHaveProperty("actions.0.text", "Add");
-  await expect.element(el).toHaveProperty("actions.1.text", "Save");
+  await userEvent.keyboard("{ArrowUp}");
+  await expect.element(focusedItem).toHaveAccessibleName("First");
 });
 
 it("tracks trigger actions projected through an intermediate slot", async () => {

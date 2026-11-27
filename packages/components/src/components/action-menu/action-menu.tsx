@@ -28,6 +28,11 @@ import type { Tooltip } from "../tooltip/tooltip";
 import { isTooltip } from "../tooltip/resources";
 import { Popover } from "../popover/popover";
 import { useFocusable } from "../../controllers/useFocusable";
+import {
+  getActionSlottedElement,
+  isActionHidden,
+  useActionChildren,
+} from "../../controllers/useActionRegistration";
 import { CSS, ICONS, IDS, SLOTS } from "./resources";
 import { styles } from "./action-menu.scss";
 
@@ -51,7 +56,7 @@ declare module "@arcgis/lumina" {
 /** @internal */
 interface ActionMenuSlots {
   /**
-   * A slot for adding `calcite-action`s.
+   * A slot for adding `calcite-action`s, `calcite-action-group`s, or wrappers containing them.
    * @internal
    */
   "": Node[];
@@ -94,6 +99,12 @@ export class ActionMenu extends LitElement {
   private guid = guid();
 
   private _actions: Action["el"][] = [];
+
+  private actionChildren = useActionChildren({
+    isChild: (element: Element): element is Action["el"] | ActionGroup["el"] =>
+      isAction(element) || isActionGroup(element),
+    onChange: () => this.syncActionsAndEmitChange(),
+  })(this);
 
   private navigableActions: Action["el"][] = [];
 
@@ -256,7 +267,9 @@ export class ActionMenu extends LitElement {
     }
 
     this.focusMenuButtonOnClose = false;
-    this.activeMenuItemIndex = this.navigableActions.findIndex((action) => action === event.target);
+    this.activeMenuItemIndex = this.navigableActions.findIndex((action) =>
+      event.composedPath().includes(action),
+    );
   };
 
   private handleActionFocus = (event: FocusEvent): void => {
@@ -637,23 +650,9 @@ export class ActionMenu extends LitElement {
       : [];
     const triggerActionsSet = new Set(triggerActions);
 
-    const defaultActions = this.defaultSlotRef.value
-      ? getSlotAssignedElements(this.defaultSlotRef.value).flatMap((element) => {
-          if (isAction(element)) {
-            return element;
-          }
-
-          if (element instanceof HTMLSlotElement) {
-            return getSlotAssignedElements<Action["el"]>(element, "calcite-action");
-          }
-
-          if (isActionGroup(element)) {
-            return element.actions;
-          }
-
-          return [];
-        })
-      : [];
+    const defaultActions = this.actionChildren
+      .getChildren(this.defaultSlotRef.value)
+      .flatMap((element) => (isActionGroup(element) ? element.actions : element));
 
     const dedupedActions: Action["el"][] = [];
     const seenActions = new Set<Action["el"]>();
@@ -668,8 +667,12 @@ export class ActionMenu extends LitElement {
     });
 
     this._actions = dedupedActions;
+    // Ignore the closed popover's inert state, but honor it within the slotted content.
     this.navigableActions = dedupedActions.filter(
-      (action) => !triggerActionsSet.has(action) && !action.disabled && !action.hidden,
+      (action) =>
+        !triggerActionsSet.has(action) &&
+        !action.disabled &&
+        !isActionHidden(action, this.defaultSlotRef.value),
     );
     const activeActionIndex = this.navigableActions.indexOf(activeAction);
 
@@ -755,16 +758,17 @@ export class ActionMenu extends LitElement {
     this.activeMenuItemIndex = this.navigableActions.indexOf(action);
     this.focusMenuButtonOnClose = false;
 
-    const actionGroup = action.closest("calcite-action-group");
+    const actionGroup = path.find(isActionGroup);
+    const isOverflowAction =
+      !!actionGroup &&
+      getActionSlottedElement(action, actionGroup)?.slot === ACTION_GROUP_SLOTS.menuActions;
     const isNonSelectableActionBarOverflowAction =
-      action.slot === ACTION_GROUP_SLOTS.menuActions &&
-      actionGroup?.selectionMode === "none" &&
-      path.some(isActionBar);
+      isOverflowAction && actionGroup?.selectionMode === "none" && path.some(isActionBar);
     const isGroupManagedAction =
       !!actionGroup &&
       actionGroup.selectionMode !== "none" &&
       actionGroup.actions.includes(action) &&
-      action.slot !== ACTION_GROUP_SLOTS.menuActions;
+      !isOverflowAction;
 
     if (!isNonSelectableActionBarOverflowAction && !isGroupManagedAction) {
       action.active = !action.active;
@@ -801,19 +805,15 @@ export class ActionMenu extends LitElement {
 
   private async handleDefaultSlotChange(): Promise<void> {
     await this.componentOnReady();
+    this.actionChildren.refresh();
     this.syncActionsAndEmitChange();
   }
 
   private handleActionGroupActionsChange(event: CustomEvent<void>): void {
-    const group = event.target as ActionGroup["el"];
+    const group = event.composedPath().find(isActionGroup);
+    const slottedChildren = this.actionChildren.getChildren(this.defaultSlotRef.value);
 
-    const slottedActionGroups = this.defaultSlotRef.value
-      ? getSlotAssignedElements(this.defaultSlotRef.value).filter(
-          (element): element is ActionGroup["el"] => isActionGroup(element),
-        )
-      : [];
-
-    if (!slottedActionGroups.includes(group)) {
+    if (!group || !slottedChildren.includes(group)) {
       return;
     }
 

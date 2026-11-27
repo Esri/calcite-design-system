@@ -540,10 +540,24 @@ export const wrappedActionsOverflow = (): string => html`
         <action-bar-custom-tools></action-bar-custom-tools>
       </calcite-action-bar>
     </section>
+    <section class="wrapped-actions-overflow-example" aria-labelledby="wrapped-actions-individual-label">
+      <p class="wrapped-actions-overflow-label" id="wrapped-actions-individual-label">Individually wrapped actions</p>
+      <calcite-action-bar class="wrapped-actions-overflow-constrained">
+        <calcite-action-group>
+          <action-bar-custom-home></action-bar-custom-home>
+          <action-bar-custom-home></action-bar-custom-home>
+          <action-bar-custom-home></action-bar-custom-home>
+          <action-bar-custom-home></action-bar-custom-home>
+          <action-bar-custom-home></action-bar-custom-home>
+          <action-bar-custom-home></action-bar-custom-home>
+        </calcite-action-group>
+      </calcite-action-bar>
+    </section>
   </div>
 `;
 
 wrappedActionsOverflow.beforeEach = (): void => {
+  wrappedActions.beforeEach();
   if (!customElements.get("action-bar-custom-tools")) {
     customElements.define(
       "action-bar-custom-tools",

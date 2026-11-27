@@ -3,8 +3,28 @@ import { SLOTS as ACTION_MENU_SLOTS, isActionMenu } from "../action-menu/resourc
 import type { ActionMenu } from "../action-menu/action-menu";
 import type { ActionGroup } from "../action-group/action-group";
 import type { Action } from "../action/action";
+import { getActionSlottedElement } from "../../controllers/useActionRegistration";
 
 export type ActionBarItem = Action["el"] | ActionGroup["el"] | ActionMenu["el"];
+
+/** Only single-action children can be moved into a group's overflow menu. */
+export function getActionGroupOverflowItems(
+  group: ActionGroup["el"],
+): { action: Action["el"]; element: HTMLElement }[] {
+  const actionsByElement = new Map<HTMLElement, Action["el"][]>();
+  for (const action of group.actions) {
+    const element = getActionSlottedElement(action, group);
+    if (!element) {
+      continue;
+    }
+    const actions = actionsByElement.get(element) ?? [];
+    actions.push(action);
+    actionsByElement.set(element, actions);
+  }
+  return [...actionsByElement].flatMap(([element, actions]) =>
+    actions.length === 1 ? [{ action: actions[0], element }] : [],
+  );
+}
 
 export const queryActions = (items: ActionBarItem[]): Action["el"][] =>
   items
@@ -47,7 +67,7 @@ export const getWrapItemCrossOffset = ({
 
 /**
  * Manages action overflow by slotting actions into action menus as needed.
- * Note: this only handles direct actions and action-groups.
+ * Slots direct actions or their single-action wrappers, never the actions inside a wrapper.
  */
 export const overflowActions = ({
   actionGroups,
@@ -62,27 +82,27 @@ export const overflowActions = ({
   [...actionGroups].reverse().forEach((group) => {
     let slottedWithinGroupCount = 0;
 
-    const directGroupActions = group.actions.filter((action) => action.parentElement === group).reverse();
+    const items = getActionGroupOverflowItems(group).reverse();
 
-    directGroupActions.forEach((groupAction) => {
-      if (groupAction.slot === ACTION_GROUP_SLOTS.menuActions) {
-        groupAction.removeAttribute("slot");
-        groupAction.textEnabled = expanded;
+    items.forEach(({ action, element }) => {
+      if (element.slot === ACTION_GROUP_SLOTS.menuActions) {
+        element.removeAttribute("slot");
+        action.textEnabled = expanded;
       }
     });
 
     if (needToSlotCount > 0 && !group.overflowActionsDisabled) {
-      directGroupActions.some((groupAction) => {
-        const unslottedActions = directGroupActions.filter((action) => !action.slot);
+      items.some(({ action, element }) => {
+        const unslottedActions = items.filter(({ element }) => !element.slot);
 
         if (
           unslottedActions.length > 1 &&
-          directGroupActions.length > 2 &&
-          !groupAction.closest("calcite-action-menu") &&
-          !groupAction.overflowDisabled
+          items.length > 2 &&
+          !action.closest("calcite-action-menu") &&
+          !action.overflowDisabled
         ) {
-          groupAction.textEnabled = true;
-          groupAction.setAttribute("slot", ACTION_GROUP_SLOTS.menuActions);
+          action.textEnabled = true;
+          element.setAttribute("slot", ACTION_GROUP_SLOTS.menuActions);
           slottedWithinGroupCount++;
 
           if (slottedWithinGroupCount > 1) {

@@ -20,6 +20,7 @@ import {
   themed,
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
+import { wrapActionContent } from "../../tests/utils/dom";
 import { DEBOUNCE } from "../../utils/resources";
 import { SLOTS } from "./resources";
 import { ActionBar } from "./action-bar";
@@ -30,19 +31,6 @@ import { overflowActions } from "./utils";
 import { CSS } from "./resources";
 
 mockConsole();
-
-customElements.define("test-action-content-wrapper", class extends HTMLElement {});
-
-function wrapActionContent(content: JsxNode): HTMLElement {
-  const wrapper = document.createElement("test-action-content-wrapper");
-  if (content instanceof HTMLElement) {
-    // The wrapper replaces the slotted element, so it must keep the same slot assignment.
-    wrapper.slot = content.slot;
-    content.replaceWith(wrapper);
-  }
-  render(content, wrapper.attachShadow({ mode: "open" }));
-  return wrapper;
-}
 
 const actionContentModes = [
   { name: "unwrapped" },
@@ -78,6 +66,104 @@ class ActionBarTestWrapper extends LitElement {
 
 describe("wrapped actions", () => {
   const focusedButton = page.getByRole("button").and(page.getBySelector(":focus"));
+
+  it("overflows single-action wrappers without moving their actions out of their shadow roots", async () => {
+    const wrappers = ["First", "Save", "Delete", "Last"].map((text) =>
+      wrapActionContent(<calcite-action data-testid={text} icon="home" text={text} />),
+    );
+    const { el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled style={{ height: "100px" }}>
+        <calcite-action-group>{wrappers}</calcite-action-group>
+      </calcite-action-bar>,
+    );
+    const lastAction = page.getByTestId("Last");
+    const action = lastAction.element() as Action["el"];
+    const root = action.getRootNode();
+    const activate = vi.fn();
+    action.addEventListener("click", activate);
+
+    await expect.poll(() => wrappers.at(-1)!.slot).toBe("menu-actions");
+    await userEvent.keyboard("{Tab}{End}");
+    await expect.element(focusedButton).toHaveAccessibleName("More");
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect.element(page.getByRole("menuitem").and(focused)).toHaveAccessibleName("Last");
+    await expect.element(lastAction).toHaveProperty("textEnabled", true);
+    await userEvent.keyboard("{ArrowUp}");
+    await expect.element(page.getByRole("menuitem").and(focused)).toHaveAccessibleName("Delete");
+    await userEvent.keyboard("{Escape}");
+    await expect.element(focusedButton).toHaveAccessibleName("More");
+
+    await userEvent.keyboard("{ArrowLeft}{Enter}");
+    expect(activate).toHaveBeenCalledTimes(1);
+    await expect.element(lastAction).toHaveProperty("active", false);
+    expect(action.getRootNode()).toBe(root);
+    expect(action.slot).toBe("");
+
+    el.expanded = true;
+    await expect.element(page.getByTestId("First")).toHaveProperty("textEnabled", true);
+    el.expanded = false;
+    await expect.element(page.getByTestId("First")).toHaveProperty("textEnabled", false);
+    await expect.element(lastAction).toHaveProperty("textEnabled", true);
+
+    el.style.height = "500px";
+    await expect.poll(() => wrappers.every((wrapper) => !wrapper.slot)).toBe(true);
+    await page.getByRole("button", { name: "First", exact: true }).click();
+    await userEvent.keyboard("{End}");
+    await expect.element(focusedButton).toHaveAccessibleName("Last");
+    expect(lastAction.element()).toBe(action);
+    await expect.element(lastAction).toHaveProperty("textEnabled", false);
+  });
+
+  it("preserves authored overflow and overflowDisabled when mixing wrapped and direct actions", async () => {
+    const protectedWrapper = wrapActionContent(
+      <calcite-action data-testid="protected" icon="home" overflowDisabled text="Protected" />,
+    );
+    const automaticWrapper = wrapActionContent(
+      <calcite-action data-testid="automatic" icon="save" text="Automatic" />,
+    );
+    const authoredWrapper = wrapActionContent(
+      <calcite-action data-testid="authored" icon="gear" text="Authored" />,
+    );
+    authoredWrapper.slot = "menu-actions";
+    const { el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled layout="horizontal" style={{ width: "100px" }}>
+        <calcite-action-group>
+          {protectedWrapper}
+          <calcite-action icon="plus" text="Direct" />
+          {automaticWrapper}
+          {authoredWrapper}
+        </calcite-action-group>
+      </calcite-action-bar>,
+    );
+
+    await expect.poll(() => automaticWrapper.slot).toBe("menu-actions");
+    expect(protectedWrapper.slot).toBe("");
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Automatic", exact: true }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Authored", exact: true }))
+      .toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    el.style.width = "500px";
+    await expect.poll(() => automaticWrapper.slot).toBe("");
+    expect(authoredWrapper.slot).toBe("menu-actions");
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Authored", exact: true }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Automatic", exact: true }))
+      .not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(focusedButton).toHaveAccessibleName("More");
+
+    authoredWrapper.remove();
+    await expect.element(page.getByRole("button", { name: "More", exact: true })).not.toBeVisible();
+    await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+  });
 
   it("preserves active state when activating an automatically overflowed action", async () => {
     await mount(

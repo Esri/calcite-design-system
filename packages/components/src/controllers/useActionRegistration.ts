@@ -135,7 +135,10 @@ export const useActionChildren = <T extends Element>({
           (element) =>
             element !== child &&
             element.localName.startsWith("calcite-") &&
-            !(element.localName === "calcite-action-group" && element.getRootNode() === component.el.shadowRoot),
+            !(
+              (element.localName === "calcite-action-group" || element.localName === "calcite-popover") &&
+              element.getRootNode() === component.el.shadowRoot
+            ),
         )
       ) {
         return;
@@ -199,6 +202,19 @@ export const useActionChildren = <T extends Element>({
     };
   });
 
+/** Finds a re-slottable child without moving an action out of its owning tree. */
+export function getActionSlottedElement(action: Element, container: Element): HTMLElement | undefined {
+  let element: Element | null = action;
+  while (element && element !== container) {
+    if (element.parentElement === container) {
+      return element instanceof HTMLElement && !(element instanceof HTMLSlotElement) ? element : undefined;
+    }
+    const root = element.getRootNode();
+    element = element.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+  }
+  return undefined;
+}
+
 /** Compares controls in different shadow roots using their composed ancestors. */
 export function compareActionOrder(a: Element, b: Element): number {
   const aPath = getComposedAncestors(a);
@@ -211,9 +227,9 @@ export function compareActionOrder(a: Element, b: Element): number {
   return aPath[index].compareDocumentPosition(bPath[index]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
-/** Includes hidden and inert ancestors, inactive fallback, and unassigned light DOM. */
-export function isActionHidden(element: Element): boolean {
-  return getComposedAncestors(element).some((ancestor) => {
+/** Includes hidden and inert ancestors, inactive fallback, and unassigned light DOM, stopping before an optional boundary. */
+export function isActionHidden(element: Element, boundary?: Element): boolean {
+  return getComposedAncestors(element, boundary).some((ancestor) => {
     if (ancestor instanceof HTMLElement && (ancestor.hidden || ancestor.inert)) {
       return true;
     }
@@ -226,12 +242,17 @@ export function isActionHidden(element: Element): boolean {
   });
 }
 
-function getComposedAncestors(element: Element): Element[] {
+/** Includes the slot assignment on a wrapper rather than only the action itself. */
+export function isActionOverflowed(element: Element): boolean {
+  return getComposedAncestors(element).some((ancestor) => ancestor.slot === "menu-actions");
+}
+
+function getComposedAncestors(element: Element, boundary?: Element): Element[] {
   const path = [element];
   while (true) {
     const root = element.getRootNode();
     const parent = element.assignedSlot ?? element.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
-    if (!parent) {
+    if (!parent || parent === boundary) {
       return path.reverse();
     }
     path.push(parent);
