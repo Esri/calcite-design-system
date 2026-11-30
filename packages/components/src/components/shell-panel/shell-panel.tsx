@@ -684,7 +684,6 @@ export class ShellPanel extends LitElement {
           getStylePixelValue(computedStyle.paddingBlockEnd);
   }
 
-  /** Returns the dock handle overhang to reserve so the resize handle stays within the shell. */
   private getResizeHandleOverhangSize(axis: "inline" | "block"): number {
     const { containerRef, resizeHandleRef, displayMode } = this;
     const container = containerRef.value;
@@ -763,7 +762,6 @@ export class ShellPanel extends LitElement {
         bottom: position === "start" && layout === "horizontal" ? resizeHandle : false,
         left: position === (rtl ? "start" : "end") && layout === "vertical" ? resizeHandle : false,
       },
-      // Keeps the handle rect unclamped so the size delta is not limited to the handle's own size.
       invert: "negate",
       listeners: {
         start: ({ rect }: ResizeEvent) => {
