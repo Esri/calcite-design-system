@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.59](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.58...@esri/calcite-components@6.0.0-next.59) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+- **icon:** Removes a legacy type that allowed invalid kebab icon
+  names. To migrate, use the valid kebab-cased icon names for this subset
+  (e.g., `number-circle2` ➡️ `number-circle-2`). A
+  `normalize-calcite-icon-names codemod` is available via
+  `@arcgis/codemod` (next).
+
+### Code Refactoring
+
+- **icon:** drop support for invalid kebab icon names ([#15737](https://github.com/Esri/calcite-design-system/issues/15737)), closes [#14966](https://github.com/Esri/calcite-design-system/issues/14966)
+
 ## [6.0.0-next.58](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.57...@esri/calcite-components@6.0.0-next.58) (2026-11-30)
 
 ### ⚠ BREAKING CHANGES
