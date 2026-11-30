@@ -256,8 +256,9 @@ export class Rating extends LitElement implements LabelableComponent {
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
+   * Specifies the component's value.
+   *
    * @public
-   * @copyDoc
    */
   @property({ reflect: true })
   get value(): number {

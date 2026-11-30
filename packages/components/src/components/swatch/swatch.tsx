@@ -138,8 +138,9 @@ export class Swatch extends LitElement {
   > = "none";
 
   /**
+   * Specifies the component's value.
+   *
    * @public
-   * @copyDoc
    */
   @property() value: any;
 

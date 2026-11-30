@@ -145,8 +145,9 @@ export class Switch extends LitElement implements LabelableComponent {
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
+   * Specifies the component's value.
+   *
    * @public
-   * @copyDoc
    */
   @property() value: any;
 

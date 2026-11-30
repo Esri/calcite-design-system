@@ -61,8 +61,9 @@ export class Option extends LitElement {
   selected = false;
 
   /**
+   * Specifies the component's value.
+   *
    * @public
-   * @copyDoc
    */
   @property() value: any;
 

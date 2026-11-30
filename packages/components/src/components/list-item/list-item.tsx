@@ -388,8 +388,9 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property({ reflect: true }) unavailable = false;
 
   /**
+   * Specifies the component's value.
+   *
    * @public
-   * @copyDoc
    */
   @property() value: any;
 

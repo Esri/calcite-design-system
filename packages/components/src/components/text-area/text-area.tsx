@@ -430,8 +430,9 @@ export class TextArea
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
+   * Specifies the component's value.
+   *
    * @public
-   * @copyDoc
    */
   @property() value = "";
 

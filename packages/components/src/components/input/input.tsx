@@ -752,8 +752,9 @@ export class Input
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
+   * Specifies the component's value.
+   *
    * @public
-   * @copyDoc
    */
   @property()
   get value(): string {

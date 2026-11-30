@@ -167,9 +167,10 @@ export class RadioButton extends LitElement implements LabelableComponent {
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
+   * Specifies the component's value.
+   *
    * @public
    * @required
-   * @copyDoc
    */
   @property() value: any;
 

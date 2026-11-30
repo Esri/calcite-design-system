@@ -234,8 +234,9 @@ export class Chip extends LitElement {
   > = "none";
 
   /**
+   * Specifies the component's value.
+   *
    * @public
-   * @copyDoc
    */
   @property() value: any;
 

@@ -109,8 +109,9 @@ export class SegmentedControlItem extends LitElement {
   @property() scale: Scale = "m";
 
   /**
+   * Specifies the component's value.
+   *
    * @public
-   * @copyDoc
    */
   @property() value: any | null;
 
