@@ -1360,6 +1360,7 @@ exports[`CSS > semantic should match 1`] = `
   --calcite-container-size-gutter: 16px;
   --calcite-container-size-content-fluid: 100%; /** for fluid grid widths */
   --calcite-container-size-content-fixed: 1440px; /** only for lg breakpoint fixed grid width */
+  --calcite-corner-radius: 0;
   --calcite-corner-radius-sharp: 0; /** Deprecated in v3.1.0, removal target v6.0.0 - Use \`--calcite-corner-radius-none\` instead. */
   --calcite-corner-radius-none: 0; /** Replaces \`--calcite-corner-radius-sharp\` */
   --calcite-corner-radius-xs: 2px;
@@ -1487,7 +1488,6 @@ exports[`CSS > semantic should match 1`] = `
   --calcite-z-index-modal: 800;
   --calcite-z-index-popup: 900;
   --calcite-z-index-tooltip: 901;
-  --calcite-corner-radius: var(--calcite-corner-radius-none);
 }
 "
 `;
@@ -23830,6 +23830,7 @@ $calcite-container-size-margin: 24px;
 $calcite-container-size-gutter: 16px;
 $calcite-container-size-content-fluid: 100%; // for fluid grid widths
 $calcite-container-size-content-fixed: 1440px; // only for lg breakpoint fixed grid width
+$calcite-corner-radius: 0;
 $calcite-corner-radius-sharp: 0; // Deprecated in v3.1.0, removal target v6.0.0 - Use \`--calcite-corner-radius-none\` instead.
 $calcite-corner-radius-none: 0; // Replaces \`--calcite-corner-radius-sharp\`
 $calcite-corner-radius-xs: 2px;
@@ -23957,6 +23958,5 @@ $calcite-z-index-overlay: 700;
 $calcite-z-index-modal: 800;
 $calcite-z-index-popup: 900;
 $calcite-z-index-tooltip: 901;
-$calcite-corner-radius: $calcite-corner-radius-none;
 "
 `;
