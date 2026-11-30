@@ -1,2 +1,4 @@
+import type { KebabCaseIcon } from "@esri/calcite-ui-icons";
+
 /** @public */
-export type { KebabCaseIcon as IconName } from "@esri/calcite-ui-icons";
+export type IconName = KebabCaseIcon;
