@@ -35,7 +35,8 @@
   & .prefix {
     padding-inline: $main-padding $affix-padding;
   }
-  .has-suffix input {
+  .has-suffix input,
+  input.inline-child:not(.inline-editing) {
     padding-inline-end: $affix-padding;
   }
   & .suffix {
@@ -217,6 +218,10 @@ input {
   input {
     border-inline-end-width: 0;
   }
+}
+
+input.inline-child:not(.inline-editing) {
+  border-inline-end-width: 0;
 }
 
 .has-suffix input,

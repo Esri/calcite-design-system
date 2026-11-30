@@ -31,7 +31,8 @@
   & .prefix {
     padding-inline: $main-padding $affix-padding;
   }
-  .has-suffix input {
+  .has-suffix input,
+  input.inline-child:not(.inline-editing) {
     padding-inline-end: var($custom-padding, var($affix-padding));
   }
   & .suffix {
@@ -210,6 +211,10 @@ input {
     border-end-end-radius: 0;
     --calcite-internal-input-text-input-border-inline-end-width: var(--calcite-border-width-none);
   }
+}
+
+input.inline-child:not(.inline-editing) {
+  --calcite-internal-input-text-input-border-inline-end-width: var(--calcite-border-width-none);
 }
 
 .has-prefix .prefix,

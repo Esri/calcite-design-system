@@ -294,6 +294,93 @@ export const numberHorizontal = (): string => html`
 
 export const inlineEdit = (): string => html` <calcite-input inline-edit value="Editable value"></calcite-input> `;
 
+export const inlineEditSuffixAlignment = (): string => html`
+  <style>
+    .inline-edit-suffix-alignment {
+      display: grid;
+      grid-template-columns: auto repeat(2, minmax(0, 1fr));
+      gap: var(--calcite-space-sm);
+    }
+    .inline-edit-suffix-scales {
+      display: grid;
+      gap: var(--calcite-space-xs);
+    }
+  </style>
+  <p>Scales: small, medium, large</p>
+  <div class="inline-edit-suffix-alignment">
+    <span></span><strong>LTR</strong><strong>RTL</strong>
+    <span>Without suffix</span>
+    ${["ltr", "rtl"]
+      .map(
+        (direction) => html`
+          <div class="inline-edit-suffix-scales">
+            ${["s", "m", "l"]
+              .map(
+                (scale) => html`
+                  <calcite-input
+                    dir="${direction}"
+                    alignment="end"
+                    inline-edit
+                    scale="${scale}"
+                    value="Value"
+                  ></calcite-input>
+                `,
+              )
+              .join("")}
+          </div>
+        `,
+      )
+      .join("")}
+    <span>With suffix (hidden)</span>
+    ${["ltr", "rtl"]
+      .map(
+        (direction) => html`
+          <div class="inline-edit-suffix-scales">
+            ${["s", "m", "l"]
+              .map(
+                (scale) => html`
+                  <calcite-input
+                    dir="${direction}"
+                    alignment="end"
+                    inline-edit
+                    scale="${scale}"
+                    suffix-text="suffix"
+                    value="Value"
+                  ></calcite-input>
+                `,
+              )
+              .join("")}
+          </div>
+        `,
+      )
+      .join("")}
+    <span>With suffix (editing)</span>
+    ${["ltr", "rtl"]
+      .map(
+        (direction) => html`
+          <div class="inline-edit-suffix-scales">
+            ${["s", "m", "l"]
+              .map(
+                (scale) => html`
+                  <calcite-input
+                    dir="${direction}"
+                    alignment="end"
+                    inline-edit
+                    inline-editing
+                    scale="${scale}"
+                    suffix-text="suffix"
+                    value="Value"
+                  ></calcite-input>
+                `,
+              )
+              .join("")}
+          </div>
+        `,
+      )
+      .join("")}
+  </div>
+`;
+
 export const inlineEditConfirmLoading = (): string => html`
   <calcite-input id="inline-edit-confirm-loading" inline-edit inline-editing value="Editable value"></calcite-input>
   <script>
