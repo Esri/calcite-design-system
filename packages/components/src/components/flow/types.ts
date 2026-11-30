@@ -5,8 +5,7 @@ export type FlowDirection = "advancing" | "retreating" | "standby";
 /**
  * Interface for defining the structure of a flow item.
  *
- * See the following examples for a custom flow item implementation:
- * https://codepen.io/driskull/pen/gOVzLbx
+ * See the below example of a custom flow item implementation.
  *
  * @public
  * @example
@@ -98,7 +97,7 @@ export type FlowDirection = "advancing" | "retreating" | "standby";
  *   }
  *
  *   async beforeBack() {
- *     // intentially no operation
+ *     // intentional no-op
  *   }
  *
  *   async setFocus() {
