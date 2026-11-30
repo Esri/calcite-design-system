@@ -165,21 +165,4 @@ describe("themed", () => {
       },
     });
   });
-
-  describe("deprecated", () => {
-    themed(
-      () =>
-        mount(
-          <calcite-chip selected selection-mode="single">
-            Layers
-          </calcite-chip>,
-        ),
-      {
-        "--calcite-chip-select-icon-color-pressed": {
-          shadowSelector: `.${CSS.selectIcon}`,
-          targetProp: "color",
-        },
-      },
-    );
-  });
 });
