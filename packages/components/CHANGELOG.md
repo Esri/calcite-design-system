@@ -3,6 +3,39 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.58](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.57...@esri/calcite-components@6.0.0-next.58) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+- **accordion-item:** The following deprecated tokens are removed in
+  `accordion-item`.
+
+- `--calcite-accordion-item-background-color`
+- `--calcite-accordion-item-border-color`
+- `--calcite-accordion-item-icon-color`
+- `--calcite-accordion-item-text-color`
+- `--calcite-accordion-item-text-color-hover`
+
+To migrate, replace:
+
+- `--calcite-accordion-item-background-color` with
+  `--calcite-accordion-background-color`.
+- `--calcite-accordion-item-border-color` with
+  `--calcite-accordion-border-color`.
+- `--calcite-accordion-item-icon-color` with `--calcite-icon-color`.
+- `--calcite-accordion-item-text-color` with
+  `--calcite-accordion-text-color`.
+- `--calcite-accordion-item-text-color-hover` with
+  `--calcite-accordion-text-color-hover`.
+
+### Bug Fixes
+
+- **design-tokens:** update `font.weight.bold`'s value ([#15561](https://github.com/Esri/calcite-design-system/issues/15561)), closes [#15560](https://github.com/Esri/calcite-design-system/issues/15560)
+
+### Code Refactoring
+
+- **accordion-item:** drop deprecated tokens ([#15577](https://github.com/Esri/calcite-design-system/issues/15577)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+
 ## [6.0.0-next.57](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.56...@esri/calcite-components@6.0.0-next.57) (2026-11-26)
 
 ### ⚠ BREAKING CHANGES
