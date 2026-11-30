@@ -93,6 +93,59 @@ describe("theme", () => {
     });
   });
 
+  describe("global icon token", () => {
+    describe("status='idle'", () => {
+      themed(
+        () =>
+          mount(
+            <calcite-input-message icon status="idle">
+              Message
+            </calcite-input-message>,
+          ),
+        {
+          "--calcite-icon-color": {
+            shadowSelector: `.${CSS.inputMessageIcon}`,
+            targetProp: "color",
+          },
+        },
+      );
+    });
+
+    describe("status='valid'", () => {
+      themed(
+        () =>
+          mount(
+            <calcite-input-message icon status="valid">
+              Message
+            </calcite-input-message>,
+          ),
+        {
+          "--calcite-icon-color": {
+            shadowSelector: `.${CSS.inputMessageIcon}`,
+            targetProp: "color",
+          },
+        },
+      );
+    });
+
+    describe("status='invalid'", () => {
+      themed(
+        () =>
+          mount(
+            <calcite-input-message icon status="invalid">
+              Message
+            </calcite-input-message>,
+          ),
+        {
+          "--calcite-icon-color": {
+            shadowSelector: `.${CSS.inputMessageIcon}`,
+            targetProp: "color",
+          },
+        },
+      );
+    });
+  });
+
   describe("deprecated", () => {
     themed(
       () =>

@@ -74,86 +74,76 @@ describe("translation support", () => {
 });
 
 describe("theme", () => {
-  describe("default", () => {
-    themed(
-      () =>
-        mount(
-          <calcite-accordion-item
-            appearance="solid"
-            description="Description"
-            expanded
-            heading="Heading"
-            icon-end="home"
-            icon-start="home"
-          >
-            content
-          </calcite-accordion-item>,
-        ),
-      {
-        "--calcite-accordion-item-content-space": {
-          targetProp: "padding",
-          shadowSelector: `.${CSS.content}`,
-        },
-        "--calcite-accordion-item-header-background-color": {
-          targetProp: "backgroundColor",
-          shadowSelector: `.${CSS.header}`,
-        },
-        "--calcite-accordion-item-header-background-color-hover": {
-          targetProp: "backgroundColor",
-          shadowSelector: `.${CSS.header}`,
-          state: "hover",
-        },
-        "--calcite-accordion-item-header-background-color-press": {
-          targetProp: "backgroundColor",
-          shadowSelector: `.${CSS.header}`,
-          state: { press: `calcite-accordion-item >>> .${CSS.header}` },
-        },
-        "--calcite-accordion-item-heading-text-color": {
-          shadowSelector: `.${CSS.headerContent}`,
-          targetProp: "color",
-        },
-      },
+  const accordionItemHTML = () =>
+    mount(
+      <calcite-accordion-item
+        appearance="solid"
+        description="Description"
+        expanded
+        heading="Heading"
+        icon-end="home"
+        icon-start="home"
+      >
+        content
+      </calcite-accordion-item>,
     );
+
+  describe("default", () => {
+    themed(accordionItemHTML, {
+      "--calcite-accordion-item-content-space": {
+        targetProp: "padding",
+        shadowSelector: `.${CSS.content}`,
+      },
+      "--calcite-accordion-item-header-background-color": {
+        targetProp: "backgroundColor",
+        shadowSelector: `.${CSS.header}`,
+      },
+      "--calcite-accordion-item-header-background-color-hover": {
+        targetProp: "backgroundColor",
+        shadowSelector: `.${CSS.header}`,
+        state: "hover",
+      },
+      "--calcite-accordion-item-header-background-color-press": {
+        targetProp: "backgroundColor",
+        shadowSelector: `.${CSS.header}`,
+        state: { press: `calcite-accordion-item >>> .${CSS.header}` },
+      },
+      "--calcite-accordion-item-heading-text-color": {
+        shadowSelector: `.${CSS.headerContent}`,
+        targetProp: "color",
+      },
+    });
   });
   describe("icons", () => {
-    themed(
-      () =>
-        mount(
-          <calcite-accordion-item
-            description="Description"
-            expanded
-            heading="Heading"
-            icon-end="home"
-            icon-start="home"
-          >
-            content
-          </calcite-accordion-item>,
-        ),
-      {
-        "--calcite-accordion-item-start-icon-color": {
+    themed(accordionItemHTML, {
+      "--calcite-accordion-item-start-icon-color": {
+        shadowSelector: `.${CSS.iconStart}`,
+        targetProp: "color",
+      },
+      "--calcite-accordion-item-end-icon-color": {
+        shadowSelector: `.${CSS.iconEnd}`,
+        targetProp: "color",
+      },
+      "--calcite-accordion-item-expand-icon-color": {
+        shadowSelector: `.${CSS.expandIcon}`,
+        targetProp: "color",
+      },
+    });
+  });
+
+  describe("global icon token", () => {
+    themed(accordionItemHTML, {
+      "--calcite-icon-color": [
+        {
           shadowSelector: `.${CSS.iconStart}`,
           targetProp: "color",
         },
-        "--calcite-accordion-item-end-icon-color": {
+        {
           shadowSelector: `.${CSS.iconEnd}`,
           targetProp: "color",
         },
-        "--calcite-accordion-item-expand-icon-color": {
-          shadowSelector: `.${CSS.expandIcon}`,
-          targetProp: "color",
-        },
-        "--calcite-icon-color": [
-          {
-            shadowSelector: `.${CSS.iconStart}`,
-            targetProp: "color",
-          },
-          {
-            shadowSelector: `.${CSS.iconEnd}`,
-            targetProp: "color",
-          },
-        ],
-      },
-    );
+      ],
+    });
   });
   describe("deprecated", () => {
     describe("default", async () => {

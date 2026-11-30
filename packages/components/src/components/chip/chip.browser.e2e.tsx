@@ -165,4 +165,13 @@ describe("themed", () => {
       },
     });
   });
+
+  describe("global icon token", () => {
+    themed(() => mount(<calcite-chip icon="layer">Layers</calcite-chip>), {
+      "--calcite-icon-color": {
+        shadowSelector: `.${CSS.chipIcon}`,
+        targetProp: "color",
+      },
+    });
+  });
 });
