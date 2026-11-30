@@ -183,7 +183,7 @@ describe("theme", () => {
   describe("active", () => {
     const activeMenuItem = (layout: Layout) => (
       <calcite-menu layout={layout}>
-        <calcite-menu-item active icon-start="layers" text="Ideas" />
+        <calcite-menu-item active text="Ideas" />
       </calcite-menu>
     );
     const tokens = (layout: Layout): ComponentTestTokens => {

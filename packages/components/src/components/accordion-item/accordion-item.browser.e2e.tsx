@@ -74,7 +74,7 @@ describe("translation support", () => {
 });
 
 describe("theme", () => {
-  const accordionItemHTML = () =>
+  const accordionItem = () =>
     mount(
       <calcite-accordion-item
         appearance="solid"
@@ -89,7 +89,7 @@ describe("theme", () => {
     );
 
   describe("default", () => {
-    themed(accordionItemHTML, {
+    themed(accordionItem, {
       "--calcite-accordion-item-content-space": {
         targetProp: "padding",
         shadowSelector: `.${CSS.content}`,
@@ -115,7 +115,7 @@ describe("theme", () => {
     });
   });
   describe("icons", () => {
-    themed(accordionItemHTML, {
+    themed(accordionItem, {
       "--calcite-accordion-item-start-icon-color": {
         shadowSelector: `.${CSS.iconStart}`,
         targetProp: "color",
@@ -132,7 +132,7 @@ describe("theme", () => {
   });
 
   describe("global icon token", () => {
-    themed(accordionItemHTML, {
+    themed(accordionItem, {
       "--calcite-icon-color": [
         {
           shadowSelector: `.${CSS.iconStart}`,
