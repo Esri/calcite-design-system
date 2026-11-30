@@ -752,7 +752,7 @@ export class Input
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

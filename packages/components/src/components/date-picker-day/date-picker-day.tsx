@@ -107,7 +107,7 @@ export class DatePickerDay extends LitElement {
   @property({ reflect: true }) startOfRange = false;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    */
   @property() value!: Date;
 

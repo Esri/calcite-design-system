@@ -109,7 +109,7 @@ export class SegmentedControlItem extends LitElement {
   @property() scale: Scale = "m";
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

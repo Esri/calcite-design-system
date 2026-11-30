@@ -204,7 +204,7 @@ export class Filter extends LitElement {
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

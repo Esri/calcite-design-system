@@ -649,7 +649,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */
