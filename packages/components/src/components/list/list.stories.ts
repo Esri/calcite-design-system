@@ -6688,7 +6688,7 @@ export const nestedSelectionModes = (): string =>
       </calcite-list-item>
     </calcite-list>`;
 
-export const descriptionSlottedText = (): string =>
+export const slottedDescription = (): string =>
   html` <calcite-list style="width: 250px;">
     <calcite-list-item label="Heading1">
       <calcite-text slot="description" truncate-position="middle">

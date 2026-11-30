@@ -102,7 +102,7 @@
 .content-container-wrapper {
   display: flex;
   flex: 1 1 auto;
-  min-inline-size: 0;
+  inline-size: 100%;
 }
 
 .content-container-wrapper--bordered {
