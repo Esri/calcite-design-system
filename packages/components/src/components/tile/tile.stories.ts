@@ -9,11 +9,11 @@ import "../icon/icon"; // Force Vite to statically trace the file for Chromatic'
 import "./tile"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 import "../tile-group/tile-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
-const { alignment, scale } = ATTRIBUTES;
+const { alignment, layout, scale } = ATTRIBUTES;
 
 interface TileStoryArgs extends Pick<
   Tile,
-  "alignment" | "description" | "disabled" | "heading" | "href" | "icon" | "scale" | "selected"
+  "alignment" | "description" | "disabled" | "heading" | "href" | "icon" | "layout" | "scale" | "selected"
 > {
   hidden: boolean;
 }
@@ -29,6 +29,7 @@ export default {
     hidden: false,
     href: "#",
     icon: "layer",
+    layout: "vertical",
     scale: scale.defaultValue,
     selected: false,
   },
@@ -39,6 +40,10 @@ export default {
     },
     icon: {
       options: iconNames,
+      control: { type: "select" },
+    },
+    layout: {
+      options: layout.values.filter((option) => option === "horizontal" || option === "vertical"),
       control: { type: "select" },
     },
     scale: {
@@ -57,8 +62,20 @@ export const simple = (args: TileStoryArgs): string => html`
     ${boolean("hidden", args.hidden)}
     href="${args.href}"
     ${optionalAttribute("icon", args.icon)}
+    layout="${args.layout}"
     scale="${args.scale}"
     ${boolean("selected", args.selected)}
+  >
+  </calcite-tile>
+`;
+
+export const layoutHorizontal = (): string => html`
+  <calcite-tile
+    description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+    heading="Tile heading lorem ipsum"
+    href="#"
+    icon="layer"
+    layout="horizontal"
   >
   </calcite-tile>
 `;
@@ -707,6 +724,18 @@ export const contentTopButton = (): string => html`
   </calcite-tile>
 `;
 
+export const contentTopButtonLayoutHorizontal = (): string => html`
+  <calcite-tile
+    description="polygon layer"
+    heading="Percent of population that carpool to work"
+    icon="layers"
+    layout="horizontal"
+  >
+    <calcite-icon slot="content-top" icon="polygon"></calcite-icon>
+    <calcite-icon slot="content-bottom" icon="launch"></calcite-icon>
+  </calcite-tile>
+`;
+
 export const contentTopFullWidth = (): string => html`
   <style>
     .slotted {
@@ -761,6 +790,18 @@ export const contentBottomFullWidth = (): string => html`
 
 export const contentStartRTL = (): string => html`
   <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" dir="rtl">
+    <calcite-icon scale="s" slot="content-top" icon="polygon"></calcite-icon>
+    <calcite-icon scale="s" slot="content-bottom" icon="launch"></calcite-icon>
+  </calcite-tile>
+`;
+
+export const contentStartRTLLayoutHorizontal = (): string => html`
+  <calcite-tile
+    description="polygon layer"
+    heading="Percent of population that carpool to work"
+    dir="rtl"
+    layout="horizontal"
+  >
     <calcite-icon scale="s" slot="content-top" icon="polygon"></calcite-icon>
     <calcite-icon scale="s" slot="content-bottom" icon="launch"></calcite-icon>
   </calcite-tile>

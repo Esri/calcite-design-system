@@ -71,14 +71,18 @@ calcite-link {
 
 .content-container,
 .row {
-  align-items: flex-start;
   display: flex;
+  align-items: center;
 }
 
 .content-container {
-  flex-direction: column;
   @include shared.word-break();
   inline-size: var(--calcite-container-size-content-fluid);
+}
+
+:host([layout="vertical"]) .content-container {
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .text-content-container {

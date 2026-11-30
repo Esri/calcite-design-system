@@ -195,11 +195,13 @@ export class Tile extends LitElement implements SelectableComponent {
   @property() label?: string;
 
   /**
-   * Defines the layout of the component.
+   * Specifies the layout of the component's content.
    *
-   * Use `"horizontal"` for rows, and `"vertical"` for a single column.
+   * Use `"vertical"` to stack the `icon` above the `heading` and `description`, and `"horizontal"` to place the `icon` beside them.
+   *
+   * @public
    */
-  @property({ reflect: true }) layout: Extract<Layout, "horizontal" | "vertical"> = "horizontal";
+  @property({ reflect: true }) layout: Extract<Layout, "horizontal" | "vertical"> = "vertical";
 
   /**
    * Specifies the component's size.
