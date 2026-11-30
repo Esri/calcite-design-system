@@ -1,4 +1,4 @@
-import { CalciteIconPath, CalciteMultiPathEntry } from "@esri/calcite-ui-icons";
+import { IconPath, MultiPathEntry } from "@esri/calcite-ui-icons";
 import { PropertyValues, isServer } from "lit";
 import { LitElement, property, h, state, JsxNode } from "@arcgis/lumina";
 import { useDirection } from "@arcgis/lumina/controllers";
@@ -52,7 +52,7 @@ export class Icon extends LitElement {
 
   // #region State Properties
 
-  @state() private pathData?: CalciteIconPath;
+  @state() private pathData?: IconPath;
 
   @state() private visible = false;
 
@@ -214,7 +214,7 @@ export class Icon extends LitElement {
         width="100%"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {paths.map((path: string | CalciteMultiPathEntry) =>
+        {paths.map((path: string | MultiPathEntry) =>
           typeof path === "string" ? (
             <path d={path} />
           ) : (
