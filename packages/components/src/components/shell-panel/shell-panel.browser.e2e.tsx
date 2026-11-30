@@ -166,26 +166,111 @@ describe("action bar", () => {
     },
   );
 
-  it.for([
-    { actionBarPosition: "start", authoredLayout: "horizontal", expectedLayout: "vertical" },
-    { actionBarPosition: "top", authoredLayout: "vertical", expectedLayout: "horizontal" },
-  ] as const)(
-    "overrides a $authoredLayout action bar layout with $expectedLayout for $actionBarPosition action-bar-position",
-    async ({ actionBarPosition, authoredLayout, expectedLayout }) => {
+  describe("action bar layout", () => {
+    function getActionBar(el: Element): ActionBar["el"] {
+      return getByCssElement<ActionBar["el"]>(
+        el,
+        ":scope > calcite-shell-panel > calcite-action-bar",
+      );
+    }
+
+    it.for([
+      { slot: "panel-bottom", actionBarPosition: "start", layout: "horizontal" },
+      { slot: "panel-start", actionBarPosition: "top", layout: "grid" },
+    ] as const)(
+      "keeps a $layout layout set on the action bar in $slot with $actionBarPosition action-bar-position",
+      async ({ slot, actionBarPosition, layout }) => {
+        const { el } = await mount(
+          <calcite-shell>
+            <calcite-shell-panel actionBarPosition={actionBarPosition} slot={slot}>
+              <calcite-action-bar layout={layout} slot="action-bar" />
+            </calcite-shell-panel>
+          </calcite-shell>,
+        );
+
+        await expect
+          .element(page.elementLocator(getActionBar(el)))
+          .toHaveAttribute("layout", layout);
+      },
+    );
+
+    it.for([
+      {
+        slot: "panel-start",
+        actionBarPosition: "top",
+        layout: undefined,
+        layoutLabel: "default",
+        expectedLayout: "horizontal",
+      },
+      {
+        slot: "panel-start",
+        actionBarPosition: "top",
+        layout: "vertical",
+        layoutLabel: "vertical",
+        expectedLayout: "horizontal",
+      },
+      {
+        slot: "panel-bottom",
+        actionBarPosition: "start",
+        layout: undefined,
+        layoutLabel: "default",
+        expectedLayout: "vertical",
+      },
+    ] as const)(
+      "derives $expectedLayout from $actionBarPosition action-bar-position for a $layoutLabel action bar layout in $slot",
+      async ({ slot, actionBarPosition, layout, expectedLayout }) => {
+        const { el } = await mount(
+          <calcite-shell>
+            <calcite-shell-panel actionBarPosition={actionBarPosition} slot={slot}>
+              <calcite-action-bar layout={layout} slot="action-bar" />
+            </calcite-shell-panel>
+          </calcite-shell>,
+        );
+
+        await expect
+          .element(page.elementLocator(getActionBar(el)))
+          .toHaveAttribute("layout", expectedLayout);
+      },
+    );
+
+    it("updates a derived layout when action-bar-position changes", async () => {
       const { el } = await mount(
         <calcite-shell>
-          <calcite-shell-panel actionBarPosition={actionBarPosition} slot="panel-bottom">
-            <calcite-action-bar layout={authoredLayout} slot="action-bar" />
+          <calcite-shell-panel actionBarPosition="top" slot="panel-start">
+            <calcite-action-bar slot="action-bar" />
           </calcite-shell-panel>
         </calcite-shell>,
       );
-      const actionBar = page.elementLocator(
-        getByCssElement<ActionBar["el"]>(el, ":scope > calcite-shell-panel > calcite-action-bar"),
-      );
+      const shellPanel = getByCssElement<ShellPanel["el"]>(el, ":scope > calcite-shell-panel");
+      const actionBar = page.elementLocator(getActionBar(el));
 
-      await expect.element(actionBar).toHaveAttribute("layout", expectedLayout);
-    },
-  );
+      await expect.element(actionBar).toHaveAttribute("layout", "horizontal");
+
+      shellPanel.actionBarPosition = "start";
+
+      await expect.element(actionBar).toHaveAttribute("layout", "vertical");
+    });
+
+    it("keeps a layout set on the action bar after it is slotted when action-bar-position changes", async () => {
+      const { el } = await mount(
+        <calcite-shell>
+          <calcite-shell-panel actionBarPosition="top" slot="panel-start">
+            <calcite-action-bar slot="action-bar" />
+          </calcite-shell-panel>
+        </calcite-shell>,
+      );
+      const shellPanel = getByCssElement<ShellPanel["el"]>(el, ":scope > calcite-shell-panel");
+      const actionBarEl = getActionBar(el);
+      const actionBar = page.elementLocator(actionBarEl);
+
+      await expect.element(actionBar).toHaveAttribute("layout", "horizontal");
+
+      actionBarEl.layout = "grid";
+      shellPanel.actionBarPosition = "start";
+
+      await expect.element(actionBar).toHaveAttribute("layout", "grid");
+    });
+  });
 
   it("uses the slotted action bar height for its internal height", async () => {
     const { el } = await mount(

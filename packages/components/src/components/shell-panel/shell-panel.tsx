@@ -170,6 +170,9 @@ export class ShellPanel extends LitElement {
 
   private actionBar?: ActionBar["el"];
 
+  /** The layout last derived for the slotted action bar, so it isn't mistaken for a developer-set layout. */
+  private derivedActionBarLayout?: ActionBar["layout"];
+
   private actionBarContainerEl?: HTMLDivElement;
 
   private actionBarResizeObserver = createObserver("resize", () => this.updateActionBarSize());
@@ -232,8 +235,8 @@ export class ShellPanel extends LitElement {
   /**
    * Specifies the placement of the `calcite-action-bar` (when slotted).
    *
-   * When set, the `calcite-action-bar`'s `layout` is derived from this value and overrides any `layout` set on it:
-   * `"top"` and `"bottom"` use `"horizontal"`, while `"start"` and `"end"` use `"vertical"`.
+   * When set, the `calcite-action-bar`'s `layout` is derived from this value: `"top"` and `"bottom"` use `"horizontal"`, while `"start"` and `"end"` use `"vertical"`.
+   * A `"horizontal"` or `"grid"` `layout` set on the `calcite-action-bar` takes precedence. Since `"vertical"` is the `calcite-action-bar`'s default, it is always derived.
    *
    * @public
    */
@@ -821,13 +824,23 @@ export class ShellPanel extends LitElement {
           : "start";
 
     if (this.actionBarPosition) {
-      actionBar.layout =
+      const { layout } = actionBar;
+      const isDeveloperSetLayout =
+        (layout === "horizontal" || layout === "grid") && layout !== this.derivedActionBarLayout;
+
+      if (isDeveloperSetLayout) {
+        return;
+      }
+
+      this.derivedActionBarLayout =
         this.actionBarPosition === "top" || this.actionBarPosition === "bottom"
           ? "horizontal"
           : "vertical";
+      actionBar.layout = this.derivedActionBarLayout;
       return;
     }
 
+    this.derivedActionBarLayout = this.layout;
     actionBar.layout = this.layout;
   }
 
@@ -836,6 +849,9 @@ export class ShellPanel extends LitElement {
 
     if (this.actionBar) {
       this.actionBarResizeObserver?.unobserve(this.actionBar);
+    }
+    if (actionBar !== this.actionBar) {
+      this.derivedActionBarLayout = undefined;
     }
     this.actionBar = actionBar;
     if (actionBar) {

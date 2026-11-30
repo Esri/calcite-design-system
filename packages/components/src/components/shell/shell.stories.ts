@@ -2,6 +2,7 @@ import type { Decorator } from "@storybook/web-components-vite";
 import { userEvent } from "storybook/test";
 import { Shell } from "./shell";
 import { ShellPanel } from "../shell-panel/shell-panel";
+import type { ActionBar } from "../action-bar/action-bar";
 import type { Position } from "../types";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
 import { boolean, modesDarkDefault } from "../../../.storybook/utils";
@@ -382,8 +383,8 @@ const shellSampleContentStyles = `
   </style>
 `;
 
-const actionBarHTML = html`
-  <calcite-action-bar slot="action-bar">
+const renderActionBarHTML = (layout?: ActionBar["layout"]): string => html`
+  <calcite-action-bar ${layout ? `layout="${layout}"` : ""} slot="action-bar">
     <calcite-action-group>
       <calcite-action text="Save" icon="save" indicator> </calcite-action>
       <calcite-action text-enabled icon="map" text="New" slot="menu-actions"> </calcite-action>
@@ -405,6 +406,8 @@ const actionBarHTML = html`
     </calcite-action-group>
   </calcite-action-bar>
 `;
+
+const actionBarHTML = renderActionBarHTML();
 
 const panelHTML = html`
   <calcite-panel heading="Panel heading">
@@ -3777,4 +3780,40 @@ shellPanelWithActionBarPositionOverflow.parameters = {
   controls: {
     include: ["applyShellBorderColor"],
   },
+};
+
+export const shellPanelWithActionBarPositionAndActionBarLayout = (): string => {
+  const items = (
+    [
+      ["panel-start", "vertical", "start", "top", "grid"],
+      ["panel-end", "vertical", "end", "bottom", "grid"],
+      ["panel-top", "horizontal", "start", "end", "horizontal"],
+      ["panel-bottom", "horizontal", "end", "start", "horizontal"],
+    ] as const
+  ).map(([slot, layout, position, actionBarPosition, actionBarLayout]) => {
+    const itemId = `${slot}-${actionBarPosition}-${actionBarLayout}`;
+
+    return html`
+      <calcite-shell
+        class="shell-set__item"
+        id="shell-${itemId}"
+        style="--calcite-shell-panel-width: 300px; --calcite-shell-panel-max-height: 900px;"
+      >
+        <calcite-shell-panel
+          id="shellPanel-${itemId}"
+          slot="${slot}"
+          action-bar-position="${actionBarPosition}"
+          layout="${layout}"
+          position="${position}"
+          resizable
+        >
+          ${renderActionBarHTML(actionBarLayout)} ${panelHTML}
+        </calcite-shell-panel>
+        ${actionBarPositionPanelHTML}
+      </calcite-shell>
+    `;
+  });
+
+  return html` ${shellSetStyles} ${shellSampleContentStyles}
+    <div class="shell-set">${items.join("")}</div>`;
 };
