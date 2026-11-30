@@ -965,10 +965,6 @@ describe("theme", () => {
         shadowSelector: `.${CSS.toggleIcon}`,
         targetProp: "--calcite-icon-color",
       },
-      {
-        shadowSelector: `.${CSS.clockIcon}`,
-        targetProp: "--calcite-icon-color",
-      },
     ],
     "--calcite-input-time-picker-icon-color-hover": [
       {
@@ -1019,6 +1015,15 @@ describe("theme", () => {
         press: `calcite-input-time-picker >>> ${clearButtonContainerSelector} calcite-action`,
       },
     },
+  });
+
+  describe("global icon token", () => {
+    themed(() => mount(<calcite-input-time-picker />), {
+      "--calcite-icon-color": {
+        shadowSelector: `.${CSS.clockIcon}`,
+        targetProp: "color",
+      },
+    });
   });
 });
 

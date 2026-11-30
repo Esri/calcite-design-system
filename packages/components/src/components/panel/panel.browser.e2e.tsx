@@ -733,7 +733,7 @@ describe("theme", () => {
       },
       "--calcite-panel-icon-color": {
         shadowSelector: `.${CSS.icon}`,
-        targetProp: "--calcite-icon-color",
+        targetProp: "color",
       },
       "--calcite-panel-background-color": {
         shadowSelector: `.${CSS.contentWrapper}`,
@@ -839,6 +839,15 @@ describe("theme", () => {
       },
     },
   );
+
+  describe("global icon token", () => {
+    themed(() => mount(<calcite-panel closable heading="Panel heading" icon="banana" />), {
+      "--calcite-icon-color": {
+        shadowSelector: `.${CSS.icon}`,
+        targetProp: "color",
+      },
+    });
+  });
 });
 
 describe("focus trap", () => {

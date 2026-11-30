@@ -73,7 +73,7 @@ calcite-time-picker {
 }
 
 .clock-icon {
-  color: var(--calcite-input-time-picker-icon-color, var(--calcite-color-text-3));
+  color: var(--calcite-input-time-picker-icon-color, var(--calcite-icon-color, var(--calcite-color-text-3)));
 }
 
 .hour-suffix,

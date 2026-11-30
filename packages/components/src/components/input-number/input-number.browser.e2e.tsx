@@ -1890,8 +1890,17 @@ describe("theme", () => {
   describe("with icon", () => {
     themed(() => mount(<calcite-input-number icon="layers" />), {
       "--calcite-input-number-icon-color": {
-        shadowSelector: `.${CSS.inputIcon}`,
-        targetProp: "--calcite-icon-color",
+        shadowSelector: `calcite-icon`,
+        targetProp: "color",
+      },
+    });
+  });
+
+  describe("global icon token", () => {
+    themed(() => mount(<calcite-input-number icon="key" />), {
+      "--calcite-icon-color": {
+        shadowSelector: `calcite-icon`,
+        targetProp: "color",
       },
     });
   });
