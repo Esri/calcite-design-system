@@ -326,9 +326,8 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property() moveToItems: SortMenuItem[] = [];
 
   /**
-   * Specifies the size of the component.
-   *
    * @internal
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
