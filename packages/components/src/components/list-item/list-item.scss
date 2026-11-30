@@ -200,7 +200,7 @@
 }
 
 .description,
-::slotted(calcite-text[slot="description"]) {
+slot[name="description"]::slotted(*) {
   color: var(--calcite-list-description-text-color, var(--calcite-color-text-3));
 }
 
