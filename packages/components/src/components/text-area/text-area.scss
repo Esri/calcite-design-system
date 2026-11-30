@@ -2,6 +2,7 @@
 //
 // Internal CSS custom properties for component use only. Overwriting is not recommended.
 //
+// --calcite-internal-text-area-block-size
 // --calcite-internal-text-area-border-block-end-color
 // --calcite-internal-text-area-border-color
 // --calcite-internal-text-area-corner-radius
@@ -31,6 +32,7 @@
     --calcite-text-area-footer-background-color,
     var(--calcite-text-area-background-color, var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1)))
   );
+  --calcite-internal-text-area-block-size: inherit;
 
   // avoids host to shrink beyond the textarea
   min-block-size: var(
@@ -50,7 +52,7 @@
 
 .text-area,
 .footer {
-  font-size: var(--calcite-text-area-font-size, var(--calcite-font-size--1));
+  font-size: var(--calcite-text-area-font-size, var(--calcite-font-size-relative-base));
   padding-block: var(--calcite-internal-text-area-padding-block);
   padding-inline: var(--calcite-internal-text-area-padding-inline);
 }
@@ -147,7 +149,7 @@
   align-items: center;
   white-space: nowrap;
 
-  font-size: var(--calcite-text-area-font-size, var(--calcite-font-size--1));
+  font-size: var(--calcite-text-area-font-size, var(--calcite-font-size-relative-base));
   font-weight: var(--calcite-font-weight-regular);
   color: var(--calcite-text-area-character-limit-text-color, var(--calcite-color-text-2));
   padding-inline-start: var(--calcite-theme-space-md, var(--calcite-spacing-md));
@@ -189,7 +191,7 @@
 }
 
 .text-area.text-area--only {
-  block-size: 100%;
+  block-size: var(--calcite-internal-text-area-block-size, 100%);
   min-block-size: var(--calcite-text-area-min-height, 0);
 }
 
@@ -213,7 +215,7 @@
   .text-area,
   .footer,
   .character-limit {
-    font-size: var(--calcite-text-area-font-size, var(--calcite-font-size--2));
+    font-size: var(--calcite-text-area-font-size, var(--calcite-font-size-relative-sm));
   }
 
   .character-limit {
@@ -235,7 +237,7 @@
   .text-area,
   .footer,
   .character-limit {
-    font-size: var(--calcite-text-area-font-size, var(--calcite-font-size-0));
+    font-size: var(--calcite-text-area-font-size, var(--calcite-font-size-relative-md));
   }
 
   .character-limit {
