@@ -9,6 +9,7 @@
 // --calcite-internal-input-number-element-corner-radius-bottom-right
 // --calcite-internal-input-number-element-corner-radius-top-left
 // --calcite-internal-input-number-element-corner-radius-top-right
+// --calcite-internal-swatch-corner-radius
 
 @use "../../styles/shared";
 
@@ -92,10 +93,7 @@ calcite-tabs {
   --calcite-tab-border-color: var(--calcite-color-picker-tab-border-color);
   --calcite-tab-text-color: var(--calcite-color-picker-tab-text-color);
   --calcite-tab-accent-color-press: var(--calcite-color-picker-tab-accent-color);
-  --calcite-swatch-corner-radius: var(
-    --calcite-color-picker-swatch-corner-radius,
-    var(--calcite-theme-corner-radius, var(--calcite-corner-radius))
-  );
+  --calcite-internal-swatch-corner-radius: var(--calcite-color-picker-swatch-corner-radius);
 }
 
 calcite-tab-title:hover {
@@ -104,10 +102,7 @@ calcite-tab-title:hover {
 }
 
 calcite-swatch {
-  --calcite-swatch-corner-radius: var(
-    --calcite-color-picker-swatch-corner-radius,
-    var(--calcite-theme-corner-radius, var(--calcite-corner-radius))
-  );
+  --calcite-internal-swatch-corner-radius: var(--calcite-color-picker-swatch-corner-radius);
 }
 
 .container {

@@ -2686,10 +2686,53 @@ describe("themed", () => {
   );
 
   describe("default swatch corner radius", () => {
+    it.each([
+      { style: "--calcite-corner-radius: 8px", radius: "8px", swatchToken: "" },
+      {
+        style: "--calcite-corner-radius: 8px; --calcite-swatch-corner-radius: 12px",
+        radius: "12px",
+        swatchToken: "12px",
+      },
+      {
+        style: "--calcite-corner-radius: 8px; --calcite-color-picker-swatch-corner-radius: 16px",
+        radius: "16px",
+        swatchToken: "",
+      },
+      {
+        style:
+          "--calcite-corner-radius: 8px; --calcite-swatch-corner-radius: 12px; --calcite-color-picker-swatch-corner-radius: 16px",
+        radius: "16px",
+        swatchToken: "12px",
+      },
+    ])(
+      "preserves inherited swatch customization with $style",
+      async ({ style, radius, swatchToken }) => {
+        await mount(
+          <div style={style}>
+            <calcite-color-picker />
+          </div>,
+        );
+        const swatch = page
+          .getBySelector("calcite-color-picker")
+          .getBySelector("calcite-swatch")
+          .first();
+
+        await expect
+          .element(swatch.getBySelector(".container"))
+          .toHaveStyle(`border-radius: ${radius};`);
+        await expect.element(swatch.getBySelector("#swatch-rect")).toHaveStyle(`rx: ${radius};`);
+        expect(
+          getComputedStyle(swatch.element())
+            .getPropertyValue("--calcite-swatch-corner-radius")
+            .trim(),
+        ).toBe(swatchToken);
+      },
+    );
+
     themed(() => mount(<calcite-color-picker />), {
       "--calcite-corner-radius": {
-        shadowSelector: `.${CSS.container} >>> calcite-swatch`,
-        targetProp: "--calcite-swatch-corner-radius",
+        shadowSelector: `.${CSS.container} >>> calcite-swatch >>> .container`,
+        targetProp: "borderRadius",
       },
     });
   });
@@ -2741,8 +2784,8 @@ describe("themed", () => {
         targetProp: "--calcite-tab-text-color",
       },
       "--calcite-color-picker-swatch-corner-radius": {
-        shadowSelector: `.${CSS.container} >>> calcite-swatch`,
-        targetProp: "--calcite-swatch-corner-radius",
+        shadowSelector: `.${CSS.container} >>> calcite-swatch >>> .container`,
+        targetProp: "borderRadius",
       },
       "--calcite-color-picker-action-text-color": {
         shadowSelector: `.${CSS.container} >>> calcite-button`,
