@@ -1126,7 +1126,7 @@ const slottedSheetHtml = (args: ShellStoryArgs, d: string): string => html`
     </calcite-shell-panel>
     <calcite-shell-panel slot="panel-end">
       <calcite-action-bar slot="action-bar">
-        <calcite-tooltip slot="expand-tooltip" label="tooltip">Add layers</calcite-tooltip>
+        <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
         <calcite-action-group>
           <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
           <calcite-action text="Styles" icon="shapes"> </calcite-action>
