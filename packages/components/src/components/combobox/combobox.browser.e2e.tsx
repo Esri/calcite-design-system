@@ -62,6 +62,32 @@ describe("accessible", () => {
     );
   });
 
+  describe.each([SLOTS.contentTop, SLOTS.contentBottom])("with %s slot", (slot) => {
+    describe("with non-interactive content", () => {
+      accessible(() =>
+        mount(
+          <calcite-combobox label="Trees" open>
+            <span slot={slot}>Available trees</span>
+            <calcite-combobox-item heading="Pine" value="Pine" />
+          </calcite-combobox>,
+        ),
+      );
+    });
+
+    describe("with interactive content", () => {
+      accessible(() =>
+        mount(
+          <calcite-combobox label="Trees" open>
+            <button slot={slot} type="button">
+              Manage trees
+            </button>
+            <calcite-combobox-item heading="Pine" value="Pine" />
+          </calcite-combobox>,
+        ),
+      );
+    });
+  });
+
   // depends on https://github.com/dequelabs/axe-core/issues/4943 to properly resolve accessible labels
   describe.skip("with open selected items", () => {
     accessible(() =>
