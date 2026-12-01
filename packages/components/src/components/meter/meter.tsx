@@ -134,9 +134,8 @@ export class Meter extends LitElement {
   > = "outline-fill";
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -214,9 +213,8 @@ export class Meter extends LitElement {
   @property({ reflect: true }) rangeLabels = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 

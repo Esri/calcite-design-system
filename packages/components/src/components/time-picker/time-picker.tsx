@@ -157,14 +157,13 @@ export class TimePicker extends LitElement implements TimeComponent {
   @property() numberingSystem!: NumberingSystem;
 
   /**
-   * Specifies the component's size.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * Specifies the granularity the `value` must adhere to (in seconds).
+   * Specifies the granularity the component's `value` must adhere to (in seconds).
    *
    * @public
    */

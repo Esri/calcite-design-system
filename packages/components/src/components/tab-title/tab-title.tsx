@@ -207,9 +207,8 @@ export class TabTitle extends LitElement {
   //#region Public Properties
 
   /**
-   * Specifies a function to run before the component closes.
-   *
    * @public
+   * @copyDoc
    */
   @property() beforeClose?: () => Promise<void>;
 
@@ -236,9 +235,8 @@ export class TabTitle extends LitElement {
   }
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -249,9 +247,8 @@ export class TabTitle extends LitElement {
   @property({ reflect: true }) iconEnd?: IconName;
 
   /**
-   * Displays the `iconStart` and/or `iconEnd` as flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl?: FlipContext;
 
@@ -277,7 +274,7 @@ export class TabTitle extends LitElement {
   @property() position: TabPosition = "top";
 
   /**
-   * Specifies the size of the component inherited from the parent `calcite-tabs`, defaults to `m`.
+   * @copyDoc
    */
   @property() scale: Scale = "m";
 

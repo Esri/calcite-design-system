@@ -183,9 +183,8 @@ export class Action extends LitElement {
     "transparent";
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -208,9 +207,8 @@ export class Action extends LitElement {
   @property({ reflect: true }) icon?: IconName;
 
   /**
-   * When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -249,9 +247,8 @@ export class Action extends LitElement {
   @property({ reflect: true }) overflowDisabled = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -286,7 +283,9 @@ export class Action extends LitElement {
   @property({ reflect: true }) type: HTMLButtonElement["type"] = "button";
 
   /**
-   * Specifies the selection appearance of the component. Inherited from `calcite-action-bar`.
+   * Specifies the component's selection appearance.
+   *
+   * Inherited from `calcite-action-bar`.
    */
   @property({ reflect: true }) selectionAppearance?: Extract<
     "neutral" | "highlight",
