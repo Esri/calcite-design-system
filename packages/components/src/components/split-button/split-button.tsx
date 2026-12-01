@@ -230,9 +230,8 @@ export class SplitButton extends LitElement {
     "brand";
 
   /**
-   * When `true`, a busy indicator is displayed on the primary button.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 

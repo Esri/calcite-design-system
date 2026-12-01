@@ -509,9 +509,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property() labelText?: string;
 
   /**
-   * When `true`, displays a busy indicator.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
