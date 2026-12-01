@@ -24,19 +24,12 @@
   --calcite-internal-input-affix-suffix-width: unset;
 }
 
-@mixin input-affix-spacing($main-padding, $affix-padding, $custom-padding) {
-  .has-prefix input {
-    padding-inline-start: $affix-padding;
-  }
+@mixin input-affix-spacing($main-padding) {
   & .prefix {
-    padding-inline: $main-padding $affix-padding;
-  }
-  .has-suffix input,
-  input.inline-child:not(.inline-editing) {
-    padding-inline-end: var($custom-padding, var($affix-padding));
+    padding-inline: $main-padding 0;
   }
   & .suffix {
-    padding-inline: $affix-padding $main-padding;
+    padding-inline: 0 $main-padding;
   }
 }
 
@@ -60,11 +53,7 @@
     block-size: var(--calcite-space-2xl);
   }
 
-  @include input-affix-spacing(
-    var(--calcite-theme-space-sm, var(--calcite-spacing-sm)),
-    var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs)),
-    var(--calcite-internal-input-text-input-padding-inline-end)
-  );
+  @include input-affix-spacing(var(--calcite-theme-space-sm, var(--calcite-spacing-sm)));
 
   & .action-wrapper {
     block-size: var(--calcite-space-2xl);
@@ -94,11 +83,7 @@
     block-size: var(--calcite-space-3xl);
   }
 
-  @include input-affix-spacing(
-    var(--calcite-theme-space-md, var(--calcite-spacing-md)),
-    var(--calcite-theme-space-xs, var(--calcite-spacing-xs)),
-    var(--calcite-internal-input-text-input-padding-inline-end)
-  );
+  @include input-affix-spacing(var(--calcite-theme-space-md, var(--calcite-spacing-md)));
 
   & .action-wrapper {
     block-size: var(--calcite-space-3xl);
@@ -127,11 +112,7 @@
     block-size: var(--calcite-space-4xl);
   }
 
-  @include input-affix-spacing(
-    var(--calcite-theme-space-lg, var(--calcite-spacing-lg)),
-    var(--calcite-theme-space-sm, var(--calcite-spacing-sm)),
-    var(--calcite-internal-input-text-input-padding-inline-end)
-  );
+  @include input-affix-spacing(var(--calcite-theme-space-lg, var(--calcite-spacing-lg)));
 
   & .action-wrapper {
     block-size: var(--calcite-space-4xl);
@@ -195,25 +176,25 @@ input {
   );
 }
 
-.has-prefix,
-.element-wrapper:has(.icon) {
-  input {
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-    --calcite-internal-input-text-input-border-inline-start-width: var(--calcite-border-width-none);
-  }
+.has-prefix input,
+.element-wrapper:has(.icon) input {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 }
 
-.element-wrapper:has(.clear-button),
-.has-suffix {
-  input {
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
-    --calcite-internal-input-text-input-border-inline-end-width: var(--calcite-border-width-none);
-  }
+.has-prefix input:not(.inline-child:not(.inline-editing)),
+.element-wrapper:has(.icon) input {
+  --calcite-internal-input-text-input-border-inline-start-width: var(--calcite-border-width-none);
 }
 
-input.inline-child:not(.inline-editing) {
+.element-wrapper:has(.clear-button) input,
+.has-suffix input {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.element-wrapper:has(.clear-button) input,
+.has-suffix input:not(.inline-child:not(.inline-editing)) {
   --calcite-internal-input-text-input-border-inline-end-width: var(--calcite-border-width-none);
 }
 

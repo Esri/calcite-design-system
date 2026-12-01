@@ -27,19 +27,12 @@
   --calcite-internal-input-affix-suffix-width: unset;
 }
 
-@mixin input-affix-spacing($main-padding, $affix-padding) {
-  .has-prefix input {
-    padding-inline-start: $affix-padding;
-  }
+@mixin input-affix-spacing($main-padding) {
   & .prefix {
-    padding-inline: $main-padding $affix-padding;
-  }
-  .has-suffix input,
-  input.inline-child:not(.inline-editing) {
-    padding-inline-end: $affix-padding;
+    padding-inline: $main-padding 0;
   }
   & .suffix {
-    padding-inline: $affix-padding $main-padding;
+    padding-inline: 0 $main-padding;
   }
 }
 
@@ -57,10 +50,7 @@
   & input {
     padding-inline: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
   }
-  @include input-affix-spacing(
-    var(--calcite-theme-space-sm, var(--calcite-spacing-sm)),
-    var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs))
-  );
+  @include input-affix-spacing(var(--calcite-theme-space-sm, var(--calcite-spacing-sm)));
   & input[type="file"] {
     min-block-size: var(--calcite-size-sm);
   }
@@ -100,10 +90,7 @@
   & input {
     padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-md));
   }
-  @include input-affix-spacing(
-    var(--calcite-theme-space-md, var(--calcite-spacing-md)),
-    var(--calcite-theme-space-xs, var(--calcite-spacing-xs))
-  );
+  @include input-affix-spacing(var(--calcite-theme-space-md, var(--calcite-spacing-md)));
   & input[type="file"] {
     min-block-size: var(--calcite-size-md);
   }
@@ -134,10 +121,7 @@
   & input {
     padding-inline: var(--calcite-theme-space-lg, var(--calcite-spacing-lg));
   }
-  @include input-affix-spacing(
-    var(--calcite-theme-space-lg, var(--calcite-spacing-lg)),
-    var(--calcite-theme-space-sm, var(--calcite-spacing-sm))
-  );
+  @include input-affix-spacing(var(--calcite-theme-space-lg, var(--calcite-spacing-lg)));
   & input[type="file"] {
     min-block-size: var(--calcite-size-lg);
   }
@@ -212,15 +196,17 @@ input {
 }
 
 .element-wrapper:has(.number-button-item--horizontal[data-adjustment="down"]),
-.has-prefix,
 .element-wrapper:has(.icon) {
   input {
     border-inline-start-width: 0;
   }
 }
 
+.has-prefix input:not(.inline-child:not(.inline-editing)) {
+  border-inline-start-width: 0;
+}
+
 .element-wrapper:has(.clear-button),
-.has-suffix,
 .element-wrapper:has(.number-button-item--horizontal[data-adjustment="up"]),
 .element-wrapper:has(.number-button-item) {
   input {
@@ -228,7 +214,7 @@ input {
   }
 }
 
-input.inline-child:not(.inline-editing) {
+.has-suffix input:not(.inline-child:not(.inline-editing)) {
   border-inline-end-width: 0;
 }
 

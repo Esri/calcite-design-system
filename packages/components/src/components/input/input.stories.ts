@@ -309,6 +309,28 @@ export const inlineEditSuffixAlignment = (): string => html`
   <p>Scales: small, medium, large</p>
   <div class="inline-edit-suffix-alignment">
     <span></span><strong>LTR</strong><strong>RTL</strong>
+    <span>Prefix and suffix</span>
+    ${["ltr", "rtl"]
+      .map(
+        (direction) => html`
+          <div class="inline-edit-suffix-scales">
+            ${["s", "m", "l"]
+              .map(
+                (scale) => html`
+                  <calcite-input
+                    dir="${direction}"
+                    prefix-text="Prefix"
+                    scale="${scale}"
+                    suffix-text="Suffix"
+                    value="Value"
+                  ></calcite-input>
+                `,
+              )
+              .join("")}
+          </div>
+        `,
+      )
+      .join("")}
     <span>Without suffix</span>
     ${["ltr", "rtl"]
       .map(
