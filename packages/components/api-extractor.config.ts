@@ -124,6 +124,20 @@ export const config: ApiExtractorConfig = {
         height: {
           description: "Specifies the component's height.",
         },
+        icon(apiProperty, apiClass) {
+          const descriptionOverrides: Record<string, string> = {
+            Autocomplete:
+              "When `true` or not set, shows a default recommended icon. Alternatively, pass a Calcite UI Icon name to display a specific icon.\n\nTo hide the default icon, set the property to `false` using JavaScript.",
+          };
+
+          return {
+            description:
+              descriptionOverrides[apiClass.name] ??
+              (apiProperty.type.text.includes("boolean")
+                ? "When `true`, shows a default recommended icon. Alternatively, pass a Calcite UI Icon name to display a specific icon."
+                : "Specifies an icon to display."),
+          };
+        },
         iconEnd: {
           description: "Specifies an icon to display at the end of the component.",
         },

@@ -526,9 +526,8 @@ export class Input
   @property({ reflect: true }) groupSeparator = false;
 
   /**
-   * When `true`, displays a default recommended icon. Alternatively, pass a Calcite UI Icon name to display a specific icon.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 

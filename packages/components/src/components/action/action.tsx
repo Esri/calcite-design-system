@@ -200,9 +200,8 @@ export class Action extends LitElement {
   @property({ reflect: true }) form?: string;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 

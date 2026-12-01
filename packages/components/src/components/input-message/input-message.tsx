@@ -83,9 +83,8 @@ export class InputMessage extends LitElement {
   //#region Public Properties
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
