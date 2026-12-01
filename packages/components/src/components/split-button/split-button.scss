@@ -9,6 +9,7 @@
 //
 // Internal CSS custom properties for component use only. Overwriting is not recommended.
 //
+// --calcite-internal-button-split-corner-radius
 // --calcite-internal-split-button-divider-border-color
 // --calcite-internal-split-button-divider-color
 
@@ -182,6 +183,7 @@
 
 calcite-button[split-child="primary"],
 calcite-button[split-child="secondary"] {
+  --calcite-internal-button-split-corner-radius: var(--calcite-split-button-corner-radius);
   --calcite-button-background-color: var(--calcite-split-button-background-color);
   --calcite-button-border-color: var(--calcite-split-button-border-color);
   --calcite-button-text-color: var(--calcite-split-button-text-color);
@@ -197,30 +199,6 @@ calcite-button[split-child="secondary"] {
   &:active {
     --calcite-button-background-color: var(--calcite-split-button-background-color-press);
   }
-}
-
-calcite-button[split-child="primary"] {
-  --calcite-button-corner-radius: var(--calcite-split-button-corner-radius, var(--calcite-corner-radius))
-    var(--calcite-corner-radius-none) var(--calcite-corner-radius-none)
-    var(--calcite-split-button-corner-radius, var(--calcite-corner-radius));
-}
-
-calcite-button[split-child="secondary"] {
-  --calcite-button-corner-radius: var(--calcite-corner-radius-none)
-    var(--calcite-split-button-corner-radius, var(--calcite-corner-radius))
-    var(--calcite-split-button-corner-radius, var(--calcite-corner-radius)) var(--calcite-corner-radius-none);
-}
-
-:host(:dir(rtl)) calcite-button[split-child="primary"] {
-  --calcite-button-corner-radius: var(--calcite-corner-radius-none)
-    var(--calcite-split-button-corner-radius, var(--calcite-corner-radius))
-    var(--calcite-split-button-corner-radius, var(--calcite-corner-radius)) var(--calcite-corner-radius-none);
-}
-
-:host(:dir(rtl)) calcite-button[split-child="secondary"] {
-  --calcite-button-corner-radius: var(--calcite-split-button-corner-radius, var(--calcite-corner-radius))
-    var(--calcite-corner-radius-none) var(--calcite-corner-radius-none)
-    var(--calcite-split-button-corner-radius, var(--calcite-corner-radius));
 }
 
 calcite-dropdown {

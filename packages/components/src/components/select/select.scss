@@ -19,6 +19,7 @@
 
 .wrapper {
   position: relative;
+  border-radius: var(--calcite-select-corner-radius, var(--calcite-corner-radius));
   display: flex;
   align-items: stretch;
   inline-size: var(--select-width);
@@ -86,7 +87,7 @@
     --calcite-select-background-color,
     var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
   );
-  border-radius: var(--calcite-select-corner-radius, var(--calcite-corner-radius));
+  border-radius: inherit;
   box-shadow: var(--calcite-select-shadow, var(--calcite-shadow-none));
   &:focus {
     @include shared.focus-inset();
@@ -106,14 +107,12 @@ select:disabled {
   inset-block: var(--calcite-space-none);
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   border-width: var(--calcite-border-width-none);
   border-style: solid;
   background-color: var(--calcite-color-transparent);
-  inset-inline-end: var(--calcite-space-none);
-  border-start-start-radius: var(--calcite-select-corner-radius, var(--calcite-corner-radius));
-  border-start-end-radius: var(--calcite-select-corner-radius, var(--calcite-corner-radius));
-  border-end-start-radius: var(--calcite-select-corner-radius, var(--calcite-corner-radius));
-  border-end-end-radius: var(--calcite-select-corner-radius, var(--calcite-corner-radius));
+  inset-inline: var(--calcite-space-none);
+  border-radius: inherit;
   border-color: var(--calcite-select-border-color, var(--calcite-color-border-input));
   border-inline-width: 0 var(--calcite-select-internal-icon-border-inline-end-width, var(--calcite-border-width-sm));
   padding-inline: var(--calcite-internal-select-icon-container-padding-inline);

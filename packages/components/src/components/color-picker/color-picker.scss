@@ -114,9 +114,9 @@ calcite-swatch {
     --calcite-color-picker-background-color,
     var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
   );
-  border-radius: var(--calcite-corner-radius-none) var(--calcite-corner-radius-none)
-    var(--calcite-color-picker-corner-radius, var(--calcite-corner-radius))
-    var(--calcite-color-picker-corner-radius, var(--calcite-corner-radius));
+  border-radius: var(--calcite-color-picker-corner-radius, var(--calcite-corner-radius));
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
   box-shadow: var(--calcite-color-picker-shadow, var(--calcite-shadow-none));
 }
 

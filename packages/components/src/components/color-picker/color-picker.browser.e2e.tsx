@@ -2572,6 +2572,19 @@ it("does not throw when initialized with different format value (format='auto')"
 });
 
 describe("themed", () => {
+  it("preserves the outer shorthand when the color field is toggled", async () => {
+    const { el, reRender } = await mount<ColorPicker>(
+      <calcite-color-picker style="--calcite-corner-radius: 12px / 4px" />,
+    );
+    const container = page.elementLocator(el).getBySelector(`.${CSS.container}`).first();
+    await expect
+      .element(container)
+      .toHaveStyle("border-bottom-left-radius: 12px 4px; border-top-left-radius: 0px;");
+    el.fieldDisabled = true;
+    await reRender();
+    await expect.element(container).toHaveStyle("border-radius: 12px / 4px;");
+  });
+
   describe.each(["ltr", "rtl"] as const)("%s multi-value radius", (direction) => {
     describe.each([false, true])("alphaChannel=%s", (alphaChannel) => {
       it.each(["12px 0px", "12px / 4px"])("preserves composed shorthand %s", async (radius) => {
@@ -2720,7 +2733,9 @@ describe("themed", () => {
         await expect
           .element(swatch.getBySelector(".container"))
           .toHaveStyle(`border-radius: ${radius};`);
-        await expect.element(swatch.getBySelector("#swatch-rect")).toHaveStyle(`rx: ${radius};`);
+        expect(
+          getComputedStyle(swatch.getBySelector(".container").element(), "::after").borderRadius,
+        ).toBe(radius);
         expect(
           getComputedStyle(swatch.element())
             .getPropertyValue("--calcite-swatch-corner-radius")

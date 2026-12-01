@@ -1,6 +1,7 @@
 import { h } from "@arcgis/lumina";
-import { describe } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
+import { page } from "vitest/browser";
 import { defaults, hidden, renders, themed } from "../../tests/common";
 
 import { CSS } from "./resources";
@@ -21,6 +22,22 @@ describe("renders", () => {
 });
 
 describe("theme", () => {
+  it.each(["12px 0px", "12px / 4px"])(
+    "preserves the shorthand on inset labels for %s",
+    async (radius) => {
+      const { el } = await mount(
+        <calcite-segmented-control-item style={`--calcite-corner-radius: ${radius}`}>
+          Day
+        </calcite-segmented-control-item>,
+      );
+      await expect
+        .element(page.elementLocator(el).getBySelector(`.${CSS.label}`))
+        .toHaveStyle(
+          `border-radius: ${radius}; border-width: 2px; border-style: solid; background-clip: padding-box;`,
+        );
+    },
+  );
+
   themed(() => mount("calcite-segmented-control-item"), {
     "--calcite-segmented-control-color": {
       shadowSelector: `.${CSS.label}`,
@@ -33,7 +50,6 @@ describe("theme", () => {
     "--calcite-segmented-control-corner-radius": {
       shadowSelector: `.${CSS.label}`,
       targetProp: "borderRadius",
-      expectedValue: "40px",
     },
     "--calcite-segmented-control-shadow": {
       shadowSelector: `.${CSS.label}`,

@@ -1618,6 +1618,33 @@ describe("prefix and suffix", () => {
 });
 
 describe("theme", () => {
+  it.each(["ltr", "rtl"] as const)("rounds the exposed clear button in %s", async (direction) => {
+    const { el, reRender } = await mount<InputNumber>(
+      <calcite-input-number
+        clearable
+        dir={direction}
+        numberButtonType="none"
+        style="--calcite-corner-radius: 12px"
+        value="1"
+      />,
+    );
+    const clearButton = page.elementLocator(el).getBySelector(".clear-button");
+
+    await expect
+      .element(clearButton)
+      .toHaveStyle("border-start-end-radius: 12px; border-end-end-radius: 12px;");
+    el.numberButtonType = "vertical";
+    await reRender();
+    await expect
+      .element(clearButton)
+      .toHaveStyle("border-start-end-radius: 0px; border-end-end-radius: 0px;");
+    el.readOnly = true;
+    await reRender();
+    await expect
+      .element(clearButton)
+      .toHaveStyle("border-start-end-radius: 12px; border-end-end-radius: 12px;");
+  });
+
   describe.each(["ltr", "rtl"] as const)("%s suffix corners", (direction) => {
     it.each(["none", "vertical", "horizontal"] as const)(
       "rounds only exposed suffix corners with %s number buttons",

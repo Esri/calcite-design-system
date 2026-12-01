@@ -60,6 +60,22 @@
   }
 }
 
+.container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--calcite-border-width-sm) solid var(--calcite-color-text-1);
+  border-radius: inherit;
+  opacity: 0.3;
+  pointer-events: none;
+  z-index: calc(var(--calcite-z-index) + 3);
+}
+
+:host([selected]) .container::after {
+  display: none;
+}
+
 .swatch {
   display: inline-flex;
   overflow: hidden;
@@ -125,24 +141,6 @@
   rect {
     fill: var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1));
   }
-}
-
-:host([selected]) #swatch-rect,
-:host([selected]) #swatch-solid,
-:host([selected]) #swatch-transparent {
-  stroke-width: 0;
-}
-
-#swatch-rect,
-#swatch-solid,
-#swatch-transparent {
-  stroke: var(--calcite-color-text-1);
-  stroke-width: var(--calcite-border-width-md);
-  stroke-opacity: 0.3;
-  rx: var(
-    --calcite-internal-swatch-corner-radius,
-    var(--calcite-swatch-corner-radius, var(--calcite-theme-corner-radius, var(--calcite-corner-radius)))
-  );
 }
 
 .internal-svg-disabled {

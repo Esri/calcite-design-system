@@ -256,7 +256,7 @@ input:where(:dir(rtl)) {
 }
 
 :host([read-only]) .suffix,
-:host([read-only]) .wrapper:not(.has-suffix) .clear-button,
+.element-wrapper:not(:has(.suffix, .number-button-item)) .clear-button,
 :host([number-button-type="horizontal"]) .number-button-item[data-adjustment="up"] {
   border-end-end-radius: var(--calcite-internal-input-number-corner-radius-end-end, inherit);
   border-start-end-radius: var(--calcite-internal-input-number-corner-radius-start-end, inherit);
