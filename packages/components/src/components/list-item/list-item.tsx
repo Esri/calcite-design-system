@@ -256,9 +256,8 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property() description?: string;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -311,7 +310,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property() metadata?: Record<string, unknown>;
 
   /**
-   * Specifies the nesting behavior.
+   * Specifies the nesting behavior of `calcite-list-item`s.
    */
   @property({ reflect: true }) displayMode: ListDisplayMode = "flat";
 
@@ -326,9 +325,8 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property() moveToItems: SortMenuItem[] = [];
 
   /**
-   * Specifies the size of the component.
-   *
    * @internal
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -340,7 +338,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property({ reflect: true }) selected = false;
 
   /**
-   * Specifies the selection appearance.
+   * Specifies the component's selection appearance.
    *
    * - `"icon"` displays a checkmark or dot.
    * - `"highlight"` displays background highlight.
@@ -390,7 +388,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property({ reflect: true }) unavailable = false;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */
@@ -409,9 +407,8 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property({ reflect: true }) iconEnd?: IconName;
 
   /**
-   * Displays the `iconStart` and/or `iconEnd` as flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl?: FlipContext;
 

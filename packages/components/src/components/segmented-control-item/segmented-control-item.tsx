@@ -87,9 +87,8 @@ export class SegmentedControlItem extends LitElement {
   @property({ reflect: true }) iconEnd?: IconName;
 
   /**
-   * When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -105,12 +104,12 @@ export class SegmentedControlItem extends LitElement {
   @property() layout: Extract<"horizontal" | "vertical" | "grid", Layout> = "horizontal";
 
   /**
-   * Specifies the size of the component inherited from the `calcite-segmented-control`, defaults to `m`.
+   * @copyDoc
    */
   @property() scale: Scale = "m";
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

@@ -149,9 +149,8 @@ export class MenuItem extends LitElement {
   @property({ reflect: true }) iconEnd?: IconName;
 
   /**
-   * Displays the `iconStart` and/or `iconEnd` as flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl?: FlipContext;
 
@@ -186,9 +185,8 @@ export class MenuItem extends LitElement {
   @property({ reflect: true }) open = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 

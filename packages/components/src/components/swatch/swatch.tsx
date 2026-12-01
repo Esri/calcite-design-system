@@ -95,9 +95,8 @@ export class Swatch extends LitElement {
   @property() color?: string;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -117,9 +116,8 @@ export class Swatch extends LitElement {
   @property() parentSwatchGroup?: SwatchGroup["el"];
 
   /**
-   * Specifies the component's size. When contained in a parent `calcite-swatch-group`, the component inherits the parent's `scale` value.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -140,7 +138,7 @@ export class Swatch extends LitElement {
   > = "none";
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

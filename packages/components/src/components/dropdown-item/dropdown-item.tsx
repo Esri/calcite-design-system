@@ -111,9 +111,8 @@ export class DropdownItem extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -134,9 +133,8 @@ export class DropdownItem extends LitElement {
   @property({ reflect: true }) iconEnd?: IconName;
 
   /**
-   * When the element direction is right-to-left (`"rtl"`), flips the component's `iconStart` and/or `iconEnd`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl?: FlipContext;
 
@@ -160,7 +158,7 @@ export class DropdownItem extends LitElement {
   @property({ reflect: true }) rel?: string;
 
   /**
-   * Specifies the size of the component inherited from `calcite-dropdown`, defaults to `m`.
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 

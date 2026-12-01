@@ -66,9 +66,8 @@ export class TileGroup extends LitElement implements SelectableGroupComponent {
   @property({ reflect: true }) alignment: Exclude<Alignment, "end"> = "start";
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -89,9 +88,8 @@ export class TileGroup extends LitElement implements SelectableGroupComponent {
   @property({ reflect: true }) layout: Extract<Layout, "horizontal" | "vertical"> = "horizontal";
 
   /**
-   * Specifies the component's size.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -104,7 +102,7 @@ export class TileGroup extends LitElement implements SelectableGroupComponent {
   @property() selectedItems: Tile["el"][] = [];
 
   /**
-   * Specifies the selection appearance.
+   * Specifies the component's selection appearance.
    *
    * - `"icon"` displays a checkmark or dot.
    * - `"highlight"` changes the background color.
