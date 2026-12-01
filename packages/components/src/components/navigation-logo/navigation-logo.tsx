@@ -96,9 +96,8 @@ export class NavigationLogo extends LitElement {
   @property({ reflect: true }) href?: string;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 

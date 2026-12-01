@@ -432,9 +432,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property({ reflect: true }) form?: string;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    * @futureBreaking Remove boolean type as it is not supported.
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;

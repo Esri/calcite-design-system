@@ -385,11 +385,8 @@ export class Autocomplete
   @property({ reflect: true }) form?: string;
 
   /**
-   * When `true` or not set, shows a default recommended icon. Alternatively, pass a Calcite UI Icon name to display a specific icon.
-   *
-   * To hide the default icon, set the property to `false` using JavaScript.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
