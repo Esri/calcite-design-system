@@ -23,6 +23,7 @@ import {
   BigDecimal,
   isValidNumber,
   parseNumberString,
+  sanitizeNumberCharacters,
   sanitizeNumberString,
 } from "../../utils/number";
 import { CSS_UTILITY } from "../../utils/resources";
@@ -1272,6 +1273,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       numberingSystem: this.numberingSystem,
       useGrouping: this.groupSeparator,
     };
+
+    value = sanitizeNumberCharacters(value);
 
     const previousDraftValue = this.valueForEditing;
     const shouldStageValue = origin === "user" && this.isStagingInlineEditingValue;

@@ -2076,6 +2076,23 @@ describe("validation", () => {
     await expect.element(el).toHaveProperty("validity.valid", true);
     await expect.element(el).toHaveProperty("value", "");
   });
+
+  it("filters unsupported characters but preserves invalid numeric expressions", async () => {
+    const { el } = await mount(<calcite-input-number />);
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}12是3");
+
+    await expect.element(input).toHaveDisplayValue("123");
+    await expect.element(el).toHaveProperty("value", "123");
+    await expect.element(el).toHaveProperty("validity.valid", true);
+
+    await userEvent.fill(input, "1--2");
+
+    await expect.element(input).toHaveDisplayValue("1--2");
+    await expect.element(el).toHaveProperty("value", "");
+    await expect.element(el).toHaveProperty("validity.valid", false);
+  });
 });
 
 it("don't restrict where minus signs can be typed, but cap them at 2 in the input", async () => {

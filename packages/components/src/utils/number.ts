@@ -182,10 +182,13 @@ const isNegativeDecimalOnlyZeros = /^-\b0\b\.?0*$/;
 const hasTrailingDecimalZeros = /0*$/;
 const charAllowlist = new Set(["e", "E", "-", ",", ".", ...numberKeys]);
 
-export const sanitizeNumberString = (numberString: string): string => {
-  const strippedInvalidCharsValue = Array.from(numberString)
+export const sanitizeNumberCharacters = (numberString: string): string =>
+  Array.from(numberString)
     .filter((char) => charAllowlist.has(char))
     .join("");
+
+export const sanitizeNumberString = (numberString: string): string => {
+  const strippedInvalidCharsValue = sanitizeNumberCharacters(numberString);
 
   return sanitizeExponentialNumberString(strippedInvalidCharsValue, (nonExpoNumString) => {
     const sanitizedValue = nonExpoNumString
