@@ -13,6 +13,7 @@ import {
 } from "@arcgis/lumina";
 import { useDirection, useWatchAttributes } from "@arcgis/lumina/controllers";
 import { isPrimaryPointerButton, setRequestedIcon } from "../../utils/dom";
+import { type UseAffixWidth, useAffixWidth } from "../../controllers/useAffixWidth";
 import { Alignment, Scale, Status } from "../types";
 import { numberKeys } from "../../utils/key";
 import { getLabelText } from "../../utils/label";
@@ -278,6 +279,26 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
 
   /** number text input element for locale */
   private childNumberRef = createRef<HTMLInputElement>();
+  prefixRef = createRef<HTMLDivElement>();
+  suffixRef = createRef<HTMLDivElement>();
+  private _affixWidth = useAffixWidth<InputNumber>({
+    getTrailingWidth: (affix) =>
+      affix === "suffix"
+        ? Math.ceil(this.numberButtonWrapperRef.value?.getBoundingClientRect().width ?? 0)
+        : 0,
+    trailingWidthReady: async () => {
+      const actions = this.numberButtonWrapperRef.value?.querySelectorAll("calcite-action") ?? [];
+      await Promise.all(Array.from(actions, (action) => action.componentOnReady()));
+    },
+    trailingWidthProperties: ["numberButtonType", "readOnly"],
+  })(this);
+
+  private numberButtonWrapperRef = createRef<HTMLDivElement>();
+
+  /** @private */
+  @property({ attribute: false }) get affixWidth(): UseAffixWidth {
+    return this._affixWidth;
+  }
 
   private enableInlineEditingButtonRef = createRef<Action["el"]>();
 
@@ -404,11 +425,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) alignment: Alignment = "start";
 
   /**
-   * Specifies the type of content to autocomplete, for use in forms.
-   * Read the native attribute's documentation on MDN for more info.
-   *
    * @public
-   * @see [MDN - autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete)
+   * @copyDoc
    */
   @property() autocomplete?: AutoFill;
 
@@ -420,10 +438,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) clearable = false;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
-   * @see [MDN - disabled](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/disabled)
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -469,9 +485,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
   /**
-   * When `true` and the element direction is right-to-left (`"rtl"`), flips the component`s `icon`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -560,9 +575,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property() placeholder?: string;
 
   /**
-   * Specifies text to display at the start of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() prefixText?: string;
 
@@ -583,9 +597,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) required = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -597,7 +610,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) status: Status = "idle";
 
   /**
-   * Specifies the granularity that the component's `value` must adhere to.
+   * Specifies the granularity the component's `value` must adhere to.
    *
    * @public
    * @see [MDN - step](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/step)
@@ -605,9 +618,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) step?: number | "any";
 
   /**
-   * Specifies text to display at the end of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() suffixText?: string;
 
@@ -633,7 +645,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */
@@ -723,6 +735,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   calciteInternalInputNumberBlur = createEvent({ cancelable: false });
 
   calciteInternalInputNumberFocus = createEvent({ cancelable: false });
+  /** @private */
+  calciteInternalAffixChange = createEvent({ cancelable: false });
 
   //#endregion
 
@@ -1477,14 +1491,22 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     );
 
     const numberButtonsVertical = (
-      <div class={CSS.numberButtonWrapper}>
+      <div class={CSS.numberButtonWrapper} ref={this.numberButtonWrapperRef}>
         {numberButtonsHorizontalUp}
         {numberButtonsHorizontalDown}
       </div>
     );
 
-    const prefixText = <div class={CSS.prefix}>{this.prefixText}</div>;
-    const suffixText = <div class={CSS.suffix}>{this.suffixText}</div>;
+    const prefixText = (
+      <div class={CSS.prefix} ref={this.prefixRef}>
+        {this.prefixText}
+      </div>
+    );
+    const suffixText = (
+      <div class={CSS.suffix} ref={this.suffixRef}>
+        {this.suffixText}
+      </div>
+    );
 
     const childEl = (
       <input

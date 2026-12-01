@@ -3,6 +3,246 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.60](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.59...@esri/calcite-components@6.0.0-next.60) (2026-11-30)
+
+### Bug Fixes
+
+- **slider:** ensure thumb label separator is aligned ([#15682](https://github.com/Esri/calcite-design-system/issues/15682)), closes [#13589](https://github.com/Esri/calcite-design-system/issues/13589)
+
+## [6.0.0-next.59](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.58...@esri/calcite-components@6.0.0-next.59) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+- **icon:** Removes a legacy type that allowed invalid kebab icon
+  names. To migrate, use the valid kebab-cased icon names for this subset
+  (e.g., `number-circle2` ➡️ `number-circle-2`). A
+  `normalize-calcite-icon-names codemod` is available via
+  `@arcgis/codemod` (next).
+
+### Code Refactoring
+
+- **icon:** drop support for invalid kebab icon names ([#15737](https://github.com/Esri/calcite-design-system/issues/15737)), closes [#14966](https://github.com/Esri/calcite-design-system/issues/14966)
+
+## [6.0.0-next.58](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.57...@esri/calcite-components@6.0.0-next.58) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+- **accordion-item:** The following deprecated tokens are removed in
+  `accordion-item`.
+
+- `--calcite-accordion-item-background-color`
+- `--calcite-accordion-item-border-color`
+- `--calcite-accordion-item-icon-color`
+- `--calcite-accordion-item-text-color`
+- `--calcite-accordion-item-text-color-hover`
+
+To migrate, replace:
+
+- `--calcite-accordion-item-background-color` with
+  `--calcite-accordion-background-color`.
+- `--calcite-accordion-item-border-color` with
+  `--calcite-accordion-border-color`.
+- `--calcite-accordion-item-icon-color` with `--calcite-icon-color`.
+- `--calcite-accordion-item-text-color` with
+  `--calcite-accordion-text-color`.
+- `--calcite-accordion-item-text-color-hover` with
+  `--calcite-accordion-text-color-hover`.
+
+### Bug Fixes
+
+- **design-tokens:** update `font.weight.bold`'s value ([#15561](https://github.com/Esri/calcite-design-system/issues/15561)), closes [#15560](https://github.com/Esri/calcite-design-system/issues/15560)
+
+### Code Refactoring
+
+- **accordion-item:** drop deprecated tokens ([#15577](https://github.com/Esri/calcite-design-system/issues/15577)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+
+## [6.0.0-next.57](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.56...@esri/calcite-components@6.0.0-next.57) (2026-11-26)
+
+### ⚠ BREAKING CHANGES
+
+- **list-item:** The deprecated `open` property is removed from
+  `list-item`.
+
+To migrate, replace `open` with `expanded`.
+
+- **dropdown:** The deprecated `widthScale` property is removed from
+  `dropdown`.
+
+To migrate, replace `widthScale` with `width`.
+
+- **meter:** The deprecated `form` and `name` properties are removed
+  from `meter`.
+
+No migration is required because these properties had no effect on the
+component.
+
+- **tile:** The deprecated `active` and `embed` properties are
+  removed from `tile`.
+
+No migration is required because these properties are no longer
+necessary.
+
+- **tooltip:** The deprecated `label` property is removed from
+  `tooltip`.
+
+No migration is required because this property is no longer necessary.
+
+- **block-section:** The deprecated `open` and `status` properties are
+  removed from `block-section`.
+
+To migrate:
+
+- Replace `open` with `expanded`.
+- Replace `status` with `icon-start`.
+
+- **sheet:** The deprecated `heightScale` and `widthScale`
+  properties are removed from `sheet`.
+
+To migrate, replace:
+
+- `heightScale` with `height`.
+- `widthScale` with `width`.
+
+- **segmented-control, segmented-control-item:** The deprecated `appearance` property is removed from `segmented-control` in favor of `selectionAppearance` to clarify that the property controls the appearance of selected items. To migrate, replace `appearance` with `selectionAppearance`.
+
+### Features
+
+- **field-group, field-set:** add Field Group and Field Set components ([#14866](https://github.com/Esri/calcite-design-system/issues/14866)), closes [#12450](https://github.com/Esri/calcite-design-system/issues/12450)
+- **segmented-control, segmented-control-item:** update selection appearance styles ([#15534](https://github.com/Esri/calcite-design-system/issues/15534)), closes [#10774](https://github.com/Esri/calcite-design-system/issues/10774)
+
+### Code Refactoring
+
+- **block-section:** remove deprecated properties ([#15702](https://github.com/Esri/calcite-design-system/issues/15702)), closes [#15209](https://github.com/Esri/calcite-design-system/issues/15209)
+- **dropdown:** remove deprecated widthScale property ([#15670](https://github.com/Esri/calcite-design-system/issues/15670)), closes [#15209](https://github.com/Esri/calcite-design-system/issues/15209)
+- **list-item:** remove deprecated open property ([#15676](https://github.com/Esri/calcite-design-system/issues/15676)), closes [#15209](https://github.com/Esri/calcite-design-system/issues/15209)
+- **meter:** remove deprecated form and name properties ([#15677](https://github.com/Esri/calcite-design-system/issues/15677)), closes [#15209](https://github.com/Esri/calcite-design-system/issues/15209)
+- **sheet:** remove deprecated size scale properties ([#15695](https://github.com/Esri/calcite-design-system/issues/15695)), closes [#15209](https://github.com/Esri/calcite-design-system/issues/15209)
+- **tile:** remove deprecated active and embed properties ([#15692](https://github.com/Esri/calcite-design-system/issues/15692)), closes [#15209](https://github.com/Esri/calcite-design-system/issues/15209)
+- **tooltip:** remove deprecated label property ([#15693](https://github.com/Esri/calcite-design-system/issues/15693)), closes [#15209](https://github.com/Esri/calcite-design-system/issues/15209)
+
+## [6.0.0-next.56](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.55...@esri/calcite-components@6.0.0-next.56) (2026-11-25)
+
+### Bug Fixes
+
+- **index:** ensure asset path function types are properly extracted ([#15716](https://github.com/Esri/calcite-design-system/issues/15716)), closes [#15352](https://github.com/Esri/calcite-design-system/issues/15352) [#15596](https://github.com/Esri/calcite-design-system/issues/15596)
+
+## [6.0.0-next.55](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.54...@esri/calcite-components@6.0.0-next.55) (2026-11-25)
+
+### ⚠ BREAKING CHANGES
+
+- **combobox-item:** Removes deprecated
+  `--calcite-combobox-item-border-color` token in `combobox-item`.
+
+- Use CSS `border-color` property to customize border color of
+  combobox-item.
+- **split-button:** `split-button` will avoid overflowing its parent
+  container.
+- **panel:** The following deprecated tokens are removed in `panel`.
+- `--calcite-panel-content-space`
+- `--calcite-panel-footer-padding`
+- `--calcite-panel-header-border-block-end`
+
+To migrate, replace:
+
+- `--calcite-panel-content-space` with `--calcite-panel-space`.
+- `--calcite-panel-footer-padding` with `--calcite-panel-footer-space`.
+- `--calcite-panel-header-border-block-end` with
+  `--calcite-panel-border-color`.
+- **switch:** The following deprecated tokens are removed and are no
+  longer necessary in `switch`.
+
+- `--calcite-switch-border-color`
+- `--calcite-switch-handle-border-color`
+- `--calcite-switch-handle-shadow`
+
+### Bug Fixes
+
+- **split-button:** avoid overflowing parent container ([#15611](https://github.com/Esri/calcite-design-system/issues/15611)), closes [#12910](https://github.com/Esri/calcite-design-system/issues/12910)
+
+### Code Refactoring
+
+- **combobox-item:** drop deprecated token ([#15570](https://github.com/Esri/calcite-design-system/issues/15570)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+- **panel:** drop deprecated tokens ([#15553](https://github.com/Esri/calcite-design-system/issues/15553)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+- **switch:** drop deprecated tokens ([#15551](https://github.com/Esri/calcite-design-system/issues/15551)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+
+## [6.0.0-next.54](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.53...@esri/calcite-components@6.0.0-next.54) (2026-11-25)
+
+### Features
+
+- **components:** use `font.size.relative` tokens ([#15485](https://github.com/Esri/calcite-design-system/issues/15485)), closes [#15480](https://github.com/Esri/calcite-design-system/issues/15480)
+
+## [6.0.0-next.53](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.52...@esri/calcite-components@6.0.0-next.53) (2026-11-25)
+
+### ⚠ BREAKING CHANGES
+
+- **notice:** Removes deprecated
+  `--calcite-notice-close-background-color-focus` &
+  `--calcite-notice-width` tokens in `notice`.
+
+- To migrate, replace `--calcite-notice-close-background-color-focus`
+  with `--calcite-notice-close-background-color-hover` token.
+- Use `notice` component's [width
+  property](https://developers.arcgis.com/calcite-design-system/components/notice/#api-reference-properties-width)
+  instead of `--calcite-notice-width` token for prefixed width in layout.
+  For more granular control, users can declare CSS `inline-size/width`
+  property at the `:host`.
+- **flow-item:** Removes deprecated tokens
+  `--calcite-flow-item-footer-padding` &
+  `--calcite-flow-item-header-border-block-end` in `flow-item`.
+
+To migrate, replace:
+
+- `--calcite-flow-item-footer-padding` with
+  `--calcite-flow-footer-space` token.
+- `--calcite-flow-item-header-border-block-end` with
+  `--calcite-flow-border-color` token.
+
+- **dropdown-item:** Removes deprecated
+  `--calcite-dropdown-item-icon-color-hover` token in `dropdown-item`, as
+  it is no longer necessary.
+- **card:** The following deprecated tokens are removed in `card`.
+
+- `--calcite-card-selection-background-color`
+- `--calcite-card-selection-icon-color-hover`
+- `--calcite-card-selection-icon-color-selected`
+
+To migrate, replace:
+
+- `--calcite-card-selection-background-color` with
+  `--calcite-card-background-color`.
+- `--calcite-card-selection-icon-color-hover` with
+  `--calcite-card-selection-color-hover`.
+- `--calcite-card-selection-icon-color-selected` with
+  `--calcite-card-accent-color-selected`.
+
+- **chip:** Removes deprecated
+  `--calcite-chip-select-icon-color-pressed` token in `chip`.
+
+- Replace it with `--calcite-chip-select-icon-color-press` token to
+  customize icon color on press.
+
+### Code Refactoring
+
+- **card:** drop deprecated tokens ([#15574](https://github.com/Esri/calcite-design-system/issues/15574)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+- **chip:** remove deprecated token ([#15571](https://github.com/Esri/calcite-design-system/issues/15571)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+- **dropdown-item:** drop deprecated token ([#15569](https://github.com/Esri/calcite-design-system/issues/15569)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+- **flow-item:** drop deprecated tokens ([#15567](https://github.com/Esri/calcite-design-system/issues/15567)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+- **notice:** remove deprecated tokens ([#15554](https://github.com/Esri/calcite-design-system/issues/15554)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+
+## [6.0.0-next.52](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.51...@esri/calcite-components@6.0.0-next.52) (2026-11-24)
+
+### ⚠ BREAKING CHANGES
+
+- **input-number:** The input-number’s value property no longer includes
+  trailing decimal separators, aligning with native input behavior. The
+  trailing decimal remains visible in the input while editing. To migrate,
+  update any code or test assertions that rely on the value property
+  containing a trailing decimal separator.
+
+### Bug Fixes
+
+- **input-number:** replace integer and decimal selections correctly in the input with localized decimal character ([#15539](https://github.com/Esri/calcite-design-system/issues/15539)), closes [#15538](https://github.com/Esri/calcite-design-system/issues/15538)
+
 ## [6.0.0-next.51](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.50...@esri/calcite-components@6.0.0-next.51) (2026-11-24)
 
 ### Bug Fixes

@@ -20,9 +20,6 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the gap between slotted elements.
-     *
-     * @deprecated in v2.13.0, removal target v6.0.0 - Use `--calcite-card-group-space` instead.
-     * @public
      */
     "--calcite-card-group-gap": "*";
     /**
@@ -77,9 +74,8 @@ export class CardGroup extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -91,9 +87,8 @@ export class CardGroup extends LitElement {
   @property() label!: string;
 
   /**
-   * Specifies the size of the component. Child `calcite-card`s inherit the component's value.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 

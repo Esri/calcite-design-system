@@ -60,13 +60,6 @@ declare module "@arcgis/lumina" {
      */
     "--calcite-chip-select-icon-color-press": "*";
     /**
-     * Specifies the component's selection element icon color when active.
-     *
-     * @deprecated in v3.1.0, removal target v6.0.0 - Use `--calcite-chip-select-icon-color-press` instead.
-     * @public
-     */
-    "--calcite-chip-select-icon-color-pressed": "*";
-    /**
      * Specifies the component's selection element icon color.
      *
      * @public
@@ -172,9 +165,8 @@ export class Chip extends LitElement {
   @property({ reflect: true }) closeOnDelete = false;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -186,9 +178,8 @@ export class Chip extends LitElement {
   @property({ reflect: true }) icon?: IconName;
 
   /**
-   * When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -221,11 +212,8 @@ export class Chip extends LitElement {
   @property() parentChipGroup?: ChipGroup["el"];
 
   /**
-   * Specifies the size of the component.
-   *
-   * When contained in a parent `calcite-chip-group`, inherits the parent's `scale` value.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -246,7 +234,7 @@ export class Chip extends LitElement {
   > = "none";
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

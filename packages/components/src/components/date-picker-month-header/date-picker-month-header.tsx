@@ -99,7 +99,7 @@ export class DatePickerMonthHeader extends LitElement {
   @property() min?: Date;
 
   /**
-   * Specifies the monthStyle used by the component.
+   * @copyDoc
    */
   @property() monthStyle!: "abbreviated" | "wide";
 
@@ -109,7 +109,7 @@ export class DatePickerMonthHeader extends LitElement {
   @property() position?: Extract<"start" | "end", Position>;
 
   /**
-   * Specifies the size of the component.
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 

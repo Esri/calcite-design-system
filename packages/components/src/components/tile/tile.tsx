@@ -130,14 +130,6 @@ export class Tile extends LitElement implements SelectableComponent {
   //#region Public Properties
 
   /**
-   * When `true`, the component is active.
-   *
-   * @public
-   * @deprecated in v2.8.0, removal target v6.0.0 - No longer necessary.
-   */
-  @property({ reflect: true }) active = false;
-
-  /**
    * Specifies alignment of the component's content.
    *
    * @public
@@ -151,21 +143,10 @@ export class Tile extends LitElement implements SelectableComponent {
   @property({ reflect: true }) description?: string;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
-
-  /**
-   * Specifies the component's embed mode.
-   *
-   * When `true`, renders without a border and padding for use by other components.
-   *
-   * @public
-   * @deprecated in v2.6.0, removal target v6.0.0 - No longer necessary.
-   */
-  @property({ reflect: true }) embed = false;
 
   /**
    * @public
@@ -180,7 +161,7 @@ export class Tile extends LitElement implements SelectableComponent {
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
   /**
-   * When embed is `false`, specifies the URL for the component.
+   * Specifies the URL for the component.
    *
    * @public
    */
@@ -194,9 +175,8 @@ export class Tile extends LitElement implements SelectableComponent {
   @property({ reflect: true }) icon?: IconName;
 
   /**
-   * When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -220,9 +200,8 @@ export class Tile extends LitElement implements SelectableComponent {
   @property({ reflect: true }) layout: Extract<Layout, "horizontal" | "vertical"> = "horizontal";
 
   /**
-   * Specifies the component's size.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -234,7 +213,7 @@ export class Tile extends LitElement implements SelectableComponent {
   @property({ reflect: true }) selected = false;
 
   /**
-   * Specifies the selection appearance.
+   * Specifies the component's selection appearance.
    *
    * - `"icon"` displays a checkmark or dot.
    * - `"highlight"` changes the background color.

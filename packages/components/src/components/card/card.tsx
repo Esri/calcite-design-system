@@ -68,13 +68,6 @@ declare module "@arcgis/lumina" {
      */
     "--calcite-card-selection-background-color-press": "*";
     /**
-     * Specifies the component's selection element background color.
-     *
-     * @deprecated in v2.13.0, removal target v6.0.0 - Use `--calcite-card-background-color` instead.
-     * @public
-     */
-    "--calcite-card-selection-background-color": "*";
-    /**
      * Specifies the component's selection element color when hovered or focused.
      *
      * @public
@@ -86,20 +79,6 @@ declare module "@arcgis/lumina" {
      * @public
      */
     "--calcite-card-selection-color": "*";
-    /**
-     * Specifies the component's selection element icon color when hovered.
-     *
-     * @deprecated in v2.13.0, removal target v6.0.0 - Use `--calcite-card-selection-color-hover` instead.
-     * @public
-     */
-    "--calcite-card-selection-icon-color-hover": "*";
-    /**
-     * Specifies the component's selection element icon color when `selected`.
-     *
-     * @deprecated in v2.13.0, removal target v6.0.0 - Use `--calcite-card-accent-color-selected` instead.
-     * @public
-     */
-    "--calcite-card-selection-icon-color-selected": "*";
     /**
      * Specifies the component's shadow.
      *
@@ -201,9 +180,8 @@ export class Card extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -227,9 +205,8 @@ export class Card extends LitElement {
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * Specifies the size of the component. When contained in a parent `calcite-card-group`, inherits the parent's `scale` value, but can be overridden if needed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
