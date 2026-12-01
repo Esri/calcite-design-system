@@ -1949,20 +1949,20 @@ describe("validation", () => {
         <button type="submit">Submit</button>
       </form>,
     );
-    const component = page.getBySelector("calcite-input-number");
+    const el = page.getBySelector("calcite-input-number");
     const button = page.getByRole("button");
     const inputMessage = page.getBySelector("calcite-input-message");
 
-    await expect.element(component).not.toHaveFocus();
+    await expect.element(el).not.toHaveFocus();
 
     await button.click();
     await userEvent.click(inputMessage);
 
-    await expect.element(component).not.toHaveFocus();
+    await expect.element(el).not.toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}");
 
-    await expect.element(component).toHaveFocus();
+    await expect.element(el).toHaveFocus();
   });
 
   it("typed expressions with trailing e triggers valid:false", async () => {
@@ -2025,38 +2025,38 @@ describe("validation", () => {
         <button type="submit">Submit</button>
       </form>,
     );
-    const component = page.getBySelector("calcite-input-number");
+    const el = page.getBySelector("calcite-input-number");
     const input = page.getByRole("textbox");
 
     await userEvent.keyboard("{Tab}");
     await userEvent.keyboard("1-");
 
     await expect.element(input).toHaveDisplayValue("1-");
-    await expect.element(component).toHaveProperty("value", "");
+    await expect.element(el).toHaveProperty("value", "");
 
     await userEvent.keyboard("{Enter}");
 
-    await expect.element(component).toHaveProperty("validity.valid", false);
-    await expect.element(component).toHaveProperty("value", "");
+    await expect.element(el).toHaveProperty("validity.valid", false);
+    await expect.element(el).toHaveProperty("value", "");
     await expect.element(input).toHaveDisplayValue("1-");
 
     await userEvent.keyboard("-");
 
-    await expect.element(component).toHaveProperty("validity.valid", false);
+    await expect.element(el).toHaveProperty("validity.valid", false);
     await expect.element(input).toHaveDisplayValue("1--");
-    await expect.element(component).toHaveProperty("value", "");
+    await expect.element(el).toHaveProperty("value", "");
 
     await userEvent.keyboard("{Backspace}2");
 
-    await expect.element(component).toHaveProperty("validity.valid", false);
+    await expect.element(el).toHaveProperty("validity.valid", false);
     await expect.element(input).toHaveDisplayValue("1-2");
-    await expect.element(component).toHaveProperty("value", "");
+    await expect.element(el).toHaveProperty("value", "");
 
     await userEvent.fill(input, "-1-");
 
-    await expect.element(component).toHaveProperty("validity.valid", false);
+    await expect.element(el).toHaveProperty("validity.valid", false);
     await expect.element(input).toHaveDisplayValue("-1-");
-    await expect.element(component).toHaveProperty("value", "");
+    await expect.element(el).toHaveProperty("value", "");
   });
 
   it("sanitizes numbers when using exponential format", async () => {
@@ -2140,7 +2140,7 @@ describe("validation", () => {
   });
 });
 
-it("don't restrict where minus signs can be typed, but cap them at 2 in the input", async () => {
+it("doesn't restrict where minus signs can be typed, but caps them at 2 in the input", async () => {
   const { el } = await mount(<calcite-input-number />);
   const input = await page.getByRole("textbox");
 
