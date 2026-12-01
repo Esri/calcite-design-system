@@ -78,14 +78,28 @@ declare module "@arcgis/lumina" {
 /** @public */
 interface TileSlots {
   /**
+   * A slot for adding non-actionable elements before the component's content.
+   *
+   * @public
+   */
+  "content-start": Node[];
+  /**
+   * A slot for adding non-actionable elements after the component's content.
+   *
+   * @public
+   */
+  "content-end": Node[];
+  /**
    * A slot for adding non-actionable elements above the component's content.
    *
+   * @deprecated in v6.0.0, removal target v7.0.0 - Use the `content-start` slot instead.
    * @public
    */
   "content-top": Node[];
   /**
    * A slot for adding non-actionable elements below the component's content.
    *
+   * @deprecated in v6.0.0, removal target v7.0.0 - Use the `content-end` slot instead.
    * @public
    */
   "content-bottom": Node[];
@@ -122,6 +136,10 @@ export class Tile extends LitElement implements SelectableComponent {
   //#region State Properties
 
   @state() hasContentBottom = false;
+
+  @state() hasContentEnd = false;
+
+  @state() hasContentStart = false;
 
   @state() hasContentTop = false;
 
@@ -304,7 +322,11 @@ export class Tile extends LitElement implements SelectableComponent {
     const hasAssignedElement = slotChangeHasAssignedElement(event);
     const slotName = (event.target as HTMLSlotElement).name;
 
-    if (slotName === SLOTS.contentBottom) {
+    if (slotName === SLOTS.contentEnd) {
+      this.hasContentEnd = hasAssignedElement;
+    } else if (slotName === SLOTS.contentStart) {
+      this.hasContentStart = hasAssignedElement;
+    } else if (slotName === SLOTS.contentBottom) {
       this.hasContentBottom = hasAssignedElement;
     } else if (slotName === SLOTS.contentTop) {
       this.hasContentTop = hasAssignedElement;
@@ -353,6 +375,8 @@ export class Tile extends LitElement implements SelectableComponent {
       description,
       disabled,
       hasContentBottom,
+      hasContentEnd,
+      hasContentStart,
       hasContentTop,
       heading,
       headingLevel,
@@ -371,7 +395,8 @@ export class Tile extends LitElement implements SelectableComponent {
             ? "button"
             : undefined;
     const hasContent = !!(description || heading || icon);
-    const hasOnlyContentTopAndBottom = !hasContent && hasContentTop && hasContentBottom;
+    const hasOnlyContentStartAndEnd =
+      !hasContent && (hasContentStart || hasContentTop) && (hasContentEnd || hasContentBottom);
     return (
       <div
         ariaChecked={selectionMode !== "none" && interactive ? this.selected : undefined}
@@ -393,9 +418,10 @@ export class Tile extends LitElement implements SelectableComponent {
           class={{
             [CSS.contentContainer]: true,
             [CSS.contentContainerHasContent]: hasContent,
-            [CSS.contentContainerHasOnlyContentTopAndBottom]: hasOnlyContentTopAndBottom,
+            [CSS.contentContainerHasOnlyContentStartAndEnd]: hasOnlyContentStartAndEnd,
           }}
         >
+          <slot name={SLOTS.contentStart} onSlotChange={this.handleSlotChange} />
           <slot name={SLOTS.contentTop} onSlotChange={this.handleSlotChange} />
           {icon && <calcite-icon class={CSS.icon} flipRtl={iconFlipRtl} icon={icon} scale="l" />}
           <div class={{ [CSS.textContentContainer]: true, [CSS.row]: true }}>
@@ -408,6 +434,7 @@ export class Tile extends LitElement implements SelectableComponent {
               {description && <div class={CSS.description}>{description}</div>}
             </div>
           </div>
+          <slot name={SLOTS.contentEnd} onSlotChange={this.handleSlotChange} />
           <slot name={SLOTS.contentBottom} onSlotChange={this.handleSlotChange} />
         </div>
       </div>

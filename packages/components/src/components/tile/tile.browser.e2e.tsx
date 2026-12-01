@@ -187,6 +187,59 @@ describe("renders", () => {
 
 describe("slots", () => {
   slots(() => mount("calcite-tile"), SLOTS);
+
+  it.for([
+    { startSlot: SLOTS.contentStart, endSlot: SLOTS.contentEnd },
+    { startSlot: SLOTS.contentTop, endSlot: SLOTS.contentBottom },
+  ])(
+    "places $startSlot content before $endSlot content with spacing when they are the only content",
+    async ({ startSlot, endSlot }) => {
+      await mount(
+        <calcite-tile>
+          <div slot={startSlot} style="block-size: 20px;">
+            Start
+          </div>
+          <div slot={endSlot} style="block-size: 20px;">
+            End
+          </div>
+        </calcite-tile>,
+      );
+      const start = page.getByText("Start").element();
+      const end = page.getByText("End").element();
+
+      await expect.poll(() => getComputedStyle(start).marginBlockEnd).not.toBe("0px");
+      expect(start.getBoundingClientRect().bottom).toBeLessThan(end.getBoundingClientRect().top);
+    },
+  );
+
+  it("adds inline spacing instead of block spacing to start content in horizontal layout", async () => {
+    await mount(
+      <calcite-tile layout="horizontal">
+        <div slot={SLOTS.contentStart}>Start</div>
+        <div slot={SLOTS.contentEnd}>End</div>
+      </calcite-tile>,
+    );
+    const start = page.getByText("Start").element();
+
+    await expect.poll(() => getComputedStyle(start).marginInlineEnd).not.toBe("0px");
+    expect(getComputedStyle(start).marginBlockEnd).toBe("0px");
+  });
+
+  it("shrinks start and end content to fit in horizontal layout", async () => {
+    const image =
+      "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='175' height='175'></svg>";
+    const { el } = await mount(
+      <calcite-tile layout="horizontal" style="inline-size: 200px;">
+        <img alt="" slot={SLOTS.contentStart} src={image} />
+        <img alt="" slot={SLOTS.contentEnd} src={image} />
+      </calcite-tile>,
+    );
+    const end = el.querySelector(`[slot="${SLOTS.contentEnd}"]`)!;
+
+    await expect
+      .poll(() => end.getBoundingClientRect().right)
+      .toBeLessThanOrEqual(el.getBoundingClientRect().right);
+  });
 });
 
 describe("focusable", () => {
