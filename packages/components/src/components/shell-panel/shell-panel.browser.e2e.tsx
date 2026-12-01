@@ -991,6 +991,42 @@ describe("shell-panel updateSize public method", () => {
     },
   );
 
+  it.for(
+    (["panel-start", "panel-end"] as const).flatMap((slot) =>
+      (["start", "end", "top", "bottom"] as const).map((actionBarPosition) => ({
+        slot,
+        actionBarPosition,
+      })),
+    ),
+  )(
+    "keeps the $slot panel width when toggling resizable with $actionBarPosition action-bar-position",
+    async ({ slot, actionBarPosition }) => {
+      await mount<"calcite-shell">(
+        <calcite-shell style="inline-size: 1000px; block-size: 800px; position: relative;">
+          <calcite-panel>Main content</calcite-panel>
+          <calcite-shell-panel
+            actionBarPosition={actionBarPosition}
+            slot={slot}
+            style="--calcite-shell-panel-width: 300px;"
+          >
+            <calcite-action-bar slot="action-bar">
+              <calcite-action icon="plus" text="Add" />
+            </calcite-action-bar>
+            <calcite-panel>Panel content</calcite-panel>
+          </calcite-shell-panel>
+        </calcite-shell>,
+      );
+      const panel = getShellPanelBySlot(slot);
+      await panel.manager.component.updateComplete;
+      const width = Math.round(panel.getBoundingClientRect().width);
+
+      panel.resizable = true;
+
+      await expect.element(page.getByRole("separator")).toBeInTheDocument();
+      expect(Math.round(panel.getBoundingClientRect().width)).toBe(width);
+    },
+  );
+
   it("applies touch-action:none to the resize handle to enable resizing on mobile/touch devices", async () => {
     const { el } = await mount<"calcite-shell-panel">(
       <calcite-shell-panel resizable>
@@ -1362,7 +1398,7 @@ describe("shell-panel updateSize public method", () => {
       </calcite-shell>,
     );
     const panel = getShellPanelBySlot("panel-start");
-    const { content, handle } = getShellPanelElements(panel);
+    const { handle } = getShellPanelElements(panel);
     const handleRect = handle.getBoundingClientRect();
 
     await userEvent.hover(handle);
@@ -1371,7 +1407,7 @@ describe("shell-panel updateSize public method", () => {
     await commands.mouseUp();
     await component.updateComplete;
 
-    expect(Math.round(content.getBoundingClientRect().width)).toBe(200);
+    expect(Math.round(panel.getBoundingClientRect().width)).toBe(200);
   });
 
   it("resizes the whole panel down to the configured minimum with a wide top action bar and no explicit width override", async () => {
@@ -1407,7 +1443,7 @@ describe("shell-panel updateSize public method", () => {
     await commands.mouseUp();
     await component.updateComplete;
 
-    expect(Math.round(content.getBoundingClientRect().width)).toBe(200);
+    expect(Math.round(panel.getBoundingClientRect().width)).toBe(200);
     expect(actionBarContainer.getBoundingClientRect().width).toBeLessThanOrEqual(
       content.getBoundingClientRect().width,
     );
@@ -1439,7 +1475,7 @@ describe("shell-panel updateSize public method", () => {
       </calcite-shell>,
     );
     const panel = getShellPanelBySlot("panel-start");
-    const { content, handle } = getShellPanelElements(panel);
+    const { handle } = getShellPanelElements(panel);
     const handleRect = handle.getBoundingClientRect();
 
     await userEvent.hover(handle);
@@ -1449,7 +1485,7 @@ describe("shell-panel updateSize public method", () => {
     await component.updateComplete;
     await panel.manager.component.updateComplete;
 
-    expect(Math.round(content.getBoundingClientRect().width)).toBe(maxWidth);
+    expect(Math.round(panel.getBoundingClientRect().width)).toBe(maxWidth);
   });
 
   testCases.forEach(({ dir, changeAfterMount, slot, position }) => {

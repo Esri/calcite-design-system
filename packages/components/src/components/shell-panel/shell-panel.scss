@@ -529,6 +529,12 @@
 
     .content-container > .content {
       padding-inline-end: 0;
+      inline-size: calc(var(--calcite-internal-shell-panel-width) - var(--calcite-size-fixed-sm-plus));
+      min-inline-size: calc(var(--calcite-internal-shell-panel-min-width) - var(--calcite-size-fixed-sm-plus));
+    }
+
+    &:host(:not([display-mode="float-all"])) .content-container > .content {
+      max-inline-size: calc(var(--calcite-internal-shell-panel-max-width) - var(--calcite-size-fixed-sm-plus));
     }
   }
 
@@ -559,6 +565,12 @@
 
     .content-container > .content {
       padding-inline-start: 0;
+      inline-size: calc(var(--calcite-internal-shell-panel-width) - var(--calcite-size-fixed-sm-plus));
+      min-inline-size: calc(var(--calcite-internal-shell-panel-min-width) - var(--calcite-size-fixed-sm-plus));
+    }
+
+    &:host(:not([display-mode="float-all"])) .content-container > .content {
+      max-inline-size: calc(var(--calcite-internal-shell-panel-max-width) - var(--calcite-size-fixed-sm-plus));
     }
   }
 
