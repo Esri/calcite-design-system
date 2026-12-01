@@ -732,6 +732,11 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     useLabel(this);
     this.listen("click", this.clickHandler);
     this.listen("keydown", this.keyDownHandler);
+    this.listen("luminaFormResetCallback", () => {
+      if (this.defaultValue === "") {
+        this.setNumberValue({ origin: "direct", value: "" });
+      }
+    });
   }
 
   override connectedCallback(): void {

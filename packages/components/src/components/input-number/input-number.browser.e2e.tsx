@@ -2053,6 +2053,29 @@ describe("validation", () => {
     await userEvent.keyboard("{Tab}-000005eeee00005");
     await expect.element(el).toHaveProperty("value", "-5e5");
   });
+
+  it("clears invalid text on form reset", async () => {
+    await mount(
+      <form>
+        <calcite-input-number />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const el = page.getBySelector("calcite-input-number");
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}1e");
+
+    await expect.element(input).toHaveDisplayValue("1e");
+    await expect.element(el).toHaveProperty("validity.valid", false);
+    await expect.element(el).toHaveProperty("value", "");
+
+    await page.getByRole("button").click();
+
+    await expect.element(input).toHaveDisplayValue("");
+    await expect.element(el).toHaveProperty("validity.valid", true);
+    await expect.element(el).toHaveProperty("value", "");
+  });
 });
 
 it("don't restrict where minus signs can be typed, but cap them at 2 in the input", async () => {
