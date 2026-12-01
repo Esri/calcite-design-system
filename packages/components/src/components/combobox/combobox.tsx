@@ -652,9 +652,8 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   > = "multiple";
 
   /**
-   * Specifies the input field's status, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 

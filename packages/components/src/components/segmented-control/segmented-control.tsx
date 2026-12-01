@@ -186,9 +186,8 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
   @property() selectedItem?: SegmentedControlItem["el"];
 
   /**
-   * Specifies the status of the validation message.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 
