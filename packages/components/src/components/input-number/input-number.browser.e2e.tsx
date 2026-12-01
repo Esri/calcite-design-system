@@ -2117,6 +2117,39 @@ describe("validation", () => {
     await expect.element(el).toHaveProperty("value", "");
     await expect.element(el).toHaveProperty("validity.valid", false);
   });
+
+  it("exposes correct validity in the input handler", async () => {
+    const inputSpy = vi.fn(({ target }: Event) => {
+      const el = target as InputNumber["el"];
+      return {
+        value: el.value,
+        valid: el.validity.valid,
+        valueMissing: el.validity.valueMissing,
+        customError: el.validity.customError,
+      };
+    });
+    const { el } = await mount(
+      <calcite-input-number oncalciteInputNumberInput={inputSpy} required />,
+    );
+    const input = page.getByRole("textbox");
+    await userEvent.keyboard("{Tab}1");
+
+    await expect.element(el).toHaveProperty("validity.valid", true);
+
+    await userEvent.keyboard("{Enter}-");
+
+    await expect.element(el).toHaveProperty("validity.valid", false);
+
+    inputSpy.mockClear();
+    await input.fill("2");
+
+    expect(inputSpy).toHaveReturnedWith({
+      value: "2",
+      valid: true,
+      valueMissing: false,
+      customError: false,
+    });
+  });
 });
 
 it("don't restrict where minus signs can be typed, but cap them at 2 in the input", async () => {

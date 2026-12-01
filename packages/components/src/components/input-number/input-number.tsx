@@ -1343,19 +1343,16 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     // don't set value to an invalid number
     const validNewValue = ["-", "."].includes(newValue) ? "" : newValue;
 
-    const valid = isValidNumber(value);
-    if (value && !valid && origin !== "connected") {
-      this.formSupport.setCustomValidity(this.messages.invalidNumber);
-    } else {
-      this.formSupport.setCustomValidity("");
-    }
-
     if (shouldStageValue) {
       this.draftValue = validNewValue;
     } else {
       this.userChangedValue = origin === "user" && this.value !== validNewValue;
       this.value = validNewValue;
     }
+
+    const valid = isValidNumber(value);
+    const message = value && !valid && origin !== "connected" ? this.messages.invalidNumber : "";
+    this.formSupport.setCustomValidity(message);
 
     const localizedCharAllowlist = new Set([
       "e",
