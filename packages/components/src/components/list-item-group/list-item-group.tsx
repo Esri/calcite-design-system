@@ -3,7 +3,7 @@ import { LitElement, property, createEvent, h, JsxNode } from "@arcgis/lumina";
 import { MAX_COLUMNS } from "../list-item/resources";
 import { Scale } from "../types";
 import { useInteractive } from "../../controllers/useInteractive";
-import { CSS } from "./resources";
+import { CSS, SLOTS } from "./resources";
 import { styles } from "./list-item-group.scss";
 
 declare global {
@@ -37,6 +37,12 @@ interface ListItemGroupSlots {
    * @public
    */
   "": Node[];
+  /**
+   * A slot for the heading.
+   *
+   * @public
+   */
+  heading: Node[];
 }
 /**
  * @public
@@ -132,7 +138,7 @@ export class ListItemGroup extends LitElement {
       <this.interactiveContainer disabled={disabled}>
         <div class={CSS.container} role="row">
           <div ariaColSpan={MAX_COLUMNS} class={CSS.heading} role="cell">
-            {heading || <slot name="heading" />}
+            <slot name={SLOTS.heading}>{heading}</slot>
           </div>
         </div>
         <slot onSlotChange={this.handleDefaultSlotChange} />
