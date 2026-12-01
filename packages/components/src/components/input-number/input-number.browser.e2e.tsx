@@ -1966,67 +1966,55 @@ describe("validation", () => {
   });
 
   it("typed expressions with trailing e triggers valid:false", async () => {
-    await mount(
-      <form>
-        <calcite-input-number name="calciteInputNumber" required />
-        <button type="submit">Submit</button>
-      </form>,
-    );
-    const inputNumber = page.getBySelector("calcite-input-number");
+    const { el } = await mount(<calcite-input-number name="calciteInputNumber" required />);
 
-    await expect.element(inputNumber).toHaveProperty("validity.valid", false);
+    await expect.element(el).toHaveProperty("validity.valid", false);
 
     await userEvent.keyboard("{Tab}");
     await userEvent.keyboard("2");
 
-    await expect.element(inputNumber).toHaveProperty("validity.valid", true);
+    await expect.element(el).toHaveProperty("validity.valid", true);
 
     await userEvent.keyboard("e");
 
-    await expect.element(inputNumber).toHaveProperty("validity.valid", false);
+    await expect.element(el).toHaveProperty("validity.valid", false);
 
     await userEvent.keyboard("2");
 
-    await expect.element(inputNumber).toHaveProperty("validity.valid", true);
+    await expect.element(el).toHaveProperty("validity.valid", true);
 
     await userEvent.keyboard("{Backspace}");
 
-    await expect.element(inputNumber).toHaveProperty("validity.valid", false);
+    await expect.element(el).toHaveProperty("validity.valid", false);
 
     await userEvent.keyboard("{Backspace}");
 
-    await expect.element(inputNumber).toHaveProperty("validity.valid", true);
+    await expect.element(el).toHaveProperty("validity.valid", true);
   });
 
   it("allows deleting exponential number from decimal and adding trailing zeros", async () => {
-    await mount(
-      <form>
-        <calcite-input-number name="calciteInputNumber" required />
-        <button type="submit">Submit</button>
-      </form>,
-    );
-    const component = page.getBySelector("calcite-input-number");
+    const { el } = await mount(<calcite-input-number name="calciteInputNumber" required />);
     const input = page.getByRole("textbox");
 
     await userEvent.keyboard("{Tab}");
     await userEvent.keyboard("2.100e10");
 
-    await expect.element(component).toHaveProperty("value", "2.1e10");
+    await expect.element(el).toHaveProperty("value", "2.1e10");
     await expect.element(input).toHaveDisplayValue("2.1e10");
 
     await userEvent.keyboard("{Backspace}");
 
-    await expect.element(component).toHaveProperty("value", "2.1e1");
+    await expect.element(el).toHaveProperty("value", "2.1e1");
     await expect.element(input).toHaveDisplayValue("2.1e1");
 
     await userEvent.keyboard("{Backspace}");
 
-    await expect.element(component).toHaveProperty("value", "");
+    await expect.element(el).toHaveProperty("value", "");
     await expect.element(input).toHaveDisplayValue("2.1e");
 
     await userEvent.keyboard("000");
 
-    await expect.element(component).toHaveProperty("value", "2.1e0");
+    await expect.element(el).toHaveProperty("value", "2.1e0");
     await expect.element(input).toHaveDisplayValue("2.1e000");
   });
 
