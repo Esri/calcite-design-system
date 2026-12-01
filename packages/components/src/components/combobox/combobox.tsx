@@ -445,9 +445,8 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   @property({ reflect: true }) clearDisabled = false;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -586,9 +585,8 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   @property({ reflect: true }) required = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -628,7 +626,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   @property({ reflect: true }) selectionDisplay: SelectionDisplay = "all";
 
   /**
-   * Specifies the selection appearance.
+   * Specifies the component's selection appearance.
    *
    * - `"icon"` displays a checkmark or dot.
    * - `"highlight"` displays a background highlight.
