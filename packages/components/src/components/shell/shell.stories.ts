@@ -387,14 +387,14 @@ const renderActionBarHTML = (layout?: ActionBar["layout"]): string => html`
   <calcite-action-bar ${layout ? `layout="${layout}"` : ""} slot="action-bar">
     <calcite-action-group>
       <calcite-action text="Save" icon="save" indicator> </calcite-action>
-      <calcite-action text-enabled icon="map" text="New" slot="menu-actions"> </calcite-action>
-      <calcite-action text-enabled icon="collection" text="Open" slot="menu-actions"> </calcite-action>
+      <calcite-action text="New" icon="map"> </calcite-action>
+      <calcite-action text="Open" icon="collection"> </calcite-action>
     </calcite-action-group>
     <calcite-action-group>
-      <calcite-action icon="layers" text="Layers" active> </calcite-action>
-      <calcite-action icon="basemap" text="Basemaps"> </calcite-action>
-      <calcite-action icon="legend" text="Legend"> </calcite-action>
-      <calcite-action icon="bookmark" text="Bookmarks"> </calcite-action>
+      <calcite-action text="Layers" icon="layers" active> </calcite-action>
+      <calcite-action text="Basemaps" icon="basemap"> </calcite-action>
+      <calcite-action text="Legend" icon="legend"> </calcite-action>
+      <calcite-action text="Bookmarks" icon="bookmark"> </calcite-action>
     </calcite-action-group>
     <calcite-action-group>
       <calcite-action text="Share" icon="share"></calcite-action>
