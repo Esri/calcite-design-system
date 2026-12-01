@@ -534,7 +534,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Omit<typeof this.messages._overrides, "invalidNumber">;
 
   /**
    * When the component resides in a form,
