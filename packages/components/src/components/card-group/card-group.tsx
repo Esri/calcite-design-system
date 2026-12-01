@@ -25,6 +25,7 @@ declare module "@arcgis/lumina" {
     /**
      * Specifies the space between slotted elements.
      *
+     * @deprecated in v6.0.0, removal target v8.0.0 - Use `--calcite-card-group-gap` instead.
      * @public
      */
     "--calcite-card-group-space": "*";
