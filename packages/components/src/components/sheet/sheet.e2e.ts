@@ -173,7 +173,6 @@ describe("beforeClose", () => {
 
     expect(await sheet.getProperty("open")).toBe(true);
     expect(await sheet.getProperty("opened")).toBe(true);
-    expect(sheet.getAttribute("open")).toBe("");
   });
 });
 

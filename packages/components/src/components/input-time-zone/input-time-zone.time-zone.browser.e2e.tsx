@@ -11,6 +11,7 @@ import { getCity, toUserFriendlyName } from "./utils";
 import { InputTimeZone } from "./input-time-zone";
 import { testTimeZones, type TestTimeZone } from "./time-zone-fixtures";
 import { afterNextFrame } from "../../tests/utils/timing";
+import type { TimeZoneItem } from "./types";
 
 /*
  * These tests cover time-zone-sensitive behavior migrated from the legacy Puppeteer E2E suite.
@@ -66,12 +67,12 @@ async function waitForUpdates(component: InputTimeZone): Promise<void> {
 async function waitForTimeZoneItemRefresh(
   component: InputTimeZone,
   previousItem: ComboboxItem["el"],
-  selector: string,
+  value: TimeZoneItem["value"],
   expectedUpdate: "recreated" | "reused",
 ): Promise<ComboboxItem["el"]> {
   return vi.waitFor(async () => {
     await waitForUpdates(component);
-    const currentItem = getTimeZoneItem(selector);
+    const currentItem = getTimeZoneItemByValue(value);
     const itemWasRecreated = currentItem !== previousItem;
     const expectedItemRecreation = expectedUpdate === "recreated";
 
@@ -97,6 +98,12 @@ function getTimeZoneItems(selector = "calcite-combobox-item"): ComboboxItem["el"
 
 function getTimeZoneItem(selector: string): ComboboxItem["el"] {
   return getTimeZoneItems(selector)[0];
+}
+
+function getTimeZoneItemByValue(value: TimeZoneItem["value"]): ComboboxItem["el"] {
+  const item = getTimeZoneItems().find((item) => item.value === value);
+  expect(item).toBeDefined();
+  return item!;
 }
 
 function getSelectedTimeZoneItem(): ComboboxItem["el"] {
@@ -192,49 +199,43 @@ describe("mode", () => {
     it("recreates time zone items when item-dependent props change", async (context) => {
       context.skip("waitForTimeZoneItemRefresh() is unstable");
 
-      const itemSelector = `calcite-combobox-item[value='${alternateTimeZoneItem.offset}']`;
+      const itemValue = alternateTimeZoneItem.offset;
       const { el, component } = await mountInputTimeZone({ referenceDate: "2020-01-01" });
+      const selectedItemLabel = page.getBySelector(`.${ComboboxCSS.label}`).first();
 
-      let prevItem = getTimeZoneItem(itemSelector);
+      let prevItem = getTimeZoneItemByValue(itemValue);
       let prevItemLabel = prevItem.heading;
       let prevSelectedItemLabel = getSelectedItemLabel();
       el.lang = "ja";
 
-      let currItem = await waitForTimeZoneItemRefresh(
-        component,
-        prevItem,
-        itemSelector,
-        "recreated",
-      );
-      let currItemLabel = currItem.heading;
-      let currSelectedItemLabel = getSelectedItemLabel();
+      let currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemValue, "recreated");
       expect(currItem).not.toBe(prevItem);
-      expect(currItemLabel).not.toBe(prevItemLabel);
-      expect(currSelectedItemLabel).not.toBe(prevSelectedItemLabel);
+      await expect.element(currItem).not.toHaveProperty("heading", prevItemLabel);
+      await expect
+        .element(selectedItemLabel)
+        .not.toHaveProperty("textContent", prevSelectedItemLabel);
 
       prevItem = currItem;
-      prevItemLabel = currItemLabel;
-      prevSelectedItemLabel = currSelectedItemLabel;
+      prevItemLabel = currItem.heading;
+      prevSelectedItemLabel = getSelectedItemLabel();
       el.referenceDate = "2020-06-01";
 
-      currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemSelector, "recreated");
-      currItemLabel = currItem.heading;
-      currSelectedItemLabel = getSelectedItemLabel();
+      currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemValue, "recreated");
       expect(currItem).not.toBe(prevItem);
-      expect(currItemLabel).not.toBe(prevItemLabel);
-      expect(currSelectedItemLabel).not.toBe(prevSelectedItemLabel);
+      await expect.element(currItem).not.toHaveProperty("heading", prevItemLabel);
+      await expect
+        .element(selectedItemLabel)
+        .not.toHaveProperty("textContent", prevSelectedItemLabel);
 
       prevItem = currItem;
-      prevItemLabel = currItemLabel;
-      prevSelectedItemLabel = currSelectedItemLabel;
+      prevItemLabel = currItem.heading;
+      prevSelectedItemLabel = getSelectedItemLabel();
       el.mode = "offset";
 
-      currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemSelector, "reused");
-      currItemLabel = currItem.heading;
-      currSelectedItemLabel = getSelectedItemLabel();
+      currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemValue, "reused");
       expect(currItem).toBe(prevItem);
-      expect(currItemLabel).toBe(prevItemLabel); // same mode would not change label from same mode update
-      expect(currSelectedItemLabel).toBe(prevSelectedItemLabel); // same mode would not change label from same mode update
+      await expect.element(currItem).toHaveProperty("heading", prevItemLabel);
+      await expect.element(selectedItemLabel).toHaveProperty("textContent", prevSelectedItemLabel);
     });
   });
 
@@ -263,47 +264,42 @@ describe("mode", () => {
     it("recreates time zone items when item-dependent props change", async (context) => {
       context.skip("waitForTimeZoneItemRefresh() is unstable");
 
-      const itemSelector = `calcite-combobox-item[value='${alternateTimeZoneItem.name}']`;
+      const itemValue = alternateTimeZoneItem.name;
       const { el, component } = await mountInputTimeZone({
         mode: "name",
         referenceDate: "2020-01-01",
       });
+      const selectedItemLabel = page.getBySelector(`.${ComboboxCSS.label}`).first();
 
-      let prevItem = getTimeZoneItem(itemSelector);
+      let prevItem = getTimeZoneItemByValue(itemValue);
       let prevItemLabel = prevItem.heading;
       let prevSelectedItemLabel = getSelectedItemLabel();
       el.lang = "ja";
 
-      let currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemSelector, "reused");
-      let currItemLabel = currItem.heading;
-      let currSelectedItemLabel = getSelectedItemLabel();
+      let currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemValue, "reused");
       expect(currItem).toBe(prevItem);
-      expect(currItemLabel).toBe(prevItemLabel);
-      expect(currSelectedItemLabel).toBe(prevSelectedItemLabel);
+      await expect.element(currItem).toHaveProperty("heading", prevItemLabel);
+      await expect.element(selectedItemLabel).toHaveProperty("textContent", prevSelectedItemLabel);
 
       prevItem = currItem;
-      prevItemLabel = currItemLabel;
-      prevSelectedItemLabel = currSelectedItemLabel;
+      prevItemLabel = currItem.heading;
+      prevSelectedItemLabel = getSelectedItemLabel();
       el.referenceDate = "2020-06-01";
 
-      currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemSelector, "reused");
-      currItemLabel = currItem.heading;
-      currSelectedItemLabel = getSelectedItemLabel();
+      currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemValue, "reused");
       expect(currItem).toBe(prevItem);
-      expect(currItemLabel).toBe(prevItemLabel);
-      expect(currSelectedItemLabel).toBe(prevSelectedItemLabel);
+      await expect.element(currItem).toHaveProperty("heading", prevItemLabel);
+      await expect.element(selectedItemLabel).toHaveProperty("textContent", prevSelectedItemLabel);
 
       prevItem = currItem;
-      prevItemLabel = currItemLabel;
-      prevSelectedItemLabel = currSelectedItemLabel;
+      prevItemLabel = currItem.heading;
+      prevSelectedItemLabel = getSelectedItemLabel();
       el.mode = "name";
 
-      currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemSelector, "reused");
-      currItemLabel = currItem.heading;
-      currSelectedItemLabel = getSelectedItemLabel();
+      currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemValue, "reused");
       expect(currItem).toBe(prevItem);
-      expect(currItemLabel).toBe(prevItemLabel); // same mode would not change label from reference date update
-      expect(currSelectedItemLabel).toBe(prevSelectedItemLabel); // same mode would not change label from reference date update
+      await expect.element(currItem).toHaveProperty("heading", prevItemLabel);
+      await expect.element(selectedItemLabel).toHaveProperty("textContent", prevSelectedItemLabel);
     });
   });
 
@@ -387,52 +383,44 @@ describe("mode", () => {
     it("recreates time zone items when item-dependent props change", async (context) => {
       context.skip("waitForTimeZoneItemRefresh() is unstable");
 
-      const itemSelector = `calcite-combobox-item[value='${alternateTimeZoneItem.name}']`;
+      const itemValue = alternateTimeZoneItem.name;
       const { el, component } = await mountInputTimeZone({
         mode: "region",
         referenceDate: "2020-01-01",
       });
+      const selectedItemLabel = page.getBySelector(`.${ComboboxCSS.label}`).first();
 
-      let prevItem = getTimeZoneItem(itemSelector);
+      let prevItem = getTimeZoneItemByValue(itemValue);
       let prevItemLabel = prevItem.heading;
       let prevSelectedItemLabel = getSelectedItemLabel();
       el.lang = "ja";
 
-      let currItem = await waitForTimeZoneItemRefresh(
-        component,
-        prevItem,
-        itemSelector,
-        "recreated",
-      );
-      let currItemLabel = currItem.heading;
-      let currSelectedItemLabel = getSelectedItemLabel();
+      let currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemValue, "recreated");
       expect(currItem).not.toBe(prevItem);
-      expect(currItemLabel).not.toBe(prevItemLabel);
-      expect(currSelectedItemLabel).not.toBe(prevSelectedItemLabel);
+      await expect.element(currItem).not.toHaveProperty("heading", prevItemLabel);
+      await expect
+        .element(selectedItemLabel)
+        .not.toHaveProperty("textContent", prevSelectedItemLabel);
 
       prevItem = currItem;
-      prevItemLabel = currItemLabel;
-      prevSelectedItemLabel = currSelectedItemLabel;
+      prevItemLabel = currItem.heading;
+      prevSelectedItemLabel = getSelectedItemLabel();
       el.referenceDate = "2020-06-01";
 
-      currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemSelector, "reused");
-      currItemLabel = currItem.heading;
-      currSelectedItemLabel = getSelectedItemLabel();
+      currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemValue, "reused");
       expect(currItem).toBe(prevItem);
-      expect(currItemLabel).toBe(prevItemLabel);
-      expect(currSelectedItemLabel).toBe(prevSelectedItemLabel);
+      await expect.element(currItem).toHaveProperty("heading", prevItemLabel);
+      await expect.element(selectedItemLabel).toHaveProperty("textContent", prevSelectedItemLabel);
 
       prevItem = currItem;
-      prevItemLabel = currItemLabel;
-      prevSelectedItemLabel = currSelectedItemLabel;
+      prevItemLabel = currItem.heading;
+      prevSelectedItemLabel = getSelectedItemLabel();
       el.mode = "region";
 
-      currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemSelector, "reused");
-      currItemLabel = currItem.heading;
-      currSelectedItemLabel = getSelectedItemLabel();
+      currItem = await waitForTimeZoneItemRefresh(component, prevItem, itemValue, "reused");
       expect(currItem).toBe(prevItem);
-      expect(currItemLabel).toBe(prevItemLabel); // same mode would not change label from reference date update
-      expect(currSelectedItemLabel).toBe(prevSelectedItemLabel); // same mode would not change label from reference date update
+      await expect.element(currItem).toHaveProperty("heading", prevItemLabel);
+      await expect.element(selectedItemLabel).toHaveProperty("textContent", prevSelectedItemLabel);
     });
   });
 });

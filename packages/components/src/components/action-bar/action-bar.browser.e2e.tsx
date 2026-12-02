@@ -1450,7 +1450,7 @@ describe("per-group overflow-actions-disabled", () => {
 
     await userEvent.keyboard("{ArrowDown}");
     await expect.element(lastAction).toHaveFocus();
-    await expect.element(actionMenu).not.toHaveAttribute("open");
+    await expect.element(actionMenu).toHaveProperty("open", false);
 
     await userEvent.keyboard("{ArrowUp}{ArrowRight}");
     await expect.element(menuAction).toHaveFocus();

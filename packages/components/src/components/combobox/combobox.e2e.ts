@@ -1415,7 +1415,7 @@ it("should not open combobox menu with spacebar while focusing on chip's close b
 
   const remainingChips = await findAll(page, "calcite-combobox >>> calcite-chip");
   expect(remainingChips.length).toBe(2);
-  expect(await page.find("calcite-combobox")).not.toHaveAttribute("open");
+  expect(await combobox.getProperty("open")).toBe(false);
 });
 
 it("prevents toggling items when combobox is closed", async () => {
@@ -1451,7 +1451,7 @@ it("prevents toggling items when combobox is closed", async () => {
   expect(chips.length).toBe(2);
 
   await combobox.click();
-  expect(await page.find("calcite-combobox")).not.toHaveAttribute("open");
+  expect(await combobox.getProperty("open")).toBe(false);
 
   await combobox.press("Enter");
   expect(chips.length).toBe(2);

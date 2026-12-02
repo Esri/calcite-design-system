@@ -36,9 +36,11 @@ it.each(["name", "region", "offset"] as const)(
         : normalize(new Intl.DateTimeFormat().resolvedOptions().timeZone);
 
     await expect.element(el).toHaveProperty("value", expectedValue);
-    await expect
-      .element(page.getBySelector('calcite-combobox-item[value="Factory"]'))
-      .not.toBeInTheDocument();
+    const items = page.getBySelector("calcite-combobox-item");
+    await expect.element(items.first()).toBeInTheDocument();
+    for (const item of items.elements()) {
+      await expect.element(item).not.toHaveProperty("value", "Factory");
+    }
   },
 );
 

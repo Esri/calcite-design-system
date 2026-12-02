@@ -84,7 +84,7 @@ describe("is focusable", () => {
   focusable(() => mount(<calcite-navigation-logo heading="esri" href=" " />));
 });
 
-describe("heading", () => {
+describe("attributes and properties", () => {
   it("updates rendered content from properties without reflecting link, heading, or icon configuration", async () => {
     const { el } = await mount<"calcite-navigation-logo">(
       <calcite-navigation-logo heading="Logo" href="#logo" />,
@@ -129,7 +129,9 @@ describe("heading", () => {
     await expect.element(el).toHaveProperty("rel", "author");
     await expect.element(el).toHaveAttribute("rel", "external");
   });
+});
 
+describe("heading", () => {
   it("renders standalone heading when description is not provided", async () => {
     await mount(<calcite-navigation-logo heading="John Doe" />);
 
