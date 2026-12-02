@@ -1448,9 +1448,6 @@ exports[`CSS > semantic should match 1`] = `
   --calcite-size-xl: 3rem;
   --calcite-size-2xl: 4rem; /** Replaces \`--calcite-size-xxl\` */
   --calcite-size-3xl: 6rem; /** Replaces \`--calcite-size-xxxl\` */
-  --calcite-spacing-fixed-sm: 8px; /** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-sm\` instead. */
-  --calcite-spacing-fixed-md: 12px; /** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md\` instead. */
-  --calcite-spacing-fixed-lg: 14px; /** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md-plus\` instead. */
   --calcite-spacing-none: 0; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-none\` instead. */
   --calcite-spacing-px: 1px; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-px\` instead. */
   --calcite-spacing-base: 2px; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-base\` instead. */
@@ -19703,84 +19700,6 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       }
     },
     {
-      "key": "{spacing.fixed.sm}",
-      "attributes": {
-        "category": "spacing",
-        "docs": "unlisted",
-        "type": "fixed",
-        "item": "sm",
-        "names": {
-          "scss": "$calcite-spacing-fixed-sm",
-          "css": "var(--calcite-spacing-fixed-sm)",
-          "docs": "spacing.fixed.sm",
-          "es6": "calciteSpacingFixedSm"
-        },
-        "calcite-schema": {
-          "system": "calcite",
-          "tier": "semantic"
-        }
-      },
-      "$type": "dimension",
-      "$value": "8px",
-      "$description": "Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-sm\` instead.",
-      "filePath": "src/tokens/semantic/space.json",
-      "isSource": true,
-      "name": "Spacing Fixed Sm",
-      "path": ["spacing", "fixed", "sm"]
-    },
-    {
-      "key": "{spacing.fixed.md}",
-      "attributes": {
-        "category": "spacing",
-        "docs": "unlisted",
-        "type": "fixed",
-        "item": "md",
-        "names": {
-          "scss": "$calcite-spacing-fixed-md",
-          "css": "var(--calcite-spacing-fixed-md)",
-          "docs": "spacing.fixed.md",
-          "es6": "calciteSpacingFixedMd"
-        },
-        "calcite-schema": {
-          "system": "calcite",
-          "tier": "semantic"
-        }
-      },
-      "$type": "dimension",
-      "$value": "12px",
-      "$description": "Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md\` instead.",
-      "filePath": "src/tokens/semantic/space.json",
-      "isSource": true,
-      "name": "Spacing Fixed Md",
-      "path": ["spacing", "fixed", "md"]
-    },
-    {
-      "key": "{spacing.fixed.lg}",
-      "attributes": {
-        "category": "spacing",
-        "docs": "unlisted",
-        "type": "fixed",
-        "item": "lg",
-        "names": {
-          "scss": "$calcite-spacing-fixed-lg",
-          "css": "var(--calcite-spacing-fixed-lg)",
-          "docs": "spacing.fixed.lg",
-          "es6": "calciteSpacingFixedLg"
-        },
-        "calcite-schema": {
-          "system": "calcite",
-          "tier": "semantic"
-        }
-      },
-      "$type": "dimension",
-      "$value": "14px",
-      "$description": "Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md-plus\` instead.",
-      "filePath": "src/tokens/semantic/space.json",
-      "isSource": true,
-      "name": "Spacing Fixed Lg",
-      "path": ["spacing", "fixed", "lg"]
-    },
-    {
       "key": "{spacing.default.none}",
       "attributes": {
         "category": "spacing",
@@ -22204,9 +22123,6 @@ export const calciteSizeLg = "2.75rem";
 export const calciteSizeXl = "3rem";
 export const calciteSize2xl = "4rem"; // Replaces \`--calcite-size-xxl\`
 export const calciteSize3xl = "6rem"; // Replaces \`--calcite-size-xxxl\`
-export const calciteSpacingFixedSm = "8px"; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-sm\` instead.
-export const calciteSpacingFixedMd = "12px"; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md\` instead.
-export const calciteSpacingFixedLg = "14px"; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md-plus\` instead.
 export const calciteSpacingNone = "0"; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-none\` instead.
 export const calciteSpacingPx = "1px"; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-px\` instead.
 export const calciteSpacingBase = "2px"; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-base\` instead.
@@ -22412,12 +22328,6 @@ export const calciteSizeXl: string;
 export const calciteSize2xl: string;
 /** Replaces \`--calcite-size-xxxl\` */
 export const calciteSize3xl: string;
-/** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-sm\` instead. */
-export const calciteSpacingFixedSm: string;
-/** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md\` instead. */
-export const calciteSpacingFixedMd: string;
-/** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md-plus\` instead. */
-export const calciteSpacingFixedLg: string;
 /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-none\` instead. */
 export const calciteSpacingNone: string;
 /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-px\` instead. */
@@ -23918,9 +23828,6 @@ $calcite-size-lg: 2.75rem;
 $calcite-size-xl: 3rem;
 $calcite-size-2xl: 4rem; // Replaces \`--calcite-size-xxl\`
 $calcite-size-3xl: 6rem; // Replaces \`--calcite-size-xxxl\`
-$calcite-spacing-fixed-sm: 8px; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-sm\` instead.
-$calcite-spacing-fixed-md: 12px; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md\` instead.
-$calcite-spacing-fixed-lg: 14px; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md-plus\` instead.
 $calcite-spacing-none: 0; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-none\` instead.
 $calcite-spacing-px: 1px; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-px\` instead.
 $calcite-spacing-base: 2px; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-base\` instead.
