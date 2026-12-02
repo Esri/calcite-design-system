@@ -21,7 +21,6 @@ import { mockConsole } from "../../tests/utils/logging";
 import { CSS } from "./resources";
 import type { Dropdown } from "./dropdown";
 import type { DropdownItem } from "../dropdown-item/dropdown-item";
-import { getRootNode } from "../../utils/dom";
 
 mockConsole(["warn", "error"]);
 
@@ -493,10 +492,10 @@ describe("hover type", () => {
   }
 
   it("keeps focus on the external reference when returning from a shadow-root menu", async () => {
-    const { el, host, item, trigger, waitForFocusUpdates } = await mountShadowRootHoverDropdown();
+    const { el, item, trigger, waitForFocusUpdates } = await mountShadowRootHoverDropdown();
     trigger.element().focus();
     await expect.element(el).toHaveProperty("open", true);
-    await expect.element(host).toHaveProperty("shadowRoot.activeElement", item.element());
+    await expect.element(item).toHaveFocus();
 
     trigger.element().focus();
     await waitForFocusUpdates();
@@ -506,37 +505,37 @@ describe("hover type", () => {
   });
 
   it("enters a hover-opened menu from an unrelated control in the menu's shadow root", async () => {
-    const { el, host, item, outside, trigger, waitForFocusUpdates } =
+    const { el, item, outside, trigger, waitForFocusUpdates } =
       await mountShadowRootHoverDropdown();
     outside.element().focus();
     await userEvent.hover(trigger);
     await expect.element(el).toHaveProperty("open", true);
     await waitForFocusUpdates();
-    await expect.element(host).toHaveProperty("shadowRoot.activeElement", outside.element());
+    await expect.element(outside).toHaveFocus();
 
     trigger.element().focus();
 
-    await expect.element(host).toHaveProperty("shadowRoot.activeElement", item.element());
+    await expect.element(item).toHaveFocus();
     await expect.element(el).toHaveProperty("open", true);
   });
 
   it("stays open when focus returns to a hover reference in another shadow root", async () => {
-    const { el, host, trigger, waitForFocusUpdates } = await mountShadowRootHoverReference();
+    const { el, trigger, waitForFocusUpdates } = await mountShadowRootHoverReference();
 
     trigger.element().focus();
     await waitForFocusUpdates();
 
-    await expect.element(host).toHaveProperty("shadowRoot.activeElement", trigger.element());
+    await expect.element(trigger).toHaveFocus();
     await expect.element(el).toHaveProperty("open", true);
   });
 
   it("closes when focus moves to another control in the hover reference's shadow root", async () => {
-    const { el, host, outside } = await mountShadowRootHoverReference();
+    const { el, outside } = await mountShadowRootHoverReference();
 
     outside.element().focus();
 
     await expect.element(el).toHaveProperty("open", false);
-    await expect.element(host).toHaveProperty("shadowRoot.activeElement", outside.element());
+    await expect.element(outside).toHaveFocus();
   });
 
   it("stays open when focus returns to an SVG hover reference", async () => {
@@ -615,7 +614,7 @@ describe("hover type", () => {
       const item = page.getByRole("menuitemradio", { name: "First" });
       await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
       await userEvent.click(trigger);
-      await expect.element(host).toHaveProperty("shadowRoot.activeElement", item.element());
+      await expect.element(item).toHaveFocus();
 
       if (closingAction === "programmatic") {
         el.open = false;
@@ -891,10 +890,8 @@ describe("hover type", () => {
       }
       const first = page.getByRole("menuitemradio", { name: "First" });
       const outside = page.getByRole("button", { name: "Outside" });
-      const rootNode = getRootNode(el);
-
       await userEvent.click(page.getByRole("button", { name: "Open dropdown" }));
-      await expect.poll(() => rootNode.activeElement).toBe(first.element());
+      await expect.element(first).toHaveFocus();
 
       first.element().remove();
       outside.element().focus();
@@ -925,7 +922,7 @@ describe("hover type", () => {
       const first = page.getByRole("menuitemradio", { name: "First" });
 
       await userEvent.click(page.getByRole("button", { name: "Open dropdown" }));
-      await expect.element(host).toHaveProperty("shadowRoot.activeElement", first.element());
+      await expect.element(first).toHaveFocus();
 
       return { el, first, host, waitForFocusUpdates };
     }
@@ -1986,10 +1983,11 @@ describe("roving tabindex", () => {
   });
 
   it("preserves focus changes within an external shadow root while opening", async () => {
+    const outside = page.getByRole("button", { name: "Outside" });
     const { el, component } = await mount<Dropdown>(
       <>
         <button type="button">Open dropdown</button>
-        <calcite-dropdown>
+        <calcite-dropdown oncalciteDropdownBeforeOpen={() => outside.element().focus()}>
           <calcite-dropdown-group>
             <calcite-dropdown-item>First</calcite-dropdown-item>
           </calcite-dropdown-group>
@@ -1999,15 +1997,11 @@ describe("roving tabindex", () => {
     );
     const waitForFocusUpdates = trackFocusUpdates(component);
     const trigger = page.getByRole("button", { name: "Open dropdown" });
-    const outside = page.getByRole("button", { name: "Outside" });
     const host = document.createElement("div");
     el.after(host);
     onTestFinished(() => host.remove());
     host.attachShadow({ mode: "open" }).append(trigger.element(), outside.element());
     el.referenceElement = trigger.element();
-    el.addEventListener("calciteDropdownBeforeOpen", () => outside.element().focus(), {
-      once: true,
-    });
     await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
 
     await userEvent.click(trigger);
@@ -2015,7 +2009,7 @@ describe("roving tabindex", () => {
     await waitForFocusUpdates();
 
     await expect.element(host).toHaveFocus();
-    await expect.element(host).toHaveProperty("shadowRoot.activeElement", outside.element());
+    await expect.element(outside).toHaveFocus();
   });
 
   it("focuses the first and last items with Home and End", async () => {
@@ -2038,13 +2032,12 @@ describe("roving tabindex", () => {
         onTestFinished(() => host.remove());
         host.attachShadow({ mode: "open" }).append(el);
       }
-      const rootNode = getRootNode(el);
       await userEvent.click(page.getByRole("button", { name: "Open dropdown" }));
-      await expect.poll(() => rootNode.activeElement).toBe(page.getBySelector("#item-1").element());
+      await expect.element(page.getBySelector("#item-1")).toHaveFocus();
       page.getBySelector("#item-1").element().remove();
-      await expect.poll(() => rootNode.activeElement).toBe(page.getBySelector("#item-2").element());
+      await expect.element(page.getBySelector("#item-2")).toHaveFocus();
       (page.getBySelector("#item-2").element() as DropdownItem["el"]).disabled = true;
-      await expect.poll(() => rootNode.activeElement).toBe(page.getBySelector("#item-3").element());
+      await expect.element(page.getBySelector("#item-3")).toHaveFocus();
     },
   );
 
