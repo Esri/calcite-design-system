@@ -510,7 +510,7 @@ describe("disabled chip labels", () => {
       </calcite-combobox>,
     );
 
-    expect(el.value).toEqual(["apple", "banana"]);
+    await expect.element(el).toHaveProperty("value", ["apple", "banana"]);
   });
 });
 
@@ -543,7 +543,7 @@ describe("item selection", () => {
         await openEvent;
         await selectItem(item1);
 
-        expect(el).toHaveProperty("value", "one");
+        await expect.element(el).toHaveProperty("value", "one");
         expect(comboboxItemChangeHandler).toHaveBeenCalledTimes(1);
 
         openEvent = waitForEvent(el, "calciteComboboxOpen");
@@ -551,7 +551,7 @@ describe("item selection", () => {
         await openEvent;
         await selectItem(item1);
 
-        expect(el).toHaveProperty("value", "");
+        await expect.element(el).toHaveProperty("value", "");
         expect(comboboxItemChangeHandler).toHaveBeenCalledTimes(2);
       });
 
@@ -571,7 +571,7 @@ describe("item selection", () => {
         await openEvent;
         await selectItem(item1);
 
-        expect(el).toHaveProperty("value", "one");
+        await expect.element(el).toHaveProperty("value", "one");
         expect(comboboxItemChangeHandler).toHaveBeenCalledTimes(1);
 
         openEvent = waitForEvent(el, "calciteComboboxOpen");
@@ -579,8 +579,8 @@ describe("item selection", () => {
         await openEvent;
         await selectItem(item1);
 
-        expect(el).toHaveProperty("value", "one");
-        expect(el).toHaveProperty("open", true);
+        await expect.element(el).toHaveProperty("value", "one");
+        await expect.element(el).toHaveProperty("open", true);
         expect(comboboxItemChangeHandler).toHaveBeenCalledTimes(1);
       });
 
@@ -604,8 +604,8 @@ describe("item selection", () => {
         await openEvent;
         await userEvent.click(item1);
 
-        expect(el).toHaveProperty("value", "one");
-        expect(el).toHaveProperty("open", false);
+        await expect.element(el).toHaveProperty("value", "one");
+        await expect.element(el).toHaveProperty("open", false);
         await expect.element(item1).toHaveProperty("selected", true);
         await expect.element(item2).toHaveProperty("selected", false);
         expect(comboboxItemChangeHandler1).toHaveBeenCalledTimes(1);
@@ -615,8 +615,8 @@ describe("item selection", () => {
         await openEvent;
         await userEvent.click(item2);
 
-        expect(el).toHaveProperty("value", "one");
-        expect(el).toHaveProperty("open", false);
+        await expect.element(el).toHaveProperty("value", "one");
+        await expect.element(el).toHaveProperty("open", false);
         await expect.element(item1).toHaveProperty("selected", false);
         await expect.element(item2).toHaveProperty("selected", true);
         expect(comboboxItemChangeHandler2).toHaveBeenCalledTimes(1);
@@ -788,13 +788,13 @@ describe("item selection", () => {
 
     const chip = page.getBySelector("calcite-chip");
     await expect.element(chip).toBeDefined();
-    expect(el).toHaveProperty("open", true);
+    await expect.element(el).toHaveProperty("open", true);
 
     const closeButton = chip.getByRole("button", { hasText: "Remove tag" });
     await userEvent.click(closeButton);
 
     await expect.element(chip).not.toBeInTheDocument();
-    expect(el).toHaveProperty("open", false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("should honor calciteComboboxChipClose", async () => {
@@ -831,8 +831,10 @@ describe("item selection", () => {
     const customItem = page.getByLabelText("K");
     await expect.element(customItem).toHaveProperty("heading", "K");
 
-    expect(el).toHaveProperty("selectedItems", expect.objectContaining({ length: 1 }));
-    expect(el.value).toEqual("K");
+    await expect
+      .element(el)
+      .toHaveProperty("selectedItems", expect.objectContaining({ length: 1 }));
+    await expect.element(el).toHaveProperty("value", "K");
     await expect.element(customItem).toHaveProperty("selected", true);
     expect(comboboxChangeHandler).toHaveBeenCalledTimes(1);
   });
@@ -855,7 +857,7 @@ describe("item selection", () => {
     const chips = page.getBySelector("calcite-chip");
 
     expect(el.selectedItems.map((item) => item.value)).toEqual(["K"]);
-    expect(el.value).toEqual("K");
+    await expect.element(el).toHaveProperty("value", "K");
     expect(comboboxChangeHandler).toHaveBeenCalledTimes(1);
 
     expect(items).toHaveLength(4);
@@ -886,7 +888,7 @@ describe("item selection", () => {
     const chips = page.getBySelector("calcite-chip");
 
     expect(el.selectedItems.map((item) => item.value)).toEqual(["one", "two", "K"]);
-    expect(el.value).toEqual(["one", "two", "K"]);
+    await expect.element(el).toHaveProperty("value", ["one", "two", "K"]);
     expect(comboboxChangeHandler).toHaveBeenCalledTimes(1);
 
     expect(items).toHaveLength(4);
@@ -1105,8 +1107,8 @@ describe("keyboard interactions", async () => {
     await userEvent.keyboard("{ArrowLeft}");
     await userEvent.keyboard("{Enter}");
 
-    expect(el.selectedItems).toHaveLength(1);
-    expect(el.selectedItems[0]).toBe(selectedItem1.element());
+    await expect.element(el).toHaveProperty("selectedItems.length", 1);
+    await expect.poll(() => el.selectedItems[0]).toBe(selectedItem1.element());
   });
 
   it("should delete the focused chip on Enter key in multi-selection mode", async () => {
@@ -1130,8 +1132,8 @@ describe("keyboard interactions", async () => {
     await userEvent.keyboard("{ArrowLeft}");
     await userEvent.keyboard("{Enter}");
 
-    expect(el.selectedItems).toHaveLength(1);
-    expect(el.selectedItems[0]).toBe(selectedItem2.element());
+    await expect.element(el).toHaveProperty("selectedItems.length", 1);
+    await expect.poll(() => el.selectedItems[0]).toBe(selectedItem2.element());
   });
 
   it("should delete the focused chip on Delete key in multi-selection mode", async () => {
@@ -1155,8 +1157,8 @@ describe("keyboard interactions", async () => {
     await userEvent.keyboard("{ArrowLeft}");
     await userEvent.keyboard("{Delete}");
 
-    expect(el.selectedItems).toHaveLength(1);
-    expect(el.selectedItems[0]).toBe(selectedItem2.element());
+    await expect.element(el).toHaveProperty("selectedItems.length", 1);
+    await expect.poll(() => el.selectedItems[0]).toBe(selectedItem2.element());
   });
 
   describe("clearing values", () => {
@@ -1241,11 +1243,9 @@ describe("keyboard interactions", async () => {
         }
       }
 
-      if (expectedBehavior === "clear") {
-        expect(el.value).toBe("");
-      } else {
-        expect(el.value).toEqual(initialValue);
-      }
+      await expect
+        .element(el)
+        .toHaveProperty("value", expectedBehavior === "clear" ? "" : initialValue);
     }
 
     describe("enabled", () => {
@@ -1467,7 +1467,9 @@ describe("filtering", () => {
     await expect.element(items.nth(2)).not.toBeVisible();
     await expect.element(items.nth(3)).not.toBeVisible();
     await expect.element(el).toHaveProperty("filterText", "text-heading-1");
-    expect(el).toHaveProperty("filteredItems", expect.arrayContaining([items.nth(0).element()]));
+    await expect
+      .element(el)
+      .toHaveProperty("filteredItems", expect.arrayContaining([items.nth(0).element()]));
     expect(filterEventSpy).toHaveBeenCalledTimes(1);
 
     await clearAndType(el, "description-2");
@@ -1477,7 +1479,9 @@ describe("filtering", () => {
     await expect.element(items.nth(2)).not.toBeVisible();
     await expect.element(items.nth(3)).not.toBeVisible();
     await expect.element(el).toHaveProperty("filterText", "description-2");
-    expect(el).toHaveProperty("filteredItems", expect.arrayContaining([items.nth(1).element()]));
+    await expect
+      .element(el)
+      .toHaveProperty("filteredItems", expect.arrayContaining([items.nth(1).element()]));
     expect(filterEventSpy).toHaveBeenCalledTimes(2);
 
     await clearAndType(el, "short-heading-3");
@@ -1487,7 +1491,9 @@ describe("filtering", () => {
     await expect.element(items.nth(2)).toBeVisible();
     await expect.element(items.nth(3)).not.toBeVisible();
     await expect.element(el).toHaveProperty("filterText", "short-heading-3");
-    expect(el).toHaveProperty("filteredItems", expect.arrayContaining([items.nth(2).element()]));
+    await expect
+      .element(el)
+      .toHaveProperty("filteredItems", expect.arrayContaining([items.nth(2).element()]));
     expect(filterEventSpy).toHaveBeenCalledTimes(3);
 
     await clearAndType(el, "value-4");
@@ -1509,7 +1515,9 @@ describe("filtering", () => {
     await expect.element(items.nth(2)).toBeVisible();
     await expect.element(items.nth(3)).toBeVisible();
     await expect.element(el).toHaveProperty("filterText", "-");
-    expect(el).toHaveProperty("filteredItems", expect.arrayContaining(items.elements()));
+    await expect
+      .element(el)
+      .toHaveProperty("filteredItems", expect.arrayContaining(items.elements()));
     expect(filterEventSpy).toHaveBeenCalledTimes(5);
 
     async function clearAndType(combobox: Combobox["el"], text: string): Promise<void> {
@@ -1530,7 +1538,7 @@ describe("filtering", () => {
     );
 
     await el.setFocus();
-    expect(el).toHaveProperty("open", false);
+    await expect.element(el).toHaveProperty("open", false);
 
     const text = "Arizona";
 
@@ -1538,7 +1546,7 @@ describe("filtering", () => {
     await updateFilter(el, { type: "keyboard", value: text });
     await openEvent;
 
-    expect(el).toHaveProperty("open", true);
+    await expect.element(el).toHaveProperty("open", true);
 
     const closeEvent = waitForEvent(el, "calciteComboboxClose");
     await updateFilter(el, {
@@ -1546,7 +1554,7 @@ describe("filtering", () => {
       value: "",
     });
     await closeEvent;
-    expect(el).toHaveProperty("open", false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("should open the combobox and show the no matches placeholder when typing yields no results", async () => {
@@ -1560,13 +1568,13 @@ describe("filtering", () => {
     );
 
     await el.setFocus();
-    expect(el).toHaveProperty("open", false);
+    await expect.element(el).toHaveProperty("open", false);
 
     const text = "no-matching-text-here";
 
     await updateFilter(el, { type: "keyboard", value: text });
 
-    expect(el).toHaveProperty("open", true);
+    await expect.element(el).toHaveProperty("open", true);
     await expect
       .element(page.getBySelector(`calcite-combobox li.${CSS.noMatchesPlaceholder}`))
       .toBeVisible();
@@ -1623,12 +1631,12 @@ describe("filtering", () => {
 
       await expect.element(input).toHaveValue(typedValue);
       await expect.element(el).toHaveFocus();
-      expect(el).toHaveProperty("shadowRoot.activeElement", inputEl);
+      await expect.element(el).toHaveProperty("shadowRoot.activeElement", inputEl);
       await expect.element(inputEl).toHaveProperty("selectionStart", 0);
       await expect.element(inputEl).toHaveProperty("selectionEnd", typedValue.length);
-      expect(el).toHaveProperty("filterText", typedValue);
-      expect(el).toHaveProperty("open", true);
-      expect(el).toHaveProperty("value", "");
+      await expect.element(el).toHaveProperty("filterText", typedValue);
+      await expect.element(el).toHaveProperty("open", true);
+      await expect.element(el).toHaveProperty("value", "");
       expect(changeSpy).not.toHaveBeenCalled();
 
       await commands.mouseDown();
@@ -1636,9 +1644,9 @@ describe("filtering", () => {
 
       await expect.element(input).toHaveValue("");
       await expect.element(el).not.toHaveFocus();
-      expect(el).toHaveProperty("filterText", "");
-      expect(el).toHaveProperty("open", false);
-      expect(el).toHaveProperty("value", allowCustomValues ? typedValue : "");
+      await expect.element(el).toHaveProperty("filterText", "");
+      await expect.element(el).toHaveProperty("open", false);
+      await expect.element(el).toHaveProperty("value", allowCustomValues ? typedValue : "");
       expect(changeSpy).toHaveBeenCalledTimes(allowCustomValues ? 1 : 0);
     },
   );
@@ -1667,7 +1675,7 @@ describe("filtering", () => {
     await commands.mouseDown();
     await commands.mouseUp();
 
-    expect(el).toHaveProperty("value", "Libya/Algeria");
+    await expect.element(el).toHaveProperty("value", "Libya/Algeria");
   });
 
   it("respects the filterDisabled item property", async () => {
@@ -1881,8 +1889,8 @@ describe("filtering", () => {
     await expect.element(items.nth(1)).not.toBeVisible();
     await expect.element(items.nth(2)).not.toBeVisible();
 
-    expect(el).toHaveProperty("value", "Natural Resources");
-    expect(el.filteredItems).toHaveLength(0);
+    await expect.element(el).toHaveProperty("value", "Natural Resources");
+    await expect.element(el).toHaveProperty("filteredItems.length", 0);
     await expect.element(input).toHaveProperty("value", "anm");
     await expect.element(input).not.toHaveClass(`${CSS.inputHidden}`);
   });

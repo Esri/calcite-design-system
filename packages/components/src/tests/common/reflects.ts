@@ -57,25 +57,26 @@ export function reflects<
 
     Object.assign(el, { [propertyName]: value });
     await reRender();
-
-    const matches = el.matches(`[${attrName}]`);
-    expect(matches).toBe(true);
-
-    if (typeof value === "boolean") {
-      const getExpectedValue = (propValue: boolean): string | null => (propValue ? "" : null);
-      const negated = !value;
-
-      Object.assign(el, { [propertyName]: negated });
-      await reRender();
-
-      // eslint-disable-next-line vitest/no-conditional-expect -- assertion depends on test helper config
-      expect(el.getAttribute(attrName)).toBe(getExpectedValue(negated));
-
-      Object.assign(el, { [propertyName]: value });
-      await reRender();
-
-      // eslint-disable-next-line vitest/no-conditional-expect -- assertion depends on test helper config
-      expect(el.getAttribute(attrName)).toBe(getExpectedValue(value));
-    }
+    await expect.element(el).toHaveAttribute(attrName);
   });
+
+  it.each(cases.filter(([, value]) => typeof value === "boolean"))(
+    "%s reflects boolean changes",
+    async (propertyName) => {
+      const { el, reRender } = await setUp();
+      const attrName = propToAttr(propertyName);
+
+      Object.assign(el, { [propertyName]: true });
+      await reRender();
+      await expect.element(el).toHaveAttribute(attrName, "");
+
+      Object.assign(el, { [propertyName]: false });
+      await reRender();
+      await expect.element(el).not.toHaveAttribute(attrName);
+
+      Object.assign(el, { [propertyName]: true });
+      await reRender();
+      await expect.element(el).toHaveAttribute(attrName, "");
+    },
+  );
 }

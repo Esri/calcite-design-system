@@ -63,7 +63,7 @@ describe("disabled", () => {
     await userEvent.click(el, { force: true });
     await reRender();
 
-    expect(el.selected).toBe(false);
+    await expect.element(el).toHaveProperty("selected", false);
     expect(selectSpy).toHaveBeenCalledTimes(0);
   });
 });
@@ -74,19 +74,19 @@ describe("requestSelection", () => {
     const selectSpy = vi.fn();
     el.addEventListener("calciteAutocompleteItemSelect", selectSpy);
 
-    expect(el.selected).toBe(false);
+    await expect.element(el).toHaveProperty("selected", false);
     expect(typeof (el as any).emitSelectEvent).toBe("undefined");
 
     (el as any).requestSelection();
     await reRender();
 
-    expect(el.selected).toBe(false);
+    await expect.element(el).toHaveProperty("selected", false);
     expect(selectSpy).toHaveBeenCalledTimes(1);
 
     (el as any).requestSelection();
     await reRender();
 
-    expect(el.selected).toBe(false);
+    await expect.element(el).toHaveProperty("selected", false);
     expect(selectSpy).toHaveBeenCalledTimes(2);
   });
 });
