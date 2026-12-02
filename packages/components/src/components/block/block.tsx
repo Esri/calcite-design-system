@@ -224,10 +224,6 @@ export class Block extends LitElement {
 
   private focusSetter = useFocusable<this>()(this).setFocus;
 
-  private hasSlottedDescription = false;
-
-  private hasSlottedHeading = false;
-
   private interactiveContainer = useInteractive(this);
 
   //#endregion
@@ -243,6 +239,10 @@ export class Block extends LitElement {
   @state() hasMenuActions = false;
 
   @state() hasContent = false;
+
+  @state() hasSlottedDescription = false;
+
+  @state() hasSlottedHeading = false;
 
   //#endregion
 
@@ -721,9 +721,9 @@ export class Block extends LitElement {
   }
 
   private renderTitle(): JsxNode {
-    const { heading, headingLevel, description } = this;
-    const hasHeading = this.hasSlottedHeading || heading;
-    const hasDescription = this.hasSlottedDescription || description;
+    const { heading, headingLevel, description, hasSlottedHeading, hasSlottedDescription } = this;
+    const hasHeading = hasSlottedHeading || heading;
+    const hasDescription = hasSlottedDescription || description;
     return (
       <div class={CSS.title} hidden={!(hasHeading || hasDescription)}>
         <Heading class={CSS.heading} hidden={!hasHeading} level={headingLevel}>
@@ -786,6 +786,8 @@ export class Block extends LitElement {
       hasContentStart,
       iconStart,
       status,
+      hasSlottedHeading,
+      hasSlottedDescription,
     } = this;
 
     const toggleLabel = expanded ? messages.collapse : messages.expand;
@@ -796,7 +798,9 @@ export class Block extends LitElement {
       hasContentStart ||
       iconStart ||
       loading ||
-      status
+      status ||
+      hasSlottedHeading ||
+      hasSlottedDescription
     );
 
     const headerContent = (
