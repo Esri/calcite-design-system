@@ -330,7 +330,7 @@ catalogs:
       version: 8.2.5
     interactjs:
       specifier: ^1.10.27
-      version: 1.10.28
+      version: 1.10.29
     lit:
       specifier: ^3.3.0
       version: 3.3.3
@@ -496,7 +496,7 @@ importers:
         version: 8.2.5
       interactjs:
         specifier: catalog:dependency-ranges
-        version: 1.10.28
+        version: 1.10.29
       lit:
         specifier: catalog:dependency-ranges
         version: 3.3.3
@@ -2224,6 +2224,9 @@ packages:
 
   '@interactjs/types@1.10.28':
     resolution: {integrity: sha512-vPmu4HWmsg0Fub3BPKGk7DuozkhgVK84TVkziY47v8Uh0A14gph55/vVRaQN4oZov0lGNJNK6Jyddim2qd/4vw==}
+
+  '@interactjs/types@1.10.29':
+    resolution: {integrity: sha512-m7GrYjsr2xI1TYukxkseshevq432tKQ9c0vwukPdiYMYF5QrWaIjHiavnHIM2KpuBdvNtp5fbW/MnPuUsp4MeQ==}
 
   '@isaacs/cliui@8.0.2':
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
@@ -6129,8 +6132,8 @@ packages:
       '@types/node':
         optional: true
 
-  interactjs@1.10.28:
-    resolution: {integrity: sha512-QCa4ksTPd2p/FZ4I6hrH6fogjLqru1TxYywRiKYNuLZtrlAxTIYUa/MYsE7PnUgWZJU3SrGVDjiz065BeaXYng==}
+  interactjs@1.10.29:
+    resolution: {integrity: sha512-FplxcAOooBwIWF5i/DrUZ/QhqMfziksJJfKGy+dPeyc9ztmIT9VRXeZE89eyWMHvERtcDHWeDRBenBkX5zACgA==}
 
   ip-address@10.2.0:
     resolution: {integrity: sha512-/+S6j4E9AHvW9SWMSEY9Xfy66O5PWvVEJ08O0y5JGyEKQpojb0K0GKpz/v5HJ/G0vi3D2sjGK78119oXZeE0qA==}
@@ -10605,6 +10608,8 @@ snapshots:
 
   '@interactjs/types@1.10.28': {}
 
+  '@interactjs/types@1.10.29': {}
+
   '@isaacs/cliui@8.0.2':
     dependencies:
       string-width: 5.1.2
@@ -14817,9 +14822,9 @@ snapshots:
     optionalDependencies:
       '@types/node': 24.10.0
 
-  interactjs@1.10.28:
+  interactjs@1.10.29:
     dependencies:
-      '@interactjs/types': 1.10.28
+      '@interactjs/types': 1.10.29
 
   ip-address@10.2.0: {}
 
