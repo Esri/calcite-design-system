@@ -69,201 +69,298 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the component's background color.
+     *
+     * @public
      */
     "--calcite-sheet-background-color": "*";
     /**
      * Specifies the component's border color.
+     *
+     * @public
      */
     "--calcite-sheet-border-color": "*";
     /**
      * Specifies the component's corner radius.
+     *
+     * @public
      */
     "--calcite-sheet-corner-radius": "*";
     /**
      * Specifies the border color of the component's action menu and slotted popovers.
+     *
+     * @public
      */
     "--calcite-sheet-action-menu-border-color": "*";
     /**
      * Specifies the padding of the component's `content-top` slot.
+     *
+     * @public
      */
     "--calcite-sheet-content-top-space": "*";
     /**
      * Specifies the padding of the component's `content-bottom` slot.
+     *
+     * @public
      */
     "--calcite-sheet-content-bottom-space": "*";
     /**
      * Specifies the text color of the component's `description`.
+     *
+     * @public
      */
     "--calcite-sheet-description-text-color": "*";
     /**
      * Specifies the background color of the component's footer.
+     *
+     * @public
      */
     "--calcite-sheet-footer-background-color": "*";
     /**
      * Specifies the padding of the component's footer.
+     *
+     * @public
      */
     "--calcite-sheet-footer-space": "*";
     /**
      * Specifies the background color of the component's header actions.
+     *
+     * @public
      */
     "--calcite-sheet-header-action-background-color": "*";
     /**
      * Specifies the background color of the component's header actions when hovered.
+     *
+     * @public
      */
     "--calcite-sheet-header-action-background-color-hover": "*";
     /**
      * Specifies the background color of the component's header actions when pressed.
+     *
+     * @public
      */
     "--calcite-sheet-header-action-background-color-press": "*";
     /**
      * Specifies the text color of the component's header actions.
+     *
+     * @public
      */
     "--calcite-sheet-header-action-text-color": "*";
     /**
      * Specifies the text color of the component's header actions when pressed or hovered.
+     *
+     * @public
      */
     "--calcite-sheet-header-action-text-color-press": "*";
     /**
      * Specifies the background color of the component's header.
+     *
+     * @public
      */
     "--calcite-sheet-header-background-color": "*";
     /**
      * Specifies the padding of the component's `header-content` slot.
+     *
+     * @public
      */
     "--calcite-sheet-header-content-space": "*";
     /**
      * Specifies the padding of the component's `header-top` slot.
+     *
+     * @public
      */
     "--calcite-sheet-header-top-space": "*";
     /**
      * Specifies the text color of the component's `heading`.
+     *
+     * @public
      */
     "--calcite-sheet-heading-text-color": "*";
     /**
      * Specifies the color of the component's icon.
+     *
+     * @public
      */
     "--calcite-sheet-icon-color": "*";
     /**
      * Specifies the padding of the component's unnamed (default) slot.
+     *
+     * @public
      */
     "--calcite-sheet-space": "*";
     /**
      * Specifies the component's shadow.
+     *
+     * @public
      */
     "--calcite-sheet-shadow": "*";
     /**
      * Specifies the component's text color.
+     *
+     * @public
      */
     "--calcite-sheet-text-color": "*";
     /**
      * Specifies the resize handle's background color.
+     *
+     * @public
      */
     "--calcite-sheet-resize-background-color": "*";
     /**
      * Specifies the resize handle's text color.
+     *
+     * @public
      */
     "--calcite-sheet-resize-icon-color": "*";
     /**
      * Specifies the background color of the component's scrim.
+     *
+     * @public
      */
     "--calcite-sheet-scrim-background": "*";
     /**
      * When `position` is `"inline-start"` or `"inline-end"`, specifies the component's width.
+     *
+     * @public
      */
     "--calcite-sheet-width": "*";
     /**
      * When `position` is `"inline-start"` or `"inline-end"`, specifies the component's maximum width.
+     *
+     * @public
      */
     "--calcite-sheet-max-width": "*";
     /**
      * When `position` is `"inline-start"` or `"inline-end"`, specifies the component's minimum width.
+     *
+     * @public
      */
     "--calcite-sheet-min-width": "*";
     /**
      * When `position` is `"block-start"` or `"block-end"`, specifies the component's height.
+     *
+     * @public
      */
     "--calcite-sheet-height": "*";
     /**
      * When `position` is `"block-start"` or `"block-end"`, specifies the component's maximum height.
+     *
+     * @public
      */
     "--calcite-sheet-max-height": "*";
     /**
      * When `position` is `"block-start"` or `"block-end"`, specifies the component's minimum height.
+     *
+     * @public
      */
     "--calcite-sheet-min-height": "*";
   }
 }
 
+/** @public */
 interface SheetSlots {
   /**
    * A slot for adding custom content.
+   *
+   * @public
    */
   "": Node[];
   /**
    * A slot for displaying custom content in place of the built-in panel.
+   *
+   * @public
    */
   "custom-content": Node[];
   /**
    * A slot for adding `calcite-alert`s to the component.
+   *
+   * @public
    */
   alerts: Node[];
   /**
    * A slot for adding content below the unnamed (default) slot and - if populated - the `footer` slot.
+   *
+   * @public
    */
   "content-bottom": Node[];
   /**
    * A slot for adding content above the unnamed (default) slot.
+   *
+   * @public
    */
   "content-top": Node[];
   /**
    * A slot for adding actions or content to the starting side of the component's header.
+   *
+   * @public
    */
   "header-actions-start": Node[];
   /**
    * A slot for adding actions or content to the ending side of the component's header.
+   *
+   * @public
    */
   "header-actions-end": Node[];
   /**
    * A slot for adding custom content to the component's header.
+   *
+   * @public
    */
   "header-content": Node[];
   /**
    * A slot for adding custom content above the header actions and content.
+   *
+   * @public
    */
   "header-top": Node[];
   /**
    * A slot for adding an overflow menu with actions inside a `calcite-dropdown`.
+   *
+   * @public
    */
   "header-menu-actions": Node[];
   /**
    * A slot for adding a `calcite-fab` (floating action button) to perform an action.
+   *
+   * @public
    */
   fab: Node[];
   /**
    * A slot for adding content to the heading area of the default header. Takes precedence over the `heading` property.
+   *
+   * @public
    */
   heading: Node[];
   /**
    * A slot for adding content to the description area of the default header. Takes precedence over the `description` property.
+   *
+   * @public
    */
   description: Node[];
   /**
    * A slot for adding custom content to the component's footer. Should not be used with the `"footer-start"` or `"footer-end"` slots.
+   *
+   * @public
    */
   footer: Node[];
   /**
    * A slot for adding a trailing footer custom content. Should not be used with the `"footer"` slot.
+   *
+   * @public
    */
   "footer-end": Node[];
   /**
    * A slot for adding a leading footer custom content. Should not be used with the `"footer"` slot.
+   *
+   * @public
    */
   "footer-start": Node[];
 }
 
+/** @public */
 export class Sheet extends LitElement {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: SheetSlots;
 
   //#endregion
@@ -336,8 +433,14 @@ export class Sheet extends LitElement {
   private sizeOverride = useSizeOverride({
     targetElement: this.contentRef,
     getBounds: () => ({
-      inline: { min: this.resizeValues.minInlineSize, max: this.resizeValues.maxInlineSize },
-      block: { min: this.resizeValues.minBlockSize, max: this.resizeValues.maxBlockSize },
+      inline: {
+        min: this.resizeValues.minInlineSize,
+        max: this.resizeValues.maxInlineSize,
+      },
+      block: {
+        min: this.resizeValues.minBlockSize,
+        max: this.resizeValues.maxBlockSize,
+      },
     }),
     onResize: () => this.updateResizeValues(),
   });
@@ -371,109 +474,160 @@ export class Sheet extends LitElement {
   //#region Public Properties
 
   /**
-   * Passes a function to run before the component closes.
+   * @public
+   * @copyDoc
    */
   @property() beforeClose?: (el: Sheet["el"]) => Promise<void>;
 
-  /** When `true`, disables the component's close button. */
+  /**
+   * When `true`, disables the component's close button.
+   *
+   * @public
+   */
   @property({ reflect: true }) closeDisabled = false;
 
-  /** A description for the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() description?: string;
 
-  /** When `true`, interaction is prevented and the component's content is visually dimmed. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) disabled = false;
 
-  /** The component header text. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() heading?: string;
 
-  /** Specifies the heading level of the component's `heading` for proper document structure, without affecting visual styling. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
-  /** Specifies an icon to display. */
+  /**
+   * Specifies an icon to display.
+   *
+   * @public
+   */
   @property({ reflect: true, type: String }) icon?: IconName;
 
-  /** When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`). */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) iconFlipRtl = false;
 
-  /** When `true`, a busy indicator is displayed. */
+  /**
+   * When `true`, a busy indicator is displayed.
+   *
+   * @public
+   */
   @property({ reflect: true }) loading = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() menuFlipPlacements?: FlipPlacement[];
 
-  /** When `true`, the action menu items in the `header-menu-actions` slot are open. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) menuOpen = false;
 
-  /** Determines where the action menu will be positioned. */
+  /**
+   * Determines where the action menu will be positioned.
+   *
+   * @public
+   */
   @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
 
   /**
-   * Determines the type of positioning to use for the overlaid content.
-   *
-   * Using `"absolute"` will work for most cases. The component will be positioned inside of overflowing parent containers and will affect the container's layout.
-   *
-   * `"fixed"` should be used to escape an overflowing parent container, or when the reference element's `position` CSS property is `"fixed"`.
+   * @public
+   * @copyDoc
    */
   @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
 
-  /** Specifies the size of the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * Specifies the display mode - `"float"` separates content from main layout,
-   * and `"overlay"` displays on top of center content.
+   * Specifies the component's display mode.
+   *
+   * - `"float"` separates content from main layout.
+   * - `"overlay"` displays on top of center content.
+   *
+   * @public
    */
   @property({ reflect: true }) displayMode: DisplayMode = "overlay";
 
   /**
    * This internal property, managed by a containing calcite-shell, is used
    * to inform the component if special configuration or styles are needed
-   *
-   * @private
    */
   @property({ reflect: true }) embedded = false;
 
-  /** When `true`, disables the default close on escape behavior. */
+  /**
+   * When `true`, disables the default close on escape behavior.
+   *
+   * @public
+   */
   @property({ reflect: true }) escapeDisabled = false;
 
-  /** When `true` and `modal` is `false`, prevents focus trapping. */
+  /**
+   * When `true` and `modal` is `false`, prevents focus trapping.
+   *
+   * @public
+   */
   @property({ reflect: true }) focusTrapDisabled = false;
 
   /**
-   * Specifies custom focus trap configuration on the component.
-   *
-   * - `"allowOutsideClick"` allows outside clicks.
-   * - `"initialFocus"` enables initial focus.
-   * - `"returnFocusOnDeactivate"` returns focus when not active.
-   * - `"extraContainers"` specifies additional focusable elements external to the trap, such as 3rd-party components appending elements to the document body.
-   * - `"setReturnFocus"` customizes the element to which focus is returned when the trap is deactivated. Return `false` to prevent focus return, or `undefined` to use the default behavior (returning focus to the element focused before activation).
+   * @public
+   * @copyDoc
    */
   @property() focusTrapOptions?: Partial<FocusTrapOptions>;
 
   /**
-   * When `position` is `"block-start"` or `"block-end"`, specifies the component's height.
-   *
-   * @deprecated in v3.0.0, removal target v6.0.0 - Use the `height` property instead.
+   * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) heightScale: Scale = "m";
-
-  /** @copyDoc */
-  @property({ reflect: true }) height?: Height;
+  @property({ reflect: true }) height: Height = "m";
 
   /**
+   * @public
    * @copyDoc
    * @required
    */
   @property() label!: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
-  /** When `true`, displays a scrim blocking interaction underneath the component. */
+  /**
+   * When `true`, displays a scrim blocking interaction underneath the component.
+   *
+   * @public
+   */
   @property({ reflect: true }) modal = false;
 
-  /** When `true`, displays and positions the component. */
+  /**
+   * When `true`, displays and positions the component.
+   *
+   * @public
+   */
   @property({ reflect: true })
   get open(): boolean {
     return this._open;
@@ -487,46 +641,52 @@ export class Sheet extends LitElement {
 
   /**
    * Tracks the component's rendered open state and preserves its styles while `beforeClose` is pending.
-   *
-   * @private
    */
   @property({ reflect: true }) opened = false;
 
-  /** When `true` and `modal` is `true`, disables the closing of the component when clicked outside. */
+  /**
+   * When `true` and `modal` is `true`, disables the closing of the component when clicked outside.
+   *
+   * @public
+   */
   @property({ reflect: true }) outsideCloseDisabled = false;
 
-  /** Determines where the component will be positioned. */
+  /**
+   * Determines where the component will be positioned.
+   *
+   * @public
+   */
   @property({ reflect: true }) position: LogicalFlowPosition = "inline-start";
 
-  /** When `true`, the component is resizable. */
+  /**
+   * When `true`, the component is resizable.
+   *
+   * @public
+   */
   @property({ reflect: true }) resizable = false;
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
   @property({ reflect: true }) topLayerDisabled = false;
 
   /**
-   * When `position` is `"inline-start"` or `"inline-end"`, specifies the component's width.
+   * Specifies the component's width.
    *
-   * @deprecated in v3.0.0, removal target v6.0.0 - Use the `width` property instead.
+   * @public
    */
-  @property({ reflect: true }) widthScale: Scale = "m";
-
-  /** Specifies the component's width. */
-  @property({ reflect: true }) width?: Extract<Width, Scale>;
+  @property({ reflect: true }) width: Extract<Width, Scale> = "m";
 
   //#endregion
 
   //#region Public Methods
 
   /**
-   * Scrolls the component's content to a specified set of coordinates.
-   *
-   * @param options - Specifies the scroll coordinates and scrolling behavior.
-   * @returns A promise that resolves after the scroll request is applied.
+   * @public
+   * @copyDoc
+   * @param options
    */
   @method()
   async scrollContentTo(options?: ScrollToOptions): Promise<void> {
@@ -536,8 +696,8 @@ export class Sheet extends LitElement {
   /**
    * Sets focus on the component's first focusable element.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -548,6 +708,7 @@ export class Sheet extends LitElement {
   /**
    * Updates the element(s) that are included in the component's focus-trap.
    *
+   * @public
    * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
    */
   @method()
@@ -563,6 +724,9 @@ export class Sheet extends LitElement {
    *
    * Use this method to programmatically override the component's width (inline) and/or height (block).
    * Pass `null` to clear the override and revert to the default or CSS variable size.
+   *
+   * @public
+   * @param size
    */
   @method()
   async updateSize(size: { inline?: number | null; block?: number | null }): Promise<void> {
@@ -573,19 +737,39 @@ export class Sheet extends LitElement {
 
   //#region Events
 
-  /** Fires when the component is requested to be closed and before the closing transition begins. */
+  /**
+   * Fires when the component is requested to be closed and before the closing transition begins.
+   *
+   * @public
+   */
   calciteSheetBeforeClose = createEvent({ cancelable: false });
 
-  /** Fires when the component is added to the DOM but not rendered, and before the opening transition begins. */
+  /**
+   * Fires when the component is added to the DOM but not rendered, and before the opening transition begins.
+   *
+   * @public
+   */
   calciteSheetBeforeOpen = createEvent({ cancelable: false });
 
-  /** Fires when the component is closed and animation is complete. */
+  /**
+   * Fires when the component is closed and animation is complete.
+   *
+   * @public
+   */
   calciteSheetClose = createEvent({ cancelable: false });
 
-  /** Fires when the component is open and animation is complete. */
+  /**
+   * Fires when the component is open and animation is complete.
+   *
+   * @public
+   */
   calciteSheetOpen = createEvent({ cancelable: false });
 
-  /** Fires when the content is scrolled. */
+  /**
+   * Fires when the content is scrolled.
+   *
+   * @public
+   */
   calciteSheetScroll = createEvent({ cancelable: false });
 
   //#endregion
@@ -838,21 +1022,34 @@ export class Sheet extends LitElement {
     const restrictSizeMin =
       this.resizeValues.minInlineSize === null || this.resizeValues.minBlockSize === null
         ? undefined
-        : { width: this.resizeValues.minInlineSize, height: this.resizeValues.minBlockSize };
+        : {
+            width: this.resizeValues.minInlineSize,
+            height: this.resizeValues.minBlockSize,
+          };
 
     const restrictSizeMax =
       this.resizeValues.maxInlineSize === null || this.resizeValues.maxBlockSize === null
         ? undefined
-        : { width: this.resizeValues.maxInlineSize, height: this.resizeValues.maxBlockSize };
+        : {
+            width: this.resizeValues.maxInlineSize,
+            height: this.resizeValues.maxBlockSize,
+          };
 
-    this.interaction = interact(contentRef.value, { context: el.ownerDocument }).resizable({
+    this.interaction = interact(contentRef.value, {
+      context: el.ownerDocument,
+    }).resizable({
       edges: {
         top: position === "block-end" ? resizeHandleEl : false,
         right: position === (rtl ? "inline-end" : "inline-start") ? resizeHandleEl : false,
         bottom: position === "block-start" ? resizeHandleEl : false,
         left: position === (rtl ? "inline-start" : "inline-end") ? resizeHandleEl : false,
       },
-      modifiers: [interact.modifiers.restrictSize({ min: restrictSizeMin, max: restrictSizeMax })],
+      modifiers: [
+        interact.modifiers.restrictSize({
+          min: restrictSizeMin,
+          max: restrictSizeMax,
+        }),
+      ],
       listeners: {
         move: ({ rect }: ResizeEvent) => {
           const isBlock = position === "block-start" || position === "block-end";
@@ -937,12 +1134,8 @@ export class Sheet extends LitElement {
           [CSS.containerOpen]: this.opened,
           [CSS.containerEmbedded]: this.embedded,
           [CSS_UTILITY.rtl]: dir === "rtl",
-          [getDimensionClass("width", this.width, this.widthScale)]: !!(
-            this.width || this.widthScale
-          ),
-          [getDimensionClass("height", this.height, this.heightScale)]: !!(
-            this.height || this.heightScale
-          ),
+          [getDimensionClass("width", this.width)]: true,
+          [getDimensionClass("height", this.height)]: true,
         }}
         popover={!this.embedded ? "manual" : undefined}
         ref={this.transitionRef}

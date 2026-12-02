@@ -107,7 +107,7 @@ describe("defaults", () => {
         defaultValue: "dock",
       },
       {
-        propertyName: "widthScale",
+        propertyName: "width",
         defaultValue: "m",
       },
     ],
@@ -141,10 +141,6 @@ describe("reflects", () => {
       {
         propertyName: "collapseDisabled",
         value: true,
-      },
-      {
-        propertyName: "widthScale",
-        value: "m",
       },
       {
         propertyName: "width",

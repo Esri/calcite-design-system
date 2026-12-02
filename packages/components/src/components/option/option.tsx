@@ -13,6 +13,7 @@ const whitespaceCharsToTrim = [" ", "\n", "\t", "\r"];
 const whitespaceToReplaceRegexp = /[^\S\u00A0]+/g;
 
 /**
+ * @public
  * @docGroup Select
  * @parent calcite-select
  */
@@ -34,29 +35,41 @@ export class Option extends LitElement {
 
   // #region Public Properties
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({
     reflect: true,
   })
   disabled = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() label?: string;
 
-  /** When `true`, the component is selected. */
+  /**
+   * When `true`, the component is selected.
+   *
+   * @public
+   */
   @property({
     reflect: true,
   })
   selected = false;
 
-  /** The component's value. */
+  /**
+   * Specifies the component's value.
+   *
+   * @public
+   */
   @property() value: any;
 
   // #endregion
 
   // #region Events
-
-  /** @private */
 
   private calciteInternalOptionChange = createEvent({ cancelable: false });
 

@@ -72,201 +72,296 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the component's background color.
+     *
+     * @public
      */
     "--calcite-shell-panel-background-color": "*";
     /**
      * Specifies the component's border color.
+     *
+     * @public
      */
     "--calcite-shell-panel-border-color": "*";
     /**
      * Specifies the component's corner radius.
+     *
+     * @public
      */
     "--calcite-shell-panel-corner-radius": "*";
     /**
      * Specifies the border color of the component's action menu and slotted popovers.
+     *
+     * @public
      */
     "--calcite-shell-panel-action-menu-border-color": "*";
     /**
      * Specifies the padding of the component's `content-top` slot.
+     *
+     * @public
      */
     "--calcite-shell-panel-content-top-space": "*";
     /**
      * Specifies the padding of the component's `content-bottom` slot.
+     *
+     * @public
      */
     "--calcite-shell-panel-content-bottom-space": "*";
     /**
      * Specifies the text color of the component's `description`.
+     *
+     * @public
      */
     "--calcite-shell-panel-description-text-color": "*";
     /**
      * Specifies the background color of the component's footer.
+     *
+     * @public
      */
     "--calcite-shell-panel-footer-background-color": "*";
     /**
      * Specifies the padding of the component's footer.
+     *
+     * @public
      */
     "--calcite-shell-panel-footer-space": "*";
     /**
      * Specifies the background color of the component's header actions.
+     *
+     * @public
      */
     "--calcite-shell-panel-header-action-background-color": "*";
     /**
      * Specifies the background color of the component's header actions when hovered.
+     *
+     * @public
      */
     "--calcite-shell-panel-header-action-background-color-hover": "*";
     /**
      * Specifies the background color of the component's header actions when pressed.
+     *
+     * @public
      */
     "--calcite-shell-panel-header-action-background-color-press": "*";
     /**
      * Specifies the text color of the component's header actions.
+     *
+     * @public
      */
     "--calcite-shell-panel-header-action-text-color": "*";
     /**
      * Specifies the text color of the component's header actions when pressed or hovered.
+     *
+     * @public
      */
     "--calcite-shell-panel-header-action-text-color-press": "*";
     /**
      * Specifies the background color of the component's header.
+     *
+     * @public
      */
     "--calcite-shell-panel-header-background-color": "*";
     /**
      * Specifies the padding of the component's `header-content` slot.
+     *
+     * @public
      */
     "--calcite-shell-panel-header-content-space": "*";
     /**
      * Specifies the padding of the component's `header-top` slot.
+     *
+     * @public
      */
     "--calcite-shell-panel-header-top-space": "*";
     /**
      * Specifies the text color of the component's `heading`.
+     *
+     * @public
      */
     "--calcite-shell-panel-heading-text-color": "*";
     /**
      * Specifies the color of the component's icon.
+     *
+     * @public
      */
     "--calcite-shell-panel-icon-color": "*";
     /**
      * Specifies the padding of the component's unnamed (default) slot.
+     *
+     * @public
      */
     "--calcite-shell-panel-space": "*";
     /**
      * When `layout` is `horizontal`, or `layout` is `vertical` and `displayMode` is `float-content` or `float-all`, specifies the component's height.
+     *
+     * @public
      */
     "--calcite-shell-panel-height": "*";
     /**
      * When `layout` is `horizontal`, or `layout` is `vertical` and `displayMode` is `float-content`, specifies the component's maximum height.
+     *
+     * @public
      */
     "--calcite-shell-panel-max-height": "*";
     /**
      * When `layout` is `horizontal`, or `layout` is `vertical` and `displayMode` is `float-content`, specifies the component's minimum height.
+     *
+     * @public
      */
     "--calcite-shell-panel-min-height": "*";
     /**
      * Specifies the component's maximum width.
+     *
+     * @public
      */
     "--calcite-shell-panel-max-width": "*";
     /**
      * Specifies the resize handle's text color.
+     *
+     * @public
      */
     "--calcite-shell-panel-resize-icon-color": "*";
     /**
      * When `displayMode` is `float-all`, `float-content`, or `overlay`, specifies the component's shadow.
+     *
+     * @public
      */
     "--calcite-shell-panel-shadow": "*";
     /**
      * Specifies the component's text color.
+     *
+     * @public
      */
     "--calcite-shell-panel-text-color": "*";
     /**
      * Specifies the component's width.
+     *
+     * @public
      */
     "--calcite-shell-panel-width": "*";
     /**
      * Specifies the component's z-index value.
+     *
+     * @public
      */
     "--calcite-shell-panel-z-index": "*";
   }
 }
 
+/** @public */
 interface ShellPanelSlots {
   /**
    * A slot for adding custom content.
+   *
+   * @public
    */
   "": Node[];
   /**
    * A slot for adding a `calcite-action-bar` to the component.
+   *
+   * @public
    */
   "action-bar": Node[];
   /**
    * A slot for displaying custom content in place of the built-in panel.
+   *
+   * @public
    */
   "custom-content": Node[];
   /**
    * A slot for adding `calcite-alert`s to the component.
+   *
+   * @public
    */
   alerts: Node[];
   /**
    * A slot for adding content below the unnamed (default) slot and - if populated - the `footer` slot.
+   *
+   * @public
    */
   "content-bottom": Node[];
   /**
    * A slot for adding content above the unnamed (default) slot.
+   *
+   * @public
    */
   "content-top": Node[];
   /**
    * A slot for adding actions or content to the starting side of the component's header.
+   *
+   * @public
    */
   "header-actions-start": Node[];
   /**
    * A slot for adding actions or content to the ending side of the component's header.
+   *
+   * @public
    */
   "header-actions-end": Node[];
   /**
    * A slot for adding custom content to the component's header.
+   *
+   * @public
    */
   "header-content": Node[];
   /**
    * A slot for adding custom content above the header actions and content.
+   *
+   * @public
    */
   "header-top": Node[];
   /**
    * A slot for adding an overflow menu with actions inside a `calcite-dropdown`.
+   *
+   * @public
    */
   "header-menu-actions": Node[];
   /**
    * A slot for adding a `calcite-fab` (floating action button) to perform an action.
+   *
+   * @public
    */
   fab: Node[];
   /**
    * A slot for adding content to the heading area of the default header. Takes precedence over the `heading` property.
+   *
+   * @public
    */
   heading: Node[];
   /**
    * A slot for adding content to the description area of the default header. Takes precedence over the `description` property.
+   *
+   * @public
    */
   description: Node[];
   /**
    * A slot for adding custom content to the component's footer. Should not be used with the `"footer-start"` or `"footer-end"` slots.
+   *
+   * @public
    */
   footer: Node[];
   /**
    * A slot for adding a trailing footer custom content. Should not be used with the `"footer"` slot.
+   *
+   * @public
    */
   "footer-end": Node[];
   /**
    * A slot for adding a leading footer custom content. Should not be used with the `"footer"` slot.
+   *
+   * @public
    */
   "footer-start": Node[];
 }
 
 /**
+ * @public
  * @docGroup Shell
  * @parent calcite-shell
  */
 export class ShellPanel extends LitElement {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: ShellPanelSlots;
 
   //#endregion
@@ -329,16 +424,20 @@ export class ShellPanel extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>();
 
   private sizeOverride = useSizeOverride({
     targetElement: this.contentRef,
     getBounds: () => ({
-      inline: { min: this.resizeValues.minInlineSize, max: this.getMaxInlineSize() },
-      block: { min: this.resizeValues.minBlockSize, max: this.getMaxBlockSize() },
+      inline: {
+        min: this.resizeValues.minInlineSize,
+        max: this.getMaxInlineSize(),
+      },
+      block: {
+        min: this.resizeValues.minBlockSize,
+        max: this.getMaxBlockSize(),
+      },
     }),
     onResize: () => this.updateResizeValues(),
   });
@@ -362,73 +461,112 @@ export class ShellPanel extends LitElement {
 
   //#region Public Properties
 
-  /** When `true`, disables focus trapping and the internal panel's close button, which collapses the component's content area. */
+  /**
+   * When `true`, disables focus trapping and the internal panel's close button, which collapses the component's content area.
+   *
+   * @public
+   */
   @property({ reflect: true }) collapseDisabled = false;
 
-  /** A description for the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() description?: string;
 
-  /** When `true`, interaction is prevented and the component's content is visually dimmed. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) disabled = false;
 
-  /** When `true`, prevents focus trapping. */
+  /**
+   * When `true`, prevents focus trapping.
+   *
+   * @public
+   */
   @property({ reflect: true }) focusTrapDisabled = false;
 
   /**
-   * Specifies custom focus trap configuration on the component.
-   *
-   * - `"allowOutsideClick"` allows outside clicks.
-   * - `"initialFocus"` enables initial focus.
-   * - `"returnFocusOnDeactivate"` returns focus when not active.
-   * - `"extraContainers"` specifies additional focusable elements external to the trap, such as 3rd-party components appending elements to the document body.
-   * - `"setReturnFocus"` customizes the element to which focus is returned when the trap is deactivated. Return `false` to prevent focus return, or `undefined` to use the default behavior (returning focus to the element focused before activation).
+   * @public
+   * @copyDoc
    */
   @property() focusTrapOptions?: Partial<FocusTrapOptions>;
 
-  /** The component header text. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() heading?: string;
 
-  /** Specifies the heading level of the component's `heading` for proper document structure, without affecting visual styling. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
-  /** Specifies an icon to display. */
+  /**
+   * Specifies an icon to display.
+   *
+   * @public
+   */
   @property({ reflect: true, type: String }) icon?: IconName;
 
-  /** When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`). */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) iconFlipRtl = false;
 
-  /** When `true`, a busy indicator is displayed. */
+  /**
+   * When `true`, a busy indicator is displayed.
+   *
+   * @public
+   */
   @property({ reflect: true }) loading = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() menuFlipPlacements?: FlipPlacement[];
 
-  /** When `true`, the action menu items in the `header-menu-actions` slot are open. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) menuOpen = false;
 
-  /** Determines where the action menu will be positioned. */
+  /**
+   * Determines where the action menu will be positioned.
+   *
+   * @public
+   */
   @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
 
   /**
-   * Determines the type of positioning to use for the overlaid content.
-   *
-   * Using `"absolute"` will work for most cases. The component will be positioned inside of overflowing parent containers and will affect the container's layout.
-   *
-   * `"fixed"` should be used to escape an overflowing parent container, or when the reference element's `position` CSS property is `"fixed"`.
+   * @public
+   * @copyDoc
    */
   @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
 
-  /** Specifies the size of the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
   @property({ reflect: true }) topLayerDisabled = false;
 
-  /** When `true`, hides the component's content area. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) collapsed = false;
 
   /**
@@ -438,61 +576,63 @@ export class ShellPanel extends LitElement {
    * - `"overlay"` displays at full height on top of center content.
    * - `"float-content"` does not display at full height with content separately detached from `calcite-action-bar` on top of center content.
    * - `"float-all"` detaches the `calcite-panel` and `calcite-action-bar` on top of center content.
+   *
+   * @public
    */
   @property({ reflect: true }) displayMode: DisplayMode = "dock";
 
   /**
-   * When `layout` is `horizontal`, specifies the component's maximum height.
-   *
-   * @deprecated in v3.0.0, removal target v6.0.0 - Use the `height` property instead.
-   */
-  @property({ reflect: true }) heightScale?: Scale;
-
-  /**
    * Specifies the component's direction.
    *
+   * @public
    * @deprecated in v5.0.0, removal target v7.0.0 - No longer necessary.
    */
   @property({ reflect: true }) layout: Extract<"horizontal" | "vertical", Layout> = "vertical";
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
    * Specifies the component's position. Will be flipped when the element direction is right-to-left (`"rtl"`).
    *
+   * @public
    * @deprecated in v5.0.0, removal target v7.0.0 - No longer necessary.
    */
   @property({ reflect: true }) position: Extract<"start" | "end", Position> = "start";
 
-  /** When `true` and `displayMode` is `"dock"` or `"overlay"`, the component's content area is resizable. */
+  /**
+   * When `true` and `displayMode` is `"dock"` or `"overlay"`, the component's content area is resizable.
+   *
+   * @public
+   */
   @property({ reflect: true }) resizable = false;
 
-  /** @internal */
-  @property({ attribute: false }) shellSizingDataProvider?: ShellSizingDataProvider;
+  @property() shellSizingDataProvider?: ShellSizingDataProvider;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) height?: Height;
 
   /**
-   * When `layout` is `vertical`, specifies the component's width.
+   * Specifies the component's width.
    *
-   * @deprecated in v3.0.0, removal target v6.0.0 -  Use the `width` property instead.
+   * @public
    */
-  @property({ reflect: true }) widthScale: Scale = "m";
-
-  /** Specifies the component's width. */
-  @property({ reflect: true }) width?: Extract<Width, Scale>;
+  @property({ reflect: true }) width: Extract<Width, Scale> = "m";
 
   //#endregion
 
   //#region Public Methods
 
   /**
-   * Scrolls the component's content to a specified set of coordinates.
-   *
-   * @param options - Specifies the scroll coordinates and scrolling behavior.
-   * @returns A promise that resolves after the scroll request is applied.
+   * @public
+   * @copyDoc
+   * @param options
    */
   @method()
   async scrollContentTo(options?: ScrollToOptions): Promise<void> {
@@ -502,8 +642,8 @@ export class ShellPanel extends LitElement {
   /**
    * Sets focus on the component's first focusable element.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -514,6 +654,7 @@ export class ShellPanel extends LitElement {
   /**
    * Updates the element(s) that are included in the focus trap.
    *
+   * @public
    * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
    */
   @method()
@@ -529,6 +670,9 @@ export class ShellPanel extends LitElement {
    *
    * Use this method to programmatically override the component's width (inline) and/or height (block).
    * Pass `null` to clear the override and revert to the default or CSS variable size.
+   *
+   * @public
+   * @param size
    */
   @method()
   async updateSize(size: { inline?: number | null; block?: number | null }): Promise<void> {
@@ -539,19 +683,29 @@ export class ShellPanel extends LitElement {
 
   //#region Events
 
-  /** @private */
   calciteInternalShellPanelResizeEnd = createEvent({ cancelable: false });
 
-  /** @private */
   calciteInternalShellPanelResizeStart = createEvent({ cancelable: false });
 
-  /** Fires when the component's content area is collapsed. */
+  /**
+   * Fires when the component's content area is collapsed.
+   *
+   * @public
+   */
   calciteShellPanelCollapse = createEvent({ cancelable: false });
 
-  /** Fires when the component's content area is expanded. */
+  /**
+   * Fires when the component's content area is expanded.
+   *
+   * @public
+   */
   calciteShellPanelExpand = createEvent({ cancelable: false });
 
-  /** Fires when the content is scrolled. */
+  /**
+   * Fires when the content is scrolled.
+   *
+   * @public
+   */
   calciteShellPanelScroll = createEvent({ cancelable: false });
 
   //#endregion
@@ -957,9 +1111,14 @@ export class ShellPanel extends LitElement {
     const restrictSizeMin =
       this.resizeValues.minInlineSize === null || this.resizeValues.minBlockSize === null
         ? undefined
-        : { width: this.resizeValues.minInlineSize, height: this.resizeValues.minBlockSize };
+        : {
+            width: this.resizeValues.minInlineSize,
+            height: this.resizeValues.minBlockSize,
+          };
 
-    this.interaction = interact(contentRef.value, { context: el.ownerDocument }).resizable({
+    this.interaction = interact(contentRef.value, {
+      context: el.ownerDocument,
+    }).resizable({
       edges: {
         top: position === "end" && layout === "horizontal" ? resizeHandle : false,
         right: position === (rtl ? "end" : "start") && layout === "vertical" ? resizeHandle : false,
@@ -1070,12 +1229,8 @@ export class ShellPanel extends LitElement {
             [CSS.floatContent]: displayMode === "float-content",
             [CSS_UTILITY.calciteAnimate]: displayMode === "overlay",
             [getAnimationDir()]: displayMode === "overlay",
-            [getDimensionClass("width", this.width, this.widthScale)]: !!(
-              this.width || this.widthScale
-            ),
-            [getDimensionClass("height", this.height, this.heightScale)]: !!(
-              this.height || this.heightScale
-            ),
+            [getDimensionClass("width", this.width)]: true,
+            [getDimensionClass("height", this.height)]: !!this.height,
           }}
           hidden={collapsed}
           key="content"

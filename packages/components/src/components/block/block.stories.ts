@@ -132,7 +132,7 @@ export const paddingDisabled = (): string =>
       description="example summary heading"
       expandable
       expanded
-      style="--calcite-block-padding: 0;"
+      style="--calcite-block-content-space: 0;"
     >
       <div>calcite components ninja</div>
     </calcite-block>
@@ -352,7 +352,6 @@ export const icons = (): string => html`
       icon-end="pen"
       icon-start="pen"
       toggle-display="switch"
-      status="valid"
     >
       <p>Block section content</p>
     </calcite-block-section>
@@ -363,7 +362,6 @@ export const icons = (): string => html`
       icon-end="pen"
       icon-start="pen"
       toggle-display="button"
-      status="valid"
     >
       <p>Block section content</p>
     </calcite-block-section>
