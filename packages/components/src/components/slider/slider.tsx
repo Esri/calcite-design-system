@@ -498,9 +498,8 @@ export class Slider extends LitElement implements LabelableComponent {
   @property({ reflect: true }) name?: string;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 

@@ -572,9 +572,8 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   @property({ reflect: true }) name?: string;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization. This property cannot be dynamically changed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 

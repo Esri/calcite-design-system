@@ -275,6 +275,9 @@ export class StepperItem extends LitElement {
    */
   @property() numbered = false;
 
+  /**
+   * @copyDoc
+   */
   @property() numberingSystem?: NumberingSystem;
 
   /**

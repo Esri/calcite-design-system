@@ -236,6 +236,16 @@ When \`"controls-disabled"\` is specified, edits are saved on blur.`,
           description:
             "Specifies the name of the component.\n\nRequired to pass the component's `value` on form submission.",
         },
+        numberingSystem(_apiProperty, apiClass) {
+          const description = "Specifies the Unicode numeral system used by the component for localization.";
+
+          return {
+            description:
+              apiClass.name === "DatePicker" || apiClass.name === "InputDatePicker"
+                ? `${description} This property cannot be dynamically changed.`
+                : description,
+          };
+        },
         overlayPositioning: {
           description:
             'Specifies the type of positioning to use for overlaid content.\n\n- `"absolute"` works for most cases - positioning the component inside of overflowing parent containers, which affects the container\'s layout.\n\n- `"fixed"` is used to escape an overflowing parent container, or when the reference element\'s `position` CSS property is `"fixed"`.',
