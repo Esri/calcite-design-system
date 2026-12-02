@@ -2406,12 +2406,14 @@ describe("slot-change action tracking", () => {
 });
 
 it("should emit expanded/collapsed events when toggled", async () => {
-  const { el, reRender } = await mount<ActionBar>(<calcite-action-bar />);
-  const expandSpy = vi.fn();
   const collapseSpy = vi.fn();
-
-  el.addEventListener("calciteActionBarExpand", expandSpy);
-  el.addEventListener("calciteActionBarCollapse", collapseSpy);
+  const expandSpy = vi.fn();
+  const { el, reRender } = await mount<ActionBar>(
+    <calcite-action-bar
+      oncalciteActionBarCollapse={collapseSpy}
+      oncalciteActionBarExpand={expandSpy}
+    />,
+  );
 
   el.expanded = true;
   await reRender();

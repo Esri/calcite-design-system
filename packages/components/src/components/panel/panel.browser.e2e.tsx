@@ -956,14 +956,12 @@ describe("focus trap", () => {
 });
 
 it("closes on Escape through keyboard interaction when closable", async () => {
+  const closeHandler = vi.fn();
   const { el } = await mount<Panel>(
-    <calcite-panel closable heading="Panel heading">
+    <calcite-panel closable heading="Panel heading" oncalcitePanelClose={closeHandler}>
       <button type="button">inside one</button>
     </calcite-panel>,
   );
-
-  const closeHandler = vi.fn();
-  el.addEventListener("calcitePanelClose", closeHandler);
 
   await expect(el.setFocus()).resolves.toBeUndefined();
 

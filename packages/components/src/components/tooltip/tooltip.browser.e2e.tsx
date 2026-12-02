@@ -25,7 +25,6 @@ import { FloatingCSS } from "../../utils/floating-ui";
 import { CSS } from "./resources";
 import { Tooltip } from "./tooltip";
 import { html } from "lit";
-import { waitForEvent } from "../../tests/common/utils";
 import { logger } from "../../utils/logger";
 
 declare global {
@@ -871,31 +870,33 @@ describe("interactions", () => {
   });
 
   it("emits lifecycle events for pointer interaction", async () => {
-    const { el } = await mount<Tooltip>(
+    const close = vi.fn();
+    const beforeClose = vi.fn();
+    const open = vi.fn();
+    const beforeOpen = vi.fn();
+    await mount<Tooltip>(
       <>
         <button id="other">other</button>
-        <calcite-tooltip reference-element="ref">Content</calcite-tooltip>
+        <calcite-tooltip
+          oncalciteTooltipBeforeClose={beforeClose}
+          oncalciteTooltipBeforeOpen={beforeOpen}
+          oncalciteTooltipClose={close}
+          oncalciteTooltipOpen={open}
+          reference-element="ref"
+        >
+          Content
+        </calcite-tooltip>
         <button id="ref">Button</button>
       </>,
     );
-    const beforeOpen = vi.fn();
-    const open = vi.fn();
-    const beforeClose = vi.fn();
-    const close = vi.fn();
-    el.addEventListener("calciteTooltipBeforeOpen", beforeOpen);
-    el.addEventListener("calciteTooltipOpen", open);
-    el.addEventListener("calciteTooltipBeforeClose", beforeClose);
-    el.addEventListener("calciteTooltipClose", close);
 
-    const openEvent = waitForEvent(el, "calciteTooltipOpen");
     await userEvent.hover(page.getBySelector("#ref"));
     await vi.advanceTimersByTimeAsync(HOVER_OPEN_DELAY_MS * 2);
-    await openEvent;
+    await expect.poll(() => open).toHaveBeenCalledTimes(1);
 
-    const closeEvent = waitForEvent(el, "calciteTooltipClose");
     await userEvent.hover(page.getBySelector("#other"));
     await vi.advanceTimersByTimeAsync(HOVER_CLOSE_DELAY_MS * 2);
-    await closeEvent;
+    await expect.poll(() => close).toHaveBeenCalledTimes(1);
 
     expect(beforeOpen).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledTimes(1);
@@ -962,26 +963,28 @@ describe("within shadow roots", () => {
 
 describe("lifecycle events", () => {
   it("emits events when controlled with the open property", async () => {
+    const close = vi.fn();
+    const beforeClose = vi.fn();
+    const open = vi.fn();
+    const beforeOpen = vi.fn();
     const { el, reRender } = await mount<Tooltip>(
       <>
-        <calcite-tooltip reference-element="ref">content</calcite-tooltip>
+        <calcite-tooltip
+          oncalciteTooltipBeforeClose={beforeClose}
+          oncalciteTooltipBeforeOpen={beforeOpen}
+          oncalciteTooltipClose={close}
+          oncalciteTooltipOpen={open}
+          reference-element="ref"
+        >
+          content
+        </calcite-tooltip>
         <button id="ref">referenceElement</button>
       </>,
     );
-    const beforeOpen = vi.fn();
-    const open = vi.fn();
-    const beforeClose = vi.fn();
-    const close = vi.fn();
-    el.addEventListener("calciteTooltipBeforeOpen", beforeOpen);
-    el.addEventListener("calciteTooltipOpen", open);
-    el.addEventListener("calciteTooltipBeforeClose", beforeClose);
-    el.addEventListener("calciteTooltipClose", close);
 
     el.open = true;
     await reRender();
-    await new Promise<void>((resolve) =>
-      el.addEventListener("calciteTooltipOpen", () => resolve(), { once: true }),
-    );
+    await expect.poll(() => open).toHaveBeenCalledTimes(1);
 
     expect(beforeOpen).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledTimes(1);
@@ -990,9 +993,7 @@ describe("lifecycle events", () => {
 
     el.open = false;
     await reRender();
-    await new Promise<void>((resolve) =>
-      el.addEventListener("calciteTooltipClose", () => resolve(), { once: true }),
-    );
+    await expect.poll(() => close).toHaveBeenCalledTimes(1);
 
     expect(beforeOpen).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledTimes(1);
@@ -1001,34 +1002,30 @@ describe("lifecycle events", () => {
   });
 
   it("emits events for keyboard interaction", async () => {
-    const { el, reRender } = await mount<Tooltip>(
+    const close = vi.fn();
+    const beforeClose = vi.fn();
+    const open = vi.fn();
+    const beforeOpen = vi.fn();
+    await mount<Tooltip>(
       <>
-        <calcite-tooltip reference-element="ref">content</calcite-tooltip>
+        <calcite-tooltip
+          oncalciteTooltipBeforeClose={beforeClose}
+          oncalciteTooltipBeforeOpen={beforeOpen}
+          oncalciteTooltipClose={close}
+          oncalciteTooltipOpen={open}
+          reference-element="ref"
+        >
+          content
+        </calcite-tooltip>
         <button id="ref">referenceElement</button>
         <button id="other">other</button>
       </>,
     );
-    const beforeOpen = vi.fn();
-    const open = vi.fn();
-    const beforeClose = vi.fn();
-    const close = vi.fn();
-    el.addEventListener("calciteTooltipBeforeOpen", beforeOpen);
-    el.addEventListener("calciteTooltipOpen", open);
-    el.addEventListener("calciteTooltipBeforeClose", beforeClose);
-    el.addEventListener("calciteTooltipClose", close);
 
-    const openEvent = new Promise<void>((resolve) =>
-      el.addEventListener("calciteTooltipOpen", () => resolve(), { once: true }),
-    );
-    document.querySelector<HTMLButtonElement>("#ref")!.focus();
-    await reRender();
-    await openEvent;
-    const closeEvent = new Promise<void>((resolve) =>
-      el.addEventListener("calciteTooltipClose", () => resolve(), { once: true }),
-    );
-    document.querySelector<HTMLButtonElement>("#other")!.focus();
-    await reRender();
-    await closeEvent;
+    page.getByRole("button", { name: "referenceElement" }).element().focus();
+    await expect.poll(() => open).toHaveBeenCalledTimes(1);
+    page.getByRole("button", { name: "other" }).element().focus();
+    await expect.poll(() => close).toHaveBeenCalledTimes(1);
 
     expect(beforeOpen).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledTimes(1);
