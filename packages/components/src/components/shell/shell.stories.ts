@@ -3782,13 +3782,13 @@ shellPanelWithActionBarPositionOverflow.parameters = {
   },
 };
 
-export const shellPanelWithActionBarPositionAndActionBarLayout = (): string => {
+export const shellPanelWithActionBarPositionPreservesActionBarLayout = (): string => {
   const items = (
     [
       ["panel-start", "vertical", "start", "top", "grid"],
       ["panel-end", "vertical", "end", "bottom", "grid"],
-      ["panel-top", "horizontal", "start", "end", "horizontal"],
-      ["panel-bottom", "horizontal", "end", "start", "horizontal"],
+      ["panel-top", "horizontal", "start", "end", "grid"],
+      ["panel-bottom", "horizontal", "end", "start", "grid"],
     ] as const
   ).map(([slot, layout, position, actionBarPosition, actionBarLayout]) => {
     const itemId = `${slot}-${actionBarPosition}-${actionBarLayout}`;
@@ -3798,7 +3798,10 @@ export const shellPanelWithActionBarPositionAndActionBarLayout = (): string => {
         class="shell-set__item"
         id="shell-${itemId}"
         style="--calcite-shell-panel-width: 300px; --calcite-shell-panel-max-height: 900px;"
-      >
+        ><div style="padding: 1rem;">
+          A <code>layout</code> set on the Action Bar takes precedence over the <code>layout</code> the
+          <code>action-bar-position</code> prop would otherwise pick.
+        </div>
         <calcite-shell-panel
           id="shellPanel-${itemId}"
           slot="${slot}"
