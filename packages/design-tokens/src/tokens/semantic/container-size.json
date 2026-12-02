@@ -7,16 +7,14 @@
             "category": "breakpoint"
           },
           "$type": "dimension",
-          "$value": "{core.container-size.0}",
-          "$description": "Small handheld devices and mini-windows - Replaces `--calcite-container-size-height-xxs-min`"
+          "$value": "{core.container-size.0}"
         },
         "max": {
           "attributes": {
             "category": "breakpoint"
           },
           "$type": "dimension",
-          "$value": "{core.container-size.154}",
-          "$description": "Small handheld devices and mini-windows - Replaces `--calcite-container-size-height-xxs-max`"
+          "$value": "{core.container-size.154}"
         }
       },
       "xs": {
@@ -109,16 +107,14 @@
             "category": "breakpoint"
           },
           "$type": "dimension",
-          "$value": "{core.container-size.0}",
-          "$description": "Small handheld devices and mini-windows - Replaces `--calcite-container-size-width-xxs-min`"
+          "$value": "{core.container-size.0}"
         },
         "max": {
           "attributes": {
             "category": "breakpoint"
           },
           "$type": "dimension",
-          "$value": "{core.container-size.320}",
-          "$description": "Small handheld devices and mini-windows - Replaces `--calcite-container-size-width-xxs-max`"
+          "$value": "{core.container-size.320}"
         }
       },
       "xs": {

@@ -10,8 +10,7 @@
           "calcite.theme": true
         },
         "$type": "color",
-        "$value": "{core.color.neutral.blk-005}",
-        "$description": "Replaces `--calcite-color-background`"
+        "$value": "{core.color.neutral.blk-005}"
       },
       "2": {
         "attributes": {
@@ -58,8 +57,7 @@
           "calcite.theme": true
         },
         "$type": "color",
-        "$value": "{core.color.high-saturation.blue.h-bb-010}",
-        "$description": "Replaces `--calcite-color-foreground-current`"
+        "$value": "{core.color.high-saturation.blue.h-bb-010}"
       }
     },
     "background": {
