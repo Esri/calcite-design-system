@@ -5,6 +5,12 @@ import type { TestSetUp } from "./types";
 
 expect.extend(toHaveNoViolations);
 
+declare module "vitest" {
+  interface Matchers<R, T> {
+    toHaveNoViolations: jest.Matchers<R, T>["toHaveNoViolations"];
+  }
+}
+
 /**
  * Helper for asserting that a component is accessible.
  *
