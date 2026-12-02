@@ -240,7 +240,7 @@ describe("inline edit", () => {
       page.getBySelector(`calcite-input .${InlineEditControlsCSS.cancelEditing}`),
     );
 
-    expect(el.value).toBe("Starting value");
+    await expect.element(el).toHaveProperty("value", "Starting value");
     await expect.element(input).toHaveValue("Starting value");
   });
 
@@ -254,11 +254,11 @@ describe("inline edit", () => {
       await userEvent.keyboard("1.5");
 
       await expect.element(input).toHaveValue("1.5");
-      expect(el.value).toBe("");
+      await expect.element(el).toHaveProperty("value", "");
 
       await userEvent.keyboard("{Enter}");
 
-      expect(el.value).toBe("1.5");
+      await expect.element(el).toHaveProperty("value", "1.5");
     },
   );
 
@@ -273,13 +273,13 @@ describe("inline edit", () => {
     await userEvent.keyboard("{Escape}");
 
     await expect.element(input).toHaveValue("");
-    expect(el.value).toBe("John Doe");
-    expect(el.inlineEditing).toBe(true);
+    await expect.element(el).toHaveProperty("value", "John Doe");
+    await expect.element(el).toHaveProperty("inlineEditing", true);
 
     await userEvent.keyboard("{Escape}");
 
-    expect(el.inlineEditing).toBe(false);
-    expect(el.value).toBe("John Doe");
+    await expect.element(el).toHaveProperty("inlineEditing", false);
+    await expect.element(el).toHaveProperty("value", "John Doe");
   });
 
   it("cancels built-in inline editing on first Escape when clearable is not set", async () => {
@@ -294,12 +294,12 @@ describe("inline edit", () => {
 
     await userEvent.keyboard("X");
     await expect.element(input).toHaveValue("John DoeX");
-    expect(el.value).toBe("John Doe");
+    await expect.element(el).toHaveProperty("value", "John Doe");
 
     await userEvent.keyboard("{Escape}");
 
-    expect(el.inlineEditing).toBe(false);
-    expect(el.value).toBe("John Doe");
+    await expect.element(el).toHaveProperty("inlineEditing", false);
+    await expect.element(el).toHaveProperty("value", "John Doe");
     expect(changeSpy).toHaveBeenCalledTimes(2);
   });
 
@@ -312,14 +312,14 @@ describe("inline edit", () => {
     await userEvent.click(input);
     await userEvent.keyboard("X");
 
-    expect(el.value).toBe("John Doe");
+    await expect.element(el).toHaveProperty("value", "John Doe");
     expect(changeSpy).not.toHaveBeenCalled();
 
     await userEvent.click(
       page.getBySelector(`calcite-input .${InlineEditControlsCSS.confirmChanges}`),
     );
 
-    expect(el.value).toBe("John DoeX");
+    await expect.element(el).toHaveProperty("value", "John DoeX");
     expect(changeSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -333,13 +333,16 @@ describe("inline edit", () => {
     await userEvent.keyboard("X");
     await userEvent.keyboard("{Enter}");
 
-    expect(el.value).toBe("John DoeX");
+    await expect.element(el).toHaveProperty("value", "John DoeX");
     expect(changeSpy).toHaveBeenCalledTimes(1);
-    expect(el.inlineEditing).toBe(false);
+    await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect.element(input).not.toHaveFocus();
-    expect(el.shadowRoot.activeElement).toBe(
-      el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`),
-    );
+    await expect
+      .element(el)
+      .toHaveProperty(
+        "shadowRoot.activeElement",
+        page.getBySelector(`calcite-input .${InlineEditControlsCSS.enableEditing}`).element(),
+      );
   });
 
   it("commits inline editing on Enter when controls are not present", async () => {
@@ -357,11 +360,11 @@ describe("inline edit", () => {
     await userEvent.keyboard("X");
     await userEvent.keyboard("{Enter}");
 
-    expect(el.value).toBe("John DoeX");
+    await expect.element(el).toHaveProperty("value", "John DoeX");
     expect(changeSpy).toHaveBeenCalledTimes(1);
     expect(confirmSpy).not.toHaveBeenCalled();
     expect(el.inlineEditingBeforeConfirm).not.toHaveBeenCalled();
-    expect(el.inlineEditing).toBe(false);
+    await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect.element(input).not.toHaveFocus();
   });
 
@@ -375,7 +378,7 @@ describe("inline edit", () => {
     await userEvent.keyboard("X");
     await userEvent.keyboard("{Escape}");
 
-    expect(el.value).toBe("John Doe");
+    await expect.element(el).toHaveProperty("value", "John Doe");
     expect(changeSpy).not.toHaveBeenCalled();
   });
 
@@ -402,7 +405,7 @@ describe("inline edit", () => {
     await userEvent.click(nudgeUpButton);
 
     await expect.element(input).toHaveValue("2");
-    expect(el.value).toBe("0");
+    await expect.element(el).toHaveProperty("value", "0");
 
     await userEvent.click(nudgeDownButton);
     await userEvent.click(nudgeDownButton);
@@ -410,7 +413,7 @@ describe("inline edit", () => {
     await userEvent.click(nudgeDownButton);
 
     await expect.element(input).toHaveValue("-2");
-    expect(el.value).toBe("0");
+    await expect.element(el).toHaveProperty("value", "0");
   });
 
   it("commits a number inline edit on Enter when controls are present", async () => {
@@ -425,14 +428,17 @@ describe("inline edit", () => {
     await userEvent.keyboard("1");
     await userEvent.keyboard("{Enter}");
 
-    expect(el.value).toBe("1");
+    await expect.element(el).toHaveProperty("value", "1");
     expect(changeSpy).toHaveBeenCalledTimes(1);
     expect(confirmSpy).toHaveBeenCalledTimes(1);
-    expect(el.inlineEditing).toBe(false);
+    await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect.element(input).not.toHaveFocus();
-    expect(el.shadowRoot.activeElement).toBe(
-      el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`),
-    );
+    await expect
+      .element(el)
+      .toHaveProperty(
+        "shadowRoot.activeElement",
+        page.getBySelector(`calcite-input .${InlineEditControlsCSS.enableEditing}`).element(),
+      );
   });
 
   it("emits enable editing change when built-in inline edit is activated", async () => {
@@ -444,7 +450,7 @@ describe("inline edit", () => {
     await userEvent.click(input);
 
     expect(enableEditingSpy).toHaveBeenCalledTimes(1);
-    expect(el.inlineEditing).toBe(true);
+    await expect.element(el).toHaveProperty("inlineEditing", true);
   });
 
   it("emits confirm when save is clicked without inlineEditingBeforeConfirm", async () => {
@@ -457,18 +463,21 @@ describe("inline edit", () => {
     const input = page.getBySelector("calcite-input input");
     await userEvent.click(input);
     await userEvent.keyboard("X");
-    expect(el.value).toBe("John Doe");
+    await expect.element(el).toHaveProperty("value", "John Doe");
     await userEvent.click(
       page.getBySelector(`calcite-input .${InlineEditControlsCSS.confirmChanges}`),
     );
 
     expect(confirmSpy).toHaveBeenCalledTimes(1);
     expect(changeSpy).toHaveBeenCalledTimes(2);
-    expect(el.value).toBe("John DoeX");
-    expect(el.inlineEditing).toBe(false);
-    expect(el.shadowRoot.activeElement).toBe(
-      el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`),
-    );
+    await expect.element(el).toHaveProperty("value", "John DoeX");
+    await expect.element(el).toHaveProperty("inlineEditing", false);
+    await expect
+      .element(el)
+      .toHaveProperty(
+        "shadowRoot.activeElement",
+        page.getBySelector(`calcite-input .${InlineEditControlsCSS.enableEditing}`).element(),
+      );
   });
 
   it("focuses enable editing action after cancel is clicked", async () => {
@@ -482,11 +491,14 @@ describe("inline edit", () => {
     await userEvent.keyboard("X");
     await userEvent.click(cancelButton);
 
-    expect(el.value).toBe("John Doe");
-    expect(el.inlineEditing).toBe(false);
-    expect(el.shadowRoot.activeElement).toBe(
-      el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`),
-    );
+    await expect.element(el).toHaveProperty("value", "John Doe");
+    await expect.element(el).toHaveProperty("inlineEditing", false);
+    await expect
+      .element(el)
+      .toHaveProperty(
+        "shadowRoot.activeElement",
+        page.getBySelector(`calcite-input .${InlineEditControlsCSS.enableEditing}`).element(),
+      );
   });
 
   it("disables editing when inlineEditingBeforeConfirm resolves successfully", async () => {
@@ -500,7 +512,7 @@ describe("inline edit", () => {
     );
 
     expect(el.inlineEditingBeforeConfirm).toHaveBeenCalledTimes(1);
-    expect(el.inlineEditing).toBe(false);
+    await expect.element(el).toHaveProperty("inlineEditing", false);
   });
 
   it("disables inline editing controls while inlineEditingBeforeConfirm is pending", async () => {
@@ -541,8 +553,8 @@ describe("inline edit", () => {
     await userEvent.keyboard("X");
     await userEvent.tab();
 
-    expect(el.value).toBe("John DoeX");
-    expect(el.inlineEditing).toBe(false);
+    await expect.element(el).toHaveProperty("value", "John DoeX");
+    await expect.element(el).toHaveProperty("inlineEditing", false);
     expect(changeSpy).toHaveBeenCalledTimes(2);
   });
 });
@@ -624,7 +636,7 @@ it("updates files when a file is uploaded", async () => {
 
   await userEvent.upload(input, file);
 
-  expect(el.files).toHaveLength(1);
+  await expect.element(el).toHaveProperty("files.length", 1);
   expect(el.files![0]).toMatchObject({
     name: file.name,
     type: file.type,
@@ -663,7 +675,7 @@ describe("clearable", () => {
     await userEvent.click(input);
     await userEvent.click(clearButton);
 
-    expect(el.value).toBe("");
+    await expect.element(el).toHaveProperty("value", "");
   });
 
   it("clears value on escape key press", async () => {
@@ -673,7 +685,7 @@ describe("clearable", () => {
     await userEvent.click(input);
     await userEvent.keyboard("{Escape}");
 
-    expect(el.value).toBe("");
+    await expect.element(el).toHaveProperty("value", "");
   });
 
   it("receives event when clear button is clicked", async () => {
@@ -685,7 +697,7 @@ describe("clearable", () => {
 
     await userEvent.click(clearButton);
 
-    expect(el.value).toBe("");
+    await expect.element(el).toHaveProperty("value", "");
     expect(inputEventHandler).toHaveBeenCalledTimes(1);
   });
 
@@ -701,7 +713,7 @@ describe("clearable", () => {
 
     await userEvent.keyboard("{Escape}");
 
-    expect(el.value).toBe("");
+    await expect.element(el).toHaveProperty("value", "");
     expect(inputEventHandler).toHaveBeenCalledTimes(1);
   });
 
@@ -716,7 +728,7 @@ describe("clearable", () => {
 
     await userEvent.click(clearButton);
 
-    expect(el.value).toBe("");
+    await expect.element(el).toHaveProperty("value", "");
     expect(inputEventHandler).toHaveBeenCalledTimes(1);
   });
 
@@ -732,7 +744,7 @@ describe("clearable", () => {
 
     await userEvent.keyboard("{Escape}");
 
-    expect(el.value).toBe("");
+    await expect.element(el).toHaveProperty("value", "");
     expect(inputEventHandler).toHaveBeenCalledTimes(1);
   });
 
@@ -748,7 +760,7 @@ describe("clearable", () => {
 
     await userEvent.keyboard("{Escape}");
 
-    expect(el.value).toBe("John Doe");
+    await expect.element(el).toHaveProperty("value", "John Doe");
     expect(inputEventHandler).toHaveBeenCalledTimes(0);
   });
 
@@ -794,7 +806,7 @@ describe("nudging", () => {
     await userEvent.click(nudgeUpButton);
     await nudgeUpReadOnlyToggle;
 
-    expect(el.value).toBe("1");
+    await expect.element(el).toHaveProperty("value", "1");
 
     const nudgeDownReadOnlyToggle = nudgeReadOnlyToggle(el);
 
@@ -802,7 +814,7 @@ describe("nudging", () => {
     await userEvent.click(nudgeDownButton);
     await nudgeDownReadOnlyToggle;
 
-    expect(el.value).toBe("0");
+    await expect.element(el).toHaveProperty("value", "0");
   });
 });
 
@@ -930,13 +942,17 @@ describe("input type number increment/decrement functionality", () => {
 
     await userEvent.click(numberHorizontalItemUp);
 
-    expect(el).toHaveProperty("value", "100000000000000000000000000000000000000000000000010");
+    await expect
+      .element(el)
+      .toHaveProperty("value", "100000000000000000000000000000000000000000000000010");
 
     el.step = 0.1;
 
     await userEvent.click(numberHorizontalItemDown, { clickCount: 10 });
 
-    expect(el).toHaveProperty("value", "100000000000000000000000000000000000000000000000009");
+    await expect
+      .element(el)
+      .toHaveProperty("value", "100000000000000000000000000000000000000000000000009");
   });
 
   it("correctly increments/decrements exponential notation numbers without losing precision", async () => {
@@ -951,19 +967,17 @@ describe("input type number increment/decrement functionality", () => {
 
     await userEvent.click(numberHorizontalItemUp);
 
-    expect(el).toHaveProperty(
-      "value",
-      "1.00000000000000000000000000000000000000000000000000000000000123",
-    );
+    await expect
+      .element(el)
+      .toHaveProperty("value", "1.00000000000000000000000000000000000000000000000000000000000123");
 
     el.step = 0.1;
 
     await userEvent.click(numberHorizontalItemDown, { clickCount: 5 });
 
-    expect(el).toHaveProperty(
-      "value",
-      "0.50000000000000000000000000000000000000000000000000000000000123",
-    );
+    await expect
+      .element(el)
+      .toHaveProperty("value", "0.50000000000000000000000000000000000000000000000000000000000123");
   });
 
   it("correctly increments and decrements decimal value when number buttons are clicked and the step precision matches the precision of the initial value", async () => {
@@ -978,18 +992,18 @@ describe("input type number increment/decrement functionality", () => {
 
     await userEvent.click(numberHorizontalItemDown);
 
-    expect(el).toHaveProperty("value", "3.122");
+    await expect.element(el).toHaveProperty("value", "3.122");
 
     await userEvent.click(numberHorizontalItemUp);
 
-    expect(el).toHaveProperty("value", "3.123");
+    await expect.element(el).toHaveProperty("value", "3.123");
 
     await userEvent.click(numberHorizontalItemUp);
-    expect(el).toHaveProperty("value", "3.124");
+    await expect.element(el).toHaveProperty("value", "3.124");
 
     await userEvent.click(numberHorizontalItemUp, { clickCount: 10 });
 
-    expect(el).toHaveProperty("value", "3.134");
+    await expect.element(el).toHaveProperty("value", "3.134");
   });
 
   it("correctly increments and decrements initial decimal value by 1 when number buttons are clicked and step is set to default of 1.", async () => {
@@ -1004,18 +1018,18 @@ describe("input type number increment/decrement functionality", () => {
 
     await userEvent.click(numberHorizontalItemDown);
 
-    expect(el).toHaveProperty("value", "2.123");
+    await expect.element(el).toHaveProperty("value", "2.123");
 
     await userEvent.click(numberHorizontalItemUp);
 
-    expect(el).toHaveProperty("value", "3.123");
+    await expect.element(el).toHaveProperty("value", "3.123");
 
     await userEvent.click(numberHorizontalItemUp);
-    expect(el).toHaveProperty("value", "4.123");
+    await expect.element(el).toHaveProperty("value", "4.123");
 
     await userEvent.click(numberHorizontalItemUp, { clickCount: 10 });
 
-    expect(el).toHaveProperty("value", "14.123");
+    await expect.element(el).toHaveProperty("value", "14.123");
   });
 
   it("correctly increments and decrements value when number buttons are clicked and step is set to an integer", async () => {
@@ -1030,17 +1044,17 @@ describe("input type number increment/decrement functionality", () => {
 
     await userEvent.click(numberHorizontalItemDown);
 
-    expect(el).toHaveProperty("value", "5");
+    await expect.element(el).toHaveProperty("value", "5");
 
     await userEvent.click(numberHorizontalItemUp);
 
-    expect(el).toHaveProperty("value", "15");
+    await expect.element(el).toHaveProperty("value", "15");
 
     await userEvent.click(numberHorizontalItemUp);
-    expect(el).toHaveProperty("value", "25");
+    await expect.element(el).toHaveProperty("value", "25");
 
     await userEvent.click(numberHorizontalItemDown);
-    expect(el).toHaveProperty("value", "15");
+    await expect.element(el).toHaveProperty("value", "15");
   });
 
   it("correctly increments and decrements on long hold on mousedown and step is set to a decimal", async () => {
@@ -1060,7 +1074,7 @@ describe("input type number increment/decrement functionality", () => {
     await commands.mouseUp();
 
     const totalNudgesUp = inputEventHandler.mock.calls.length;
-    expect(el).toHaveProperty("value", `0.0${totalNudgesUp}`);
+    await expect.element(el).toHaveProperty("value", `0.0${totalNudgesUp}`);
 
     await userEvent.hover(numberHorizontalItemDown);
     await commands.mouseDown();
@@ -1069,7 +1083,7 @@ describe("input type number increment/decrement functionality", () => {
 
     const totalNudgesDown = inputEventHandler.mock.calls.length - totalNudgesUp;
     const finalNudgedValue = totalNudgesUp - totalNudgesDown;
-    expect(el).toHaveProperty("value", `${finalNudgedValue * 0.01}`);
+    await expect.element(el).toHaveProperty("value", `${finalNudgedValue * 0.01}`);
   });
 
   it("correctly increments and decrements value by one when any is set for step", async () => {
@@ -1084,17 +1098,17 @@ describe("input type number increment/decrement functionality", () => {
 
     await userEvent.click(numberHorizontalItemDown);
 
-    expect(el).toHaveProperty("value", "4.5");
+    await expect.element(el).toHaveProperty("value", "4.5");
 
     await userEvent.click(numberHorizontalItemUp);
 
-    expect(el).toHaveProperty("value", "5.5");
+    await expect.element(el).toHaveProperty("value", "5.5");
 
     await userEvent.click(numberHorizontalItemUp);
-    expect(el).toHaveProperty("value", "6.5");
+    await expect.element(el).toHaveProperty("value", "6.5");
 
     await userEvent.click(numberHorizontalItemDown);
-    expect(el).toHaveProperty("value", "5.5");
+    await expect.element(el).toHaveProperty("value", "5.5");
   });
 
   it("correctly increments and decrements value by one when step is undefined", async () => {
@@ -1109,17 +1123,17 @@ describe("input type number increment/decrement functionality", () => {
 
     await userEvent.click(numberHorizontalItemDown);
 
-    expect(el).toHaveProperty("value", "4");
+    await expect.element(el).toHaveProperty("value", "4");
 
     await userEvent.click(numberHorizontalItemUp);
 
-    expect(el).toHaveProperty("value", "5");
+    await expect.element(el).toHaveProperty("value", "5");
 
     await userEvent.click(numberHorizontalItemUp);
-    expect(el).toHaveProperty("value", "6");
+    await expect.element(el).toHaveProperty("value", "6");
 
     await userEvent.click(numberHorizontalItemDown);
-    expect(el).toHaveProperty("value", "5");
+    await expect.element(el).toHaveProperty("value", "5");
   });
 
   it("decrements to max when value is higher", async () => {
@@ -1130,11 +1144,11 @@ describe("input type number increment/decrement functionality", () => {
     );
     await userEvent.click(numberHorizontalItemDown);
 
-    expect(el).toHaveProperty("value", "10");
+    await expect.element(el).toHaveProperty("value", "10");
 
     await userEvent.click(numberHorizontalItemDown);
 
-    expect(el).toHaveProperty("value", "9");
+    await expect.element(el).toHaveProperty("value", "9");
   });
 
   it("increments to min when value is lower", async () => {
@@ -1145,11 +1159,11 @@ describe("input type number increment/decrement functionality", () => {
     );
     await userEvent.click(numberHorizontalItemDown);
 
-    expect(el).toHaveProperty("value", "20");
+    await expect.element(el).toHaveProperty("value", "20");
 
     await userEvent.click(numberHorizontalItemDown);
 
-    expect(el).toHaveProperty("value", "20");
+    await expect.element(el).toHaveProperty("value", "20");
   });
 
   it("correctly stops decrementing value when min is set", async () => {
@@ -1160,11 +1174,11 @@ describe("input type number increment/decrement functionality", () => {
     );
     await userEvent.click(numberHorizontalItemDown);
 
-    expect(el).toHaveProperty("value", "10");
+    await expect.element(el).toHaveProperty("value", "10");
 
     await userEvent.click(numberHorizontalItemDown);
 
-    expect(el).toHaveProperty("value", "10");
+    await expect.element(el).toHaveProperty("value", "10");
   });
 
   it("correctly stops incrementing value when max is set", async () => {
@@ -1175,11 +1189,11 @@ describe("input type number increment/decrement functionality", () => {
     );
     await userEvent.click(numberHorizontalItemUp);
 
-    expect(el).toHaveProperty("value", "10");
+    await expect.element(el).toHaveProperty("value", "10");
 
     await userEvent.click(numberHorizontalItemUp);
 
-    expect(el).toHaveProperty("value", "10");
+    await expect.element(el).toHaveProperty("value", "10");
   });
 
   it("should emit event when up or down clicked on input", async () => {
@@ -1218,7 +1232,7 @@ describe("input type number increment/decrement functionality", () => {
     await userEvent.keyboard("{/ArrowUp}");
 
     const totalNudgesUp = inputEventHandler.mock.calls.length;
-    expect(el).toHaveProperty("value", `${totalNudgesUp}`);
+    await expect.element(el).toHaveProperty("value", `${totalNudgesUp}`);
 
     await userEvent.keyboard("{ArrowDown>}");
     vi.advanceTimersByTime(delayFor2UpdatesInMs + 1);
@@ -1226,7 +1240,7 @@ describe("input type number increment/decrement functionality", () => {
 
     const totalNudgesDown = inputEventHandler.mock.calls.length - totalNudgesUp;
     const finalNudgedValue = totalNudgesUp - totalNudgesDown;
-    expect(el).toHaveProperty("value", `${finalNudgedValue}`);
+    await expect.element(el).toHaveProperty("value", `${finalNudgedValue}`);
   });
 
   it("should emit an event on an interval when up/down buttons are down and stop on mouseup/mouseleave", async () => {
@@ -1249,18 +1263,18 @@ describe("input type number increment/decrement functionality", () => {
     await commands.mouseUp();
 
     let totalNudgesUp = inputEventHandler.mock.calls.length;
-    expect(el).toHaveProperty("value", `${totalNudgesUp}`);
+    await expect.element(el).toHaveProperty("value", `${totalNudgesUp}`);
 
     await commands.mouseDown();
     vi.advanceTimersByTime(delayFor2UpdatesInMs + 1);
     await commands.mouseMove(buttonUpLocation.x - 1, buttonUpLocation.y - 1);
 
     totalNudgesUp = inputEventHandler.mock.calls.length;
-    expect(el).toHaveProperty("value", `${totalNudgesUp}`);
+    await expect.element(el).toHaveProperty("value", `${totalNudgesUp}`);
 
     // assert changes no longer emitted after moving away from stepper
     vi.advanceTimersByTime(delayFor2UpdatesInMs + 1);
-    expect(el).toHaveProperty("value", `${totalNudgesUp}`);
+    await expect.element(el).toHaveProperty("value", `${totalNudgesUp}`);
     await commands.mouseUp(); // mouseleave assertion done, we release
 
     await commands.mouseMove(buttonDownLocation.x, buttonDownLocation.y);
@@ -1270,7 +1284,7 @@ describe("input type number increment/decrement functionality", () => {
 
     let totalNudgesDown = inputEventHandler.mock.calls.length - totalNudgesUp;
     let finalNudgedValue = totalNudgesUp - totalNudgesDown;
-    expect(el).toHaveProperty("value", `${finalNudgedValue}`);
+    await expect.element(el).toHaveProperty("value", `${finalNudgedValue}`);
 
     await commands.mouseDown();
     vi.advanceTimersByTime(delayFor2UpdatesInMs + 1);
@@ -1278,11 +1292,11 @@ describe("input type number increment/decrement functionality", () => {
 
     totalNudgesDown = inputEventHandler.mock.calls.length - totalNudgesUp;
     finalNudgedValue = totalNudgesUp - totalNudgesDown;
-    expect(el).toHaveProperty("value", `${finalNudgedValue}`);
+    await expect.element(el).toHaveProperty("value", `${finalNudgedValue}`);
 
     // assert changes no longer emitted after moving away from stepper
     vi.advanceTimersByTime(delayFor2UpdatesInMs + 1);
-    expect(el).toHaveProperty("value", `${finalNudgedValue}`);
+    await expect.element(el).toHaveProperty("value", `${finalNudgedValue}`);
   });
 
   it("on input type number, when both 'ArrowUp' and 'ArrowDown' are pressed at the same time most recently pressed key takes over", async () => {
@@ -1292,7 +1306,7 @@ describe("input type number increment/decrement functionality", () => {
     await userEvent.keyboard("{ArrowUp}{ArrowDown}");
     vi.advanceTimersByTime(delayFor2UpdatesInMs + 1);
 
-    expect(el).toHaveProperty("value", "0");
+    await expect.element(el).toHaveProperty("value", "0");
   });
 
   it("on input type number, should emit event only twice when toggled fast between up/down arrows", async () => {
@@ -1325,19 +1339,19 @@ describe("input type number increment/decrement functionality", () => {
     await el.setFocus();
     await userEvent.keyboard("{ArrowUp}");
 
-    expect(el).toHaveProperty("value", "0.1");
+    await expect.element(el).toHaveProperty("value", "0.1");
 
     await userEvent.keyboard("{ArrowUp}");
 
-    expect(el).toHaveProperty("value", "0.2");
+    await expect.element(el).toHaveProperty("value", "0.2");
 
     await userEvent.keyboard("{ArrowDown}");
 
-    expect(el).toHaveProperty("value", "0.1");
+    await expect.element(el).toHaveProperty("value", "0.1");
 
     await userEvent.keyboard("{ArrowDown}");
 
-    expect(el).toHaveProperty("value", "0");
+    await expect.element(el).toHaveProperty("value", "0");
   });
 
   it("up/down arrow keys increments and decrements correctly when the step is an integer and the value is a decimal", async () => {
@@ -1346,19 +1360,19 @@ describe("input type number increment/decrement functionality", () => {
     await el.setFocus();
     await userEvent.keyboard("{ArrowUp}");
 
-    expect(el).toHaveProperty("value", "6.008");
+    await expect.element(el).toHaveProperty("value", "6.008");
 
     await userEvent.keyboard("{ArrowUp}");
 
-    expect(el).toHaveProperty("value", "11.008");
+    await expect.element(el).toHaveProperty("value", "11.008");
 
     await userEvent.keyboard("{ArrowDown}");
 
-    expect(el).toHaveProperty("value", "6.008");
+    await expect.element(el).toHaveProperty("value", "6.008");
 
     await userEvent.keyboard("{ArrowDown}");
 
-    expect(el).toHaveProperty("value", "1.008");
+    await expect.element(el).toHaveProperty("value", "1.008");
   });
 
   it("should stop increasing the value when pointer is moved away from the increment button", async () => {
@@ -1370,16 +1384,16 @@ describe("input type number increment/decrement functionality", () => {
     await commands.mouseDown();
     vi.advanceTimersByTime(delayFor2UpdatesInMs + 1);
 
-    expect(el).not.toHaveProperty("value", "");
+    await expect.element(el).not.toHaveProperty("value", "");
 
     const { value } = el;
     await commands.mouseMove(incrementButtonRect.x - 1, incrementButtonRect.y);
 
-    expect(el).toHaveProperty("value", value);
+    await expect.element(el).toHaveProperty("value", value);
 
     await commands.mouseUp();
 
-    expect(el).toHaveProperty("value", value);
+    await expect.element(el).toHaveProperty("value", value);
   });
 
   it("should not change the value when user Tab out of the input with ArrowUp/ArrowDown keys are down", async () => {
@@ -1392,10 +1406,10 @@ describe("input type number increment/decrement functionality", () => {
     await userEvent.keyboard("{Tab}");
 
     const totalNudgesUp = inputEventHandler.mock.calls.length;
-    expect(el).toHaveProperty("value", `${totalNudgesUp}`);
+    await expect.element(el).toHaveProperty("value", `${totalNudgesUp}`);
 
     vi.advanceTimersByTime(delayFor2UpdatesInMs + 1);
-    expect(el).toHaveProperty("value", `${totalNudgesUp}`);
+    await expect.element(el).toHaveProperty("value", `${totalNudgesUp}`);
     await userEvent.keyboard("{/ArrowUp}");
   });
 });
@@ -1409,7 +1423,7 @@ describe("direct changes to the value", () => {
     el.blur();
     el.value = "2";
 
-    expect(el).toHaveProperty("value", "2");
+    await expect.element(el).toHaveProperty("value", "2");
     expect(input).toHaveDisplayValue("2");
   });
 
@@ -1437,15 +1451,15 @@ describe("direct changes to the value", () => {
     await el.setFocus();
     el.value = "Infinity";
 
-    expect(el).toHaveProperty("value", "Infinity");
+    await expect.element(el).toHaveProperty("value", "Infinity");
 
     await userEvent.keyboard("123");
 
-    expect(el).toHaveProperty("value", "Infinity");
+    await expect.element(el).toHaveProperty("value", "Infinity");
 
     await userEvent.keyboard("{Backspace}");
 
-    expect(el).toHaveProperty("value", "");
+    await expect.element(el).toHaveProperty("value", "");
   });
 });
 
@@ -1459,12 +1473,12 @@ it("number input value stays in sync when value property is controlled with java
   await userEvent.click(el);
   await userEvent.keyboard("1");
 
-  expect(el).toHaveProperty("value", "5");
+  await expect.element(el).toHaveProperty("value", "5");
   expect(input).toHaveDisplayValue("5");
 
   await userEvent.keyboard("2");
 
-  expect(el).toHaveProperty("value", "5");
+  await expect.element(el).toHaveProperty("value", "5");
   expect(input).toHaveDisplayValue("5");
 });
 
@@ -1473,7 +1487,7 @@ describe("number type", () => {
     const preciseNumber = "4.9999999999999999";
     const { el } = await mount<Input>(<calcite-input type="number" value={preciseNumber} />);
 
-    expect(el).toHaveProperty("value", preciseNumber);
+    await expect.element(el).toHaveProperty("value", preciseNumber);
   });
 
   it("allows typing negative decimal values", async () => {
@@ -1482,11 +1496,11 @@ describe("number type", () => {
     await el.setFocus();
     await userEvent.keyboard("-");
 
-    expect(el).toHaveProperty("value", "");
+    await expect.element(el).toHaveProperty("value", "");
 
     await userEvent.keyboard("0.001");
 
-    expect(el).toHaveProperty("value", "-0.001");
+    await expect.element(el).toHaveProperty("value", "-0.001");
   });
 
   it("allows exponential number format", async () => {
@@ -1495,11 +1509,11 @@ describe("number type", () => {
     await el.setFocus();
     await userEvent.keyboard("1.2e5");
 
-    expect(el).toHaveProperty("value", "1.2e5");
+    await expect.element(el).toHaveProperty("value", "1.2e5");
 
     await userEvent.keyboard("{ArrowLeft}-");
 
-    expect(el).toHaveProperty("value", "1.2e-5");
+    await expect.element(el).toHaveProperty("value", "1.2e-5");
   });
 
   it("sanitizes numbers when using exponential format", async () => {
@@ -1508,7 +1522,7 @@ describe("number type", () => {
     await el.setFocus();
     await userEvent.keyboard("-000005eeee00005");
 
-    expect(el).toHaveProperty("value", "-5e5");
+    await expect.element(el).toHaveProperty("value", "-5e5");
   });
 
   it("increments correctly with exponential numbers", async () => {
@@ -1517,11 +1531,11 @@ describe("number type", () => {
     await el.setFocus();
     await userEvent.keyboard("2e-2");
 
-    expect(el).toHaveProperty("value", "2e-2");
+    await expect.element(el).toHaveProperty("value", "2e-2");
 
     await userEvent.keyboard("{ArrowUp}");
 
-    expect(el).toHaveProperty("value", "1.02");
+    await expect.element(el).toHaveProperty("value", "1.02");
   });
 
   it("decrements correctly with exponential numbers", async () => {
@@ -1530,11 +1544,11 @@ describe("number type", () => {
     await el.setFocus();
     await userEvent.keyboard("2e2");
 
-    expect(el).toHaveProperty("value", "2e2");
+    await expect.element(el).toHaveProperty("value", "2e2");
 
     await userEvent.keyboard("{ArrowDown}");
 
-    expect(el).toHaveProperty("value", "195");
+    await expect.element(el).toHaveProperty("value", "195");
   });
 
   it("allows deleting exponential number from decimal and adding trailing zeros", async () => {
@@ -1543,23 +1557,23 @@ describe("number type", () => {
     await el.setFocus();
     await userEvent.keyboard("2.100e10");
 
-    expect(el).toHaveProperty("value", "2.1e10");
+    await expect.element(el).toHaveProperty("value", "2.1e10");
     expect(page.getBySelector("calcite-input input")).toHaveDisplayValue("2.1e10");
 
     await userEvent.keyboard("{Backspace}");
 
-    expect(el).toHaveProperty("value", "2.1e1");
+    await expect.element(el).toHaveProperty("value", "2.1e1");
     expect(page.getBySelector("calcite-input input")).toHaveDisplayValue("2.1e1");
 
     await userEvent.keyboard("{Backspace}");
 
-    expect(el).toHaveProperty("value", "");
+    await expect.element(el).toHaveProperty("value", "");
     expect(page.getBySelector("calcite-input input")).toHaveDisplayValue("2.1e");
 
     await userEvent.keyboard("{Backspace}");
     await userEvent.keyboard("000");
 
-    expect(el).toHaveProperty("value", "2.1000");
+    await expect.element(el).toHaveProperty("value", "2.1000");
     expect(page.getBySelector("calcite-input input")).toHaveDisplayValue("2.1000");
   });
 
@@ -1572,7 +1586,7 @@ describe("number type", () => {
     for (let i = 0; i < nonELetterKeys.length; i++) {
       await userEvent.keyboard(`{Shift>}${nonELetterKeys[i]}{/Shift}`);
 
-      expect(el).toHaveProperty("value", "");
+      await expect.element(el).toHaveProperty("value", "");
       expect(page.getBySelector("calcite-input input")).toHaveDisplayValue("");
     }
   });
@@ -1588,7 +1602,7 @@ describe("number type", () => {
       await userEvent.keyboard(`{Shift>}${numberKeysExcludingZero[i]}{/Shift}`);
       result += numberKeysExcludingZero[i];
 
-      expect(el).toHaveProperty("value", result);
+      await expect.element(el).toHaveProperty("value", result);
       expect(page.getBySelector("calcite-input input")).toHaveDisplayValue(result);
     }
   });
@@ -1620,12 +1634,12 @@ describe("number type", () => {
     await el.setFocus();
     await userEvent.keyboard("0");
 
-    expect(el).toHaveProperty("value", "0");
+    await expect.element(el).toHaveProperty("value", "0");
     expect(inputEventHandler).toHaveBeenCalledTimes(1);
 
     await userEvent.keyboard("1");
 
-    expect(el).toHaveProperty("value", "1");
+    await expect.element(el).toHaveProperty("value", "1");
     expect(inputEventHandler).toHaveBeenCalledTimes(2);
   });
 
@@ -1635,7 +1649,7 @@ describe("number type", () => {
     await el.setFocus();
     await userEvent.keyboard("1.005");
 
-    expect(el).toHaveProperty("value", "1.005");
+    await expect.element(el).toHaveProperty("value", "1.005");
   });
 
   it("allows negative numbers after clearing value with an empty string", async () => {
@@ -1643,12 +1657,12 @@ describe("number type", () => {
 
     el.value = "";
 
-    expect(el).toHaveProperty("value", "");
+    await expect.element(el).toHaveProperty("value", "");
 
     await el.setFocus();
     await userEvent.keyboard("-123");
 
-    expect(el).toHaveProperty("value", "-123");
+    await expect.element(el).toHaveProperty("value", "-123");
   });
 
   it("don't restrict where minus signs can be typed, but cap them at 2 in the input", async () => {
@@ -1951,7 +1965,7 @@ it("input event fires when number ends with a decimal", async () => {
 
   await userEvent.keyboard("{Tab}{ArrowRight}{Backspace}");
 
-  expect(el).toHaveProperty("value", "1");
+  await expect.element(el).toHaveProperty("value", "1");
   expect(inputEventHandler).toHaveBeenCalledTimes(1);
 });
 
@@ -1970,7 +1984,7 @@ describe("number locale support", () => {
       );
       const input = page.getBySelector("calcite-input input");
 
-      expect(el).toHaveProperty("value", expectedValue);
+      await expect.element(el).toHaveProperty("value", expectedValue);
       await expect.element(input).toHaveProperty("value", expectedFormattedValue);
     });
 
@@ -1987,7 +2001,7 @@ describe("number locale support", () => {
       );
       const input = page.getBySelector("calcite-input input");
 
-      expect(el.value).toBe(expectedValue);
+      await expect.element(el).toHaveProperty("value", expectedValue);
       await expect.element(input).toHaveProperty("value", expectedFormattedValue);
     });
 
@@ -2006,7 +2020,7 @@ describe("number locale support", () => {
       await userEvent.keyboard(`{Tab}`);
       await userEvent.keyboard(`1234${decimalSeparator}56`);
 
-      expect(el).toHaveProperty("value", expectedValue);
+      await expect.element(el).toHaveProperty("value", expectedValue);
       await expect.element(input).toHaveProperty("value", expectedFormattedValue);
     });
 
@@ -2024,7 +2038,7 @@ describe("number locale support", () => {
 
       await userEvent.keyboard(`{Tab}1${decimalSeparator}5e-6`);
 
-      expect(el).toHaveProperty("value", expectedValue);
+      await expect.element(el).toHaveProperty("value", expectedValue);
       await expect.element(input).toHaveProperty("value", expectedFormattedValue);
     });
 
@@ -2057,7 +2071,7 @@ describe("number locale support", () => {
       await userEvent.click(external);
       await userEvent.keyboard(expectedValue);
 
-      expect(el).toHaveProperty("value", expectedValue);
+      await expect.element(el).toHaveProperty("value", expectedValue);
       await expect.element(internalInput).toHaveProperty("value", expectedFormattedValue);
     });
 
@@ -2127,7 +2141,7 @@ describe("number locale support", () => {
 
     await userEvent.keyboard(`{Tab}${value}{Tab}`);
 
-    expect(el).toHaveProperty("value", "-1.0001");
+    await expect.element(el).toHaveProperty("value", "-1.0001");
   });
 });
 
