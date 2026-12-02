@@ -243,12 +243,16 @@ describe("inline edit", () => {
   });
 
   it("emits a change only when inline editing is saved", async () => {
+    const changeSpy = vi.fn();
     const { el } = await mount<InputText>(
-      <calcite-input-text clearable inline-edit value="John Doe" />,
+      <calcite-input-text
+        clearable
+        inline-edit
+        oncalciteInputTextChange={changeSpy}
+        value="John Doe"
+      />,
     );
     const input = page.getByRole("textbox");
-    const changeSpy = vi.fn();
-    el.addEventListener("calciteInputTextChange", changeSpy);
 
     await userEvent.click(input);
     await userEvent.keyboard("X");
@@ -288,15 +292,19 @@ describe("inline edit", () => {
   });
 
   it("commits inline editing on Enter when controls are not present", async () => {
+    const confirmSpy = vi.fn();
+    const changeSpy = vi.fn();
     const { el } = await mount<InputText>(
-      <calcite-input-text inline-edit="controls-disabled" value="John Doe" />,
+      <calcite-input-text
+        inline-edit="controls-disabled"
+        oncalciteInputTextChange={changeSpy}
+        oncalciteInputTextInlineEditingConfirm={confirmSpy}
+        value="John Doe"
+      />,
     );
     const input = page.getByRole("textbox");
-    const changeSpy = vi.fn();
-    const confirmSpy = vi.fn();
+
     el.inlineEditingBeforeConfirm = vi.fn().mockResolvedValue(undefined);
-    el.addEventListener("calciteInputTextChange", changeSpy);
-    el.addEventListener("calciteInputTextInlineEditingConfirm", confirmSpy);
 
     await userEvent.click(input);
     await userEvent.keyboard("X");
@@ -311,10 +319,11 @@ describe("inline edit", () => {
   });
 
   it("does not emit a change when inline editing is cancelled", async () => {
-    const { el } = await mount<InputText>(<calcite-input-text inline-edit value="John Doe" />);
-    const input = page.getByRole("textbox");
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputTextChange", changeSpy);
+    const { el } = await mount<InputText>(
+      <calcite-input-text inline-edit oncalciteInputTextChange={changeSpy} value="John Doe" />,
+    );
+    const input = page.getByRole("textbox");
 
     await userEvent.click(input);
     await userEvent.keyboard("X");
@@ -325,10 +334,11 @@ describe("inline edit", () => {
   });
 
   it("does not emit input while built-in inline editing is active", async () => {
-    const { el } = await mount<InputText>(<calcite-input-text inline-edit value="John Doe" />);
-    const input = page.getByRole("textbox");
     const inputSpy = vi.fn();
-    el.addEventListener("calciteInputTextInput", inputSpy);
+    await mount<InputText>(
+      <calcite-input-text inline-edit oncalciteInputTextInput={inputSpy} value="John Doe" />,
+    );
+    const input = page.getByRole("textbox");
 
     await userEvent.click(input);
     await userEvent.keyboard("X");
@@ -507,9 +517,10 @@ describe("clearable", () => {
   });
 
   it("receives event when clear button is clicked", async () => {
-    const { el } = await mount<InputText>(<calcite-input-text clearable value="John Doe" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputTextInput", inputEventHandler);
+    const { el } = await mount<InputText>(
+      <calcite-input-text clearable oncalciteInputTextInput={inputEventHandler} value="John Doe" />,
+    );
 
     const clearButton = page.getBySelector(`.${ClearButtonCSS.container} calcite-action`);
 
@@ -520,10 +531,11 @@ describe("clearable", () => {
   });
 
   it("receives event when input is cleared via escape key", async () => {
-    const { el } = await mount<InputText>(<calcite-input-text clearable value="John Doe" />);
-    const input = page.getByRole("textbox");
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputTextInput", inputEventHandler);
+    const { el } = await mount<InputText>(
+      <calcite-input-text clearable oncalciteInputTextInput={inputEventHandler} value="John Doe" />,
+    );
+    const input = page.getByRole("textbox");
 
     await userEvent.click(input);
 
@@ -536,10 +548,11 @@ describe("clearable", () => {
   });
 
   it("does not receive event when clearable is not requested and input is cleared via escape key", async () => {
-    const { el } = await mount<InputText>(<calcite-input-text value="John Doe" />);
-    const input = page.getByRole("textbox");
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputTextInput", inputEventHandler);
+    const { el } = await mount<InputText>(
+      <calcite-input-text oncalciteInputTextInput={inputEventHandler} value="John Doe" />,
+    );
+    const input = page.getByRole("textbox");
 
     await userEvent.click(input);
 
