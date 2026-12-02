@@ -235,9 +235,8 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
   @property({ type: Number, reflect: true }) offsetDistance = defaultOffsetDistance;
 
   /**
-   * Specifies the distance to position the component along the `referenceElement`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) offsetSkidding = 0;
 

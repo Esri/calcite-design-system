@@ -262,6 +262,9 @@ When \`"controls-disabled"\` is specified, edits are saved on blur.`,
         offsetDistance: {
           description: "Specifies the distance to position the component away from the `referenceElement`.",
         },
+        offsetSkidding: {
+          description: "Specifies the distance to position the component along the `referenceElement`.",
+        },
         overlayPositioning: {
           description:
             'Specifies the type of positioning to use for overlaid content.\n\n- `"absolute"` works for most cases - positioning the component inside of overflowing parent containers, which affects the container\'s layout.\n\n- `"fixed"` is used to escape an overflowing parent container, or when the reference element\'s `position` CSS property is `"fixed"`.',
