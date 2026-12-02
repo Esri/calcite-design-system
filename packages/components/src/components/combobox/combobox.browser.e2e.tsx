@@ -1944,15 +1944,15 @@ describe("filtering", () => {
   );
 
   it.each([
-    { slot: undefined, allowCustomValues: false },
-    { slot: undefined, allowCustomValues: true },
+    { allowCustomValues: false },
+    { allowCustomValues: true },
     { slot: SLOTS.contentTop, allowCustomValues: false },
     { slot: SLOTS.contentTop, allowCustomValues: true },
     { slot: SLOTS.contentBottom, allowCustomValues: false },
     { slot: SLOTS.contentBottom, allowCustomValues: true },
   ])(
     "does not clear filter while holding an item with slot=$slot and allowCustomValues=$allowCustomValues",
-    async ({ slot, allowCustomValues }) => {
+    async ({ slot, allowCustomValues }: { slot?: string; allowCustomValues: boolean }) => {
       const changeSpy = vi.fn();
       const { el } = await mount<Combobox>(
         <calcite-combobox
