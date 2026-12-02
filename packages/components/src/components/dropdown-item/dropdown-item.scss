@@ -39,6 +39,10 @@
 
 .content {
   flex: 1 1 auto;
+}
+
+.content,
+.link {
   min-inline-size: 0;
 }
 
