@@ -81,6 +81,16 @@ export const config: ApiExtractorConfig = {
             ],
           };
         },
+        download: {
+          description:
+            "Prompts the user to save the linked URL instead of navigating to it. Can be used with or without a value:\nWithout a value, the browser will suggest a filename/extension.",
+          docsTags: [
+            {
+              name: "see",
+              text: "[MDN - Global download attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#download).",
+            },
+          ],
+        },
         flipPlacements(_apiProperty, apiClass) {
           const description =
             "Specifies the component's fallback `placement` for slotted {{content}} when its initial or specified `placement` has insufficient space available.";
