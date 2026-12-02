@@ -886,15 +886,15 @@ describe("interactions", () => {
         const { x: trackX, y: trackY, width: trackWidth } = track.element().getBoundingClientRect();
 
         await clickTrackAtValue(el, 50, trackX, trackY, trackWidth);
-        await expect.element(thumb).toBe(el.shadowRoot.activeElement);
+        await expect.element(thumb).toHaveFocus();
         await expect.element(el).toHaveValue(50);
 
         await clickTrackAtValue(el, 40, trackX, trackY, trackWidth);
-        await expect.element(thumb).toBe(el.shadowRoot.activeElement);
+        await expect.element(thumb).toHaveFocus();
         await expect.element(el).toHaveValue(40);
 
         await clickTrackAtValue(el, 60, trackX, trackY, trackWidth);
-        await expect.element(thumb).toBe(el.shadowRoot.activeElement);
+        await expect.element(thumb).toHaveFocus();
         await expect.element(el).toHaveValue(60);
       });
     });
@@ -910,7 +910,7 @@ describe("interactions", () => {
 
         await clickTrackAtValue(el, 30, trackX, trackY, trackWidth);
 
-        await expect.element(minThumb).toBe(el.shadowRoot.activeElement);
+        await expect.element(minThumb).toHaveFocus();
         await expect.element(el).toHaveProperty("minValue", 0);
         await expect.element(el).toHaveProperty("maxValue", 100);
       });
@@ -925,7 +925,7 @@ describe("interactions", () => {
 
         await clickTrackAtValue(el, 60, trackX, trackY, trackWidth);
 
-        await expect.element(maxThumb).toBe(el.shadowRoot.activeElement);
+        await expect.element(maxThumb).toHaveFocus();
         await expect.element(el).toHaveProperty("minValue", 0);
         await expect.element(el).toHaveProperty("maxValue", 100);
       });
@@ -940,7 +940,7 @@ describe("interactions", () => {
 
         await clickTrackAtValue(el, 50, trackX, trackY, trackWidth);
 
-        await expect.element(maxThumb).toBe(el.shadowRoot.activeElement);
+        await expect.element(maxThumb).toHaveFocus();
         await expect.element(el).toHaveProperty("minValue", 0);
         await expect.element(el).toHaveProperty("maxValue", 100);
       });

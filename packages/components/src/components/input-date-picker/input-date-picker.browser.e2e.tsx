@@ -198,9 +198,7 @@ describe("focus-trap behavior", () => {
     // focus-trap delays focus handling by default -- https://github.com/focus-trap/focus-trap/#delayinitialfocus
     await afterNextTask();
 
-    await expect
-      .poll(() => document)
-      .toHaveProperty("activeElement.shadowRoot.activeElement.dataset.testid", pickerTestId);
+    await expect.element(picker).toHaveFocus();
   });
 });
 

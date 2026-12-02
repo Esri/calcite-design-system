@@ -110,36 +110,35 @@ describe("is focusable", () => {
     await mount(
       <calcite-input-time-picker hour-format="12" placeholder="Fill me in" step={0.001} />,
     );
-    const firstInput = await page.getByRole("spinbutton", { name: "Hour" }).findElement();
-    const getActiveElement = () => document?.activeElement?.shadowRoot?.activeElement;
+    const firstInput = page.getByRole("spinbutton", { name: "Hour" });
 
     await page.getByRole("combobox").click();
-    await expect(getActiveElement()).toBe(firstInput);
+    await expect.element(firstInput).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
 
     await page.getByRole("spinbutton", { name: "AM/PM" }).click();
-    await expect(getActiveElement()).toBe(firstInput);
+    await expect.element(firstInput).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
 
     await page.getByRole("spinbutton", { name: "Fractional second" }).click();
-    await expect(getActiveElement()).toBe(firstInput);
+    await expect.element(firstInput).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
 
     await page.getByRole("spinbutton", { name: "Second" }).first().click();
-    await expect(getActiveElement()).toBe(firstInput);
+    await expect.element(firstInput).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
 
     await page.getByRole("spinbutton", { name: "Minute" }).click();
-    await expect(getActiveElement()).toBe(firstInput);
+    await expect.element(firstInput).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
 
     await page.getByRole("spinbutton", { name: "Hour" }).click();
-    await expect(getActiveElement()).toBe(firstInput);
+    await expect.element(firstInput).toHaveFocus();
   });
 
   describe("In Arabic RTL should focus the meridiem when setFocus is called", () => {
@@ -615,11 +614,10 @@ describe("l10n", () => {
           );
         });
 
-        function assertPartIsFocused(partSelector: string): void {
-          expect(document).toHaveProperty(
-            "activeElement.shadowRoot.activeElement",
-            page.getBySelector(`calcite-input-time-picker ${partSelector}`).first().element(),
-          );
+        async function assertPartIsFocused(partSelector: string): Promise<void> {
+          await expect
+            .element(page.getBySelector(`calcite-input-time-picker ${partSelector}`).first())
+            .toHaveFocus();
         }
 
         const expectedPartSelectorFocusOrder = getExpectedPartSelectorFocusOrder(meridiemOrder);
@@ -630,7 +628,7 @@ describe("l10n", () => {
           await userEvent.keyboard("{Tab}");
 
           for (const partSelector of expectedPartSelectorFocusOrder) {
-            assertPartIsFocused(partSelector);
+            await assertPartIsFocused(partSelector);
             await userEvent.keyboard("{Tab}");
           }
 
@@ -645,22 +643,22 @@ describe("l10n", () => {
           await userEvent.keyboard("{Tab}");
 
           for (const partSelector of expectedPartSelectorFocusOrder) {
-            assertPartIsFocused(partSelector);
+            await assertPartIsFocused(partSelector);
             await userEvent.keyboard("{ArrowRight}");
           }
 
           // does not wrap
-          assertPartIsFocused(expectedPartSelectorFocusOrder.at(-1)!);
+          await assertPartIsFocused(expectedPartSelectorFocusOrder.at(-1)!);
 
           const expectedOrderReversed = expectedPartSelectorFocusOrder.toReversed();
 
           for (const partSelector of expectedOrderReversed) {
-            assertPartIsFocused(partSelector);
+            await assertPartIsFocused(partSelector);
             await userEvent.keyboard("{ArrowLeft}");
           }
 
           // does not wrap
-          assertPartIsFocused(expectedOrderReversed.at(-1)!);
+          await assertPartIsFocused(expectedOrderReversed.at(-1)!);
         });
 
         describe("24-hour format", () => {
@@ -815,7 +813,7 @@ describe("l10n", () => {
             await userEvent.keyboard("{Tab}");
 
             for (const partSelector of expectedPartSelectorFocusOrder) {
-              assertPartIsFocused(partSelector);
+              await assertPartIsFocused(partSelector);
               await userEvent.keyboard("{Tab}");
             }
 
@@ -830,22 +828,22 @@ describe("l10n", () => {
             await userEvent.keyboard("{Tab}");
 
             for (const partSelector of expectedPartSelectorFocusOrder) {
-              assertPartIsFocused(partSelector);
+              await assertPartIsFocused(partSelector);
               await userEvent.keyboard("{ArrowRight}");
             }
 
             // does not wrap
-            assertPartIsFocused(expectedPartSelectorFocusOrder.at(-1)!);
+            await assertPartIsFocused(expectedPartSelectorFocusOrder.at(-1)!);
 
             const expectedOrderReversed = expectedPartSelectorFocusOrder.toReversed();
 
             for (const partSelector of expectedOrderReversed) {
-              assertPartIsFocused(partSelector);
+              await assertPartIsFocused(partSelector);
               await userEvent.keyboard("{ArrowLeft}");
             }
 
             // does not wrap
-            assertPartIsFocused(expectedOrderReversed.at(-1)!);
+            await assertPartIsFocused(expectedOrderReversed.at(-1)!);
           });
         });
 

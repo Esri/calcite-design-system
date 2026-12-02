@@ -1681,7 +1681,7 @@ describe("filtering", () => {
 
       await expect.element(input).toHaveValue(typedValue);
       await expect.element(el).toHaveFocus();
-      await expect.element(el).toHaveProperty("shadowRoot.activeElement", inputEl);
+      await expect.element(input).toHaveFocus();
       await expect.element(inputEl).toHaveProperty("selectionStart", 0);
       await expect.element(inputEl).toHaveProperty("selectionEnd", typedValue.length);
       await expect.element(el).toHaveProperty("filterText", typedValue);

@@ -245,13 +245,9 @@ describe("wrapped input variants", () => {
     await userEvent.click(input);
     await userEvent.keyboard("{Tab}");
 
-    const inlineEditable = document.querySelector("calcite-inline-editable");
-    const confirmChangesButton = inlineEditable?.shadowRoot?.querySelector(
-      `.${CSS.confirmChangesButton}`,
-    );
-
-    expect(confirmChangesButton).toBeDefined();
-    expect(inlineEditable?.shadowRoot?.activeElement).toBe(confirmChangesButton);
+    await expect
+      .element(page.getBySelector(`calcite-inline-editable .${CSS.confirmChangesButton}`))
+      .toHaveFocus();
   });
 
   it("allows tabbing out after focusing confirm action", async () => {

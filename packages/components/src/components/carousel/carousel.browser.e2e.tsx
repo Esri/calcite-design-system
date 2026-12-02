@@ -326,7 +326,7 @@ describe("first render", () => {
   it("focuses top pagination controls before item content", async () => {
     const { el } = await mount<Carousel>(
       <>
-        <button>before</button>
+        <button type="button">before</button>
         <calcite-carousel
           arrowType="none"
           id="carousel"
@@ -334,10 +334,10 @@ describe("first render", () => {
           paginationPosition="top"
         >
           <calcite-carousel-item label="Carousel Item 1">
-            <button>item button</button>
+            <button type="button">item button</button>
           </calcite-carousel-item>
           <calcite-carousel-item label="Carousel Item 2">
-            <button>item button 2</button>
+            <button type="button">item button 2</button>
           </calcite-carousel-item>
         </calcite-carousel>
       </>,
@@ -349,9 +349,7 @@ describe("first render", () => {
     await expect.element(el).toHaveFocus();
     await userEvent.tab();
     await expect.element(el).toHaveFocus();
-    await expect
-      .element(page.getByRole("tab", { selected: true }))
-      .toBe(el.shadowRoot.activeElement);
+    await expect.element(page.getByRole("tab", { selected: true })).toHaveFocus();
   });
 });
 
@@ -387,7 +385,7 @@ describe("navigation and events", () => {
     );
 
     await userEvent.tab();
-    expect(document.activeElement).toBe(el);
+    await expect.element(el).toHaveFocus();
     for (const [index, [key, id]] of [
       ["{ArrowRight}", "three"],
       ["{ArrowRight}", "one"],

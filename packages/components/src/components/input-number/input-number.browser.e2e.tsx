@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { h } from "@arcgis/lumina";
 import { createControlledPromise } from "../../tests/utils/promises";
+import { afterNextFrame } from "../../tests/utils/timing";
 import { supportedLocales } from "@arcgis/toolkit/intl";
 import { Locator, page, userEvent } from "vitest/browser";
 import { mount } from "@arcgis/lumina-compiler/testing";
@@ -172,29 +173,29 @@ describe("disabled", () => {
 
 describe("inline edit", () => {
   it("preserves the caret position when editing is enabled by clicking the input", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
+    await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
     const input = page.getBySelector("calcite-input-number input");
 
     await userEvent.click(input, {
       position: { x: 10, y: input.element().clientHeight / 2 },
     });
-    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    await afterNextFrame();
 
-    await expect.poll(() => el.shadowRoot.activeElement).toBe(input.element());
+    await expect.element(input).toHaveFocus();
     await userEvent.keyboard("4");
 
     await expect.element(input).toHaveValue("1423");
   });
 
   it("places the caret at the end when editing is enabled with the edit button", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
+    await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
     const input = page.getBySelector("calcite-input-number input");
 
     await userEvent.click(
       page.getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`),
     );
 
-    await expect.poll(() => el.shadowRoot.activeElement).toBe(input.element());
+    await expect.element(input).toHaveFocus();
     await userEvent.keyboard("4");
 
     await expect.element(input).toHaveValue("1234");
@@ -328,13 +329,8 @@ describe("inline edit", () => {
     await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect.element(input).not.toHaveFocus();
     await expect
-      .element(el)
-      .toHaveProperty(
-        "shadowRoot.activeElement",
-        page
-          .getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`)
-          .element(),
-      );
+      .element(page.getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`))
+      .toHaveFocus();
   });
 
   it("commits inline editing on Enter when controls are not present", async () => {
@@ -431,13 +427,8 @@ describe("inline edit", () => {
     await expect.element(el).toHaveProperty("value", "1234");
     await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect
-      .element(el)
-      .toHaveProperty(
-        "shadowRoot.activeElement",
-        page
-          .getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`)
-          .element(),
-      );
+      .element(page.getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`))
+      .toHaveFocus();
   });
 
   it("focuses enable editing action after cancel is clicked", async () => {
@@ -454,13 +445,8 @@ describe("inline edit", () => {
     await expect.element(el).toHaveProperty("value", "123");
     await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect
-      .element(el)
-      .toHaveProperty(
-        "shadowRoot.activeElement",
-        page
-          .getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`)
-          .element(),
-      );
+      .element(page.getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`))
+      .toHaveFocus();
   });
 
   it("disables editing when inlineEditingBeforeConfirm resolves successfully", async () => {
