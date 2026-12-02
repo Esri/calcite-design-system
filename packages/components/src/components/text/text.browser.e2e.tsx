@@ -151,7 +151,7 @@ describe("tooltip", () => {
 
     await expect.element(textContainer).toHaveProperty("title", updatedText);
     await expect.element(middleTruncatedTextEl).not.toHaveTextContent(text);
-    await expect.element(middleTruncatedTextEl).toHaveTextContent(/\u2026/);
+    await expect.element(middleTruncatedTextEl).toMatchTextContent(/\u2026/);
 
     assignedTextNode.textContent = "";
     await expect.element(middleTruncatedTextEl).toHaveTextContent("");
@@ -172,7 +172,7 @@ describe("tooltip", () => {
     await component.updateComplete;
     await expect.element(textContainer).toHaveProperty("title", updatedText);
     await expect.element(middleTruncatedTextEl).not.toHaveTextContent(text);
-    await expect.element(middleTruncatedTextEl).toHaveTextContent(/\u2026/);
+    await expect.element(middleTruncatedTextEl).toMatchTextContent(/\u2026/);
   });
 
   it("should update title when maxLines is set", async () => {
