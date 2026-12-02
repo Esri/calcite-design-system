@@ -271,10 +271,29 @@ export const fontSizeSetAtRoot = (): string =>
       :root {
         font-size: 60px;
       }
+      .font-size-set-at-root {
+        display: grid;
+        gap: var(--calcite-space-md);
+      }
     </style>
-    <calcite-input placeholder="Placeholder" prefix-text="Prefix" suffix-text="Suffix" type="text" icon="search">
-      <calcite-button slot="action"> Search </calcite-button>
-    </calcite-input>`;
+    <div class="font-size-set-at-root">
+      ${["s", "m", "l"]
+        .map(
+          (scale) => html`
+            <calcite-input
+              scale="${scale}"
+              placeholder="Placeholder"
+              prefix-text="Prefix"
+              suffix-text="Suffix"
+              type="text"
+              icon="search"
+            >
+              <calcite-button slot="action"> Search </calcite-button>
+            </calcite-input>
+          `,
+        )
+        .join("")}
+    </div>`;
 
 export const overlayDoesNotObscureIcon = (): string =>
   html` <style>

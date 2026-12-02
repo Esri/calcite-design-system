@@ -215,10 +215,28 @@ export const fontSizeSetAtRoot = (): string =>
       :root {
         font-size: 60px;
       }
+      .font-size-set-at-root {
+        display: grid;
+        gap: var(--calcite-space-md);
+      }
     </style>
-    <calcite-input-text placeholder="Placeholder" prefix-text="Prefix" suffix-text="Suffix" icon="search">
-      <calcite-button slot="action"> Search </calcite-button>
-    </calcite-input-text>`;
+    <div class="font-size-set-at-root">
+      ${["s", "m", "l"]
+        .map(
+          (scale) => html`
+            <calcite-input-text
+              scale="${scale}"
+              placeholder="Placeholder"
+              prefix-text="Prefix"
+              suffix-text="Suffix"
+              icon="search"
+            >
+              <calcite-button slot="action"> Search </calcite-button>
+            </calcite-input-text>
+          `,
+        )
+        .join("")}
+    </div>`;
 
 export const alignmentAllOptions = (): string => html`
   <div style="width:300px;max-width:100%;text-align:center;">

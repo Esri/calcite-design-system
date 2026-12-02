@@ -38,7 +38,7 @@
 
 // scales
 :host([scale="s"]) {
-  --calcite-internal-input-icon-padding-inline: var(--calcite-theme-space-sm, var(--calcite-spacing-fixed-sm));
+  --calcite-internal-input-icon-padding-inline: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
 
   & input,
   & .prefix,
@@ -78,7 +78,7 @@
 }
 
 :host([scale="m"]) {
-  --calcite-internal-input-icon-padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-fixed-md));
+  --calcite-internal-input-icon-padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-md));
 
   & input,
   & .prefix,
@@ -109,7 +109,7 @@
 }
 
 :host([scale="l"]) {
-  --calcite-internal-input-icon-padding-inline: var(--calcite-theme-space-md-plus, var(--calcite-spacing-fixed-lg));
+  --calcite-internal-input-icon-padding-inline: var(--calcite-theme-space-lg, var(--calcite-spacing-lg));
 
   & input,
   & .prefix,
