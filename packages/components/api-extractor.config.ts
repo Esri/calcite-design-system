@@ -439,6 +439,9 @@ myCalciteFlowItem.scrollContentTo({
             ],
           };
         },
+        selectText: {
+          description: "Selects the text of the component's `value`.",
+        },
       },
     },
   },
