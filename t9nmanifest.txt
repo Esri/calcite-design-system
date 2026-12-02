@@ -25,7 +25,6 @@ packages\components\src\components\input-text\assets\t9n
 packages\components\src\components\input-time-picker\assets\t9n
 packages\components\src\components\input-time-zone\assets\t9n
 packages\components\src\components\list\assets\t9n
-packages\components\src\components\list-item\assets\t9n
 packages\components\src\components\menu\assets\t9n
 packages\components\src\components\menu-item\assets\t9n
 packages\components\src\components\notice\assets\t9n
