@@ -137,9 +137,8 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
   @property({ reflect: true }) closeOnClick = false;
 
   /**
-   * Specifies the distance to position the component away from the `referenceElement`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ type: Number, reflect: true }) offsetDistance = defaultOffsetDistance;
 
