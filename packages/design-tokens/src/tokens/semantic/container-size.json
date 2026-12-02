@@ -7,14 +7,16 @@
             "category": "breakpoint"
           },
           "$type": "dimension",
-          "$value": "{core.container-size.0}"
+          "$value": "{core.container-size.0}",
+          "$description": "Small handheld devices and mini-windows"
         },
         "max": {
           "attributes": {
             "category": "breakpoint"
           },
           "$type": "dimension",
-          "$value": "{core.container-size.154}"
+          "$value": "{core.container-size.154}",
+          "$description": "Small handheld devices and mini-windows"
         }
       },
       "xs": {
@@ -107,14 +109,16 @@
             "category": "breakpoint"
           },
           "$type": "dimension",
-          "$value": "{core.container-size.0}"
+          "$value": "{core.container-size.0}",
+          "$description": "Small handheld devices and mini-windows"
         },
         "max": {
           "attributes": {
             "category": "breakpoint"
           },
           "$type": "dimension",
-          "$value": "{core.container-size.320}"
+          "$value": "{core.container-size.320}",
+          "$description": "Small handheld devices and mini-windows"
         }
       },
       "xs": {
