@@ -219,6 +219,9 @@ When \`"controls-disabled"\` is specified, edits are saved on blur.`,
               "When `true`, the action menu items in the `header-menu-actions` slot are open.",
           };
         },
+        menuPlacement: {
+          description: "Specifies the position of the action menu.",
+        },
         messageOverrides: {
           description: `Replace localized message strings with your own strings.\n\n_**Note**: Individual message keys may change between releases._`,
         },
