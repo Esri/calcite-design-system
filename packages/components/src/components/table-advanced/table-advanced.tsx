@@ -28,23 +28,24 @@ export class TableAdvanced extends LitElement {
 
   private customSlotTableEl: HTMLTableElement | null = this.el.querySelector("table");
 
+  private setTableElRef = (el: HTMLDivElement | undefined): void => {
+    this.tableEl = el;
+  };
+
   //#endregion
 
   //#region Public Properties
 
-  @property()
-  tabulator!: Tabulator;
+  @property() tabulator!: Tabulator;
 
   /** Specifies the size of the component. */
   @property({ reflect: true }) scale: Scale = "m";
 
-  /** Specifies the table data of the component. */
-  @property()
-  data!: OptionsData[];
+  /** Specifies the component's table data. */
+  @property() data!: OptionsData[];
 
-  /** Specifies the table columns of the component. */
-  @property()
-  columns!: ColumnDefinition[];
+  /** Specifies the component's table columns. */
+  @property() columns!: ColumnDefinition[];
 
   /** Specifies the component's height. Default is `auto`. */
   @property() height: string = "auto";
@@ -67,6 +68,44 @@ export class TableAdvanced extends LitElement {
   //#endregion
 
   //#region Public Methods
+
+  /**
+   * Triggers clear filter.
+   *
+   * @example
+   *
+   * myTable.clearFilter()
+   */
+  @method()
+  async clearFilter(): Promise<void> {
+    this.tabulator.clearFilter(false);
+  }
+
+  /**
+   * Triggers clear sort.
+   *
+   * @example
+   *
+   * myTable.clearSort()
+   */
+  @method()
+  async clearSort(): Promise<void> {
+    this.tabulator.clearSort();
+  }
+
+  /**
+   * Triggers hide column.
+   *
+   * @example
+   *
+   * myTable.hideColumn("name")
+   *
+   * @param columnName Value used to find a column object
+   */
+  @method()
+  async hideColumn(columnName: string): Promise<void> {
+    this.tabulator.hideColumn(columnName);
+  }
 
   /**
    * Triggers scroll to row animation.
@@ -114,15 +153,42 @@ export class TableAdvanced extends LitElement {
   }
 
   /**
-   * Triggers clear filter.
+   * Triggers set sort.
    *
    * @example
    *
-   * myTable.clearFilter()
+   * myTable.setSort("name", "asc") // single sort, takes column name (field prop) and sort direction = "asc" or "desc"
+   * myTable.setSort([{ column: "name", dir: "asc" }]) // multi sort, takes array of objects with column name (field prop) and dir props
+   *
+   * @param columnNameOrArray Value used to find a column name (field prop) for single column sort, or an array of objects for multi-column sort
+   * @param sortDirection Value used to set sort direction, can be "asc" or "desc"
    */
   @method()
-  async clearFilter(): Promise<void> {
-    this.tabulator.clearFilter(false);
+  async setSort(
+    columnNameOrArray?: string | Array<{ column: string; dir: "asc" | "desc" }>,
+    sortDirection?: "asc" | "desc",
+  ): Promise<void> {
+    if (Array.isArray(columnNameOrArray)) {
+      // multi-column sort
+      this.tabulator.setSort(columnNameOrArray);
+    } else if (columnNameOrArray && sortDirection) {
+      // single-column sort
+      this.tabulator.setSort(columnNameOrArray, sortDirection);
+    }
+  }
+
+  /**
+   * Triggers show column.
+   *
+   * @example
+   *
+   * myTable.showColumn("name")
+   *
+   * @param columnName Value used to find a column object
+   */
+  @method()
+  async showColumn(columnName: string): Promise<void> {
+    this.tabulator.showColumn(columnName);
   }
 
   /**
@@ -175,71 +241,6 @@ export class TableAdvanced extends LitElement {
       (row.getElement().style as CSSStyleDeclaration & Record<string, string>)[rowClass] =
         rowClassValue;
     }
-  }
-
-  /**
-   * Triggers set sort.
-   *
-   * @example
-   *
-   * myTable.setSort("name", "asc") // single sort, takes column name (field prop) and sort direction = "asc" or "desc"
-   * myTable.setSort([{ column: "name", dir: "asc" }]) // multi sort, takes array of objects with column name (field prop) and dir props
-   *
-   * @param columnNameOrArray Value used to find a column name (field prop) for single column sort, or an array of objects for multi-column sort
-   * @param sortDirection Value used to set sort direction, can be "asc" or "desc"
-   */
-  @method()
-  async setSort(
-    columnNameOrArray?: string | Array<{ column: string; dir: "asc" | "desc" }>,
-    sortDirection?: "asc" | "desc",
-  ): Promise<void> {
-    if (Array.isArray(columnNameOrArray)) {
-      // multi-column sort
-      this.tabulator.setSort(columnNameOrArray);
-    } else if (columnNameOrArray && sortDirection) {
-      // single-column sort
-      this.tabulator.setSort(columnNameOrArray, sortDirection);
-    }
-  }
-
-  /**
-   * Triggers clear sort.
-   *
-   * @example
-   *
-   * myTable.clearSort()
-   */
-  @method()
-  async clearSort(): Promise<void> {
-    this.tabulator.clearSort();
-  }
-
-  /**
-   * Triggers hide column.
-   *
-   * @example
-   *
-   * myTable.hideColumn("name")
-   *
-   * @param columnName Value used to find a column object
-   */
-  @method()
-  async hideColumn(columnName: string): Promise<void> {
-    this.tabulator.hideColumn(columnName);
-  }
-
-  /**
-   * Triggers show column.
-   *
-   * @example
-   *
-   * myTable.showColumn("name")
-   *
-   * @param columnName Value used to find a column object
-   */
-  @method()
-  async showColumn(columnName: string): Promise<void> {
-    this.tabulator.showColumn(columnName);
   }
 
   //#endregion
@@ -315,10 +316,6 @@ export class TableAdvanced extends LitElement {
   //#endregion
 
   //#region Private Methods
-
-  private setTableElRef = (el: HTMLDivElement | undefined): void => {
-    this.tableEl = el;
-  };
 
   private dataWatcher(data: OptionsData[]): void {
     if (this.tabulator) {
