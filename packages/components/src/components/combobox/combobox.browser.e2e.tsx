@@ -812,10 +812,10 @@ describe("item selection", () => {
     await userEvent.click(item1);
 
     const chip = page.getBySelector("calcite-chip");
-    await expect.element(chip).toBeDefined();
+    await expect.element(chip).toBeInTheDocument();
     await expect.element(el).toHaveProperty("open", true);
 
-    const closeButton = chip.getByRole("button", { hasText: "Remove tag" });
+    const closeButton = chip.getByRole("button", { name: "Remove one tag" });
     await userEvent.click(closeButton);
 
     await expect.element(chip).not.toBeInTheDocument();
@@ -832,7 +832,7 @@ describe("item selection", () => {
 
     const chipCloseButton = page
       .getBySelector("calcite-chip")
-      .getByRole("button", { hasText: "Remove tag" });
+      .getByRole("button", { name: "Remove one tag" });
     await userEvent.click(chipCloseButton);
 
     expect(comboboxChipCloseHandler).toHaveBeenCalledTimes(1);
