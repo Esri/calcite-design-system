@@ -1383,9 +1383,8 @@ describe("number locale support", () => {
   }
 
   it("does not render separated when groupSeparator prop is false", async () => {
-    const { el, reRender } = await mount<Slider>(renderSlider);
+    const { el } = await mount<Slider>(renderSlider);
     el.groupSeparator = false;
-    await reRender();
     const valueDisplayEls = await getValueDisplayElements();
 
     await expect.element(el).toHaveProperty("groupSeparator", false);
@@ -1404,7 +1403,6 @@ describe("number locale support", () => {
       .toHaveTextContent(expectedNotSeparatedValueArray.en[3]);
 
     el.lang = "fr";
-    await reRender();
 
     await expect
       .element(valueDisplayEls.labelMinVal)

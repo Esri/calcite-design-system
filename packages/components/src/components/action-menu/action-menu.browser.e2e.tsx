@@ -100,7 +100,7 @@ describe("defaults", () => {
 it("stores slotted actions and emits an actions change event without detail", async () => {
   const actionsChange = vi.fn();
 
-  const { component, el } = await mount<"calcite-action-menu">(
+  const { el } = await mount<"calcite-action-menu">(
     <calcite-action-menu label="Test" oncalciteInternalActionMenuActionsChange={actionsChange} />,
   );
 
@@ -111,11 +111,9 @@ it("stores slotted actions and emits an actions change event without detail", as
     <calcite-action icon="save" text="Save"></calcite-action>
   `;
 
-  await component.updateComplete;
-
   await expect.element(el).toHaveProperty("actions.length", 2);
-  await expect.element(el.actions[0]).toHaveProperty("text", "Open");
-  await expect.element(el.actions[1]).toHaveProperty("text", "Save");
+  await expect.element(el).toHaveProperty("actions.0.text", "Open");
+  await expect.element(el).toHaveProperty("actions.1.text", "Save");
   expect(actionsChange).toHaveBeenCalled();
 });
 
@@ -162,8 +160,8 @@ it("updates actions when nested action-group actions change", async () => {
 
   expect(actionsChange).toHaveBeenCalled();
   await expect.element(el).toHaveProperty("actions.length", 2);
-  await expect.element(el.actions[0]).toHaveProperty("text", "Add");
-  await expect.element(el.actions[1]).toHaveProperty("text", "Save");
+  await expect.element(el).toHaveProperty("actions.0.text", "Add");
+  await expect.element(el).toHaveProperty("actions.1.text", "Save");
 });
 
 it("tracks trigger actions projected through an intermediate slot", async () => {
@@ -176,16 +174,13 @@ it("tracks trigger actions projected through an intermediate slot", async () => 
 
   await component.updateComplete;
 
-  const actionMenu = page.getBySelector("calcite-action-menu").element() as ActionMenu["el"];
-  const actions = actionMenu.actions;
-  const triggerAction = actions[0];
-  const menuAction = actions[1];
+  const actionMenu = page.getBySelector("calcite-action-menu");
 
-  expect(actions).toHaveLength(2);
-  await expect.element(actions[0]).toHaveProperty("text", "Open");
-  await expect.element(actions[1]).toHaveProperty("text", "Save");
-  await expect.element(triggerAction).not.toHaveAttribute("role", "menuitem");
-  await expect.element(menuAction).not.toHaveAttribute("role", "menuitem");
+  await expect.element(actionMenu).toHaveProperty("actions.length", 2);
+  await expect.element(actionMenu).toHaveProperty("actions.0.text", "Open");
+  await expect.element(actionMenu).toHaveProperty("actions.1.text", "Save");
+  await expect.element(actionMenu).not.toHaveProperty("actions.0.role", "menuitem");
+  await expect.element(actionMenu).not.toHaveProperty("actions.1.role", "menuitem");
   await expect
     .element(page.getByRole("menuitem", { includeHidden: true, name: "Save" }))
     .toHaveAttribute("role", "menuitem");
@@ -359,18 +354,17 @@ describe("accessibility", () => {
     el.open = true;
     await component.updateComplete;
 
-    const undoAction = el.querySelector<Action["el"]>("#undo-action")!;
-    const redoAction = el.querySelector<Action["el"]>("#redo-action")!;
-    const saveAction = el.querySelector<Action["el"]>("#save-action")!;
+    const undoAction = page.getBySelector("#undo-action");
+    const redoAction = page.getBySelector("#redo-action");
+    const saveAction = page.getBySelector("#save-action");
 
-    await undoAction.setFocus();
+    await (undoAction.element() as Action["el"]).setFocus();
     await expect.element(undoAction).toHaveFocus();
     await expect.element(undoAction).toHaveAttribute("tabindex", "0");
     await expect.element(redoAction).toHaveAttribute("tabindex", "-1");
     await expect.element(saveAction).toHaveAttribute("tabindex", "-1");
 
     await userEvent.keyboard("{ArrowDown}");
-    await component.updateComplete;
 
     await expect.element(undoAction).toHaveAttribute("tabindex", "-1");
     await expect.element(redoAction).toHaveFocus();
@@ -378,7 +372,6 @@ describe("accessibility", () => {
     await expect.element(saveAction).toHaveAttribute("tabindex", "-1");
 
     await userEvent.keyboard("{ArrowDown}");
-    await component.updateComplete;
 
     await expect.element(undoAction).toHaveAttribute("tabindex", "-1");
     await expect.element(redoAction).toHaveAttribute("tabindex", "-1");
@@ -590,7 +583,7 @@ describe("accessibility", () => {
 
     firstAction.element().remove();
 
-    await expect.poll(() => el.actions.length).toBe(2);
+    await expect.element(el).toHaveProperty("actions.length", 2);
     await expect.element(secondAction).toHaveFocus();
     await expect.element(el).toHaveProperty("open", true);
 

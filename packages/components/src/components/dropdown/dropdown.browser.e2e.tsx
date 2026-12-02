@@ -461,7 +461,7 @@ describe("hover type", () => {
     trigger.element().focus();
     await expect.element(page.getByRole("menuitemradio", { name: "First" })).toHaveFocus();
 
-    return { el, outside, trigger, waitForFocusUpdates };
+    return { el, host, outside, trigger, waitForFocusUpdates };
   }
 
   async function mountShadowRootHoverDropdown() {
@@ -521,22 +521,22 @@ describe("hover type", () => {
   });
 
   it("stays open when focus returns to a hover reference in another shadow root", async () => {
-    const { el, trigger, waitForFocusUpdates } = await mountShadowRootHoverReference();
+    const { el, host, trigger, waitForFocusUpdates } = await mountShadowRootHoverReference();
 
     trigger.element().focus();
     await waitForFocusUpdates();
 
-    await expect.poll(() => getRootNode(trigger.element()).activeElement).toBe(trigger.element());
+    await expect.element(host).toHaveProperty("shadowRoot.activeElement", trigger.element());
     await expect.element(el).toHaveProperty("open", true);
   });
 
   it("closes when focus moves to another control in the hover reference's shadow root", async () => {
-    const { el, outside } = await mountShadowRootHoverReference();
+    const { el, host, outside } = await mountShadowRootHoverReference();
 
     outside.element().focus();
 
     await expect.element(el).toHaveProperty("open", false);
-    await expect.poll(() => getRootNode(outside.element()).activeElement).toBe(outside.element());
+    await expect.element(host).toHaveProperty("shadowRoot.activeElement", outside.element());
   });
 
   it("stays open when focus returns to an SVG hover reference", async () => {
@@ -1435,7 +1435,7 @@ describe("roving tabindex", () => {
 
       availableGroup[property] = true;
       await expect.element(trigger).toHaveFocus();
-      await expect.element(trigger.element()).toHaveProperty("tabIndex", 0);
+      await expect.element(trigger).toHaveProperty("tabIndex", 0);
     },
   );
 
@@ -2055,7 +2055,7 @@ describe("roving tabindex", () => {
 
     await userEvent.click(trigger);
     await expect.element(firstItem).toHaveFocus();
-    await expect.element(trigger.element()).toHaveProperty("tabIndex", -1);
+    await expect.element(trigger).toHaveProperty("tabIndex", -1);
     expect(page.getBySelector('calcite-dropdown-item[tabindex="0"]').all()).toHaveLength(1);
 
     await userEvent.keyboard("{ArrowDown}");
@@ -2065,7 +2065,7 @@ describe("roving tabindex", () => {
 
     await userEvent.keyboard("{Escape}");
     await expect.element(page.getBySelector('calcite-button[slot="trigger"]')).toHaveFocus();
-    await expect.element(trigger.element()).toHaveProperty("tabIndex", 0);
+    await expect.element(trigger).toHaveProperty("tabIndex", 0);
     expect(page.getBySelector('calcite-dropdown-item[tabindex="0"]').all()).toHaveLength(0);
   });
 });

@@ -254,24 +254,25 @@ describe("selection-mode", () => {
       </calcite-action-bar>,
     );
 
-    const [action1, action2, action3] = page
-      .getBySelector("calcite-action")
-      .elements() as Action["el"][];
+    const actions = page.getBySelector("calcite-action");
+    const action1 = actions.nth(0);
+    const action2 = actions.nth(1);
+    const action3 = actions.nth(2);
 
     await userEvent.click(action1);
-    await expect.poll(() => document.activeElement).toBe(action1);
+    await expect.element(action1).toHaveFocus();
 
     await userEvent.keyboard("{ArrowRight}");
-    await expect.poll(() => document.activeElement).toBe(action2);
+    await expect.element(action2).toHaveFocus();
 
     await userEvent.keyboard("{ArrowLeft}");
-    await expect.poll(() => document.activeElement).toBe(action1);
+    await expect.element(action1).toHaveFocus();
 
     await userEvent.keyboard("{End}");
-    await expect.poll(() => document.activeElement).toBe(action3);
+    await expect.element(action3).toHaveFocus();
 
     await userEvent.keyboard("{Home}");
-    await expect.poll(() => document.activeElement).toBe(action1);
+    await expect.element(action1).toHaveFocus();
 
     await userEvent.keyboard("{Enter}");
     await expect.element(action1).toHaveProperty("active", true);
@@ -380,9 +381,11 @@ describe("selection-mode", () => {
       </calcite-action-bar>,
     );
 
-    const [action1, action2, action3, action4] = page
-      .getBySelector("calcite-action")
-      .elements() as Action["el"][];
+    const actions = page.getBySelector("calcite-action");
+    const action1 = actions.nth(0);
+    const action2 = actions.nth(1);
+    const action3 = actions.nth(2);
+    const action4 = actions.nth(3);
 
     await userEvent.click(action1);
     await expect.element(action1).toHaveProperty("active", true);
@@ -2242,7 +2245,7 @@ describe("slot-change action tracking", () => {
   });
 
   it("syncs layout to actions-start and actions-end groups", async () => {
-    const { el, reRender } = await mount<ActionBar>(
+    const { el } = await mount<ActionBar>(
       <calcite-action-bar>
         <calcite-action icon="plus" slot={SLOTS.actionsStart} text="Start" />
         <calcite-action icon="save" slot={SLOTS.actionsEnd} text="End" />
@@ -2258,14 +2261,13 @@ describe("slot-change action tracking", () => {
     await expect.element(getEndGroup()).toHaveProperty("layout", "vertical");
 
     el.layout = "horizontal";
-    await reRender();
 
     await expect.element(getStartGroup()).toHaveProperty("layout", "horizontal");
     await expect.element(getEndGroup()).toHaveProperty("layout", "horizontal");
   });
 
   it("syncs layout and scale to slotted groups in actions-start and actions-end", async () => {
-    const { el, reRender } = await mount<ActionBar>(
+    const { el } = await mount<ActionBar>(
       <calcite-action-bar>
         <calcite-action-group slot={SLOTS.actionsStart}>
           <calcite-action icon="plus" text="Start" />
@@ -2292,7 +2294,6 @@ describe("slot-change action tracking", () => {
 
     el.layout = "horizontal";
     el.scale = "l";
-    await reRender();
 
     await expect.element(getSlottedStartGroup()).toHaveProperty("layout", "horizontal");
     await expect.element(getSlottedEndGroup()).toHaveProperty("layout", "horizontal");
@@ -2301,7 +2302,7 @@ describe("slot-change action tracking", () => {
   });
 
   it("syncs expanded state to action-menus in actions-start and actions-end", async () => {
-    const { el, reRender } = await mount<ActionBar>(
+    const { el } = await mount<ActionBar>(
       <calcite-action-bar>
         <calcite-action-menu label="Start" slot={SLOTS.actionsStart}>
           <calcite-action icon="ellipsis" slot="trigger" text="Start menu" />
@@ -2327,13 +2328,11 @@ describe("slot-change action tracking", () => {
     await expect.element(getEndMenu()).toHaveProperty("expanded", false);
 
     el.expanded = true;
-    await reRender();
 
     await expect.element(getStartMenu()).toHaveProperty("expanded", true);
     await expect.element(getEndMenu()).toHaveProperty("expanded", true);
 
     el.expanded = false;
-    await reRender();
 
     await expect.element(getStartMenu()).toHaveProperty("expanded", false);
     await expect.element(getEndMenu()).toHaveProperty("expanded", false);
@@ -2374,7 +2373,7 @@ describe("slot-change action tracking", () => {
   });
 
   it("applies expanded state to child actions when expanded is toggled", async () => {
-    const { el, reRender } = await mount<ActionBar>(
+    const { el } = await mount<ActionBar>(
       <calcite-action-bar>
         <calcite-action-group>
           <calcite-action icon="plus" id="my-action" label="Add Item" text="Add" />
@@ -2395,16 +2394,14 @@ describe("slot-change action tracking", () => {
     await expect.element(menuAction).toHaveProperty("textEnabled", true);
 
     el.expanded = true;
-    await reRender();
 
     await expect.element(actionBarAction).toHaveProperty("textEnabled", true);
     await expect.element(menuAction).toHaveProperty("textEnabled", true);
 
     el.expanded = false;
-    await reRender();
 
-    await expect.element(menuAction).toHaveProperty("textEnabled", true);
     await expect.element(actionBarAction).toHaveProperty("textEnabled", false);
+    await expect.element(menuAction).toHaveProperty("textEnabled", true);
   });
 });
 

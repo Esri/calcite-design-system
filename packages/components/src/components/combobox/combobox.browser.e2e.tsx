@@ -1108,7 +1108,7 @@ describe("keyboard interactions", async () => {
     await userEvent.keyboard("{Enter}");
 
     await expect.element(el).toHaveProperty("selectedItems.length", 1);
-    await expect.poll(() => el.selectedItems[0]).toBe(selectedItem1.element());
+    await expect.element(el).toHaveProperty("selectedItems.0", selectedItem1.element());
   });
 
   it("should delete the focused chip on Enter key in multi-selection mode", async () => {
@@ -1133,7 +1133,7 @@ describe("keyboard interactions", async () => {
     await userEvent.keyboard("{Enter}");
 
     await expect.element(el).toHaveProperty("selectedItems.length", 1);
-    await expect.poll(() => el.selectedItems[0]).toBe(selectedItem2.element());
+    await expect.element(el).toHaveProperty("selectedItems.0", selectedItem2.element());
   });
 
   it("should delete the focused chip on Delete key in multi-selection mode", async () => {
@@ -1158,7 +1158,7 @@ describe("keyboard interactions", async () => {
     await userEvent.keyboard("{Delete}");
 
     await expect.element(el).toHaveProperty("selectedItems.length", 1);
-    await expect.poll(() => el.selectedItems[0]).toBe(selectedItem2.element());
+    await expect.element(el).toHaveProperty("selectedItems.0", selectedItem2.element());
   });
 
   describe("clearing values", () => {

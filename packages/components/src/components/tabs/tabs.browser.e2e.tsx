@@ -5,9 +5,7 @@ import { JsxNode } from "@arcgis/lumina";
 import { page, userEvent } from "vitest/browser";
 import { accessible, defaults, reflects, hidden, renders, themed } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
-import { afterNextFrame } from "../../tests/utils/timing";
 import type { TabTitle } from "../tab-title/tab-title";
-import type { Tab } from "../tab/tab";
 import type { Tabs } from "./tabs";
 import { CSS } from "./resources";
 
@@ -123,22 +121,16 @@ describe("closing tabs", () => {
   });
 
   it("re-adds the last closed tab and keeps it visible", async () => {
-    const { tabsEl, component } = await setupClosableTabs();
+    const { component } = await setupClosableTabs();
 
     for (let i = 1; i <= 4; i++) {
       await closeTitleById(component);
     }
 
-    const reopenedTitle = tabsEl.querySelector<TabTitle["el"]>("#tab-title-4")!;
-
-    expect(reopenedTitle).not.toBeNull();
+    const reopenedTitle = page.getBySelector("#tab-title-4").element() as TabTitle["el"];
 
     reopenedTitle.closed = false;
-    await component.updateComplete;
-
-    const reopenedTab = tabsEl.querySelector<Tab["el"]>("#tab-4")!;
-
-    expect(reopenedTab).not.toBeNull();
+    const reopenedTab = page.getBySelector("#tab-4");
 
     await expect.element(reopenedTitle).toHaveProperty("closed", false);
     await expect.element(reopenedTitle).toHaveProperty("hidden", false);
@@ -149,29 +141,23 @@ describe("closing tabs", () => {
 
   it("removes the close button again when lastTabClosable is set back to false", async () => {
     const { tabsEl, component } = await setupClosableTabs();
-    const closeButtons = page.getByRole("button", { name: "Close" }).first();
+    const closeButtons = page.getByRole("button", { name: "Close" });
     tabsEl.lastTabClosable = true;
-    await component.updateComplete;
-    await afterNextFrame();
     await expect.element(tabsEl).toHaveProperty("lastTabClosable", true);
 
     for (let i = 1; i <= 3; i++) {
       await closeTitleById(component);
     }
 
-    const lastVisibleTitle = tabsEl.querySelector<TabTitle["el"]>("#tab-title-4")!;
-
-    expect(lastVisibleTitle).not.toBeNull();
+    const lastVisibleTitle = page.getBySelector("#tab-title-4");
 
     await expect.element(lastVisibleTitle).toHaveProperty("closable", true);
-    expect(closeButtons).toHaveLength(1);
+    await expect.element(closeButtons).toHaveLength(1);
 
     tabsEl.lastTabClosable = false;
-    await component.updateComplete;
-    await afterNextFrame();
     await expect.element(tabsEl).toHaveProperty("lastTabClosable", false);
     await expect.element(lastVisibleTitle).toHaveProperty("closable", false);
-    expect(closeButtons).toHaveLength(0);
+    await expect.element(closeButtons).toHaveLength(0);
   });
 
   it("restores the lone tab's close button when another tab is reopened", async () => {
@@ -184,15 +170,12 @@ describe("closing tabs", () => {
       await closeTitleById(component);
     }
 
-    const loneTitle = tabsEl.querySelector<TabTitle["el"]>("#tab-title-4")!;
-    const reopenedTitle = tabsEl.querySelector<TabTitle["el"]>("#tab-title-3")!;
+    const loneTitle = page.getBySelector("#tab-title-4");
+    const reopenedTitle = page.getBySelector("#tab-title-3").element() as TabTitle["el"];
 
     await expect.element(loneTitle).toHaveProperty("closable", false);
 
     reopenedTitle.closed = false;
-    await component.updateComplete;
-    await afterNextFrame();
-
     await expect.element(loneTitle).toHaveProperty("closable", true);
   });
 });

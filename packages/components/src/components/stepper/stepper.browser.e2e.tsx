@@ -157,10 +157,8 @@ describe("inheritable props in shadow DOM", () => {
       <calcite-stepper-item heading="Step 2"></calcite-stepper-item>
     `;
 
-    await component.updateComplete;
-
-    let items = page.getBySelector("calcite-stepper-item");
-    await expect.poll(() => items.length).toBe(2);
+    const items = page.getBySelector("calcite-stepper-item");
+    await expect.element(items).toHaveLength(2);
 
     for (const item of items.elements()) {
       await expect.element(item).toHaveProperty("icon", false);
@@ -178,10 +176,7 @@ describe("inheritable props in shadow DOM", () => {
     stepper.scale = "l";
     stepper.numberingSystem = "arab";
 
-    await component.updateComplete;
-
-    items = page.getBySelector("calcite-stepper-item");
-    await expect.poll(() => items.length).toBe(2);
+    await expect.element(items).toHaveLength(2);
 
     for (const item of items.elements()) {
       await expect.element(item).toHaveProperty("icon", true);
