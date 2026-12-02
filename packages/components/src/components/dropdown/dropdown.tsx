@@ -209,9 +209,8 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
   @property({ reflect: true }) closeOnSelectDisabled = false;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -279,9 +278,8 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
   @property() referenceElement?: ReferenceElement | string;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -308,14 +306,6 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
    * @public
    */
   @property({ reflect: true }) type: "hover" | "click" = "click";
-
-  /**
-   * Specifies the component's width.
-   *
-   * @public
-   * @deprecated in v3.0.0, removal target v6.0.0 - Use the `width` property instead.
-   */
-  @property({ reflect: true }) widthScale?: Scale;
 
   /**
    * Specifies the component's width.
@@ -1041,9 +1031,7 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
         <div
           class={{
             [CSS.wrapper]: true,
-            [getDimensionClass("width", this.width, this.widthScale)]: !!(
-              this.width || this.widthScale
-            ),
+            [getDimensionClass("width", this.width)]: !!this.width,
           }}
           inert={!open}
           onFocusIn={this.handleItemFocus}

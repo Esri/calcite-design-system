@@ -158,9 +158,8 @@ export class ComboboxItem extends LitElement {
   @property() description?: string;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -198,9 +197,8 @@ export class ComboboxItem extends LitElement {
   @property({ reflect: true }) icon?: IconName;
 
   /**
-   * When `true` and the element direction is right-to-left (`"rtl"`), flips the component`s `icon`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -218,7 +216,7 @@ export class ComboboxItem extends LitElement {
   @property() metadata?: Record<string, unknown>;
 
   /**
-   * Specifies the size of the component inherited from the `calcite-combobox`, defaults to `m`.
+   * @copyDoc
    */
   @property() scale: Scale = "m";
 
@@ -254,7 +252,7 @@ export class ComboboxItem extends LitElement {
   > = "multiple";
 
   /**
-   * Specifies the selection appearance.
+   * Specifies the component's selection appearance.
    *
    * - `"icon"` displays a radio or checkbox.
    * - `"highlight"` displays a background highlight.

@@ -147,9 +147,8 @@ export class Filter extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -199,14 +198,13 @@ export class Filter extends LitElement {
   @property() placeholder?: string;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

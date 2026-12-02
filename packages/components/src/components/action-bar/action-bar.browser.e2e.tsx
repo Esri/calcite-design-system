@@ -1272,10 +1272,10 @@ describe("per-group overflow-actions-disabled", () => {
   it("maintains a roving tab index across navigation items", async () => {
     await mount<ActionBar>(
       <calcite-action-bar expand-toggle-disabled layout="horizontal">
-        <calcite-action data-testid="first-action" icon="number-circle1" text="first" />
-        <calcite-action data-testid="second-action" icon="number-circle2" text="second" />
+        <calcite-action data-testid="first-action" icon="number-circle-1" text="first" />
+        <calcite-action data-testid="second-action" icon="number-circle-2" text="second" />
         <calcite-action-menu data-testid="action-menu" label="More">
-          <calcite-action icon="number-circle3" text="third" />
+          <calcite-action icon="number-circle-3" text="third" />
         </calcite-action-menu>
       </calcite-action-bar>,
     );
@@ -1307,16 +1307,16 @@ describe("per-group overflow-actions-disabled", () => {
     await mount<ActionBar>(
       <calcite-action-bar expand-toggle-disabled layout="horizontal">
         <calcite-action-group slot={SLOTS.actionsStart}>
-          <calcite-action data-testid="start-action" icon="number-circle1" text="start action" />
+          <calcite-action data-testid="start-action" icon="number-circle-1" text="start action" />
           <calcite-action-menu data-testid="start-menu" label="Start menu">
-            <calcite-action icon="number-circle2" text="start menu action" />
+            <calcite-action icon="number-circle-2" text="start menu action" />
           </calcite-action-menu>
         </calcite-action-group>
-        <calcite-action data-testid="default-action" icon="number-circle3" text="default action" />
+        <calcite-action data-testid="default-action" icon="number-circle-3" text="default action" />
         <calcite-action-group slot={SLOTS.actionsEnd}>
-          <calcite-action data-testid="end-action" icon="number-circle4" text="end action" />
+          <calcite-action data-testid="end-action" icon="number-circle-4" text="end action" />
           <calcite-action-menu data-testid="end-menu" label="End menu">
-            <calcite-action icon="number-circle5" text="end menu action" />
+            <calcite-action icon="number-circle-5" text="end menu action" />
           </calcite-action-menu>
         </calcite-action-group>
       </calcite-action-bar>,
@@ -1349,15 +1349,15 @@ describe("per-group overflow-actions-disabled", () => {
       <>
         <calcite-action-bar expand-toggle-disabled>
           <calcite-action-group selection-mode="multiple">
-            <calcite-action icon="number-circle1" id="first-bar-action" text="first" />
+            <calcite-action icon="number-circle-1" id="first-bar-action" text="first" />
           </calcite-action-group>
         </calcite-action-bar>
         <calcite-action-bar expand-toggle-disabled>
           <calcite-action-group selection-mode="multiple">
-            <calcite-action data-testid="second-bar-action" icon="number-circle2" text="second" />
+            <calcite-action data-testid="second-bar-action" icon="number-circle-2" text="second" />
             <calcite-action
               data-testid="second-bar-next-action"
-              icon="number-circle3"
+              icon="number-circle-3"
               text="third"
             />
           </calcite-action-group>
@@ -1381,20 +1381,20 @@ describe("per-group overflow-actions-disabled", () => {
       <>
         <calcite-action-bar expand-toggle-disabled>
           <calcite-action-group>
-            <calcite-action data-testid="first-bar-action" icon="number-circle1" text="first" />
+            <calcite-action data-testid="first-bar-action" icon="number-circle-1" text="first" />
             <calcite-action
               data-testid="first-bar-next-action"
-              icon="number-circle2"
+              icon="number-circle-2"
               text="second"
             />
           </calcite-action-group>
         </calcite-action-bar>
         <calcite-action-bar expand-toggle-disabled>
           <calcite-action-group>
-            <calcite-action data-testid="second-bar-action" icon="number-circle3" text="third" />
+            <calcite-action data-testid="second-bar-action" icon="number-circle-3" text="third" />
             <calcite-action
               data-testid="second-bar-next-action"
-              icon="number-circle4"
+              icon="number-circle-4"
               text="fourth"
             />
           </calcite-action-group>
@@ -1423,10 +1423,10 @@ describe("per-group overflow-actions-disabled", () => {
     await mount(
       <calcite-action-bar expand-toggle-disabled>
         <calcite-action-group>
-          <calcite-action data-testid="first-action" icon="number-circle1" text="first" />
+          <calcite-action data-testid="first-action" icon="number-circle-1" text="first" />
         </calcite-action-group>
         <calcite-action-menu data-testid="action-menu" label="more">
-          <calcite-action icon="number-circle2" text="second" />
+          <calcite-action icon="number-circle-2" text="second" />
         </calcite-action-menu>
       </calcite-action-bar>,
     );
@@ -1449,11 +1449,11 @@ describe("per-group overflow-actions-disabled", () => {
   it("reserves primary-axis arrows for navigation from a default-placement action menu", async () => {
     await mount(
       <calcite-action-bar expand-toggle-disabled>
-        <calcite-action data-testid="first-action" icon="number-circle1" text="first" />
+        <calcite-action data-testid="first-action" icon="number-circle-1" text="first" />
         <calcite-action-menu data-testid="action-menu" label="more">
-          <calcite-action data-testid="menu-action" icon="number-circle2" text="menu action" />
+          <calcite-action data-testid="menu-action" icon="number-circle-2" text="menu action" />
         </calcite-action-menu>
-        <calcite-action data-testid="last-action" icon="number-circle3" text="last" />
+        <calcite-action data-testid="last-action" icon="number-circle-3" text="last" />
       </calcite-action-bar>,
     );
 
@@ -1476,16 +1476,16 @@ describe("per-group overflow-actions-disabled", () => {
     await mount<"calcite-action-bar">(
       <calcite-action-bar expand-toggle-disabled>
         <calcite-action-group data-testid="overflow-action-group">
-          <calcite-action data-testid="first-action" icon="number-circle1" text="first" />
+          <calcite-action data-testid="first-action" icon="number-circle-1" text="first" />
           <calcite-action
-            icon="number-circle2"
+            icon="number-circle-2"
             id="second-action"
             slot="menu-actions"
             text="second"
           />
           <calcite-action
             data-testid="third-action"
-            icon="number-circle3"
+            icon="number-circle-3"
             id="third-action"
             slot="menu-actions"
             text="third"
@@ -1513,16 +1513,16 @@ describe("per-group overflow-actions-disabled", () => {
     await mount<"calcite-action-bar">(
       <calcite-action-bar expand-toggle-disabled>
         <calcite-action-group data-testid="overflow-action-group">
-          <calcite-action data-testid="first-action" icon="number-circle1" text="first" />
+          <calcite-action data-testid="first-action" icon="number-circle-1" text="first" />
           <calcite-action
             data-testid="second-action"
-            icon="number-circle2"
+            icon="number-circle-2"
             id="second-action"
             slot="menu-actions"
             text="second"
           />
           <calcite-action
-            icon="number-circle3"
+            icon="number-circle-3"
             id="third-action"
             slot="menu-actions"
             text="third"
@@ -1557,20 +1557,20 @@ describe("per-group overflow-actions-disabled", () => {
       <>
         <calcite-action-bar expand-toggle-disabled>
           <calcite-action-group>
-            <calcite-action data-testid="first-bar-action" icon="number-circle1" text="first" />
+            <calcite-action data-testid="first-bar-action" icon="number-circle-1" text="first" />
           </calcite-action-group>
         </calcite-action-bar>
         <calcite-action-bar expand-toggle-disabled>
           <calcite-action-group>
-            <calcite-action data-testid="second-bar-action" icon="number-circle2" text="second" />
+            <calcite-action data-testid="second-bar-action" icon="number-circle-2" text="second" />
           </calcite-action-group>
           <calcite-action-menu data-testid="second-bar-menu" label="more">
-            <calcite-action icon="number-circle3" text="third" />
+            <calcite-action icon="number-circle-3" text="third" />
           </calcite-action-menu>
         </calcite-action-bar>
         <calcite-action-bar expand-toggle-disabled>
           <calcite-action-group>
-            <calcite-action data-testid="third-bar-action" icon="number-circle4" text="fourth" />
+            <calcite-action data-testid="third-bar-action" icon="number-circle-4" text="fourth" />
           </calcite-action-group>
         </calcite-action-bar>
       </>,

@@ -424,11 +424,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) alignment: Alignment = "start";
 
   /**
-   * Specifies the type of content to autocomplete, for use in forms.
-   * Read the native attribute's documentation on MDN for more info.
-   *
    * @public
-   * @see [MDN - autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete)
+   * @copyDoc
    */
   @property() autocomplete?: AutoFill;
 
@@ -440,10 +437,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) clearable = false;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
-   * @see [MDN - disabled](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/disabled)
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -489,9 +484,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
   /**
-   * When `true` and the element direction is right-to-left (`"rtl"`), flips the component`s `icon`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -580,9 +574,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property() placeholder?: string;
 
   /**
-   * Specifies text to display at the start of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() prefixText?: string;
 
@@ -603,9 +596,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) required = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -617,7 +609,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) status: Status = "idle";
 
   /**
-   * Specifies the granularity that the component's `value` must adhere to.
+   * Specifies the granularity the component's `value` must adhere to.
    *
    * @public
    * @see [MDN - step](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/step)
@@ -625,9 +617,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) step?: number | "any";
 
   /**
-   * Specifies text to display at the end of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() suffixText?: string;
 
@@ -653,7 +644,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

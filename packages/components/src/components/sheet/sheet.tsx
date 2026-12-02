@@ -241,15 +241,16 @@ export class Sheet extends LitElement {
   //#region Public Properties
 
   /**
-   * Passes a function to run before the component closes.
-   *
    * @public
+   * @copyDoc
    */
   @property() beforeClose?: (el: Sheet["el"]) => Promise<void>;
 
   /**
-   * Specifies the display mode - `"float"` separates content from main layout,
-   * and `"overlay"` displays on top of center content.
+   * Specifies the component's display mode.
+   *
+   * - `"float"` separates content from main layout.
+   * - `"overlay"` displays on top of center content.
    *
    * @public
    */
@@ -276,31 +277,16 @@ export class Sheet extends LitElement {
   @property({ reflect: true }) focusTrapDisabled = false;
 
   /**
-   * Specifies custom focus trap configuration on the component.
-   *
-   * - `"allowOutsideClick"` allows outside clicks.
-   * - `"initialFocus"` enables initial focus.
-   * - `"returnFocusOnDeactivate"` returns focus when not active.
-   * - `"extraContainers"` specifies additional focusable elements external to the trap, such as 3rd-party components appending elements to the document body.
-   * - `"setReturnFocus"` customizes the element to which focus is returned when the trap is deactivated. Return `false` to prevent focus return, or `undefined` to use the default behavior (returning focus to the element focused before activation).
-   *
    * @public
+   * @copyDoc
    */
   @property() focusTrapOptions?: Partial<FocusTrapOptions>;
-
-  /**
-   * When `position` is `"block-start"` or `"block-end"`, specifies the component's height.
-   *
-   * @public
-   * @deprecated in v3.0.0, removal target v6.0.0 - Use the `height` property instead.
-   */
-  @property({ reflect: true }) heightScale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) height?: Height;
+  @property({ reflect: true }) height: Height = "m";
 
   /**
    * @public
@@ -372,19 +358,11 @@ export class Sheet extends LitElement {
   @property({ reflect: true }) topLayerDisabled = false;
 
   /**
-   * When `position` is `"inline-start"` or `"inline-end"`, specifies the component's width.
-   *
-   * @public
-   * @deprecated in v3.0.0, removal target v6.0.0 - Use the `width` property instead.
-   */
-  @property({ reflect: true }) widthScale: Scale = "m";
-
-  /**
    * Specifies the component's width.
    *
    * @public
    */
-  @property({ reflect: true }) width?: Extract<Width, Scale>;
+  @property({ reflect: true }) width: Extract<Width, Scale> = "m";
 
   //#endregion
 
@@ -780,12 +758,8 @@ export class Sheet extends LitElement {
           [CSS.containerOpen]: this.opened,
           [CSS.containerEmbedded]: this.embedded,
           [CSS_UTILITY.rtl]: dir === "rtl",
-          [getDimensionClass("width", this.width, this.widthScale)]: !!(
-            this.width || this.widthScale
-          ),
-          [getDimensionClass("height", this.height, this.heightScale)]: !!(
-            this.height || this.heightScale
-          ),
+          [getDimensionClass("width", this.width)]: true,
+          [getDimensionClass("height", this.height)]: true,
         }}
         popover={!this.embedded ? "manual" : undefined}
         ref={this.transitionRef}

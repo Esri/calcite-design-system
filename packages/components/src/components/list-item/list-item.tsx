@@ -28,7 +28,6 @@ import type { SortHandle } from "../sort-handle/sort-handle";
 import type { List } from "../list/list";
 import { getIconScale } from "../../utils/component";
 import { ListDisplayMode } from "../list/types";
-import { logger } from "../../utils/logger";
 import { styles as sortableStyles } from "../../styles/component/sortable.scss";
 import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
@@ -257,9 +256,8 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property() description?: string;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -312,7 +310,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property() metadata?: Record<string, unknown>;
 
   /**
-   * Specifies the nesting behavior.
+   * Specifies the nesting behavior of `calcite-list-item`s.
    */
   @property({ reflect: true }) displayMode: ListDisplayMode = "flat";
 
@@ -327,29 +325,8 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property() moveToItems: SortMenuItem[] = [];
 
   /**
-   * When `true`, the item is open to show child components.
-   *
-   * @public
-   * @deprecated in v3.1.0, removal target v6.0.0 - Use the `expanded` property instead.
-   */
-  @property({ reflect: true })
-  get open(): boolean {
-    return this.expanded;
-  }
-  set open(value: boolean) {
-    logger.deprecated("property", {
-      component: this,
-      name: "open",
-      removalVersion: 5,
-      suggested: "expanded",
-    });
-    this.expanded = value;
-  }
-
-  /**
-   * Specifies the size of the component.
-   *
    * @internal
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -361,7 +338,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property({ reflect: true }) selected = false;
 
   /**
-   * Specifies the selection appearance.
+   * Specifies the component's selection appearance.
    *
    * - `"icon"` displays a checkmark or dot.
    * - `"highlight"` displays background highlight.
@@ -411,7 +388,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property({ reflect: true }) unavailable = false;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */
@@ -430,9 +407,8 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property({ reflect: true }) iconEnd?: IconName;
 
   /**
-   * Displays the `iconStart` and/or `iconEnd` as flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl?: FlipContext;
 

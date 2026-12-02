@@ -1360,6 +1360,7 @@ exports[`CSS > semantic should match 1`] = `
   --calcite-container-size-gutter: 16px;
   --calcite-container-size-content-fluid: 100%; /** for fluid grid widths */
   --calcite-container-size-content-fixed: 1440px; /** only for lg breakpoint fixed grid width */
+  --calcite-corner-radius: 0;
   --calcite-corner-radius-sharp: 0; /** Deprecated in v3.1.0, removal target v6.0.0 - Use \`--calcite-corner-radius-none\` instead. */
   --calcite-corner-radius-none: 0; /** Replaces \`--calcite-corner-radius-sharp\` */
   --calcite-corner-radius-xs: 2px;
@@ -1373,7 +1374,7 @@ exports[`CSS > semantic should match 1`] = `
   --calcite-font-weight-normal: 400; /** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-font-weight-regular\` instead. */
   --calcite-font-weight-medium: 500;
   --calcite-font-weight-semibold: 600;
-  --calcite-font-weight-bold: 600;
+  --calcite-font-weight-bold: 700;
   --calcite-font-size-xs: 10px;
   --calcite-font-size-sm: 12px;
   --calcite-font-size: 14px;
@@ -1487,7 +1488,6 @@ exports[`CSS > semantic should match 1`] = `
   --calcite-z-index-modal: 800;
   --calcite-z-index-popup: 900;
   --calcite-z-index-tooltip: 901;
-  --calcite-corner-radius: var(--calcite-corner-radius-none);
 }
 "
 `;
@@ -17795,7 +17795,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
         }
       },
       "$type": "fontWeight",
-      "$value": "600",
+      "$value": "700",
       "filePath": "src/tokens/semantic/font.json",
       "isSource": true,
       "name": "Font Weight Bold",
@@ -22094,7 +22094,7 @@ export const calciteFontWeightNormal = "400"; // Deprecated in v3.0.0, removal t
 export const calciteFontWeightRegular = "400"; // Replaces \`--calcite-font-weight-normal\`
 export const calciteFontWeightMedium = "500";
 export const calciteFontWeightSemibold = "600";
-export const calciteFontWeightBold = "600";
+export const calciteFontWeightBold = "700";
 export const calciteFontSizeXs = "10px";
 export const calciteFontSizeSm = "12px";
 export const calciteFontSize = "14px";
@@ -23830,6 +23830,7 @@ $calcite-container-size-margin: 24px;
 $calcite-container-size-gutter: 16px;
 $calcite-container-size-content-fluid: 100%; // for fluid grid widths
 $calcite-container-size-content-fixed: 1440px; // only for lg breakpoint fixed grid width
+$calcite-corner-radius: 0;
 $calcite-corner-radius-sharp: 0; // Deprecated in v3.1.0, removal target v6.0.0 - Use \`--calcite-corner-radius-none\` instead.
 $calcite-corner-radius-none: 0; // Replaces \`--calcite-corner-radius-sharp\`
 $calcite-corner-radius-xs: 2px;
@@ -23843,7 +23844,7 @@ $calcite-font-weight-regular: 400; // Replaces \`--calcite-font-weight-normal\`
 $calcite-font-weight-normal: 400; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-font-weight-regular\` instead.
 $calcite-font-weight-medium: 500;
 $calcite-font-weight-semibold: 600;
-$calcite-font-weight-bold: 600;
+$calcite-font-weight-bold: 700;
 $calcite-font-size-xs: 10px;
 $calcite-font-size-sm: 12px;
 $calcite-font-size: 14px;
@@ -23957,6 +23958,5 @@ $calcite-z-index-overlay: 700;
 $calcite-z-index-modal: 800;
 $calcite-z-index-popup: 900;
 $calcite-z-index-tooltip: 901;
-$calcite-corner-radius: $calcite-corner-radius-none;
 "
 `;
