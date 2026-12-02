@@ -512,7 +512,7 @@ export const nestedBlockGroupInChildrenSlot = (): string => html`
   </calcite-block>
 `;
 
-export const slottedDescription = (): string => html`
+export const slottedTextInDescription = (): string => html`
   <style>
     calcite-block {
       width: 400px;
@@ -540,5 +540,17 @@ export const slottedDescription = (): string => html`
       Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore
       magna aliqua.
     </calcite-text>
+  </calcite-block>
+`;
+
+export const slottedHeadingWithoutDescription = (): string => html`
+  <calcite-block>
+    <div slot="heading">Slotted Heading</div>
+  </calcite-block>
+`;
+
+export const slottedDescriptionWithoutHeading = (): string => html`
+  <calcite-block>
+    <div slot="description">Slotted Description</div>
   </calcite-block>
 `;

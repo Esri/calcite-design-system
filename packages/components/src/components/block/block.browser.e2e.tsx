@@ -279,7 +279,7 @@ it("renders a heading", async () => {
   await mount(<calcite-block heading="test-heading" />);
 
   const heading = page.getByText("test-heading");
-  expect(heading).toBeTruthy();
+  expect(heading).toBeVisible();
   await expect.element(heading).toHaveTextContent("test-heading");
 });
 
@@ -287,10 +287,10 @@ it("renders a heading with optional description", async () => {
   await mount(<calcite-block description="test-description" heading="test-heading" />);
 
   const heading = page.getByText("test-heading");
-  expect(heading).toBeTruthy();
+  expect(heading).toBeVisible();
   await expect.element(heading).toHaveTextContent("test-heading");
   const description = page.getByText("test-description");
-  expect(description).toBeTruthy();
+  expect(description).toBeVisible();
   await expect.element(description).toHaveTextContent("test-description");
 });
 
