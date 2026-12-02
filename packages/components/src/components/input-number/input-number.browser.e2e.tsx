@@ -2166,18 +2166,80 @@ describe("validation", () => {
     const el = page.getBySelector("calcite-input-number");
     const component = el.element() as FormComponent;
     const input = page.getByRole("textbox");
+
     await userEvent.keyboard("{Tab}1");
 
     expectValidityEqual(component.validity as ValidityState, defaultValidity);
+    expect(inputSpy).toHaveReturnedWith({
+      value: "1",
+      valid: true,
+      valueMissing: false,
+      customError: false,
+    });
 
-    await userEvent.keyboard("{Enter}-");
+    await userEvent.keyboard("-");
 
     expectValidityEqual(component.validity as ValidityState, badInputRequired);
+    expect(inputSpy).toHaveReturnedWith({
+      value: "",
+      valid: false,
+      valueMissing: true,
+      customError: true,
+    });
 
     inputSpy.mockClear();
+
     await input.fill("2");
 
     expect(inputSpy).toHaveReturnedWith({
+      value: "2",
+      valid: true,
+      valueMissing: false,
+      customError: false,
+    });
+  });
+
+  it("exposes correct validity in the change handler", async () => {
+    const changeSpy = vi.fn(({ target }: Event) => {
+      const el = target as InputNumber["el"];
+      return {
+        value: el.value,
+        valid: el.validity.valid,
+        valueMissing: el.validity.valueMissing,
+        customError: el.validity.customError,
+      };
+    });
+    await mount(<calcite-input-number oncalciteInputNumberChange={changeSpy} required />);
+    const el = page.getBySelector("calcite-input-number");
+    const component = el.element() as FormComponent;
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}1{Enter}");
+
+    expectValidityEqual(component.validity as ValidityState, defaultValidity);
+    expect(changeSpy).toHaveReturnedWith({
+      value: "1",
+      valid: true,
+      valueMissing: false,
+      customError: false,
+    });
+
+    await userEvent.keyboard("-{Enter}");
+
+    expectValidityEqual(component.validity as ValidityState, badInputRequired);
+    expect(changeSpy).toHaveReturnedWith({
+      value: "",
+      valid: false,
+      valueMissing: true,
+      customError: true,
+    });
+
+    changeSpy.mockClear();
+
+    await input.fill("2");
+    await userEvent.keyboard("{Enter}");
+
+    expect(changeSpy).toHaveReturnedWith({
       value: "2",
       valid: true,
       valueMissing: false,
