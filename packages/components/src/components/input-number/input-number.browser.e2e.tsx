@@ -1981,31 +1981,31 @@ describe("validation", () => {
   });
 
   it("typed expressions with trailing e triggers valid:false", async () => {
-    await mount(<calcite-input-number required />);
-    const el = page.getBySelector("calcite-input-number").element() as FormComponent;
+    const { el } = await mount(<calcite-input-number required />);
+    const component = el as FormComponent;
 
-    expectValidityEqual(el.validity as ValidityState, valueMissingValidity);
+    expectValidityEqual(component.validity as ValidityState, valueMissingValidity);
 
     await userEvent.keyboard("{Tab}");
     await userEvent.keyboard("2");
 
-    expectValidityEqual(el.validity as ValidityState, defaultValidity);
+    expectValidityEqual(component.validity as ValidityState, defaultValidity);
 
     await userEvent.keyboard("e");
 
-    expectValidityEqual(el.validity as ValidityState, badInputRequiredValidity);
+    expectValidityEqual(component.validity as ValidityState, badInputRequiredValidity);
 
     await userEvent.keyboard("2");
 
-    expectValidityEqual(el.validity as ValidityState, defaultValidity);
+    expectValidityEqual(component.validity as ValidityState, defaultValidity);
 
     await userEvent.keyboard("{Backspace}");
 
-    expectValidityEqual(el.validity as ValidityState, badInputRequiredValidity);
+    expectValidityEqual(component.validity as ValidityState, badInputRequiredValidity);
 
     await userEvent.keyboard("{Backspace}");
 
-    expectValidityEqual(el.validity as ValidityState, defaultValidity);
+    expectValidityEqual(component.validity as ValidityState, defaultValidity);
   });
 
   it("allows deleting exponential number from decimal and adding trailing zeros", async () => {
@@ -2108,9 +2108,8 @@ describe("validation", () => {
   });
 
   it("filters unsupported characters but preserves invalid numeric expressions", async () => {
-    await mount(<calcite-input-number />);
-    const el = page.getBySelector("calcite-input-number");
-    const component = el.element() as FormComponent;
+    const { el } = await mount(<calcite-input-number />);
+    const component = el as FormComponent;
     const input = page.getByRole("textbox");
 
     await userEvent.keyboard("{Tab}12是3");
@@ -2136,9 +2135,10 @@ describe("validation", () => {
         customError: el.validity.customError,
       };
     });
-    await mount(<calcite-input-number oncalciteInputNumberInput={inputSpy} required />);
-    const el = page.getBySelector("calcite-input-number");
-    const component = el.element() as FormComponent;
+    const { el } = await mount(
+      <calcite-input-number oncalciteInputNumberInput={inputSpy} required />,
+    );
+    const component = el as FormComponent;
     const input = page.getByRole("textbox");
 
     await userEvent.keyboard("{Tab}1");
@@ -2183,9 +2183,10 @@ describe("validation", () => {
         customError: el.validity.customError,
       };
     });
-    await mount(<calcite-input-number oncalciteInputNumberChange={changeSpy} required />);
-    const el = page.getBySelector("calcite-input-number");
-    const component = el.element() as FormComponent;
+    const { el } = await mount(
+      <calcite-input-number oncalciteInputNumberChange={changeSpy} required />,
+    );
+    const component = el as FormComponent;
     const input = page.getByRole("textbox");
 
     await userEvent.keyboard("{Tab}1{Enter}");

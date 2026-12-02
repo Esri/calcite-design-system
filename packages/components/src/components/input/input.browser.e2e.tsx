@@ -1678,9 +1678,10 @@ describe("number type", () => {
         customError: el.validity.customError,
       };
     });
-    await mount(<calcite-input oncalciteInputInput={inputSpy} required type="number" />);
-    const el = page.getBySelector("calcite-input");
-    const component = el.element() as FormComponent;
+    const { el } = await mount(
+      <calcite-input oncalciteInputInput={inputSpy} required type="number" />,
+    );
+    const component = el as FormComponent;
     const input = page.getByRole("textbox");
 
     await userEvent.keyboard("{Tab}1");
@@ -1725,9 +1726,10 @@ describe("number type", () => {
         customError: el.validity.customError,
       };
     });
-    await mount(<calcite-input oncalciteInputChange={changeSpy} required type="number" />);
-    const el = page.getBySelector("calcite-input");
-    const component = el.element() as FormComponent;
+    const { el } = await mount(
+      <calcite-input oncalciteInputChange={changeSpy} required type="number" />,
+    );
+    const component = el as FormComponent;
     const input = page.getByRole("textbox");
 
     await userEvent.keyboard("{Tab}1{Enter}");
@@ -1788,9 +1790,8 @@ describe("number type", () => {
   });
 
   it("filters unsupported characters but preserves invalid numeric expressions", async () => {
-    await mount(<calcite-input type="number" />);
-    const el = page.getBySelector("calcite-input");
-    const component = el.element() as FormComponent;
+    const { el } = await mount(<calcite-input type="number" />);
+    const component = el as FormComponent;
     const input = page.getByRole("textbox");
 
     await userEvent.keyboard("{Tab}12是3");
