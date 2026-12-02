@@ -262,6 +262,10 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
       this.noMatchesFound = this.filteredItems.length === 0 && !!this.filterText;
 
+      if (this.noMatchesFound && this.selectAllEnabled) {
+        this.updateActiveItemIndex(-1);
+      }
+
       this.filterTextMatchPattern = this.filterText
         ? new RegExp(`(${escapeRegExp(this.filterText)})`, "i")
         : undefined;
@@ -419,7 +423,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
     const filteredItems = this.filteredItems.filter((item) => !item.disabled);
 
-    if (selectAllComboboxItemRef.value) {
+    if (!this.noMatchesFound && selectAllComboboxItemRef.value) {
       return [selectAllComboboxItemRef.value, ...filteredItems];
     }
 
@@ -2577,6 +2581,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
     if (
       this.selectAllEnabled &&
+      !this.noMatchesFound &&
       this.selectionMode !== "single" &&
       this.selectionMode !== "single-persist"
     ) {
@@ -2624,6 +2629,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
               <slot name={SLOTS.contentTop} onSlotChange={this.handleContentTopSlotChange} />
             </div>
             {this.selectAllEnabled &&
+              !this.noMatchesFound &&
               this.selectionMode !== "single" &&
               this.selectionMode !== "single-persist" && (
                 <calcite-combobox-item

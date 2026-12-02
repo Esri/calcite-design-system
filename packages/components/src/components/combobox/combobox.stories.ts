@@ -214,13 +214,45 @@ export const contentBottom = (): string => html`
 `;
 
 export const contentSlotsNoMatches = (): string => html`
-  <calcite-combobox open filter-text="No matching folder" selection-mode="multiple">
-    <calcite-button appearance="transparent" icon-start="plus" slot="content-top"> Create new folder </calcite-button>
-    <calcite-combobox-item heading="Documents" value="documents"></calcite-combobox-item>
-    <calcite-combobox-item heading="Images" value="images"></calcite-combobox-item>
-    <calcite-combobox-item heading="Projects" value="projects"></calcite-combobox-item>
-    <calcite-button appearance="transparent" slot="content-bottom"> Manage folders </calcite-button>
-  </calcite-combobox>
+  <style>
+    .content-slots-no-matches {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--calcite-space-md);
+    }
+  </style>
+  <div class="content-slots-no-matches">
+    <div>
+      <p>Custom values disabled</p>
+      <calcite-combobox open filter-text="No matching folder" select-all-enabled selection-mode="multiple">
+        <calcite-button appearance="transparent" icon-start="plus" slot="content-top">
+          Create new folder
+        </calcite-button>
+        <calcite-combobox-item heading="Documents" value="documents"></calcite-combobox-item>
+        <calcite-combobox-item heading="Images" value="images"></calcite-combobox-item>
+        <calcite-combobox-item heading="Projects" value="projects"></calcite-combobox-item>
+        <calcite-button appearance="transparent" slot="content-bottom"> Manage folders </calcite-button>
+      </calcite-combobox>
+    </div>
+    <div>
+      <p>Custom values enabled</p>
+      <calcite-combobox
+        allow-custom-values
+        open
+        filter-text="No matching folder"
+        select-all-enabled
+        selection-mode="multiple"
+      >
+        <calcite-button appearance="transparent" icon-start="plus" slot="content-top">
+          Create new folder
+        </calcite-button>
+        <calcite-combobox-item heading="Documents" value="documents"></calcite-combobox-item>
+        <calcite-combobox-item heading="Images" value="images"></calcite-combobox-item>
+        <calcite-combobox-item heading="Projects" value="projects"></calcite-combobox-item>
+        <calcite-button appearance="transparent" slot="content-bottom"> Manage folders </calcite-button>
+      </calcite-combobox>
+    </div>
+  </div>
 `;
 
 export const contentSlotsWithOneVisibleItem = (): string => html`
