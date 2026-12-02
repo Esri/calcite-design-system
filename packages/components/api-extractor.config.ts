@@ -436,6 +436,10 @@ myCalciteFlowItem.scrollContentTo({
         updateFocusTrapElements: {
           description: "Updates the element(s) that are included in the component’s focus-trap.",
         },
+        updateSize: {
+          description:
+            "Updates the component's size by setting its inline and/or block dimensions.\n\nUse this method to programmatically override the component's width (inline) and/or height (block).\nPass `null` to clear the override and revert to the default or CSS variable size.",
+        },
       },
     },
   },
