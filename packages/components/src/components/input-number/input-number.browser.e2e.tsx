@@ -25,9 +25,10 @@ import { numberStringFormatter } from "../../utils/locale";
 import { CSS as ClearButtonCSS } from "../functional/ClearButton";
 import { CSS as InlineEditControlsCSS } from "../functional/InlineEditControls";
 import { CSS as ActionCSS } from "../action/resources";
-import { defaultValidity } from "../../tests/common/defaults";
+import { defaultValidity, expectValidityEqual } from "../../tests/common/defaults";
 import { CSS, DIRECTION, NUDGE_DELAY_IN_MS } from "./resources";
 import type { InputNumber } from "./input-number";
+import { FormComponent } from "../../controllers/useForm";
 
 describe("global props", () => {
   globalProps(
@@ -1942,6 +1943,46 @@ it("does not render an icon when requested without an explicit Calcite UI, and i
 });
 
 describe("validation", () => {
+  const valueMissing: ValidityState = {
+    badInput: false,
+    customError: false,
+    patternMismatch: false,
+    rangeOverflow: false,
+    rangeUnderflow: false,
+    stepMismatch: false,
+    tooLong: false,
+    tooShort: false,
+    typeMismatch: false,
+    valid: false,
+    valueMissing: true,
+  };
+  const badInputRequired: ValidityState = {
+    badInput: false,
+    customError: true,
+    patternMismatch: false,
+    rangeOverflow: false,
+    rangeUnderflow: false,
+    stepMismatch: false,
+    tooLong: false,
+    tooShort: false,
+    typeMismatch: false,
+    valid: false,
+    valueMissing: true,
+  };
+  const badInputOptional: ValidityState = {
+    badInput: false,
+    customError: true,
+    patternMismatch: false,
+    rangeOverflow: false,
+    rangeUnderflow: false,
+    stepMismatch: false,
+    tooLong: false,
+    tooShort: false,
+    typeMismatch: false,
+    valid: false,
+    valueMissing: false,
+  };
+
   it("should not focus when clicking validation message", async () => {
     await mount(
       <form>
@@ -1966,30 +2007,31 @@ describe("validation", () => {
   });
 
   it("typed expressions with trailing e triggers valid:false", async () => {
-    const { el } = await mount(<calcite-input-number name="calciteInputNumber" required />);
+    await mount(<calcite-input-number name="calciteInputNumber" required />);
+    const el = page.getBySelector("calcite-input-number").element() as FormComponent;
 
-    await expect.element(el).toHaveProperty("validity.valid", false);
+    expectValidityEqual(el.validity as ValidityState, valueMissing);
 
     await userEvent.keyboard("{Tab}");
     await userEvent.keyboard("2");
 
-    await expect.element(el).toHaveProperty("validity.valid", true);
+    expectValidityEqual(el.validity as ValidityState, defaultValidity);
 
     await userEvent.keyboard("e");
 
-    await expect.element(el).toHaveProperty("validity.valid", false);
+    expectValidityEqual(el.validity as ValidityState, badInputRequired);
 
     await userEvent.keyboard("2");
 
-    await expect.element(el).toHaveProperty("validity.valid", true);
+    expectValidityEqual(el.validity as ValidityState, defaultValidity);
 
     await userEvent.keyboard("{Backspace}");
 
-    await expect.element(el).toHaveProperty("validity.valid", false);
+    expectValidityEqual(el.validity as ValidityState, badInputRequired);
 
     await userEvent.keyboard("{Backspace}");
 
-    await expect.element(el).toHaveProperty("validity.valid", true);
+    expectValidityEqual(el.validity as ValidityState, defaultValidity);
   });
 
   it("allows deleting exponential number from decimal and adding trailing zeros", async () => {
@@ -2026,6 +2068,7 @@ describe("validation", () => {
       </form>,
     );
     const el = page.getBySelector("calcite-input-number");
+    const component = el.element() as FormComponent;
     const input = page.getByRole("textbox");
 
     await userEvent.keyboard("{Tab}");
@@ -2036,25 +2079,25 @@ describe("validation", () => {
 
     await userEvent.keyboard("{Enter}");
 
-    await expect.element(el).toHaveProperty("validity.valid", false);
+    expectValidityEqual(component.validity as ValidityState, badInputRequired);
     await expect.element(el).toHaveProperty("value", "");
     await expect.element(input).toHaveDisplayValue("1-");
 
     await userEvent.keyboard("-");
 
-    await expect.element(el).toHaveProperty("validity.valid", false);
+    expectValidityEqual(component.validity as ValidityState, badInputRequired);
     await expect.element(input).toHaveDisplayValue("1--");
     await expect.element(el).toHaveProperty("value", "");
 
     await userEvent.keyboard("{Backspace}2");
 
-    await expect.element(el).toHaveProperty("validity.valid", false);
+    expectValidityEqual(component.validity as ValidityState, badInputRequired);
     await expect.element(input).toHaveDisplayValue("1-2");
     await expect.element(el).toHaveProperty("value", "");
 
     await userEvent.fill(input, "-1-");
 
-    await expect.element(el).toHaveProperty("validity.valid", false);
+    expectValidityEqual(component.validity as ValidityState, badInputRequired);
     await expect.element(input).toHaveDisplayValue("-1-");
     await expect.element(el).toHaveProperty("value", "");
   });
@@ -2074,36 +2117,39 @@ describe("validation", () => {
       </form>,
     );
     const el = page.getBySelector("calcite-input-number");
+    const component = el.element() as FormComponent;
     const input = page.getByRole("textbox");
 
     await userEvent.keyboard("{Tab}1e");
 
     await expect.element(input).toHaveDisplayValue("1e");
-    await expect.element(el).toHaveProperty("validity.valid", false);
     await expect.element(el).toHaveProperty("value", "");
+    expectValidityEqual(component.validity as ValidityState, badInputOptional);
 
     await page.getByRole("button").click();
 
     await expect.element(input).toHaveDisplayValue("");
-    await expect.element(el).toHaveProperty("validity.valid", true);
     await expect.element(el).toHaveProperty("value", "");
+    expectValidityEqual(component.validity as ValidityState, defaultValidity);
   });
 
   it("filters unsupported characters but preserves invalid numeric expressions", async () => {
-    const { el } = await mount(<calcite-input-number />);
+    await mount(<calcite-input-number />);
+    const el = page.getBySelector("calcite-input-number");
+    const component = el.element() as FormComponent;
     const input = page.getByRole("textbox");
 
     await userEvent.keyboard("{Tab}12是3");
 
     await expect.element(input).toHaveDisplayValue("123");
     await expect.element(el).toHaveProperty("value", "123");
-    await expect.element(el).toHaveProperty("validity.valid", true);
+    expectValidityEqual(component.validity as ValidityState, defaultValidity);
 
     await userEvent.fill(input, "1--2");
 
     await expect.element(input).toHaveDisplayValue("1--2");
     await expect.element(el).toHaveProperty("value", "");
-    await expect.element(el).toHaveProperty("validity.valid", false);
+    expectValidityEqual(component.validity as ValidityState, badInputOptional);
   });
 
   it("exposes correct validity in the input handler", async () => {
@@ -2116,17 +2162,17 @@ describe("validation", () => {
         customError: el.validity.customError,
       };
     });
-    const { el } = await mount(
-      <calcite-input-number oncalciteInputNumberInput={inputSpy} required />,
-    );
+    await mount(<calcite-input-number oncalciteInputNumberInput={inputSpy} required />);
+    const el = page.getBySelector("calcite-input-number");
+    const component = el.element() as FormComponent;
     const input = page.getByRole("textbox");
     await userEvent.keyboard("{Tab}1");
 
-    await expect.element(el).toHaveProperty("validity.valid", true);
+    expectValidityEqual(component.validity as ValidityState, defaultValidity);
 
     await userEvent.keyboard("{Enter}-");
 
-    await expect.element(el).toHaveProperty("validity.valid", false);
+    expectValidityEqual(component.validity as ValidityState, badInputRequired);
 
     inputSpy.mockClear();
     await input.fill("2");

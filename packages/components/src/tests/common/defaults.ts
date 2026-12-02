@@ -64,7 +64,7 @@ export function defaults<
   );
 }
 
-function expectValidityEqual(actual: ValidityState, expected: ValidityState) {
+export function expectValidityEqual(actual: ValidityState, expected: ValidityState): void {
   const validityKeys = Object.keys(ValidityState.prototype) as (keyof ValidityState)[];
   const validitySnapshot = Object.fromEntries(validityKeys.map((key) => [key, actual[key]]));
 
