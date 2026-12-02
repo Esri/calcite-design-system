@@ -45,16 +45,8 @@ describe("reflects", () => {
     () => mount("calcite-stepper"),
     [
       {
-        propertyName: "icon",
-        value: true,
-      },
-      {
         propertyName: "layout",
         value: "horizontal",
-      },
-      {
-        propertyName: "numbered",
-        value: true,
       },
       {
         propertyName: "scale",

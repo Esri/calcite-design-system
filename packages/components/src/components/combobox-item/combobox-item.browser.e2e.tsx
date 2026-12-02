@@ -31,9 +31,6 @@ describe("reflects", () => {
     [
       { propertyName: "active", value: true },
       { propertyName: "disabled", value: true },
-      { propertyName: "filterDisabled", value: true },
-      { propertyName: "icon", value: "banana" },
-      { propertyName: "iconFlipRtl", value: true },
       { propertyName: "selected", value: true },
     ],
   );

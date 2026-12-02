@@ -110,7 +110,7 @@ export class TableCell extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) colSpan?: number;
+  @property() colSpan?: number;
 
   /**
    * @copyDoc
@@ -144,7 +144,7 @@ export class TableCell extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) rowSpan?: number;
+  @property() rowSpan?: number;
 
   /**
    * @copyDoc

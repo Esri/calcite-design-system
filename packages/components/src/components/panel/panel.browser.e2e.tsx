@@ -4,7 +4,6 @@ import { mount } from "@arcgis/lumina-compiler/testing";
 import { page, userEvent } from "vitest/browser";
 import {
   defaults,
-  reflects,
   hidden,
   renders,
   slots,
@@ -214,42 +213,6 @@ describe("is focusable", () => {
       });
     });
   });
-});
-
-describe("reflects", () => {
-  reflects(
-    () => mount("calcite-panel"),
-    [
-      {
-        propertyName: "headingLevel",
-        value: 2,
-      },
-      {
-        propertyName: "collapsible",
-        value: true,
-      },
-      {
-        propertyName: "collapsed",
-        value: true,
-      },
-      {
-        propertyName: "overlayPositioning",
-        value: "fixed",
-      },
-      {
-        propertyName: "menuPlacement",
-        value: "bottom",
-      },
-      {
-        propertyName: "icon",
-        value: "x",
-      },
-      {
-        propertyName: "iconFlipRtl",
-        value: "true",
-      },
-    ],
-  );
 });
 
 describe("honors hidden attribute", () => {

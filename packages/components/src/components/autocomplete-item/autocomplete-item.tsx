@@ -120,24 +120,24 @@ export class AutocompleteItem extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconEnd?: IconName;
+  @property() iconEnd?: IconName;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl?: FlipContext;
+  @property() iconFlipRtl?: FlipContext;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconStart?: IconName;
+  @property() iconStart?: IconName;
 
   /**
    * Pattern for highlighting text matches.
    */
-  @property({ reflect: true }) inputValueMatchPattern?: RegExp;
+  @property() inputValueMatchPattern?: RegExp;
 
   /**
    * @public

@@ -392,16 +392,8 @@ describe("reflects", () => {
     () => mount("calcite-table"),
     [
       {
-        propertyName: "layout",
-        value: "auto",
-      },
-      {
         propertyName: "scale",
         value: "m",
-      },
-      {
-        propertyName: "selectionMode",
-        value: "none",
       },
     ],
   );

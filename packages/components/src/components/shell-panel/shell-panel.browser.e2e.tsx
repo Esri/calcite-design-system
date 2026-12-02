@@ -3,16 +3,7 @@ import { mount } from "@arcgis/lumina-compiler/testing";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { commands } from "../../tests/utils/commands";
-import {
-  defaults,
-  hidden,
-  reflects,
-  renders,
-  slots,
-  t9n,
-  accessible,
-  themed,
-} from "../../tests/common";
+import { defaults, hidden, renders, slots, t9n, accessible, themed } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
 import { Dir } from "../types";
 import { CSS, SLOTS } from "./resources";
@@ -58,18 +49,6 @@ describe("defaults", () => {
       {
         propertyName: "width",
         defaultValue: "m",
-      },
-    ],
-  );
-});
-
-describe("reflects", () => {
-  reflects(
-    () => mount("calcite-shell-panel"),
-    [
-      {
-        propertyName: "width",
-        value: "m",
       },
     ],
   );

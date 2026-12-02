@@ -38,10 +38,6 @@ describe("reflects", () => {
         propertyName: "active",
         value: "true",
       },
-      {
-        propertyName: "target",
-        value: "_blank",
-      },
     ],
   );
 });

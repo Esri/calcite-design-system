@@ -157,11 +157,9 @@ describe("reflects", () => {
   reflects(
     () => mount("calcite-input-time-picker"),
     [
-      { propertyName: "open", value: true },
       { propertyName: "disabled", value: true },
       { propertyName: "scale", value: "m" },
       { propertyName: "status", value: "invalid" },
-      { propertyName: "validationIcon", value: true },
     ],
   );
 });

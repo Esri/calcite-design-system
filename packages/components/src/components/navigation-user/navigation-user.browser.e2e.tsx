@@ -46,10 +46,6 @@ describe("reflects", () => {
         propertyName: "scale",
         value: "m",
       },
-      {
-        propertyName: "textDisabled",
-        value: true,
-      },
     ],
   );
 });

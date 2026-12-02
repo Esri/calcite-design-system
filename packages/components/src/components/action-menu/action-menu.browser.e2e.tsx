@@ -215,14 +215,6 @@ describe("reflects", () => {
         propertyName: "expanded",
         value: true,
       },
-      {
-        propertyName: "open",
-        value: true,
-      },
-      {
-        propertyName: "placement",
-        value: "auto",
-      },
     ],
   );
 });

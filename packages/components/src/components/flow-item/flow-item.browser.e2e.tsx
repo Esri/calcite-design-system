@@ -148,44 +148,12 @@ describe("reflects", () => {
     () => mount("calcite-flow-item"),
     [
       {
-        propertyName: "closable",
-        value: true,
-      },
-      {
-        propertyName: "closed",
-        value: true,
-      },
-      {
-        propertyName: "collapsible",
-        value: true,
-      },
-      {
-        propertyName: "collapsed",
-        value: true,
-      },
-      {
         propertyName: "disabled",
-        value: true,
-      },
-      {
-        propertyName: "loading",
-        value: true,
-      },
-      {
-        propertyName: "icon",
-        value: "x",
-      },
-      {
-        propertyName: "iconFlipRtl",
         value: true,
       },
       {
         propertyName: "menuOpen",
         value: true,
-      },
-      {
-        propertyName: "overlayPositioning",
-        value: "fixed",
       },
     ],
   );

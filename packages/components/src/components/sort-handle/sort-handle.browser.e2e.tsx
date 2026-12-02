@@ -7,7 +7,6 @@ import {
   disabled,
   focusable,
   hidden,
-  reflects,
   renders,
   scalePropagates,
   t9n,
@@ -66,22 +65,6 @@ describe("defaults", () => {
       {
         propertyName: "scale",
         defaultValue: "m",
-      },
-    ],
-  );
-});
-
-describe("reflects", () => {
-  reflects(
-    () => mount("calcite-sort-handle"),
-    [
-      {
-        propertyName: "sortDisabled",
-        value: true,
-      },
-      {
-        propertyName: "placement",
-        value: "leading-start",
       },
     ],
   );

@@ -149,7 +149,7 @@ export class Chip extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property() closable = false;
 
   /**
    * @public
@@ -162,7 +162,7 @@ export class Chip extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) closeOnDelete = false;
+  @property() closeOnDelete = false;
 
   /**
    * @public
@@ -175,13 +175,13 @@ export class Chip extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) icon?: IconName;
+  @property() icon?: IconName;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property() iconFlipRtl = false;
 
   /**
    * When true, enables the chip to be focused, and allows the `calciteChipSelect` to emit.

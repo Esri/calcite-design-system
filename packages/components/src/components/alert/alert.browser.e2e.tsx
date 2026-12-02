@@ -5,7 +5,6 @@ import { page, userEvent } from "vitest/browser";
 
 import {
   defaults,
-  reflects,
   hidden,
   renders,
   t9n,
@@ -79,18 +78,6 @@ describe("defaults", () => {
       {
         propertyName: "scale",
         defaultValue: "m",
-      },
-    ],
-  );
-});
-
-describe("reflects", () => {
-  reflects(
-    () => mount("calcite-alert"),
-    [
-      {
-        propertyName: "queue",
-        value: "last",
       },
     ],
   );
@@ -198,7 +185,7 @@ it("renders requested icons, including filled status icons", async () => {
 
   await expect.element(page.getBySelector(`#icon .${CSS.close}`)).toBeInTheDocument();
   await expect.element(page.getBySelector(`#icon .${CSS.icon}`)).toBeInTheDocument();
-  await expect.element(statusGlyph).toHaveAttribute("icon", "exclamation-mark-triangle-f");
+  await expect.element(statusGlyph).toHaveProperty("icon", "exclamation-mark-triangle-f");
 });
 
 it("closes after the configured auto-close duration", async () => {

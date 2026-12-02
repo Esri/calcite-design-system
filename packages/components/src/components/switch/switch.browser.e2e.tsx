@@ -13,7 +13,6 @@ import {
   renders,
   accessible,
   themed,
-  reflects,
 } from "../../tests/common";
 import { defaultValidity } from "../../tests/common/defaults";
 
@@ -52,18 +51,6 @@ describe("defaults", () => {
       {
         propertyName: "scale",
         defaultValue: "m",
-      },
-    ],
-  );
-});
-
-describe("reflects", () => {
-  reflects(
-    () => mount("calcite-switch"),
-    [
-      {
-        propertyName: "required",
-        value: true,
       },
     ],
   );

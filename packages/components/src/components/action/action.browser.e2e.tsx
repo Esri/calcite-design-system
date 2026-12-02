@@ -102,28 +102,12 @@ describe("reflects", () => {
         value: true,
       },
       {
-        propertyName: "icon",
-        value: "hamburger",
-      },
-      {
-        propertyName: "iconFlipRtl",
-        value: true,
-      },
-      {
-        propertyName: "indicator",
-        value: true,
-      },
-      {
         propertyName: "loading",
         value: true,
       },
       {
         propertyName: "scale",
         value: "m",
-      },
-      {
-        propertyName: "textEnabled",
-        value: true,
       },
       {
         propertyName: "width",
@@ -136,10 +120,6 @@ describe("reflects", () => {
       {
         propertyName: "selectionAppearance",
         value: "neutral",
-      },
-      {
-        propertyName: "overflowDisabled",
-        value: true,
       },
     ],
   );

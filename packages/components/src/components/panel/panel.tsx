@@ -386,7 +386,7 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property() closable = false;
 
   /**
    * @public
@@ -414,13 +414,13 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) collapsed = false;
+  @property() collapsed = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) collapsible = false;
+  @property() collapsible = false;
 
   /**
    * @public
@@ -444,27 +444,27 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
+  @property({ type: Number }) headingLevel?: HeadingLevel;
 
   /**
    * Specifies an icon to display.
    *
    * @public
    */
-  @property({ reflect: true }) icon?: IconName;
+  @property() icon?: IconName;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property() iconFlipRtl = false;
 
   /**
    * When `true`, a busy indicator is displayed.
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property() loading = false;
 
   /**
    * When `true`, enables focus trapping and dialog semantics on behalf of a parent component.
@@ -503,7 +503,7 @@ export class Panel extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
+  @property() menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
 
   /**
    * @public
@@ -515,7 +515,7 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property() overlayPositioning: OverlayPositioning = "absolute";
 
   /**
    * @public
@@ -528,7 +528,7 @@ export class Panel extends LitElement {
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property() topLayerDisabled = false;
 
   //#endregion
 

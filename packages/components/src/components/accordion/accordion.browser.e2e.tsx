@@ -1,7 +1,7 @@
 import { Fragment, h } from "@arcgis/lumina";
 import { describe } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
-import { defaults, reflects, hidden, renders, scalePropagates, themed } from "../../tests/common";
+import { defaults, hidden, renders, scalePropagates, themed } from "../../tests/common";
 import { CSS as ACCORDION_ITEM_CSS } from "../accordion-item/resources";
 import { CSS } from "./resources";
 
@@ -44,34 +44,6 @@ describe("defaults", () => {
       {
         propertyName: "iconType",
         defaultValue: "chevron",
-      },
-    ],
-  );
-});
-
-describe("reflects", () => {
-  reflects(
-    () => mount("calcite-accordion"),
-    [
-      {
-        propertyName: "iconPosition",
-        value: "start",
-      },
-      {
-        propertyName: "iconPosition",
-        value: "end",
-      },
-      {
-        propertyName: "selectionMode",
-        value: "single-persist",
-      },
-      {
-        propertyName: "selectionMode",
-        value: "single",
-      },
-      {
-        propertyName: "selectionMode",
-        value: "multiple",
       },
     ],
   );

@@ -488,20 +488,12 @@ describe("reflects", () => {
     () => mount("calcite-sheet"),
     [
       {
-        propertyName: "height",
-        value: "m",
-      },
-      {
         propertyName: "modal",
         value: true,
       },
       {
         propertyName: "resizable",
         value: true,
-      },
-      {
-        propertyName: "width",
-        value: "m",
       },
     ],
   );

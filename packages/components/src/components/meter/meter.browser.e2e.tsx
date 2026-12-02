@@ -73,28 +73,8 @@ describe("reflects", () => {
         value: "outline-fill",
       },
       {
-        propertyName: "fillType",
-        value: "range",
-      },
-      {
-        propertyName: "max",
-        value: 100,
-      },
-      {
-        propertyName: "min",
-        value: 0,
-      },
-      {
-        propertyName: "rangeLabelType",
-        value: "percent",
-      },
-      {
         propertyName: "scale",
         value: "m",
-      },
-      {
-        propertyName: "valueLabelType",
-        value: "percent",
       },
     ],
   );

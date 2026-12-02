@@ -90,8 +90,6 @@ describe("reflects", () => {
     [
       { propertyName: "layout", value: "horizontal" },
       { propertyName: "scale", value: "m" },
-      { propertyName: "selectionAppearance", value: "icon" },
-      { propertyName: "selectionMode", value: "none" },
     ],
   );
 });

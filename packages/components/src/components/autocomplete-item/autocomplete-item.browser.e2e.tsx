@@ -29,9 +29,6 @@ describe("reflects", () => {
     () => mount("calcite-autocomplete-item"),
     [
       { propertyName: "disabled", value: true },
-      { propertyName: "iconEnd", value: "banana" },
-      { propertyName: "iconFlipRtl", value: "end" },
-      { propertyName: "iconStart", value: "banana" },
       { propertyName: "selected", value: true },
     ],
   );

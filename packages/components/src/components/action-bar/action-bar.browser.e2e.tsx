@@ -139,28 +139,12 @@ describe("reflects", () => {
     () => mount("calcite-action-bar"),
     [
       {
-        propertyName: "expandToggleDisabled",
-        value: true,
-      },
-      {
         propertyName: "expanded",
         value: true,
       },
       {
         propertyName: "floating",
         value: true,
-      },
-      {
-        propertyName: "overlayPositioning",
-        value: "fixed",
-      },
-      {
-        propertyName: "selectionAppearance",
-        value: "neutral",
-      },
-      {
-        propertyName: "expandPosition",
-        value: "start",
       },
       {
         propertyName: "overflowMode",
@@ -1662,9 +1646,7 @@ describe("overflow-disabled actions", () => {
     overflowDisabledAction.overflowDisabled = true;
     overflowActions({ actionGroups: groups, expanded: false, overflowCount: 2 });
 
-    await expect
-      .element(page.getBySelector("calcite-action[overflow-disabled]"))
-      .not.toHaveAttribute("slot");
+    await expect.element(overflowDisabledAction).not.toHaveAttribute("slot");
   });
 });
 

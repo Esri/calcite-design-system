@@ -130,10 +130,6 @@ describe("reflects", () => {
         propertyName: "scale",
         value: "s",
       },
-      {
-        propertyName: "validationIcon",
-        value: true,
-      },
     ],
   );
 });

@@ -55,12 +55,8 @@ describe("reflects", () => {
     () => mount("calcite-chip"),
     [
       { propertyName: "appearance", value: "solid" },
-      { propertyName: "closable", value: true },
       { propertyName: "closed", value: true },
-      { propertyName: "closeOnDelete", value: true },
       { propertyName: "disabled", value: true },
-      { propertyName: "icon", value: "banana" },
-      { propertyName: "iconFlipRtl", value: true },
       { propertyName: "kind", value: "neutral" },
       { propertyName: "scale", value: "m" },
       { propertyName: "selected", value: true },

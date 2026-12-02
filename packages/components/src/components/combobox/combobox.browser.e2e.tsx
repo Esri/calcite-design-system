@@ -146,28 +146,12 @@ describe("reflects", () => {
     () => mount("calcite-combobox"),
     [
       {
-        propertyName: "allowCustomValues",
-        value: true,
-      },
-      {
-        propertyName: "clearDisabled",
-        value: true,
-      },
-      {
         propertyName: "form",
         value: "test-form",
       },
       {
-        propertyName: "maxItems",
-        value: 1,
-      },
-      {
         propertyName: "name",
         value: "test-name",
-      },
-      {
-        propertyName: "open",
-        value: true,
       },
       {
         // needs to run after `open` since it resets `open` after it's asserted value
@@ -175,36 +159,12 @@ describe("reflects", () => {
         value: true,
       },
       {
-        propertyName: "placeholderIcon",
-        value: "banana",
-      },
-      {
-        propertyName: "placement",
-        value: "auto",
-      },
-      {
-        propertyName: "placeholderIconFlipRtl",
-        value: true,
-      },
-      {
-        propertyName: "required",
-        value: true,
-      },
-      {
         propertyName: "scale",
         value: "s",
       },
       {
-        propertyName: "selectionMode",
-        value: "single",
-      },
-      {
         propertyName: "status",
         value: "invalid",
-      },
-      {
-        propertyName: "validationIcon",
-        value: true,
       },
     ],
   );
@@ -663,7 +623,7 @@ describe("item selection", () => {
             </calcite-combobox-item>
           </calcite-combobox>,
         );
-        const item1 = page.getBySelector("calcite-combobox-item[value=one]");
+        const item1 = page.getBySelector("calcite-combobox-item").filter({ hasText: "parent" });
         const comboboxItemChangeHandler = vi.fn();
         item1.element().addEventListener("calciteComboboxItemChange", comboboxItemChangeHandler);
 
@@ -724,9 +684,9 @@ describe("item selection", () => {
       </calcite-combobox>,
     );
 
-    const parent = page.getBySelector("calcite-combobox-item[value=parent]");
-    const child1 = page.getBySelector("calcite-combobox-item[value=child1]");
-    const child2 = page.getBySelector("calcite-combobox-item[value=child2]");
+    const parent = page.getBySelector('calcite-combobox-item[aria-label="parent"]');
+    const child1 = page.getByLabelText("child1");
+    const child2 = page.getByLabelText("child2");
 
     const openEvent = waitForEvent(el, "calciteComboboxOpen");
     await userEvent.click(el);
@@ -779,7 +739,7 @@ describe("item selection", () => {
         <calcite-combobox-item heading="two" value="two" />
       </calcite-combobox>,
     );
-    const item1 = page.getBySelector("calcite-combobox-item[value=one]");
+    const item1 = page.getByLabelText("one");
 
     const openEvent = waitForEvent(el, "calciteComboboxOpen");
     await userEvent.click(el);

@@ -128,19 +128,19 @@ export class BlockSection extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconEnd?: IconName;
+  @property() iconEnd?: IconName;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl?: FlipContext;
+  @property() iconFlipRtl?: FlipContext;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconStart?: IconName;
+  @property() iconStart?: IconName;
 
   /**
    * @public
@@ -169,7 +169,7 @@ export class BlockSection extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) toggleDisplay: BlockSectionToggleDisplay = "button";
+  @property() toggleDisplay: BlockSectionToggleDisplay = "button";
 
   //#endregion
 

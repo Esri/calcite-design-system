@@ -55,12 +55,7 @@ describe("defaults", () => {
 });
 
 describe("reflects", () => {
-  reflects(() => mount("calcite-field-group"), {
-    columns: 2,
-    layout: "columns",
-    prefixAutoWidth: true,
-    suffixAutoWidth: true,
-  });
+  reflects(() => mount("calcite-field-group"), [{ propertyName: "layout", value: "columns" }]);
 });
 
 describe("honors hidden attribute", () => {

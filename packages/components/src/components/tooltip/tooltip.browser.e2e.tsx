@@ -300,10 +300,6 @@ describe("reflects", () => {
     () => mount("calcite-tooltip"),
     [
       {
-        propertyName: "pointerDisabled",
-        value: true,
-      },
-      {
         propertyName: "scale",
         value: "l",
       },

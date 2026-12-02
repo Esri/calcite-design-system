@@ -4,7 +4,6 @@ import { mount } from "@arcgis/lumina-compiler/testing";
 import { page, userEvent } from "vitest/browser";
 import {
   defaults,
-  reflects,
   hidden,
   renders,
   focusable,
@@ -42,19 +41,6 @@ describe("defaults", () => {
       {
         propertyName: "scale",
         defaultValue: "m",
-      },
-    ],
-  );
-});
-
-// navigationAction is incorrectly being reset when set to true dynamically - see https://github.com/Esri/calcite-design-system/issues/14057
-describe.skip("reflects", () => {
-  reflects(
-    () => mount("calcite-navigation"),
-    [
-      {
-        propertyName: "navigationAction",
-        value: true,
       },
     ],
   );

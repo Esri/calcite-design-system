@@ -8,7 +8,6 @@ import {
   focusable,
   handlesActionMenuPlacements,
   hidden,
-  reflects,
   renders,
   scalePropagates,
   slots,
@@ -82,22 +81,6 @@ describe("defaults", () => {
       {
         propertyName: "selectedActions",
         defaultValue: [],
-      },
-    ],
-  );
-});
-
-describe("reflects", () => {
-  reflects(
-    () => mount("calcite-action-group"),
-    [
-      {
-        propertyName: "menuPlacement",
-        value: "bottom",
-      },
-      {
-        propertyName: "overflowActionsDisabled",
-        value: true,
       },
     ],
   );

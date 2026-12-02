@@ -158,7 +158,7 @@ export class Tile extends LitElement implements SelectableComponent {
    * @public
    * @copyDoc
    */
-  @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
+  @property({ type: Number }) headingLevel?: HeadingLevel;
 
   /**
    * Specifies the URL for the component.
@@ -172,13 +172,13 @@ export class Tile extends LitElement implements SelectableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) icon?: IconName;
+  @property() icon?: IconName;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property() iconFlipRtl = false;
 
   /**
    * When `true`, enables the tile to be focused, and allows the `calciteTileSelect` to emit.
@@ -197,7 +197,7 @@ export class Tile extends LitElement implements SelectableComponent {
    *
    * Use `"horizontal"` for rows, and `"vertical"` for a single column.
    */
-  @property({ reflect: true }) layout: Extract<Layout, "horizontal" | "vertical"> = "horizontal";
+  @property() layout: Extract<Layout, "horizontal" | "vertical"> = "horizontal";
 
   /**
    * @public

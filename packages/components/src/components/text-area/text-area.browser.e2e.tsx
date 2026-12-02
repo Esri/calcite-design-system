@@ -89,28 +89,12 @@ describe("reflects", () => {
     () => mount("calcite-text-area"),
     [
       {
-        propertyName: "columns",
-        value: "10",
-      },
-      {
-        propertyName: "limitText",
-        value: true,
-      },
-      {
-        propertyName: "rows",
-        value: "50",
-      },
-      {
         propertyName: "scale",
         value: "s",
       },
       {
         propertyName: "status",
         value: "invalid",
-      },
-      {
-        propertyName: "validationIcon",
-        value: true,
       },
     ],
   );

@@ -215,10 +215,6 @@ describe("reflects", () => {
         propertyName: "status",
         value: "invalid",
       },
-      {
-        propertyName: "validationIcon",
-        value: true,
-      },
     ],
   );
 });

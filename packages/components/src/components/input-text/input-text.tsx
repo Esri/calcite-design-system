@@ -437,13 +437,13 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    * @public
    * @futureBreaking Remove boolean type as it is not supported.
    */
-  @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
+  @property({ converter: stringOrBoolean }) icon?: IconName | boolean;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property() iconFlipRtl = false;
 
   /**
    * @public
@@ -462,7 +462,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property() loading = false;
 
   /**
    * When the component resides in a form,
@@ -471,7 +471,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    * @public
    * @see [MDN - maxlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#maxlength)
    */
-  @property({ reflect: true }) maxLength?: number;
+  @property() maxLength?: number;
 
   /**
    * @public
@@ -483,7 +483,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) minLength?: number;
+  @property() minLength?: number;
 
   /**
    * @public
@@ -530,7 +530,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property() required = false;
 
   /**
    * @public
@@ -556,7 +556,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    *
    * @public
    */
-  @property({ reflect: true, converter: stringOrBoolean }) validationIcon?: IconName | boolean;
+  @property({ converter: stringOrBoolean }) validationIcon?: IconName | boolean;
 
   /**
    * Specifies the validation message to display under the component.

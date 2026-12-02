@@ -199,40 +199,12 @@ describe("reflects", () => {
     () => mount("calcite-dialog"),
     [
       {
-        propertyName: "closeDisabled",
-        value: true,
-      },
-      {
-        propertyName: "dragEnabled",
-        value: true,
-      },
-      {
-        propertyName: "escapeDisabled",
-        value: true,
-      },
-      {
         propertyName: "placement",
         value: "center",
       },
       {
-        propertyName: "headingLevel",
-        value: 1,
-      },
-      {
         propertyName: "kind",
         value: "brand",
-      },
-      {
-        propertyName: "icon",
-        value: "x",
-      },
-      {
-        propertyName: "iconFlipRtl",
-        value: true,
-      },
-      {
-        propertyName: "loading",
-        value: true,
       },
       {
         propertyName: "menuOpen",
@@ -247,23 +219,7 @@ describe("reflects", () => {
         value: true,
       },
       {
-        propertyName: "outsideCloseDisabled",
-        value: true,
-      },
-      {
-        propertyName: "overlayPositioning",
-        value: "fixed",
-      },
-      {
-        propertyName: "resizable",
-        value: true,
-      },
-      {
         propertyName: "scale",
-        value: "s",
-      },
-      {
-        propertyName: "width",
         value: "s",
       },
       {

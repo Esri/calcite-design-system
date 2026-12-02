@@ -218,49 +218,8 @@ describe("reflects", () => {
         value: "test-form",
       },
       {
-        propertyName: "icon",
-        value: "banana",
-      },
-      {
-        propertyName: "iconFlipRtl",
-        value: true,
-      },
-      {
-        propertyName: "loading",
-        value: true,
-      },
-      {
-        propertyName: "maxLength",
-        value: 2,
-      },
-      {
-        propertyName: "minLength",
-        value: 2,
-      },
-      {
         propertyName: "name",
         value: "test-name",
-      },
-      {
-        propertyName: "open",
-        value: true,
-      },
-
-      {
-        propertyName: "overlayPositioning",
-        value: "absolute",
-      },
-      {
-        propertyName: "placement",
-        value: "bottom",
-      },
-      {
-        propertyName: "readOnly",
-        value: true,
-      },
-      {
-        propertyName: "required",
-        value: true,
       },
       {
         propertyName: "scale",
@@ -269,10 +228,6 @@ describe("reflects", () => {
       {
         propertyName: "status",
         value: "invalid",
-      },
-      {
-        propertyName: "validationIcon",
-        value: true,
       },
     ],
   );

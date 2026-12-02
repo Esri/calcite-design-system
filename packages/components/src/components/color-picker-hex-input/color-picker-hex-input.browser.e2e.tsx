@@ -2,7 +2,7 @@ import { h } from "@arcgis/lumina";
 import { describe, expect, it, vi } from "vitest";
 import { mount, type RenderResult } from "@arcgis/lumina-compiler/testing";
 import { Locator, page, userEvent } from "vitest/browser";
-import { defaults, reflects, hidden, renders, focusable, accessible } from "../../tests/common";
+import { defaults, hidden, renders, focusable, accessible } from "../../tests/common";
 import { canConvertToHexa, isValidHex, normalizeHex } from "../color-picker/utils";
 import type { ColorPickerHexInput } from "./color-picker-hex-input";
 import { CSS } from "./resources";
@@ -167,18 +167,6 @@ describe("defaults", () => {
 
 describe("is focusable", () => {
   focusable(() => mount("calcite-color-picker-hex-input"));
-});
-
-describe("reflects", () => {
-  reflects(
-    () => mount("calcite-color-picker-hex-input"),
-    [
-      {
-        propertyName: "value",
-        value: "#ffffff",
-      },
-    ],
-  );
 });
 
 describe("honors hidden attribute", () => {

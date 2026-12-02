@@ -8,7 +8,6 @@ import {
   disabled,
   focusable,
   hidden,
-  reflects,
   renders,
   scalePropagates,
   t9n,
@@ -23,12 +22,49 @@ import { DEBOUNCE } from "../../utils/resources";
 import type { List } from "./list";
 import { CSS } from "./resources";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
+import { mockConsole } from "../../tests/utils/logging";
 
 const scrollTopValue = 120;
 
 const placeholder = placeholderImage({
   width: 350,
   height: 150,
+});
+
+describe("cloning", () => {
+  mockConsole();
+
+  it("preserves current item configuration when adding a copy to another list", async () => {
+    const { el, reRender } = await mount(
+      <div>
+        <calcite-list canPull={() => "clone"} dragEnabled group="items" id="source" label="Source">
+          <calcite-list-item icon-start="banana" label="Layer" />
+        </calcite-list>
+        <calcite-list dragEnabled group="items" id="destination" label="Destination" />
+      </div>,
+    );
+    const configuration = {
+      closable: true,
+      unavailable: true,
+      iconStart: "layers",
+      iconEnd: "layer",
+      iconFlipRtl: "both",
+    } satisfies Partial<ListItem["el"]>;
+
+    Object.assign(el.querySelector("calcite-list-item")!, configuration);
+    await reRender();
+
+    const source = page.getBySelector("#source > calcite-list-item");
+    await source.getByRole("button", { name: /^Reposition/ }).click();
+    await source.getByRole("menuitem", { name: "Destination", exact: true }).click();
+
+    const copy = page.getBySelector("#destination > calcite-list-item");
+    for (const [property, value] of Object.entries(configuration)) {
+      await expect.element(copy).toHaveProperty(property, value);
+    }
+    await expect.element(copy.getByRole("button", { name: "Close", exact: true })).toBeVisible();
+    await expect.element(source).toHaveProperty("iconStart", "layers");
+  });
 });
 
 describe("accessible", () => {
@@ -151,22 +187,6 @@ describe("defaults", () => {
       {
         propertyName: "sortDisabled",
         defaultValue: false,
-      },
-    ],
-  );
-});
-
-describe("reflects", () => {
-  reflects(
-    () => mount("calcite-list"),
-    [
-      {
-        propertyName: "displayMode",
-        value: "nested",
-      },
-      {
-        propertyName: "sortDisabled",
-        value: true,
       },
     ],
   );

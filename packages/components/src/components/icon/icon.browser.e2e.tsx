@@ -23,14 +23,7 @@ describe("defaults", () => {
 });
 
 describe("reflects", () => {
-  reflects(
-    () => mount("calcite-icon"),
-    [
-      { propertyName: "flipRtl", value: true },
-      { propertyName: "preload", value: true },
-      { propertyName: "scale", value: "m" },
-    ],
-  );
+  reflects(() => mount("calcite-icon"), [{ propertyName: "scale", value: "m" }]);
 });
 
 describe("honors hidden attribute", () => {

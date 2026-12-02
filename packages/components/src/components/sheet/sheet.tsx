@@ -267,14 +267,14 @@ export class Sheet extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) escapeDisabled = false;
+  @property() escapeDisabled = false;
 
   /**
    * When `true` and `modal` is `false`, prevents focus trapping.
    *
    * @public
    */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  @property() focusTrapDisabled = false;
 
   /**
    * @public
@@ -286,7 +286,7 @@ export class Sheet extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) height: Height = "m";
+  @property() height: Height = "m";
 
   /**
    * @public
@@ -313,7 +313,7 @@ export class Sheet extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true })
+  @property()
   get open(): boolean {
     return this._open;
   }
@@ -334,7 +334,7 @@ export class Sheet extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) outsideCloseDisabled = false;
+  @property() outsideCloseDisabled = false;
 
   /**
    * Determines where the component will be positioned.
@@ -362,7 +362,7 @@ export class Sheet extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<Width, Scale> = "m";
+  @property() width: Extract<Width, Scale> = "m";
 
   //#endregion
 

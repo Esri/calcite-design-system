@@ -80,24 +80,8 @@ describe("reflects", () => {
     () => mount("calcite-dropdown"),
     [
       {
-        propertyName: "offsetDistance",
-        value: 10,
-      },
-      {
-        propertyName: "offsetSkidding",
-        value: 10,
-      },
-      {
         propertyName: "scale",
         value: "m",
-      },
-      {
-        propertyName: "width",
-        value: "m",
-      },
-      {
-        propertyName: "placement",
-        value: "bottom-start",
       },
     ],
   );

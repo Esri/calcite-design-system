@@ -85,13 +85,8 @@ describe("reflects", () => {
     () => mount("calcite-input-time-zone"),
     [
       { propertyName: "disabled", value: true },
-      { propertyName: "maxItems", value: 0 },
-      { propertyName: "mode", value: "offset" },
-      { propertyName: "open", value: true },
       { propertyName: "scale", value: "m" },
-      { propertyName: "overlayPositioning", value: "absolute" },
       { propertyName: "status", value: "invalid" },
-      { propertyName: "validationIcon", value: true },
     ],
   );
 });

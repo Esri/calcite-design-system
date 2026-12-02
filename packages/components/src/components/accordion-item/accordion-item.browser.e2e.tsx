@@ -42,10 +42,6 @@ describe("reflects", () => {
     () => mount("calcite-accordion-item"),
     [
       {
-        propertyName: "headingLevel",
-        value: 2,
-      },
-      {
         propertyName: "scale",
         value: "m",
       },

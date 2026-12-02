@@ -98,7 +98,7 @@ export class NavigationUser extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) textDisabled = false;
+  @property() textDisabled = false;
 
   /**
    * @copyDoc

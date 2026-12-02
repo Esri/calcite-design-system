@@ -12,17 +12,13 @@ type ShorthandReflectProps<E extends HTMLElement> = {
 };
 
 /**
- * Helper for asserting that a component reflects
+ * Helper for asserting that component properties reflect to host attributes.
  *
  * Note that this helper should be used within a describe block.
  *
  * @example
  * describe("reflects", () => {
- *   reflects("calcite-action-bar", [
- *     {
- *       propertyName: "expandToggleDisabled",
- *       value: true
- *     },
+ *   reflects(() => mount("calcite-action-bar"), [
  *     {
  *       propertyName: "expanded",
  *       value: true
@@ -32,8 +28,7 @@ type ShorthandReflectProps<E extends HTMLElement> = {
  *
  * @example <caption>using shorthand</caption>
  * describe("reflects", () => {
- *   reflects("calcite-action-bar", {
- *     expandToggleDisabled: true,
+ *   reflects(() => mount("calcite-action-bar"), {
  *     expanded: true
  *    });
  * });

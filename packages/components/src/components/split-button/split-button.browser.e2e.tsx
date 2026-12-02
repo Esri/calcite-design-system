@@ -6,7 +6,6 @@ import { page } from "vitest/browser";
 import {
   defaults,
   focusable,
-  reflects,
   hidden,
   renders,
   scalePropagates,
@@ -122,34 +121,6 @@ describe("defaults", () => {
       {
         propertyName: "scale",
         defaultValue: "m",
-      },
-    ],
-  );
-});
-
-describe("reflects", () => {
-  reflects(
-    () => mount("calcite-split-button"),
-    [
-      {
-        propertyName: "placement",
-        value: "bottom-end",
-      },
-      {
-        propertyName: "download",
-        value: true,
-      },
-      {
-        propertyName: "href",
-        value: "/",
-      },
-      {
-        propertyName: "rel",
-        value: "external",
-      },
-      {
-        propertyName: "target",
-        value: "_blank",
       },
     ],
   );
