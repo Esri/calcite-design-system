@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.61](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.60...@esri/calcite-components@6.0.0-next.61) (2026-12-02)
+
+### Bug Fixes
+
+- **input, input-text, input-number:** align inline edit spacing with suffix ([#15743](https://github.com/Esri/calcite-design-system/issues/15743)), closes [#15530](https://github.com/Esri/calcite-design-system/issues/15530)
+
 ## [6.0.0-next.60](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.59...@esri/calcite-components@6.0.0-next.60) (2026-11-30)
 
 ### Bug Fixes
