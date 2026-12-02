@@ -26,9 +26,14 @@ import { numberStringFormatter } from "../../utils/locale";
 import { CSS as ClearButtonCSS } from "../functional/ClearButton";
 import { CSS as InlineEditControlsCSS } from "../functional/InlineEditControls";
 import { CSS as ActionCSS } from "../action/resources";
-import { defaultValidity } from "../../tests/common/defaults";
+import {
+  badInputRequiredValidity,
+  defaultValidity,
+  expectValidityEqual,
+} from "../../tests/common/defaults";
 import { Input } from "./input";
 import { CSS, NUDGE_DELAY_IN_MS } from "./resources";
+import { FormComponent } from "../../controllers/useForm";
 
 const delayFor2UpdatesInMs = 2 * NUDGE_DELAY_IN_MS;
 
@@ -1659,6 +1664,101 @@ describe("number type", () => {
 
     await expect.element(el).toHaveProperty("value", "");
     await expect.element(input).toHaveDisplayValue("1--23");
+  });
+
+  it("exposes correct validity in the input handler", async () => {
+    const inputSpy = vi.fn(({ target }: Event) => {
+      const el = target as Input["el"];
+      return {
+        value: el.value,
+        valid: el.validity.valid,
+        valueMissing: el.validity.valueMissing,
+        customError: el.validity.customError,
+      };
+    });
+    await mount(<calcite-input oncalciteInputInput={inputSpy} required type="number" />);
+    const el = page.getBySelector("calcite-input");
+    const component = el.element() as FormComponent;
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}1");
+
+    expectValidityEqual(component.validity as ValidityState, defaultValidity);
+    expect(inputSpy).toHaveReturnedWith({
+      value: "1",
+      valid: true,
+      valueMissing: false,
+      customError: false,
+    });
+
+    await userEvent.keyboard("-");
+
+    expectValidityEqual(component.validity as ValidityState, badInputRequiredValidity);
+    expect(inputSpy).toHaveReturnedWith({
+      value: "",
+      valid: false,
+      valueMissing: true,
+      customError: true,
+    });
+
+    inputSpy.mockClear();
+
+    await input.fill("2");
+
+    expect(inputSpy).toHaveReturnedWith({
+      value: "2",
+      valid: true,
+      valueMissing: false,
+      customError: false,
+    });
+  });
+
+  it("exposes correct validity in the change handler", async () => {
+    const changeSpy = vi.fn(({ target }: Event) => {
+      const el = target as Input["el"];
+      return {
+        value: el.value,
+        valid: el.validity.valid,
+        valueMissing: el.validity.valueMissing,
+        customError: el.validity.customError,
+      };
+    });
+    await mount(<calcite-input oncalciteInputChange={changeSpy} required type="number" />);
+    const el = page.getBySelector("calcite-input");
+    const component = el.element() as FormComponent;
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}1{Enter}");
+
+    expectValidityEqual(component.validity as ValidityState, defaultValidity);
+    expect(changeSpy).toHaveReturnedWith({
+      value: "1",
+      valid: true,
+      valueMissing: false,
+      customError: false,
+    });
+
+    await userEvent.keyboard("-{Enter}");
+
+    expectValidityEqual(component.validity as ValidityState, badInputRequiredValidity);
+    expect(changeSpy).toHaveReturnedWith({
+      value: "",
+      valid: false,
+      valueMissing: true,
+      customError: true,
+    });
+
+    changeSpy.mockClear();
+
+    await input.fill("2");
+    await userEvent.keyboard("{Enter}");
+
+    expect(changeSpy).toHaveReturnedWith({
+      value: "2",
+      valid: true,
+      valueMissing: false,
+      customError: false,
+    });
   });
 });
 
