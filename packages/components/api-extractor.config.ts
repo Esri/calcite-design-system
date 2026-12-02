@@ -394,6 +394,9 @@ The component should not be placed within its own \`referenceElement\` to avoid 
         },
       },
       methods: {
+        reposition: {
+          description: "Updates the component's position.",
+        },
         scrollContentTo(apiMethod) {
           // Check for params, as Lumina's minimal extraction
           // used in CI tests omits method parameters.
