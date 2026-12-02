@@ -630,12 +630,8 @@ export class Input
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 
   /**
-   * When the component resides in a form,
-   * specifies a regular expression (regex) pattern the component's `value` must match for validation.
-   * Read the native attribute's documentation on MDN for more info.
-   *
    * @public
-   * @see [MDN - step](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/pattern)
+   * @copyDoc
    */
   @property() pattern?: string;
 

@@ -269,6 +269,16 @@ When \`"controls-disabled"\` is specified, edits are saved on blur.`,
           description:
             'Specifies the type of positioning to use for overlaid content.\n\n- `"absolute"` works for most cases - positioning the component inside of overflowing parent containers, which affects the container\'s layout.\n\n- `"fixed"` is used to escape an overflowing parent container, or when the reference element\'s `position` CSS property is `"fixed"`.',
         },
+        pattern: {
+          description:
+            "When the component resides in a form, specifies a regular expression (regex) pattern the component's `value` must match for validation. Read the native attribute's documentation on MDN for more info.",
+          docsTags: [
+            {
+              name: "see",
+              text: "[MDN - pattern](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/pattern)",
+            },
+          ],
+        },
         prefixText: {
           description: "Specifies text to display at the start of the component.",
         },
