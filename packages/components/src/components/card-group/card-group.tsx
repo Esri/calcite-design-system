@@ -20,11 +20,14 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the gap between slotted elements.
+     *
+     * @public
      */
     "--calcite-card-group-gap": "*";
     /**
      * Specifies the space between slotted elements.
      *
+     * @deprecated in v6.0.0, removal target v8.0.0 - Use `--calcite-card-group-gap` instead.
      * @public
      */
     "--calcite-card-group-space": "*";
