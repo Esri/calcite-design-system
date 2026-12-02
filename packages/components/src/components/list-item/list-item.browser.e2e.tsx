@@ -18,6 +18,7 @@ import {
 import { mockConsole } from "../../tests/utils/logging";
 import { CSS, SLOTS } from "./resources";
 import type { ListItem } from "./list-item";
+import T9nStrings from "../list/assets/t9n/messages.en.json";
 
 describe("defaults", () => {
   defaults(
@@ -166,6 +167,24 @@ describe("top layer placement", () => {
       closeEventName: "calciteListItemSortHandleClose",
     },
   );
+});
+
+it("uses shared T9n strings list", async () => {
+  const { el, component } = await mount<ListItem>(
+    <calcite-list-item closable display-mode="nested" messageOverrides={{ close: "Dismiss" }}>
+      <calcite-list-item />
+    </calcite-list-item>,
+  );
+
+  await expect
+    .element(page.elementLocator(el).getByRole("button", { name: "Dismiss" }))
+    .toBeVisible();
+  await expect.element(page.elementLocator(el).getByTitle(T9nStrings.expand)).toBeVisible();
+
+  el.expanded = true;
+  await component.updateComplete;
+
+  await expect.element(page.elementLocator(el).getByTitle(T9nStrings.collapse)).toBeVisible();
 });
 
 it.each(["click", "Enter"])(
