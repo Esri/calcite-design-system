@@ -442,6 +442,9 @@ myCalciteFlowItem.scrollContentTo({
         selectText: {
           description: "Selects the text of the component's `value`.",
         },
+        updateFocusTrapElements: {
+          description: "Updates the element(s) that are included in the component’s focus-trap.",
+        },
       },
     },
   },
