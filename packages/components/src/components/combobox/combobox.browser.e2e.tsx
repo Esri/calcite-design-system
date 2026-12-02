@@ -1,4 +1,4 @@
-import { Fragment, h, JsxNode } from "@arcgis/lumina";
+import { Fragment, h, JsxNode, LuminaJsx } from "@arcgis/lumina";
 import { afterEach, beforeEach, describe, expect, it, test, vi } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { Locator, page, userEvent } from "vitest/browser";
@@ -528,15 +528,22 @@ describe("item selection", () => {
       selectItem: (item: Locator) => Promise<void>,
     ): Promise<void> {
       it("single-selection mode allows toggling selection once the selected item is selected", async () => {
+        const comboboxItemChangeHandler = vi.fn();
         const { el } = await mount<Combobox>(
           <calcite-combobox selection-mode="single">
-            <calcite-combobox-item heading="one" value="one" />
-            <calcite-combobox-item heading="two" value="two" />
+            <calcite-combobox-item
+              heading="one"
+              oncalciteComboboxItemChange={comboboxItemChangeHandler}
+              value="one"
+            />
+            <calcite-combobox-item
+              heading="two"
+              oncalciteComboboxItemChange={comboboxItemChangeHandler}
+              value="two"
+            />
           </calcite-combobox>,
         );
         const item1 = page.getByLabelText("one").getByText("one");
-        const comboboxItemChangeHandler = vi.fn();
-        el.addEventListener("calciteComboboxItemChange", comboboxItemChangeHandler);
 
         let openEvent = waitForEvent(el, "calciteComboboxOpen");
         await userEvent.click(el);
@@ -556,15 +563,22 @@ describe("item selection", () => {
       });
 
       it("single-persist-selection mode does not allow toggling selection once the selected item is selected", async () => {
+        const comboboxItemChangeHandler = vi.fn();
         const { el } = await mount<Combobox>(
           <calcite-combobox selection-mode="single-persist">
-            <calcite-combobox-item heading="one" value="one" />
-            <calcite-combobox-item heading="two" value="two" />
+            <calcite-combobox-item
+              heading="one"
+              oncalciteComboboxItemChange={comboboxItemChangeHandler}
+              value="one"
+            />
+            <calcite-combobox-item
+              heading="two"
+              oncalciteComboboxItemChange={comboboxItemChangeHandler}
+              value="two"
+            />
           </calcite-combobox>,
         );
         const item1 = page.getByLabelText("one").getByText("one");
-        const comboboxItemChangeHandler = vi.fn();
-        el.addEventListener("calciteComboboxItemChange", comboboxItemChangeHandler);
 
         let openEvent = waitForEvent(el, "calciteComboboxOpen");
         await userEvent.click(el);
@@ -585,19 +599,24 @@ describe("item selection", () => {
       });
 
       it("single-persist-selection mode correctly selects different items with the same value", async () => {
+        const comboboxItemChangeHandler1 = vi.fn();
+        const comboboxItemChangeHandler2 = vi.fn();
         const { el } = await mount<Combobox>(
           <calcite-combobox selection-mode="single-persist">
-            <calcite-combobox-item heading="one" value="one" />
-            <calcite-combobox-item heading="two" value="one" />
+            <calcite-combobox-item
+              heading="one"
+              oncalciteComboboxItemChange={comboboxItemChangeHandler1}
+              value="one"
+            />
+            <calcite-combobox-item
+              heading="two"
+              oncalciteComboboxItemChange={comboboxItemChangeHandler2}
+              value="one"
+            />
           </calcite-combobox>,
         );
         const item1 = page.getBySelector("calcite-combobox-item:first-child");
-        const comboboxItemChangeHandler1 = vi.fn();
-        item1.element().addEventListener("calciteComboboxItemChange", comboboxItemChangeHandler1);
-
         const item2 = page.getBySelector("calcite-combobox-item:last-child");
-        const comboboxItemChangeHandler2 = vi.fn();
-        item2.element().addEventListener("calciteComboboxItemChange", comboboxItemChangeHandler2);
 
         let openEvent = waitForEvent(el, "calciteComboboxOpen");
         await userEvent.click(el);
@@ -623,15 +642,18 @@ describe("item selection", () => {
       });
 
       it("multiple-selection mode allows toggling selection once the selected item is selected", async () => {
+        const comboboxItemChangeHandler = vi.fn();
         const { el } = await mount<Combobox>(
           <calcite-combobox selection-mode="multiple">
-            <calcite-combobox-item heading="one" value="one" />
+            <calcite-combobox-item
+              heading="one"
+              oncalciteComboboxItemChange={comboboxItemChangeHandler}
+              value="one"
+            />
             <calcite-combobox-item heading="two" value="two" />
           </calcite-combobox>,
         );
         const item1 = page.getBySelector("calcite-combobox-item:first-child");
-        const comboboxItemChangeHandler = vi.fn();
-        item1.element().addEventListener("calciteComboboxItemChange", comboboxItemChangeHandler);
 
         const openEvent = waitForEvent(el, "calciteComboboxOpen");
         await userEvent.click(el);
@@ -655,17 +677,20 @@ describe("item selection", () => {
       });
 
       it("ancestors-selection mode allows toggling selection once the selected item is selected", async () => {
+        const comboboxItemChangeHandler = vi.fn();
         const { el } = await mount<Combobox>(
           <calcite-combobox selection-mode="ancestors">
-            <calcite-combobox-item heading="parent" value="one">
+            <calcite-combobox-item
+              heading="parent"
+              oncalciteComboboxItemChange={comboboxItemChangeHandler}
+              value="one"
+            >
               <calcite-combobox-item heading="child1" value="two" />
               <calcite-combobox-item heading="child2" value="three" />
             </calcite-combobox-item>
           </calcite-combobox>,
         );
-        const item1 = page.getBySelector("calcite-combobox-item[value=one]");
-        const comboboxItemChangeHandler = vi.fn();
-        item1.element().addEventListener("calciteComboboxItemChange", comboboxItemChangeHandler);
+        const item1 = page.getBySelector("calcite-combobox-item").filter({ hasText: "parent" });
 
         const openEvent = waitForEvent(el, "calciteComboboxOpen");
         await userEvent.click(el);
@@ -705,7 +730,7 @@ describe("item selection", () => {
     await openEvent;
     await userEvent.click(item1);
 
-    const parent = page.getByLabelText("parent", { exact: true });
+    const parent = page.getBySelector('calcite-combobox-item[aria-label="parent"]');
 
     await expect.element(parent).toBeInTheDocument();
     await expect.element(parent).toHaveProperty("selected", true);
@@ -750,7 +775,7 @@ describe("item selection", () => {
       </calcite-combobox>,
     );
 
-    const parent = page.getByLabelText("parent", { exact: true });
+    const parent = page.getBySelector('calcite-combobox-item[aria-label="parent"]');
     const item1 = page.getByLabelText("child1");
     const item2 = page.getByLabelText("child2");
 
@@ -798,13 +823,12 @@ describe("item selection", () => {
   });
 
   it("should honor calciteComboboxChipClose", async () => {
-    const { el } = await mount<Combobox>(
-      <calcite-combobox>
+    const comboboxChipCloseHandler = vi.fn();
+    await mount<Combobox>(
+      <calcite-combobox oncalciteComboboxChipClose={comboboxChipCloseHandler}>
         <calcite-combobox-item heading="one" selected value="one" />
       </calcite-combobox>,
     );
-    const comboboxChipCloseHandler = vi.fn();
-    el.addEventListener("calciteComboboxChipClose", comboboxChipCloseHandler);
 
     const chipCloseButton = page
       .getBySelector("calcite-chip")
@@ -815,15 +839,18 @@ describe("item selection", () => {
   });
 
   it("should auto-select new custom value if selection is empty", async () => {
+    const comboboxChangeHandler = vi.fn();
     const { el } = await mount<Combobox>(
-      <calcite-combobox allow-custom-values selection-mode="single">
+      <calcite-combobox
+        allow-custom-values
+        oncalciteComboboxChange={comboboxChangeHandler}
+        selection-mode="single"
+      >
         <calcite-combobox-item heading="one" id="one" value="one" />
         <calcite-combobox-item heading="two" id="two" value="two" />
         <calcite-combobox-item heading="three" id="three" value="three" />
       </calcite-combobox>,
     );
-    const comboboxChangeHandler = vi.fn();
-    el.addEventListener("calciteComboboxChange", comboboxChangeHandler);
 
     await userEvent.click(el);
     await userEvent.type(el, "K{Enter}");
@@ -840,15 +867,18 @@ describe("item selection", () => {
   });
 
   it("should replace current value to new custom value in single selection mode", async () => {
+    const comboboxChangeHandler = vi.fn();
     const { el } = await mount<Combobox>(
-      <calcite-combobox allow-custom-values selection-mode="single">
+      <calcite-combobox
+        allow-custom-values
+        oncalciteComboboxChange={comboboxChangeHandler}
+        selection-mode="single"
+      >
         <calcite-combobox-item heading="one" id="one" selected value="one" />
         <calcite-combobox-item heading="two" id="two" value="two" />
         <calcite-combobox-item heading="three" id="three" value="three" />
       </calcite-combobox>,
     );
-    const comboboxChangeHandler = vi.fn();
-    el.addEventListener("calciteComboboxChange", comboboxChangeHandler);
 
     await userEvent.click(el);
     await userEvent.type(el, "K{Enter}");
@@ -871,15 +901,14 @@ describe("item selection", () => {
   });
 
   it("should auto-select new custom values in multiple selection mode", async () => {
+    const comboboxChangeHandler = vi.fn();
     const { el } = await mount<Combobox>(
-      <calcite-combobox allow-custom-values>
+      <calcite-combobox allow-custom-values oncalciteComboboxChange={comboboxChangeHandler}>
         <calcite-combobox-item heading="one" id="one" selected value="one" />
         <calcite-combobox-item heading="two" id="two" selected value="two" />
         <calcite-combobox-item heading="three" id="three" value="three" />
       </calcite-combobox>,
     );
-    const comboboxChangeHandler = vi.fn();
-    el.addEventListener("calciteComboboxChange", comboboxChangeHandler);
 
     await userEvent.click(el);
     await userEvent.type(el, "K{Enter}{Escape}");
@@ -1166,10 +1195,19 @@ describe("keyboard interactions", async () => {
 
     const selectionModes: SelectionMode[] = ["single", "single-persist", "multiple", "ancestors"];
 
-    function renderCombobox(selectionMode: SelectionMode, clearDisabled = false): JsxNode {
+    function renderCombobox(
+      selectionMode: SelectionMode,
+      clearDisabled = false,
+      props: LuminaJsx.IntrinsicElements["calcite-combobox"] = {},
+    ): JsxNode {
       if (selectionMode === "ancestors") {
         return (
-          <calcite-combobox clearDisabled={clearDisabled} selectionMode="ancestors">
+          <calcite-combobox
+            clearDisabled={clearDisabled}
+            oncalciteComboboxChange={props.oncalciteComboboxChange}
+            onKeyDown={props.onKeyDown}
+            selectionMode="ancestors"
+          >
             <calcite-combobox-item heading="parent" value="parent">
               <calcite-combobox-item heading="child1" value="child1" />
               <calcite-combobox-item heading="child2" selected value="child2" />
@@ -1180,7 +1218,12 @@ describe("keyboard interactions", async () => {
 
       if (selectionMode === "multiple") {
         return (
-          <calcite-combobox clearDisabled={clearDisabled} selectionMode="multiple">
+          <calcite-combobox
+            clearDisabled={clearDisabled}
+            oncalciteComboboxChange={props.oncalciteComboboxChange}
+            onKeyDown={props.onKeyDown}
+            selectionMode="multiple"
+          >
             <calcite-combobox-item heading="one" selected value="one" />
             <calcite-combobox-item heading="two" selected value="two" />
             <calcite-combobox-item heading="three" selected value="three" />
@@ -1189,7 +1232,12 @@ describe("keyboard interactions", async () => {
       }
 
       return (
-        <calcite-combobox clearDisabled={clearDisabled} selectionMode={selectionMode}>
+        <calcite-combobox
+          clearDisabled={clearDisabled}
+          oncalciteComboboxChange={props.oncalciteComboboxChange}
+          onKeyDown={props.onKeyDown}
+          selectionMode={selectionMode}
+        >
           <calcite-combobox-item heading="one" selected value="one" />
           <calcite-combobox-item heading="two" value="two" />
           <calcite-combobox-item heading="three" value="three" />
@@ -1203,7 +1251,14 @@ describe("keyboard interactions", async () => {
       mode: "mouse" | "keyboard",
       expectedBehavior: "clear" | "no-clear",
     ): Promise<void> {
-      const { el } = await mount<Combobox>(() => renderCombobox(selectionMode, clearDisabled));
+      const changeHandler = vi.fn();
+      const keyDownHandler = vi.fn();
+      const { el } = await mount<Combobox>(() =>
+        renderCombobox(selectionMode, clearDisabled, {
+          oncalciteComboboxChange: changeHandler,
+          onKeyDown: keyDownHandler,
+        }),
+      );
 
       const initialValue = el.value;
       if (Array.isArray(initialValue)) {
@@ -1224,10 +1279,6 @@ describe("keyboard interactions", async () => {
       } else {
         const combobox = page.getBySelector("calcite-combobox");
         const input = page.getBySelector("calcite-combobox input");
-        const changeHandler = vi.fn();
-        combobox.element().addEventListener("calciteComboboxChange", changeHandler);
-        const keyDownHandler = vi.fn();
-        el.addEventListener("keydown", keyDownHandler);
 
         await expect.element(combobox).toBeInTheDocument();
         await expect.element(input).toBeInTheDocument();
@@ -1293,14 +1344,14 @@ describe("keyboard interactions", async () => {
 
 describe("keyboard interaction", () => {
   it(`remains focused after toggling`, async () => {
+    const keyDownHandler = vi.fn();
     const { el } = await mount<Combobox>(() => (
-      <calcite-combobox>
+      <calcite-combobox onKeyDown={keyDownHandler}>
         <calcite-combobox-item value="one" />
       </calcite-combobox>
     ));
     const floatingUI = await page.getBySelector(`calcite-combobox .${CSS.floatingUIContainer}`);
-    const keyDownHandler = vi.fn();
-    el.addEventListener("keydown", keyDownHandler);
+
     const openEvent = waitForEvent(el, "calciteComboboxOpen");
 
     await userEvent.keyboard("{Tab}{Escape}");
@@ -1427,8 +1478,9 @@ describe("filtering", () => {
   }
 
   it("filters by visible, rendered props", async () => {
+    const filterEventSpy = vi.fn();
     const { el } = await mount<Combobox>(
-      <calcite-combobox>
+      <calcite-combobox oncalciteComboboxFilterChange={filterEventSpy}>
         <calcite-combobox-item
           description="description-1"
           heading="text-heading-1"
@@ -1455,8 +1507,6 @@ describe("filtering", () => {
         />
       </calcite-combobox>,
     );
-    const filterEventSpy = vi.fn();
-    el.addEventListener("calciteComboboxFilterChange", filterEventSpy);
 
     await clearAndType(el, "text-heading-1");
 
