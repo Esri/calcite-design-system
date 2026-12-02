@@ -301,9 +301,8 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
   //#region Public Methods
 
   /**
-   * Updates the position of the component.
-   *
    * @public
+   * @copyDoc
    * @param delayed
    */
   @method()

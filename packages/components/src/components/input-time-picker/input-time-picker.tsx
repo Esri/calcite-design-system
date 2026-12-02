@@ -458,9 +458,8 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
   //#region Public Methods
 
   /**
-   * Updates the component's position.
-   *
    * @public
+   * @copyDoc
    * @param delayed If true, delay the repositioning.
    */
   @method()
