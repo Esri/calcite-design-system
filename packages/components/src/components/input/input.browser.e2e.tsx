@@ -27,6 +27,7 @@ import { CSS as ClearButtonCSS } from "../functional/ClearButton";
 import { CSS as InlineEditControlsCSS } from "../functional/InlineEditControls";
 import { CSS as ActionCSS } from "../action/resources";
 import {
+  badInputOptionalValidity,
   badInputRequiredValidity,
   defaultValidity,
   expectValidityEqual,
@@ -1759,6 +1760,30 @@ describe("number type", () => {
       valueMissing: false,
       customError: false,
     });
+  });
+
+  it("clears invalid text on form reset", async () => {
+    await mount(
+      <form>
+        <calcite-input type="number" />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const el = page.getBySelector("calcite-input");
+    const component = el.element() as FormComponent;
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}1e");
+
+    await expect.element(input).toHaveDisplayValue("1e");
+    await expect.element(el).toHaveProperty("value", "");
+    expectValidityEqual(component.validity as ValidityState, badInputOptionalValidity);
+
+    await page.getByRole("button").click();
+
+    await expect.element(input).toHaveDisplayValue("");
+    await expect.element(el).toHaveProperty("value", "");
+    expectValidityEqual(component.validity as ValidityState, defaultValidity);
   });
 });
 

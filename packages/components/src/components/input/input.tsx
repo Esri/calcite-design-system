@@ -855,6 +855,11 @@ export class Input
     useLabel(this);
     this.listen("click", this.clickHandler);
     this.listen("keydown", this.keyDownHandler);
+    this.listen("luminaFormResetCallback", () => {
+      if (this.defaultValue === "") {
+        this.setValue({ origin: "direct", value: "" });
+      }
+    });
   }
 
   override connectedCallback(): void {
