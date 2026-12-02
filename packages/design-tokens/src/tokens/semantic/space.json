@@ -158,7 +158,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.none}"
+      "$value": "{core.size.default.none}",
+      "$description": "Replaces `--calcite-spacing-none`"
     },
     "px": {
       "attributes": {
@@ -168,7 +169,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.1}"
+      "$value": "{core.size.default.1}",
+      "$description": "Replaces `--calcite-spacing-px`"
     },
     "base": {
       "attributes": {
@@ -178,7 +180,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.2}"
+      "$value": "{core.size.default.2}",
+      "$description": "Replaces `--calcite-spacing-base`"
     },
     "2xs": {
       "attributes": {
@@ -188,7 +191,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.4}"
+      "$value": "{core.size.default.4}",
+      "$description": "Replaces `--calcite-spacing-xxs`"
     },
     "xs": {
       "attributes": {
@@ -198,7 +202,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.6}"
+      "$value": "{core.size.default.6}",
+      "$description": "Replaces `--calcite-spacing-xs`"
     },
     "sm": {
       "attributes": {
@@ -208,7 +213,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.8}"
+      "$value": "{core.size.default.8}",
+      "$description": "Replaces `--calcite-spacing-sm`"
     },
     "sm-plus": {
       "attributes": {
@@ -218,7 +224,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.10}"
+      "$value": "{core.size.default.10}",
+      "$description": "Replaces `--calcite-spacing-sm-plus`"
     },
     "md": {
       "attributes": {
@@ -228,7 +235,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.12}"
+      "$value": "{core.size.default.12}",
+      "$description": "Replaces `--calcite-spacing-md`"
     },
     "md-plus": {
       "attributes": {
@@ -238,7 +246,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.14}"
+      "$value": "{core.size.default.14}",
+      "$description": "Replaces `--calcite-spacing-md-plus`"
     },
     "lg": {
       "attributes": {
@@ -248,7 +257,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.16}"
+      "$value": "{core.size.default.16}",
+      "$description": "Replaces `--calcite-spacing-lg`"
     },
     "xl": {
       "attributes": {
@@ -258,7 +268,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.20}"
+      "$value": "{core.size.default.20}",
+      "$description": "Replaces `--calcite-spacing-xl`"
     },
     "2xl": {
       "attributes": {
@@ -268,7 +279,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.24}"
+      "$value": "{core.size.default.24}",
+      "$description": "Replaces `--calcite-spacing-xxl`"
     },
     "3xl": {
       "attributes": {
@@ -278,7 +290,8 @@
         "calcite.theme": true
       },
       "$type": "spacing",
-      "$value": "{core.size.default.32}"
+      "$value": "{core.size.default.32}",
+      "$description": "Replaces `--calcite-spacing-xxxl`"
     },
     "4xl": {
       "attributes": {

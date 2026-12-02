@@ -1009,7 +1009,7 @@ exports[`CSS > dark should match 1`] = `
  */
 
 :root {
-  --calcite-color-surface-1: #212121;
+  --calcite-color-surface-1: #212121; /** Replaces \`--calcite-color-background\` */
   --calcite-color-surface-2: #2b2b2b; /** Replaces \`--calcite-color-foreground-1\` */
   --calcite-color-surface-3: #363636; /** Replaces \`--calcite-color-foreground-2\` */
   --calcite-color-surface-4: #404040; /** Replaces \`--calcite-color-foreground-3\` */
@@ -1069,7 +1069,10 @@ exports[`CSS > index should match 1`] = `
 @import url("./classes.css");
 :root {
   color-scheme: light;
-  --calcite-color-surface-1: light-dark(#f7f7f7, #212121);
+  --calcite-color-surface-1: light-dark(
+    #f7f7f7,
+    #212121
+  ); /** Replaces \`--calcite-color-background\` */
   --calcite-color-surface-2: light-dark(
     #ffffff,
     #2b2b2b
@@ -1180,7 +1183,7 @@ exports[`CSS > light should match 1`] = `
  */
 
 :root {
-  --calcite-color-surface-1: #f7f7f7;
+  --calcite-color-surface-1: #f7f7f7; /** Replaces \`--calcite-color-background\` */
   --calcite-color-surface-2: #ffffff; /** Replaces \`--calcite-color-foreground-1\` */
   --calcite-color-surface-3: #f2f2f2; /** Replaces \`--calcite-color-foreground-2\` */
   --calcite-color-surface-4: #ebebeb; /** Replaces \`--calcite-color-foreground-3\` */
@@ -1238,7 +1241,10 @@ exports[`CSS > light-dark should match 1`] = `
 
 :root {
   color-scheme: light dark;
-  --calcite-color-surface-1: light-dark(#f7f7f7, #212121);
+  --calcite-color-surface-1: light-dark(
+    #f7f7f7,
+    #212121
+  ); /** Replaces \`--calcite-color-background\` */
   --calcite-color-surface-2: light-dark(
     #ffffff,
     #2b2b2b
@@ -1452,19 +1458,19 @@ exports[`CSS > semantic should match 1`] = `
   --calcite-spacing-xl: 1.25rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-xl\` instead. */
   --calcite-spacing-xxl: 1.5rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-2xl\` instead. */
   --calcite-spacing-xxxl: 2rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-3xl\` instead. */
-  --calcite-space-none: 0;
-  --calcite-space-px: 1px;
-  --calcite-space-base: 2px;
-  --calcite-space-2xs: 0.25rem;
-  --calcite-space-xs: 0.375rem;
-  --calcite-space-sm: 0.5rem;
-  --calcite-space-sm-plus: 0.625rem;
-  --calcite-space-md: 0.75rem;
-  --calcite-space-md-plus: 0.875rem;
-  --calcite-space-lg: 1rem;
-  --calcite-space-xl: 1.25rem;
-  --calcite-space-2xl: 1.5rem;
-  --calcite-space-3xl: 2rem;
+  --calcite-space-none: 0; /** Replaces \`--calcite-spacing-none\` */
+  --calcite-space-px: 1px; /** Replaces \`--calcite-spacing-px\` */
+  --calcite-space-base: 2px; /** Replaces \`--calcite-spacing-base\` */
+  --calcite-space-2xs: 0.25rem; /** Replaces \`--calcite-spacing-xxs\` */
+  --calcite-space-xs: 0.375rem; /** Replaces \`--calcite-spacing-xs\` */
+  --calcite-space-sm: 0.5rem; /** Replaces \`--calcite-spacing-sm\` */
+  --calcite-space-sm-plus: 0.625rem; /** Replaces \`--calcite-spacing-sm-plus\` */
+  --calcite-space-md: 0.75rem; /** Replaces \`--calcite-spacing-md\` */
+  --calcite-space-md-plus: 0.875rem; /** Replaces \`--calcite-spacing-md-plus\` */
+  --calcite-space-lg: 1rem; /** Replaces \`--calcite-spacing-lg\` */
+  --calcite-space-xl: 1.25rem; /** Replaces \`--calcite-spacing-xl\` */
+  --calcite-space-2xl: 1.5rem; /** Replaces \`--calcite-spacing-xxl\` */
+  --calcite-space-3xl: 2rem; /** Replaces \`--calcite-spacing-xxxl\` */
   --calcite-space-4xl: 2.75rem;
   --calcite-z-index-deep: -999999;
   --calcite-z-index: 1;
@@ -20121,6 +20127,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "0",
+      "$description": "Replaces \`--calcite-spacing-none\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space None",
@@ -20147,6 +20154,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "1px",
+      "$description": "Replaces \`--calcite-spacing-px\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space Px",
@@ -20173,6 +20181,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "2px",
+      "$description": "Replaces \`--calcite-spacing-base\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space Base",
@@ -20199,6 +20208,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "0.25rem",
+      "$description": "Replaces \`--calcite-spacing-xxs\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space 2xs",
@@ -20225,6 +20235,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "0.375rem",
+      "$description": "Replaces \`--calcite-spacing-xs\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space Xs",
@@ -20251,6 +20262,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "0.5rem",
+      "$description": "Replaces \`--calcite-spacing-sm\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space Sm",
@@ -20277,6 +20289,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "0.625rem",
+      "$description": "Replaces \`--calcite-spacing-sm-plus\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space Sm Plus",
@@ -20303,6 +20316,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "0.75rem",
+      "$description": "Replaces \`--calcite-spacing-md\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space Md",
@@ -20329,6 +20343,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "0.875rem",
+      "$description": "Replaces \`--calcite-spacing-md-plus\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space Md Plus",
@@ -20355,6 +20370,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "1rem",
+      "$description": "Replaces \`--calcite-spacing-lg\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space Lg",
@@ -20381,6 +20397,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "1.25rem",
+      "$description": "Replaces \`--calcite-spacing-xl\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space Xl",
@@ -20407,6 +20424,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "1.5rem",
+      "$description": "Replaces \`--calcite-spacing-xxl\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space 2xl",
@@ -20433,6 +20451,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "2rem",
+      "$description": "Replaces \`--calcite-spacing-xxxl\`",
       "filePath": "src/tokens/semantic/space.json",
       "isSource": true,
       "name": "Space 3xl",
@@ -22190,19 +22209,19 @@ export const calciteSpacingLg = "1rem"; // Deprecated in v4.0.0, removal target 
 export const calciteSpacingXl = "1.25rem"; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-xl\` instead.
 export const calciteSpacingXxl = "1.5rem"; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-2xl\` instead.
 export const calciteSpacingXxxl = "2rem"; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-3xl\` instead.
-export const calciteSpaceNone = "0";
-export const calciteSpacePx = "1px";
-export const calciteSpaceBase = "2px";
-export const calciteSpace2xs = "0.25rem";
-export const calciteSpaceXs = "0.375rem";
-export const calciteSpaceSm = "0.5rem";
-export const calciteSpaceSmPlus = "0.625rem";
-export const calciteSpaceMd = "0.75rem";
-export const calciteSpaceMdPlus = "0.875rem";
-export const calciteSpaceLg = "1rem";
-export const calciteSpaceXl = "1.25rem";
-export const calciteSpace2xl = "1.5rem";
-export const calciteSpace3xl = "2rem";
+export const calciteSpaceNone = "0"; // Replaces \`--calcite-spacing-none\`
+export const calciteSpacePx = "1px"; // Replaces \`--calcite-spacing-px\`
+export const calciteSpaceBase = "2px"; // Replaces \`--calcite-spacing-base\`
+export const calciteSpace2xs = "0.25rem"; // Replaces \`--calcite-spacing-xxs\`
+export const calciteSpaceXs = "0.375rem"; // Replaces \`--calcite-spacing-xs\`
+export const calciteSpaceSm = "0.5rem"; // Replaces \`--calcite-spacing-sm\`
+export const calciteSpaceSmPlus = "0.625rem"; // Replaces \`--calcite-spacing-sm-plus\`
+export const calciteSpaceMd = "0.75rem"; // Replaces \`--calcite-spacing-md\`
+export const calciteSpaceMdPlus = "0.875rem"; // Replaces \`--calcite-spacing-md-plus\`
+export const calciteSpaceLg = "1rem"; // Replaces \`--calcite-spacing-lg\`
+export const calciteSpaceXl = "1.25rem"; // Replaces \`--calcite-spacing-xl\`
+export const calciteSpace2xl = "1.5rem"; // Replaces \`--calcite-spacing-xxl\`
+export const calciteSpace3xl = "2rem"; // Replaces \`--calcite-spacing-xxxl\`
 export const calciteSpace4xl = "2.75rem";
 export const calciteZIndexDeep = "-999999";
 export const calciteZIndex = "1";
@@ -22411,18 +22430,31 @@ export const calciteSpacingXl: string;
 export const calciteSpacingXxl: string;
 /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-3xl\` instead. */
 export const calciteSpacingXxxl: string;
+/** Replaces \`--calcite-spacing-none\` */
 export const calciteSpaceNone: string;
+/** Replaces \`--calcite-spacing-px\` */
 export const calciteSpacePx: string;
+/** Replaces \`--calcite-spacing-base\` */
 export const calciteSpaceBase: string;
+/** Replaces \`--calcite-spacing-xxs\` */
 export const calciteSpace2xs: string;
+/** Replaces \`--calcite-spacing-xs\` */
 export const calciteSpaceXs: string;
+/** Replaces \`--calcite-spacing-sm\` */
 export const calciteSpaceSm: string;
+/** Replaces \`--calcite-spacing-sm-plus\` */
 export const calciteSpaceSmPlus: string;
+/** Replaces \`--calcite-spacing-md\` */
 export const calciteSpaceMd: string;
+/** Replaces \`--calcite-spacing-md-plus\` */
 export const calciteSpaceMdPlus: string;
+/** Replaces \`--calcite-spacing-lg\` */
 export const calciteSpaceLg: string;
+/** Replaces \`--calcite-spacing-xl\` */
 export const calciteSpaceXl: string;
+/** Replaces \`--calcite-spacing-xxl\` */
 export const calciteSpace2xl: string;
+/** Replaces \`--calcite-spacing-xxxl\` */
 export const calciteSpace3xl: string;
 export const calciteSpace4xl: string;
 export const calciteZIndexDeep: string;
@@ -23071,7 +23103,7 @@ exports[`SCSS > dark should match 1`] = `
 // Calcite Design System
 // Do not edit directly, this file was auto-generated.
 
-$calcite-color-surface-1: #212121;
+$calcite-color-surface-1: #212121; // Replaces \`--calcite-color-background\`
 $calcite-color-surface-2: #2b2b2b; // Replaces \`--calcite-color-foreground-1\`
 $calcite-color-surface-3: #363636; // Replaces \`--calcite-color-foreground-2\`
 $calcite-color-surface-4: #404040; // Replaces \`--calcite-color-foreground-3\`
@@ -23130,7 +23162,10 @@ exports[`SCSS > index should match 1`] = `
 @use "./breakpoints.scss";
 @use "./mixins.scss";
 @mixin calcite-light-dark-tokens {
-  --calcite-color-surface-1: light-dark(#f7f7f7, #212121);
+  --calcite-color-surface-1: light-dark(
+    #f7f7f7,
+    #212121
+  ); /** Replaces \`--calcite-color-background\` */
   --calcite-color-surface-2: light-dark(
     #ffffff,
     #2b2b2b
@@ -23242,7 +23277,7 @@ exports[`SCSS > light should match 1`] = `
 // Calcite Design System
 // Do not edit directly, this file was auto-generated.
 
-$calcite-color-surface-1: #f7f7f7;
+$calcite-color-surface-1: #f7f7f7; // Replaces \`--calcite-color-background\`
 $calcite-color-surface-2: #ffffff; // Replaces \`--calcite-color-foreground-1\`
 $calcite-color-surface-3: #f2f2f2; // Replaces \`--calcite-color-foreground-2\`
 $calcite-color-surface-4: #ebebeb; // Replaces \`--calcite-color-foreground-3\`
@@ -23297,7 +23332,10 @@ exports[`SCSS > light-dark should match 1`] = `
  * Do not edit directly, this file was auto-generated.
  */
 
-$calcite-color-surface-1: light-dark(#f7f7f7, #212121);
+$calcite-color-surface-1: light-dark(
+  #f7f7f7,
+  #212121
+); // Replaces \`--calcite-color-background\` */
 $calcite-color-surface-2: light-dark(
   #ffffff,
   #2b2b2b
@@ -23876,19 +23914,19 @@ $calcite-spacing-lg: 1rem; // Deprecated in v4.0.0, removal target v6.0.0 - Use 
 $calcite-spacing-xl: 1.25rem; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-xl\` instead.
 $calcite-spacing-xxl: 1.5rem; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-2xl\` instead.
 $calcite-spacing-xxxl: 2rem; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-3xl\` instead.
-$calcite-space-none: 0;
-$calcite-space-px: 1px;
-$calcite-space-base: 2px;
-$calcite-space-2xs: 0.25rem;
-$calcite-space-xs: 0.375rem;
-$calcite-space-sm: 0.5rem;
-$calcite-space-sm-plus: 0.625rem;
-$calcite-space-md: 0.75rem;
-$calcite-space-md-plus: 0.875rem;
-$calcite-space-lg: 1rem;
-$calcite-space-xl: 1.25rem;
-$calcite-space-2xl: 1.5rem;
-$calcite-space-3xl: 2rem;
+$calcite-space-none: 0; // Replaces \`--calcite-spacing-none\`
+$calcite-space-px: 1px; // Replaces \`--calcite-spacing-px\`
+$calcite-space-base: 2px; // Replaces \`--calcite-spacing-base\`
+$calcite-space-2xs: 0.25rem; // Replaces \`--calcite-spacing-xxs\`
+$calcite-space-xs: 0.375rem; // Replaces \`--calcite-spacing-xs\`
+$calcite-space-sm: 0.5rem; // Replaces \`--calcite-spacing-sm\`
+$calcite-space-sm-plus: 0.625rem; // Replaces \`--calcite-spacing-sm-plus\`
+$calcite-space-md: 0.75rem; // Replaces \`--calcite-spacing-md\`
+$calcite-space-md-plus: 0.875rem; // Replaces \`--calcite-spacing-md-plus\`
+$calcite-space-lg: 1rem; // Replaces \`--calcite-spacing-lg\`
+$calcite-space-xl: 1.25rem; // Replaces \`--calcite-spacing-xl\`
+$calcite-space-2xl: 1.5rem; // Replaces \`--calcite-spacing-xxl\`
+$calcite-space-3xl: 2rem; // Replaces \`--calcite-spacing-xxxl\`
 $calcite-space-4xl: 2.75rem;
 $calcite-z-index-deep: -999999;
 $calcite-z-index: 1;
