@@ -595,9 +595,8 @@ export class Autocomplete
   }
 
   /**
-   * Selects the text of the component's `value`.
-   *
    * @public
+   * @copyDoc
    */
   @method()
   async selectText(): Promise<void> {
