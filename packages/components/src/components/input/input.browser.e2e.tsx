@@ -26,13 +26,13 @@ import { numberStringFormatter } from "../../utils/locale";
 import { CSS as ClearButtonCSS } from "../functional/ClearButton";
 import { CSS as InlineEditControlsCSS } from "../functional/InlineEditControls";
 import { CSS as ActionCSS } from "../action/resources";
+import { defaultValidity } from "../../tests/common/defaults";
 import {
   badInputOptionalValidity,
   badInputRequiredValidity,
-  defaultValidity,
   expectValidityEqual,
   valueMissingValidity,
-} from "../../tests/common/defaults";
+} from "../../tests/common/validity";
 import { Input } from "./input";
 import { CSS, NUDGE_DELAY_IN_MS } from "./resources";
 import { FormComponent } from "../../controllers/useForm";
