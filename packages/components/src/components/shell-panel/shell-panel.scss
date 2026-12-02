@@ -149,18 +149,6 @@
   --calcite-internal-shell-panel-max-height: var(--calcite-shell-panel-max-height, 40vh);
 }
 
-:host([display-mode="float-all"][height="s"]) .content {
-  min-block-size: var(--calcite-shell-panel-height, 20vh);
-}
-
-:host([display-mode="float-all"][height="m"]) .content {
-  min-block-size: var(--calcite-shell-panel-height, 30vh);
-}
-
-:host([display-mode="float-all"][height="l"]) .content {
-  min-block-size: var(--calcite-shell-panel-height, 40vh);
-}
-
 .container {
   font-size: var(--calcite-font-size-relative-base);
   pointer-events: none;
@@ -679,6 +667,18 @@
 :host([layout="horizontal"][action-bar-position]:not([display-mode="overlay"])) .container {
   min-block-size: var(--calcite-internal-shell-panel-min-height);
   max-block-size: var(--calcite-internal-shell-panel-max-height);
+}
+
+:host([display-mode="float-all"][height="s"]) .content {
+  min-block-size: var(--calcite-shell-panel-height, 20vh);
+}
+
+:host([display-mode="float-all"][height="m"]) .content {
+  min-block-size: var(--calcite-shell-panel-height, 30vh);
+}
+
+:host([display-mode="float-all"][height="l"]) .content {
+  min-block-size: var(--calcite-shell-panel-height, 40vh);
 }
 
 :host([resizable][layout="vertical"][position="start"][display-mode="overlay"]),

@@ -1149,6 +1149,35 @@ describe("shell-panel updateSize public method", () => {
   });
 
   it.for([
+    { height: "s", minHeight: 160 },
+    { height: "m", minHeight: 240 },
+    { height: "l", minHeight: 320 },
+  ] as const)(
+    "applies the $height float-all minimum height to horizontal content",
+    async ({ height, minHeight }) => {
+      await page.viewport(1000, 800);
+      await mount<"calcite-shell">(
+        <calcite-shell style="inline-size: 1000px; block-size: 600px; position: relative;">
+          <calcite-shell-panel
+            display-mode="float-all"
+            height={height}
+            layout="horizontal"
+            slot="panel-top"
+          >
+            <calcite-panel heading="Example" />
+          </calcite-shell-panel>
+        </calcite-shell>,
+      );
+      const content = page
+        .elementLocator(getShellPanelBySlot("panel-top"))
+        .getBySelector(`:scope > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content}`)
+        .element();
+
+      await expect.poll(() => Math.round(content.getBoundingClientRect().height)).toBe(minHeight);
+    },
+  );
+
+  it.for([
     { slot: "panel-top", actionBarPosition: "start" },
     { slot: "panel-top", actionBarPosition: "end" },
     { slot: "panel-bottom", actionBarPosition: "start" },
