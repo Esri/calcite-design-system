@@ -1960,7 +1960,7 @@ describe("validation", () => {
   it("should not focus when clicking validation message", async () => {
     await mount(
       <form>
-        <calcite-input-number name="calciteInputNumber" required />
+        <calcite-input-number required />
         <button type="submit">Submit</button>
       </form>,
     );
@@ -1981,7 +1981,7 @@ describe("validation", () => {
   });
 
   it("typed expressions with trailing e triggers valid:false", async () => {
-    await mount(<calcite-input-number name="calciteInputNumber" required />);
+    await mount(<calcite-input-number required />);
     const el = page.getBySelector("calcite-input-number").element() as FormComponent;
 
     expectValidityEqual(el.validity as ValidityState, valueMissingValidity);
@@ -2009,7 +2009,7 @@ describe("validation", () => {
   });
 
   it("allows deleting exponential number from decimal and adding trailing zeros", async () => {
-    const { el } = await mount(<calcite-input-number name="calciteInputNumber" required />);
+    const { el } = await mount(<calcite-input-number required />);
     const input = page.getByRole("textbox");
 
     await userEvent.keyboard("{Tab}");
@@ -2037,7 +2037,7 @@ describe("validation", () => {
   it("user-entered invalid minus sign expressions trigger valid:false", async () => {
     await mount(
       <form>
-        <calcite-input-number name="calciteInputNumber" required />
+        <calcite-input-number required />
         <button type="submit">Submit</button>
       </form>,
     );

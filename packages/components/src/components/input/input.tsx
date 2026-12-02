@@ -23,6 +23,7 @@ import {
   BigDecimal,
   isValidNumber,
   parseNumberString,
+  sanitizeNumberCharacters,
   sanitizeNumberString,
 } from "../../utils/number";
 import { CSS_UTILITY } from "../../utils/resources";
@@ -1420,6 +1421,8 @@ export class Input
         useGrouping: this.groupSeparator,
         signDisplay: "never",
       };
+
+      value = sanitizeNumberCharacters(value);
 
       const hasTrailingDecimalSeparator = value.length > 1 && value.endsWith(".");
       const sanitizedValue = sanitizeNumberString(value);
