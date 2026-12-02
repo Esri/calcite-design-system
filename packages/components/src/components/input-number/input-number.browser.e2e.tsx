@@ -1529,6 +1529,7 @@ describe("number locale support", () => {
 
 it("integer property prevents decimals and exponential notation", async () => {
   const { el } = await mount<InputNumber>(<calcite-input-number integer step={0.01} value="1.2" />);
+  const input = page.getByRole("textbox");
   const numberHorizontalItemUp = page.getBySelector(
     `calcite-input-number .${CSS.numberButtonItem}[data-adjustment='${DIRECTION.up}']`,
   );
@@ -1538,7 +1539,14 @@ it("integer property prevents decimals and exponential notation", async () => {
   await expect.element(el).toHaveProperty("value", "12"); // test initial value
 
   await userEvent.keyboard("3.4e5");
+
   expect(el).toHaveProperty("value", "12345"); // test user input
+
+  await userEvent.fill(input, "");
+  await userEvent.keyboard("3.4e-5");
+
+  expect(el).toHaveProperty("value", ""); // test user input
+  expect(input).toHaveDisplayValue("34-5"); // test user input
 
   el.value = "-9.8e-7";
   expect(el).toHaveProperty("value", "-987"); // test directly setting value
