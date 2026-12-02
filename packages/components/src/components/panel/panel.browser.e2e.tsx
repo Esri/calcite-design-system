@@ -110,8 +110,8 @@ describe("accessible", () => {
 
     const dialog = component.el.shadowRoot!.querySelector<HTMLElement>(`.${CSS.container}`)!;
 
-    expect(dialog.getAttribute("aria-label")).toBeNull();
-    expect(dialog.getAttribute("aria-labelledby")).toBe(IDS.heading);
+    await expect.element(dialog).not.toHaveAttribute("aria-label");
+    await expect.element(dialog).toHaveAttribute("aria-labelledby", IDS.heading);
     await expect.element(page.getByRole("dialog", { name: "Slotted heading" })).toBeVisible();
   });
 });
@@ -871,7 +871,7 @@ describe("focus trap", () => {
 
     await userEvent.keyboard("{Escape}");
 
-    expect(component.el.closed).toBe(false);
+    await expect.element(component.el).toHaveProperty("closed", false);
     expect(closeEventCount).toBe(0);
   });
 
@@ -927,7 +927,7 @@ describe("focus trap", () => {
 
     component.el.focusTrapOptions = { extraContainers: [outsideControlEl] };
     await expect(component.el.updateFocusTrapElements()).resolves.toBeUndefined();
-    await expect(outsideControl).toBeInTheDocument();
+    await expect.element(outsideControl).toBeInTheDocument();
   });
 });
 
@@ -945,6 +945,6 @@ it("closes on Escape through keyboard interaction when closable", async () => {
 
   await userEvent.keyboard("{Escape}");
 
-  expect(el.closed).toBe(true);
+  await expect.element(el).toHaveProperty("closed", true);
   expect(closeHandler).toHaveBeenCalledTimes(1);
 });

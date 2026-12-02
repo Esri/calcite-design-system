@@ -560,7 +560,7 @@ describe("opening and closing", () => {
 
       expect(mouseDownSpy).toHaveBeenCalledOnce();
       expect(openDuringSelection).toHaveReturnedWith(true);
-      expect(el.value).toBe("first");
+      await expect.element(el).toHaveProperty("value", "first");
       expect(changeSpy).toHaveBeenCalledOnce();
       await expect.element(input).toHaveAttribute("aria-expanded", "false");
     },
@@ -611,14 +611,14 @@ describe("keyboard selection", () => {
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await reRender();
 
-    expect(firstItem.selected).toBe(true);
+    await expect.element(firstItem).toHaveProperty("selected", true);
     expect(itemSelectSpy).toHaveBeenCalledTimes(1);
 
     await el.setFocus();
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await reRender();
 
-    expect(firstItem.selected).toBe(true);
+    await expect.element(firstItem).toHaveProperty("selected", true);
     expect(itemSelectSpy).toHaveBeenCalledTimes(2);
   });
 
@@ -630,8 +630,8 @@ describe("keyboard selection", () => {
     component.value = secondItem.value;
     await reRender();
 
-    expect(firstItem.selected).toBe(false);
-    expect(secondItem.selected).toBe(true);
+    await expect.element(firstItem).toHaveProperty("selected", false);
+    await expect.element(secondItem).toHaveProperty("selected", true);
   });
 
   it("updates item selection before emitting change", async () => {
@@ -657,8 +657,8 @@ describe("keyboard selection", () => {
       </calcite-autocomplete>,
     );
 
-    expect(component.items[0].selected).toBe(false);
-    expect(component.items[1].selected).toBe(true);
+    await expect.element(component.items[0]).toHaveProperty("selected", false);
+    await expect.element(component.items[1]).toHaveProperty("selected", true);
     await expect
       .element(page.getByRole("listbox").getByRole("option").nth(1))
       .toHaveAttribute("aria-selected", "true");
@@ -672,7 +672,7 @@ describe("keyboard selection", () => {
       </calcite-autocomplete>,
     );
 
-    expect(component.items[0].selected).toBe(true);
+    await expect.element(component.items[0]).toHaveProperty("selected", true);
     await expect
       .element(page.getByRole("listbox").getByRole("option").nth(0))
       .toHaveAttribute("aria-selected", "true");
@@ -689,7 +689,7 @@ describe("keyboard selection", () => {
     component.value = "";
     await reRender();
 
-    expect(component.items[0].selected).toBe(false);
+    await expect.element(component.items[0]).toHaveProperty("selected", false);
     await expect
       .element(page.getByRole("listbox").getByRole("option").nth(0))
       .toHaveAttribute("aria-selected", "false");
@@ -709,7 +709,7 @@ describe("keyboard selection", () => {
     el.append(item);
     await reRender();
 
-    expect(component.items[1].selected).toBe(true);
+    await expect.element(component.items[1]).toHaveProperty("selected", true);
   });
 
   it("updates selection when an item value changes", async () => {
@@ -724,7 +724,7 @@ describe("keyboard selection", () => {
     selectedItem.value = "three";
     await reRender();
 
-    expect(selectedItem.selected).toBe(false);
+    await expect.element(selectedItem).toHaveProperty("selected", false);
   });
 
   it("updates listbox option aria-selected from programmatic item selection without emitting change", async () => {
@@ -838,7 +838,7 @@ describe("keyboard selection", () => {
     await expect
       .element(input)
       .toHaveProperty("ariaActiveDescendantElement", replacementOption.element());
-    expect(component.items[0].active).toBe(true);
+    await expect.element(component.items[0]).toHaveProperty("active", true);
   });
 
   it("updates the active descendant when the active item's text is cleared and restored", async () => {

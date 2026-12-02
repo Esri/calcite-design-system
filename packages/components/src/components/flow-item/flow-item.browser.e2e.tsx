@@ -437,7 +437,7 @@ describe("focus trap", () => {
 
     const panel = el.shadowRoot.querySelector<Panel["el"]>("calcite-panel")!;
 
-    expect(panel.focusTrapDisabled).toBe(true);
+    await expect.element(panel).toHaveProperty("focusTrapDisabled", true);
     await expect
       .element(page.getByRole("dialog", { name: "Flow heading" }))
       .not.toBeInTheDocument();
@@ -550,6 +550,6 @@ describe("focus trap", () => {
 
     el.focusTrapOptions = { extraContainers: [outsideControlEl] };
     await expect(el.updateFocusTrapElements()).resolves.toBeUndefined();
-    await expect(outsideControl).toBeInTheDocument();
+    await expect.element(outsideControl).toBeInTheDocument();
   });
 });

@@ -189,7 +189,7 @@ describe("inline edit", () => {
       page.getBySelector(`calcite-input-text .${InlineEditControlsCSS.cancelEditing}`),
     );
 
-    expect(el.value).toBe("Starting value");
+    await expect.element(el).toHaveProperty("value", "Starting value");
     await expect.element(input).toHaveValue("Starting value");
   });
 
@@ -253,14 +253,14 @@ describe("inline edit", () => {
     await userEvent.click(input);
     await userEvent.keyboard("X");
 
-    expect(el.value).toBe("John Doe");
+    await expect.element(el).toHaveProperty("value", "John Doe");
     expect(changeSpy).not.toHaveBeenCalled();
 
     await userEvent.click(
       page.getBySelector(`calcite-input-text .${InlineEditControlsCSS.confirmChanges}`),
     );
 
-    expect(el.value).toBe("John DoeX");
+    await expect.element(el).toHaveProperty("value", "John DoeX");
     expect(changeSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -274,13 +274,13 @@ describe("inline edit", () => {
     await userEvent.keyboard("X");
     await userEvent.keyboard("{Enter}");
 
-    expect(el.value).toBe("John DoeX");
+    await expect.element(el).toHaveProperty("value", "John DoeX");
     expect(changeSpy).toHaveBeenCalledTimes(1);
     await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect.element(input).not.toHaveFocus();
-    expect(el.shadowRoot.activeElement).toBe(
-      el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`),
-    );
+    await expect
+      .poll(() => el.shadowRoot.activeElement)
+      .toBe(el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`));
   });
 
   it("commits inline editing on Enter when controls are not present", async () => {
@@ -298,7 +298,7 @@ describe("inline edit", () => {
     await userEvent.keyboard("X");
     await userEvent.keyboard("{Enter}");
 
-    expect(el.value).toBe("John DoeX");
+    await expect.element(el).toHaveProperty("value", "John DoeX");
     expect(changeSpy).toHaveBeenCalledTimes(1);
     expect(confirmSpy).not.toHaveBeenCalled();
     expect(el.inlineEditingBeforeConfirm).not.toHaveBeenCalled();
@@ -316,7 +316,7 @@ describe("inline edit", () => {
     await userEvent.keyboard("X");
     await userEvent.keyboard("{Escape}");
 
-    expect(el.value).toBe("John Doe");
+    await expect.element(el).toHaveProperty("value", "John Doe");
     expect(changeSpy).not.toHaveBeenCalled();
   });
 
@@ -362,17 +362,17 @@ describe("inline edit", () => {
 
     await userEvent.click(input);
     await userEvent.keyboard("X");
-    expect(el.value).toBe("John Doe");
+    await expect.element(el).toHaveProperty("value", "John Doe");
     await userEvent.click(
       page.getBySelector(`calcite-input-text .${InlineEditControlsCSS.confirmChanges}`),
     );
 
     expect(confirmSpy).toHaveBeenCalledTimes(1);
-    expect(el.value).toBe("John DoeX");
+    await expect.element(el).toHaveProperty("value", "John DoeX");
     await expect.element(el).toHaveProperty("inlineEditing", false);
-    expect(el.shadowRoot.activeElement).toBe(
-      el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`),
-    );
+    await expect
+      .poll(() => el.shadowRoot.activeElement)
+      .toBe(el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`));
   });
 
   it("focuses enable editing action after cancel is clicked", async () => {
@@ -386,11 +386,11 @@ describe("inline edit", () => {
     await userEvent.keyboard("X");
     await userEvent.click(cancelButton);
 
-    expect(el.value).toBe("John Doe");
+    await expect.element(el).toHaveProperty("value", "John Doe");
     await expect.element(el).toHaveProperty("inlineEditing", false);
-    expect(el.shadowRoot.activeElement).toBe(
-      el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`),
-    );
+    await expect
+      .poll(() => el.shadowRoot.activeElement)
+      .toBe(el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`));
   });
 
   it("disables editing when inlineEditingBeforeConfirm resolves successfully", async () => {

@@ -136,7 +136,7 @@ describe("pointer movement toggling", () => {
       </div>,
     );
 
-    expect(tooltip.open).toBe(false);
+    await expect.element(tooltip).toHaveProperty("open", false);
 
     const pointerMoves: PointerMoveOptions[] = [
       {
@@ -192,7 +192,7 @@ describe("pointer movement toggling", () => {
       </div>,
     );
 
-    expect(tooltip.open).toBe(false);
+    await expect.element(tooltip).toHaveProperty("open", false);
 
     const pointerMoves: PointerMoveOptions[] = [
       {
@@ -450,9 +450,9 @@ describe("close-on-click", () => {
 
     await userEvent.click(referenceElement);
 
-    expect(tip1.open).toBe(false);
-    expect(tip2.open).toBe(true);
-    expect(tip3.open).toBe(true);
+    await expect.element(tip1).toHaveProperty("open", false);
+    await expect.element(tip2).toHaveProperty("open", true);
+    await expect.element(tip3).toHaveProperty("open", true);
   });
 });
 
@@ -528,18 +528,18 @@ describe("reference element", () => {
 
     reference.focus();
     await reRender();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     document.querySelector<HTMLButtonElement>("#other")!.focus();
     await reRender();
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
 
     document.querySelector("#transfer")!.append(el);
     await reRender();
     await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
     reference.focus();
     await reRender();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 });
 
@@ -565,7 +565,7 @@ describe("interactions", () => {
     pointerMove(document.querySelector("#ref span")!);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
 
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("does not open when pointer movement is prevented", async () => {
@@ -581,7 +581,7 @@ describe("interactions", () => {
     pointerMove(reference);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
 
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("closes when pointer movement is prevented by an ancestor", async () => {
@@ -596,7 +596,7 @@ describe("interactions", () => {
     const reference = document.querySelector("#ref")!;
     pointerMove(reference);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     document
       .querySelector("#container")!
@@ -604,7 +604,7 @@ describe("interactions", () => {
     pointerMove(reference);
     vi.advanceTimersByTime(HOVER_CLOSE_DELAY_MS);
 
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("opens on focus and closes on blur", async () => {
@@ -618,11 +618,11 @@ describe("interactions", () => {
 
     document.querySelector<HTMLButtonElement>("#ref")!.focus();
     await reRender();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     document.querySelector<HTMLButtonElement>("#other")!.focus();
     await reRender();
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("does not open when focus is prevented", async () => {
@@ -637,7 +637,7 @@ describe("interactions", () => {
 
     dispatchEvent(reference, new FocusEvent("focusin", eventOptions));
 
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("handles click interactions", async () => {
@@ -654,15 +654,15 @@ describe("interactions", () => {
 
     click(reference);
     await reRender();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     click(reference);
     await reRender();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     click(document.querySelector("#other")!);
     await reRender();
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("does not open when a click is prevented", async () => {
@@ -677,7 +677,7 @@ describe("interactions", () => {
 
     click(reference);
 
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("closes a focused tooltip with Escape and cancels the key event", async () => {
@@ -694,7 +694,7 @@ describe("interactions", () => {
     const event = keydown(reference, "Escape");
     await reRender();
 
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -707,12 +707,12 @@ describe("interactions", () => {
     );
     pointerMove(document.querySelector("#ref")!);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     const event = keydown(document, "Escape");
     await reRender();
 
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
     expect(event.defaultPrevented).toBe(false);
   });
 
@@ -731,7 +731,7 @@ describe("interactions", () => {
     const event = keydown(reference, "Escape");
     await reRender();
 
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -753,7 +753,7 @@ describe("interactions", () => {
     keydown(reference, "Escape");
     await reRender();
 
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("only opens the most recently interacted-with tooltip", async () => {
@@ -774,17 +774,17 @@ describe("interactions", () => {
 
     pointerMove(document.querySelector("#ref2")!);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
-    expect(tip1.open).toBe(false);
-    expect(tip2.open).toBe(true);
+    await expect.element(tip1).toHaveProperty("open", false);
+    await expect.element(tip2).toHaveProperty("open", true);
 
     document.querySelector<HTMLButtonElement>("#ref1")!.focus();
-    expect(tip1.open).toBe(true);
-    expect(tip2.open).toBe(false);
+    await expect.element(tip1).toHaveProperty("open", true);
+    await expect.element(tip2).toHaveProperty("open", false);
 
     pointerMove(document.querySelector("#ref2")!);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
-    expect(tip1.open).toBe(false);
-    expect(tip2.open).toBe(true);
+    await expect.element(tip1).toHaveProperty("open", false);
+    await expect.element(tip2).toHaveProperty("open", true);
   });
 
   it("opens the next tooltip with the quick delay", async () => {
@@ -805,12 +805,12 @@ describe("interactions", () => {
 
     pointerMove(document.querySelector("#ref1")!);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
-    expect(tip1.open).toBe(true);
+    await expect.element(tip1).toHaveProperty("open", true);
 
     pointerMove(document.querySelector("#ref2")!);
     vi.advanceTimersByTime(HOVER_QUICK_OPEN_DELAY_MS);
-    expect(tip1.open).toBe(false);
-    expect(tip2.open).toBe(true);
+    await expect.element(tip1).toHaveProperty("open", false);
+    await expect.element(tip2).toHaveProperty("open", true);
   });
 
   it("supports closeOnClick and stays closed until the pointer moves away", async () => {
@@ -823,21 +823,21 @@ describe("interactions", () => {
     const reference = document.querySelector("#ref")!;
     pointerMove(reference);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     click(reference);
     await reRender();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     el.closeOnClick = true;
     await reRender();
     click(reference);
     await reRender();
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
 
     pointerMove(reference);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("does not open when the reference is clicked before the hover delay", async () => {
@@ -855,7 +855,7 @@ describe("interactions", () => {
     click(reference);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
 
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("closes when the pointer leaves the document", async () => {
@@ -867,12 +867,12 @@ describe("interactions", () => {
     );
     await userEvent.hover(page.getBySelector("#ref"));
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     await userEvent.hover(document.body, { position: { x: -1, y: -1 } });
     vi.advanceTimersByTime(HOVER_CLOSE_DELAY_MS);
 
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("emits lifecycle events for pointer interaction", async () => {
@@ -932,12 +932,12 @@ describe("within shadow roots", () => {
     const two = getElements("#shadow-two");
 
     dispatchEvent(one.button, new FocusEvent("focusin", eventOptions));
-    expect(one.tooltip.open).toBe(true);
-    expect(two.tooltip.open).toBe(false);
+    await expect.element(one.tooltip).toHaveProperty("open", true);
+    await expect.element(two.tooltip).toHaveProperty("open", false);
 
     dispatchEvent(two.button, new FocusEvent("focusin", eventOptions));
-    expect(one.tooltip.open).toBe(false);
-    expect(two.tooltip.open).toBe(true);
+    await expect.element(one.tooltip).toHaveProperty("open", false);
+    await expect.element(two.tooltip).toHaveProperty("open", true);
   });
 
   it("supports tabbing between nested shadow roots", async () => {
@@ -952,16 +952,16 @@ describe("within shadow roots", () => {
     const two = getElements("#shadow-two");
 
     await userEvent.tab();
-    expect(one.tooltip.open).toBe(true);
-    expect(two.tooltip.open).toBe(false);
+    await expect.element(one.tooltip).toHaveProperty("open", true);
+    await expect.element(two.tooltip).toHaveProperty("open", false);
 
     await userEvent.tab();
-    expect(one.tooltip.open).toBe(false);
-    expect(two.tooltip.open).toBe(true);
+    await expect.element(one.tooltip).toHaveProperty("open", false);
+    await expect.element(two.tooltip).toHaveProperty("open", true);
 
     await userEvent.tab();
-    expect(one.tooltip.open).toBe(false);
-    expect(two.tooltip.open).toBe(false);
+    await expect.element(one.tooltip).toHaveProperty("open", false);
+    await expect.element(two.tooltip).toHaveProperty("open", false);
   });
 });
 
@@ -1082,7 +1082,7 @@ describe("lifecycle events", () => {
     );
     await userEvent.hover(page.getBySelector("#ref"));
     await openEvent;
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     const closeEvent = new Promise<void>((resolve) =>
       el.addEventListener("calciteTooltipClose", () => resolve(), { once: true }),
@@ -1109,19 +1109,19 @@ describe("interacting with open content", () => {
 
     click(document.querySelector("#ref")!);
     await reRender();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     click(el.shadowRoot.querySelector(`.${CSS.positionContainer}`)!);
     await reRender();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     click(document.querySelector("#inside")!);
     await reRender();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     click(document.querySelector("#other")!);
     await reRender();
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("stays open while focus moves into the tooltip", async () => {
@@ -1137,15 +1137,15 @@ describe("interacting with open content", () => {
 
     document.querySelector<HTMLButtonElement>("#ref")!.focus();
     await reRender();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     document.querySelector<HTMLButtonElement>("#inside")!.focus();
     await reRender();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     document.querySelector<HTMLButtonElement>("#other")!.focus();
     await reRender();
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 });
 
