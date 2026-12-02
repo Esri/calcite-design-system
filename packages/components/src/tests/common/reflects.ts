@@ -51,31 +51,27 @@ export function reflects<
   const cases = propValuePairs.map(({ propertyName, value }) => [propertyName, value] as const);
 
   it.each(cases)("%s", async (propertyName, value) => {
-    const { el: setupEl, reRender } = await setUp();
+    const { el: setupEl } = await setUp();
     const el = setupEl as ElementProps;
     const attrName = propToAttr(propertyName);
 
     Object.assign(el, { [propertyName]: value });
-    await reRender();
     await expect.element(el).toHaveAttribute(attrName);
   });
 
   it.each(cases.filter(([, value]) => typeof value === "boolean"))(
     "%s reflects boolean changes",
     async (propertyName) => {
-      const { el, reRender } = await setUp();
+      const { el } = await setUp();
       const attrName = propToAttr(propertyName);
 
       Object.assign(el, { [propertyName]: true });
-      await reRender();
       await expect.element(el).toHaveAttribute(attrName, "");
 
       Object.assign(el, { [propertyName]: false });
-      await reRender();
       await expect.element(el).not.toHaveAttribute(attrName);
 
       Object.assign(el, { [propertyName]: true });
-      await reRender();
       await expect.element(el).toHaveAttribute(attrName, "");
     },
   );

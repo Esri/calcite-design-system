@@ -309,10 +309,11 @@ describe("inline edit", () => {
   });
 
   it("commits inline editing on Enter when controls are present", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
-    const input = page.getBySelector("calcite-input-number input");
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputNumberChange", changeSpy);
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number inline-edit oncalciteInputNumberChange={changeSpy} value="123" />,
+    );
+    const input = page.getBySelector("calcite-input-number input");
 
     await userEvent.click(input);
     await userEvent.keyboard("4");
@@ -323,8 +324,13 @@ describe("inline edit", () => {
     await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect.element(input).not.toHaveFocus();
     await expect
-      .poll(() => el.shadowRoot.activeElement)
-      .toBe(el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`));
+      .element(el)
+      .toHaveProperty(
+        "shadowRoot.activeElement",
+        page
+          .getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`)
+          .element(),
+      );
   });
 
   it("commits inline editing on Enter when controls are not present", async () => {
@@ -405,8 +411,13 @@ describe("inline edit", () => {
     await expect.element(el).toHaveProperty("value", "1234");
     await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect
-      .poll(() => el.shadowRoot.activeElement)
-      .toBe(el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`));
+      .element(el)
+      .toHaveProperty(
+        "shadowRoot.activeElement",
+        page
+          .getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`)
+          .element(),
+      );
   });
 
   it("focuses enable editing action after cancel is clicked", async () => {
@@ -423,8 +434,13 @@ describe("inline edit", () => {
     await expect.element(el).toHaveProperty("value", "123");
     await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect
-      .poll(() => el.shadowRoot.activeElement)
-      .toBe(el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`));
+      .element(el)
+      .toHaveProperty(
+        "shadowRoot.activeElement",
+        page
+          .getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`)
+          .element(),
+      );
   });
 
   it("disables editing when inlineEditingBeforeConfirm resolves successfully", async () => {

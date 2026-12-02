@@ -608,18 +608,6 @@ describe("group filtering", () => {
 
 describe("filter item data updates", () => {
   async function waitForFilteredLength(el: List["el"], expectedLength: number): Promise<void> {
-    await vi.waitUntil(async () => {
-      if (el.filteredItems.length === expectedLength) {
-        return true;
-      }
-
-      await afterNextTask();
-      await afterNextFrame();
-      return el.filteredItems.length === expectedLength;
-    });
-
-    await afterNextTask();
-
     await expect.element(el).toHaveProperty("filteredItems.length", expectedLength);
   }
 
@@ -653,6 +641,8 @@ describe("filter item data updates", () => {
       items?: { label?: string }[];
     };
 
+    await expect.element(el).toHaveProperty("filteredItems.0", listItem);
+
     el.filterProps = ["label"];
     el.filterText = labelToken;
     await waitForFilteredLength(el, 0);
@@ -677,6 +667,8 @@ describe("filter item data updates", () => {
 
     const listItem = page.getBySelector("#prop-watch-item-description").element() as ListItem["el"];
 
+    await expect.element(el).toHaveProperty("filteredItems.0", listItem);
+
     el.filterProps = ["description"];
     el.filterText = descriptionToken;
     await waitForFilteredLength(el, 0);
@@ -698,6 +690,8 @@ describe("filter item data updates", () => {
     );
 
     const listItem = page.getBySelector("#prop-watch-item-metadata").element() as ListItem["el"];
+
+    await expect.element(el).toHaveProperty("filteredItems.0", listItem);
 
     el.filterProps = ["metadata"];
     el.filterText = metadataToken;
@@ -730,6 +724,8 @@ describe("filter item data updates", () => {
     const filterEl = page.getBySelector("calcite-list calcite-filter").element() as HTMLElement & {
       items?: { el?: Element; heading?: string[] }[];
     };
+
+    await expect.element(el).toHaveProperty("filteredItems.0", listItem);
 
     el.filterProps = ["heading"];
     el.filterText = headingToken;

@@ -342,19 +342,19 @@ describe("modal", () => {
 
     el.modal = false;
 
-    await expect.poll(() => document.documentElement.style.overflow).not.toBe("hidden");
+    await expect.element(document.documentElement).not.toHaveProperty("style.overflow", "hidden");
     await expect.element(el).toHaveProperty("ariaModal", "false");
     expect(el.shadowRoot.querySelector("calcite-scrim")).toBeNull();
 
     el.modal = true;
 
-    await expect.poll(() => document.documentElement.style.overflow).toBe("hidden");
+    await expect.element(document.documentElement).toHaveProperty("style.overflow", "hidden");
     await expect.element(el).toHaveProperty("ariaModal", "true");
     expect(el.shadowRoot.querySelector("calcite-scrim")).not.toBeNull();
 
     el.open = false;
 
-    await expect.poll(() => document.documentElement.style.overflow).not.toBe("hidden");
+    await expect.element(document.documentElement).not.toHaveProperty("style.overflow", "hidden");
   });
 
   it("allows interaction outside without rendering a scrim or blocking document scroll", async () => {

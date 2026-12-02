@@ -19,7 +19,6 @@ import {
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
 import { scrolling } from "../../tests/utils/content";
-import type { Panel } from "../panel/panel";
 import type { FlowItem } from "./flow-item";
 import { SLOTS } from "./resources";
 
@@ -431,11 +430,11 @@ describe("theme", () => {
 
 describe("focus trap", () => {
   it("allows selected Flow Items to opt out", async () => {
-    const { el } = await mount<FlowItem>(
+    await mount<FlowItem>(
       <calcite-flow-item closable focusTrapDisabled heading="Flow heading" selected />,
     );
 
-    const panel = el.shadowRoot.querySelector<Panel["el"]>("calcite-panel")!;
+    const panel = page.getBySelector("calcite-flow-item calcite-panel");
 
     await expect.element(panel).toHaveProperty("focusTrapDisabled", true);
     await expect

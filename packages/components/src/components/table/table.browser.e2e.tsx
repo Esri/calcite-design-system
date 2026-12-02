@@ -1148,7 +1148,6 @@ describe("sticky header", () => {
     )!;
 
     firstSelectionCell.click();
-    await afterNextFrame();
     await expect.element(firstBodyRow).toHaveProperty("selected", true);
   });
 });

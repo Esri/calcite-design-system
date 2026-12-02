@@ -313,14 +313,40 @@ describe("is focusable", () => {
   focusable(() => mount("calcite-autocomplete"));
 });
 
-function renderAutocomplete(): JsxNode {
+function renderAutocomplete(onItemSelect?: () => void): JsxNode {
   return (
     <calcite-autocomplete id="myAutocomplete" label="Item list">
-      <calcite-autocomplete-item heading="Item one" label="Item one" value="one" />
-      <calcite-autocomplete-item heading="Item two" label="Item two" value="two" />
-      <calcite-autocomplete-item heading="Item three" label="Item three" value="three" />
-      <calcite-autocomplete-item heading="Item four" label="Item four" value="four" />
-      <calcite-autocomplete-item disabled heading="Item five" label="Item five" value="five" />
+      <calcite-autocomplete-item
+        heading="Item one"
+        label="Item one"
+        oncalciteAutocompleteItemSelect={onItemSelect}
+        value="one"
+      />
+      <calcite-autocomplete-item
+        heading="Item two"
+        label="Item two"
+        oncalciteAutocompleteItemSelect={onItemSelect}
+        value="two"
+      />
+      <calcite-autocomplete-item
+        heading="Item three"
+        label="Item three"
+        oncalciteAutocompleteItemSelect={onItemSelect}
+        value="three"
+      />
+      <calcite-autocomplete-item
+        heading="Item four"
+        label="Item four"
+        oncalciteAutocompleteItemSelect={onItemSelect}
+        value="four"
+      />
+      <calcite-autocomplete-item
+        disabled
+        heading="Item five"
+        label="Item five"
+        oncalciteAutocompleteItemSelect={onItemSelect}
+        value="five"
+      />
     </calcite-autocomplete>
   );
 }
@@ -599,13 +625,11 @@ describe("keyboard selection", () => {
   }
 
   it("selects active item on Enter and emits calciteAutocompleteItemSelect", async () => {
-    const { el, reRender } = await mount<Autocomplete>(renderAutocomplete);
-    const firstItem = el.querySelector("calcite-autocomplete-item")!;
     const itemSelectSpy = vi.fn();
+    const { el, reRender } = await mount<Autocomplete>(() => renderAutocomplete(itemSelectSpy));
+    const firstItem = page.getBySelector("calcite-autocomplete-item").first().element();
 
-    el.addEventListener("calciteAutocompleteItemSelect", itemSelectSpy);
-
-    expect(firstItem.selected).toBe(false);
+    await expect.element(firstItem).toHaveProperty("selected", false);
 
     await el.setFocus();
     await userEvent.keyboard("{ArrowDown}{Enter}");
@@ -623,15 +647,14 @@ describe("keyboard selection", () => {
   });
 
   it("updates item selection when value changes", async () => {
-    const { component, reRender } = await mount<Autocomplete>(renderAutocomplete);
+    const { component } = await mount<Autocomplete>(renderAutocomplete);
     const firstItem = component.items[0];
     const secondItem = component.items[1];
 
     component.value = secondItem.value;
-    await reRender();
 
-    await expect.element(firstItem).toHaveProperty("selected", false);
     await expect.element(secondItem).toHaveProperty("selected", true);
+    await expect.element(firstItem).toHaveProperty("selected", false);
   });
 
   it("updates item selection before emitting change", async () => {
@@ -679,7 +702,7 @@ describe("keyboard selection", () => {
   });
 
   it("clears selection when a controlled value is reset", async () => {
-    const { component, reRender } = await mount<Autocomplete>(
+    const { component } = await mount<Autocomplete>(
       <calcite-autocomplete label="Item list" open value="one">
         <calcite-autocomplete-item heading="Item one" label="Item one" value="one" />
         <calcite-autocomplete-item heading="Item two" label="Item two" value="two" />
@@ -687,7 +710,6 @@ describe("keyboard selection", () => {
     );
 
     component.value = "";
-    await reRender();
 
     await expect.element(component.items[0]).toHaveProperty("selected", false);
     await expect
@@ -696,7 +718,7 @@ describe("keyboard selection", () => {
   });
 
   it("applies value to items added after initialization", async () => {
-    const { component, el, reRender } = await mount<Autocomplete>(
+    const { el } = await mount<Autocomplete>(
       <calcite-autocomplete label="Item list" value="two">
         <calcite-autocomplete-item heading="Item one" label="Item one" value="one" />
       </calcite-autocomplete>,
@@ -707,13 +729,14 @@ describe("keyboard selection", () => {
     item.label = "Item two";
     item.value = "two";
     el.append(item);
-    await reRender();
 
-    await expect.element(component.items[1]).toHaveProperty("selected", true);
+    await expect
+      .element(page.getBySelector("calcite-autocomplete-item").nth(1))
+      .toHaveProperty("selected", true);
   });
 
   it("updates selection when an item value changes", async () => {
-    const { component, reRender } = await mount<Autocomplete>(
+    const { component } = await mount<Autocomplete>(
       <calcite-autocomplete label="Item list" value="two">
         <calcite-autocomplete-item heading="Item one" label="Item one" value="one" />
         <calcite-autocomplete-item heading="Item two" label="Item two" value="two" />
@@ -722,7 +745,6 @@ describe("keyboard selection", () => {
 
     const selectedItem = component.items[1];
     selectedItem.value = "three";
-    await reRender();
 
     await expect.element(selectedItem).toHaveProperty("selected", false);
   });

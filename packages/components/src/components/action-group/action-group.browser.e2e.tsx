@@ -162,14 +162,16 @@ describe("top layer placement", () => {
 
 describe("actions have no ARIA attributes when selectionMode is 'none'", () => {
   it("does not activate actions or set ARIA attributes", async () => {
-    const { el } = await mount<"calcite-action-group">(
+    await mount<"calcite-action-group">(
       <calcite-action-group selection-mode="none">
         <calcite-action icon="plus" text="Add" />
         <calcite-action icon="save" text="Save" />
       </calcite-action-group>,
     );
 
-    const [action1, action2] = el.querySelectorAll("calcite-action");
+    const actions = page.getBySelector("calcite-action-group > calcite-action");
+    const action1 = actions.nth(0);
+    const action2 = actions.nth(1);
 
     await userEvent.click(action1);
     await expect.element(action1).toHaveProperty("active", false);
@@ -218,15 +220,17 @@ describe("selection change event and selectedActions state", () => {
       </calcite-action-group>,
     );
 
-    const [action1, action2] = el.querySelectorAll("calcite-action");
+    const actions = page.getBySelector("calcite-action-group > calcite-action");
+    const action1 = actions.nth(0);
+    const action2 = actions.nth(1);
 
     await userEvent.click(action1);
     await expect.element(el).toHaveProperty("selectedActions.length", 1);
-    await expect.poll(() => el.selectedActions[0]).toBe(action1);
+    await expect.element(el).toHaveProperty("selectedActions.0", action1.element());
 
     await userEvent.click(action2);
     await expect.element(el).toHaveProperty("selectedActions.length", 1);
-    await expect.poll(() => el.selectedActions[0]).toBe(action2);
+    await expect.element(el).toHaveProperty("selectedActions.0", action2.element());
 
     await userEvent.click(action2);
     await expect.element(el).toHaveProperty("selectedActions.length", 0);
@@ -334,8 +338,8 @@ it("stores slotted actions and emits an actions change event without detail", as
   await component.updateComplete;
 
   await expect.element(el).toHaveProperty("actions.length", 2);
-  await expect.element(el.actions[0]).toHaveProperty("text", "Add");
-  await expect.element(el.actions[1]).toHaveProperty("text", "Save");
+  await expect.element(el).toHaveProperty("actions.0.text", "Add");
+  await expect.element(el).toHaveProperty("actions.1.text", "Save");
   expect(actionsChange).toHaveBeenCalled();
 });
 
