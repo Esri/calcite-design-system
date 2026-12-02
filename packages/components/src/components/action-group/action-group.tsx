@@ -183,9 +183,8 @@ export class ActionGroup extends LitElement {
   @property({ reflect: true }) menuOpen = false;
 
   /**
-   * Specifies the position of the action menu.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) menuPlacement?: LogicalPlacement;
 
