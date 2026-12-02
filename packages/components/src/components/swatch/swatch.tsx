@@ -122,9 +122,8 @@ export class Swatch extends LitElement {
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * When `true`, the component is selected.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) selected = false;
 
