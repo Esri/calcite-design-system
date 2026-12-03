@@ -8,7 +8,7 @@ import { Status } from "../components/types";
 import { InputComponent, isSupportedType, syncInputDelegate } from "../components/input/common/input";
 import { isCalciteFocusable, SetFocusable } from "../utils/dom";
 import { logger } from "../utils/logger";
-import { validate } from "./useForm/validation";
+import { getValidityFlags, validate } from "./useForm/validation";
 
 /** Any form <Component> with a `calcite<Component>Input` event needs to be included in this array. */
 export const componentsWithInputEvent = [
@@ -514,7 +514,7 @@ export const useForm = <T extends FormComponent>(
         updateValidity();
       },
       setValidity: (validity, validationMessage = "") => {
-        const failures = Object.fromEntries(Object.entries(validity).filter(([, value]) => value));
+        const failures = getValidityFlags(validity);
 
         if (Object.keys(failures).length > 0) {
           if (!validationMessage) {
