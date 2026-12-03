@@ -38,6 +38,38 @@ describe("slots", () => {
   slots(() => mount("calcite-shell"), SLOTS);
 });
 
+describe("embedded", () => {
+  mockConsole();
+
+  it("sheet embedded in shell slot does not prevent interaction with page content outside slot", async () => {
+    await mount(
+      <calcite-shell>
+        <calcite-shell-panel slot={SLOTS.panelStart}>
+          <calcite-block expandable heading="Example" />
+        </calcite-shell-panel>
+        <calcite-panel heading="Content">
+          <calcite-shell style="position: relative">
+            <calcite-sheet closeDisabled open slot={SLOTS.sheets}>
+              <calcite-panel heading="Sheet">
+                <button type="button">Inside sheet</button>
+              </calcite-panel>
+            </calcite-sheet>
+          </calcite-shell>
+        </calcite-panel>
+      </calcite-shell>,
+    );
+
+    // The sheet moves focus after its opening transition.
+    await expect.element(page.getByRole("button", { name: "Inside sheet" })).toHaveFocus();
+
+    const blockToggle = page.getByRole("button", { name: "Example" });
+    await blockToggle.click();
+
+    await expect.element(blockToggle).toHaveAttribute("aria-expanded", "true");
+    await expect.element(page.getBySelector("calcite-block")).toHaveFocus();
+  });
+});
+
 describe("shell provides sizing context", () => {
   mockConsole();
 

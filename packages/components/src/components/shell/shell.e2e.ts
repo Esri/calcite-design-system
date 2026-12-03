@@ -159,32 +159,6 @@ it("should position panel-bottom slot at content's bottom when no other panels e
 });
 
 describe("embedded", () => {
-  it("sheet embedded in shell slot does not prevent interaction with page content outside slot", async () => {
-    const page = await newE2EPage();
-    await page.setContent(
-      html` <calcite-shell>
-        <calcite-shell-panel slot="panel-start">
-          <calcite-block heading="Example" expandable id="example-block"></calcite-block>
-        </calcite-shell-panel>
-        <calcite-panel heading="Content">
-          <calcite-shell style="position:relative">
-            <calcite-sheet slot="sheets" open>
-              <calcite-panel heading="Sheet"></calcite-panel>
-            </calcite-sheet>
-          </calcite-shell>
-        </calcite-panel>
-      </calcite-shell>`,
-    );
-    const block = await page.find("calcite-block");
-
-    const expandEventSpy = await block.spyOnEvent("calciteBlockExpand");
-    await block.click();
-    await expandEventSpy.next();
-
-    expect(await block.getProperty("expanded")).toBe(true);
-    expect(await getFocusedElementProp(page, "tagName")).toEqual(block.tagName);
-  });
-
   it("modal dialog embedded in shell slot does not prevent interaction with page content outside slot", async () => {
     const page = await newE2EPage();
     await page.setContent(
