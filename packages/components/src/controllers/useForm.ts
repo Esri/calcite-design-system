@@ -517,7 +517,7 @@ export const useForm = <T extends FormComponent>(
         const failures = getValidityFlags(validity);
 
         if (Object.keys(failures).length > 0) {
-          if (!validationMessage) {
+          if (import.meta.env.DEV && !validationMessage) {
             throw new TypeError("Component validation failures require a nonempty message.");
           }
 
