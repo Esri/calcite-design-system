@@ -4,6 +4,7 @@ import { h, JsxNode, LitElement, method, property } from "@arcgis/lumina";
 import { useForm, type ValidationProps } from "./useForm";
 import { html, PropertyValues } from "lit";
 import { createRef } from "lit/directives/ref.js";
+import { validValidity } from "../tests/common/validity";
 import { page, userEvent } from "vitest/browser";
 
 describe(useForm, () => {
@@ -88,7 +89,7 @@ describe(useForm, () => {
         parent: form,
       });
 
-      await expect.element(el).toHaveProperty("validity.valid", true);
+      await expect.element(el).toHaveProperty("validity", expect.objectContaining(validValidity));
     });
   });
 
@@ -104,11 +105,23 @@ describe(useForm, () => {
         component.value = value;
         component.formSupport.overrideInputType("number");
         component.formSupport.setValidity({ badInput: true }, "Enter a number.");
-        await expect.element(el).toHaveProperty(`validity.${flag}`, true);
+        await expect.element(el).toHaveProperty(
+          "validity",
+          expect.objectContaining({
+            ...validValidity,
+            badInput: true,
+            [flag]: true,
+            valid: false,
+          }),
+        );
 
         component.formSupport.setValidity({ badInput: false });
-        await expect.element(el).toHaveProperty("validity.badInput", false);
-        await expect.element(el).toHaveProperty(`validity.${flag}`, true);
+        await expect
+          .element(el)
+          .toHaveProperty(
+            "validity",
+            expect.objectContaining({ ...validValidity, [flag]: true, valid: false }),
+          );
       },
     );
 
@@ -117,20 +130,37 @@ describe(useForm, () => {
       component.required = true;
       component.formSupport.setValidity({ badInput: true }, "Enter a number.");
 
-      await expect.element(el).toHaveProperty("validity.badInput", true);
-      await expect.element(el).toHaveProperty("validity.valueMissing", true);
-      await expect.element(el).toHaveProperty("validity.customError", false);
+      await expect.element(el).toHaveProperty(
+        "validity",
+        expect.objectContaining({
+          ...validValidity,
+          badInput: true,
+          valid: false,
+          valueMissing: true,
+        }),
+      );
 
       component.name = "updated";
-      await component.updateComplete;
-      await expect.element(el).toHaveProperty("validity.badInput", true);
+      await expect.element(el).toHaveProperty(
+        "validity",
+        expect.objectContaining({
+          ...validValidity,
+          badInput: true,
+          valid: false,
+          valueMissing: true,
+        }),
+      );
 
       component.formSupport.setValidity({ badInput: false });
-      await expect.element(el).toHaveProperty("validity.badInput", false);
-      await expect.element(el).toHaveProperty("validity.valueMissing", true);
+      await expect
+        .element(el)
+        .toHaveProperty(
+          "validity",
+          expect.objectContaining({ ...validValidity, valid: false, valueMissing: true }),
+        );
 
       component.value = "2";
-      await expect.element(el).toHaveProperty("validity.valid", true);
+      await expect.element(el).toHaveProperty("validity", expect.objectContaining(validValidity));
     });
 
     it("keeps component and custom errors independent and prioritizes the custom message", async () => {
@@ -138,38 +168,55 @@ describe(useForm, () => {
       component.formSupport.setValidity({ badInput: true }, "Enter a number.");
       component.formSupport.setCustomValidity("Application error.");
 
-      await expect.element(el).toHaveProperty("validity.badInput", true);
-      await expect.element(el).toHaveProperty("validity.customError", true);
+      await expect.element(el).toHaveProperty(
+        "validity",
+        expect.objectContaining({
+          ...validValidity,
+          badInput: true,
+          customError: true,
+          valid: false,
+        }),
+      );
       await expect
         .element(el)
         .toHaveProperty("elementInternals.validationMessage", "Application error.");
 
       component.formSupport.setCustomValidity("");
-      await expect.element(el).toHaveProperty("validity.badInput", true);
-      await expect.element(el).toHaveProperty("validity.customError", false);
+      await expect
+        .element(el)
+        .toHaveProperty(
+          "validity",
+          expect.objectContaining({ ...validValidity, badInput: true, valid: false }),
+        );
       await expect
         .element(el)
         .toHaveProperty("elementInternals.validationMessage", "Enter a number.");
 
       component.formSupport.setCustomValidity("Application error.");
       component.formSupport.setValidity({});
-      await expect.element(el).toHaveProperty("validity.badInput", false);
-      await expect.element(el).toHaveProperty("validity.customError", true);
+      await expect
+        .element(el)
+        .toHaveProperty(
+          "validity",
+          expect.objectContaining({ ...validValidity, customError: true, valid: false }),
+        );
       await expect
         .element(el)
         .toHaveProperty("elementInternals.validationMessage", "Application error.");
 
       component.formSupport.setCustomValidity("");
-      await expect.element(el).toHaveProperty("validity.valid", true);
+      await expect.element(el).toHaveProperty("validity", expect.objectContaining(validValidity));
     });
 
     it("displays the component message on validation without replacing caller-owned presentation", async () => {
       const { component, el } = await mount(TestComponent, { parent: form });
       component.formSupport.setValidity({ badInput: true }, "Enter a number.");
       await expect.element(el).toHaveProperty("status", "idle");
+      await expect.element(el).toHaveProperty("validationIcon", false);
       expect(form.checkValidity()).toBe(false);
       await expect.element(el).toHaveProperty("validationMessage", "Enter a number.");
       await expect.element(el).toHaveProperty("status", "invalid");
+      await expect.element(el).toHaveProperty("validationIcon", true);
 
       component.validationMessage = "Caller message.";
       component.validationIcon = "exclamation-mark-triangle";
@@ -184,16 +231,30 @@ describe(useForm, () => {
       component.formSupport.setValidity({ badInput: true }, "Enter a number.");
       component.formSupport.setCustomValidity("Application error.");
       component.disabled = true;
-      await expect.element(el).toHaveProperty("validity.valid", true);
+      await expect.element(el).toHaveProperty("validity", expect.objectContaining(validValidity));
 
       component.disabled = false;
-      await expect.element(el).toHaveProperty("validity.badInput", true);
-      await expect.element(el).toHaveProperty("validity.customError", true);
+      await expect.element(el).toHaveProperty(
+        "validity",
+        expect.objectContaining({
+          ...validValidity,
+          badInput: true,
+          customError: true,
+          valid: false,
+        }),
+      );
 
       el.remove();
       form.append(el);
-      await component.updateComplete;
-      await expect.element(el).toHaveProperty("validity.badInput", true);
+      await expect.element(el).toHaveProperty(
+        "validity",
+        expect.objectContaining({
+          ...validValidity,
+          badInput: true,
+          customError: true,
+          valid: false,
+        }),
+      );
       await expect
         .element(el)
         .toHaveProperty("elementInternals.validationMessage", "Application error.");
@@ -208,7 +269,7 @@ describe(useForm, () => {
         .toHaveProperty("elementInternals.validationMessage", "Enter a number.");
 
       component.formSupport.setValidity({});
-      await expect.element(el).toHaveProperty("validity.valid", true);
+      await expect.element(el).toHaveProperty("validity", expect.objectContaining(validValidity));
     });
 
     it("allows component reset handling to clear only its own errors when the value is unchanged", async () => {
@@ -219,8 +280,12 @@ describe(useForm, () => {
 
       form.reset();
       await expect.element(el).toHaveProperty("value", "");
-      await expect.element(el).toHaveProperty("validity.badInput", false);
-      await expect.element(el).toHaveProperty("validity.customError", true);
+      await expect
+        .element(el)
+        .toHaveProperty(
+          "validity",
+          expect.objectContaining({ ...validValidity, customError: true, valid: false }),
+        );
     });
 
     it("supports validation without an input delegate", async () => {
@@ -244,11 +309,16 @@ describe(useForm, () => {
 
       const { component, el } = await mount(ComponentWithoutDelegate, { parent: form });
       component.formSupport.setValidity({ badInput: true }, "Enter a number.");
-      await expect.element(el).toHaveProperty("validity.badInput", true);
+      await expect
+        .element(el)
+        .toHaveProperty(
+          "validity",
+          expect.objectContaining({ ...validValidity, badInput: true, valid: false }),
+        );
       expect(form.checkValidity()).toBe(false);
 
       component.formSupport.setValidity({});
-      await expect.element(el).toHaveProperty("validity.valid", true);
+      await expect.element(el).toHaveProperty("validity", expect.objectContaining(validValidity));
       expect(form.checkValidity()).toBe(true);
     });
   });
@@ -370,19 +440,24 @@ describe(useForm, () => {
         },
       );
 
-      await expect.element(el).toHaveProperty("validity.valid", true);
+      await expect.element(el).toHaveProperty("validity", expect.objectContaining(validValidity));
 
       el.required = true;
       await reRender();
 
-      await expect.element(el).toHaveProperty("validity.valid", false);
+      await expect
+        .element(el)
+        .toHaveProperty(
+          "validity",
+          expect.objectContaining({ ...validValidity, valid: false, valueMissing: true }),
+        );
 
       const input = page.getByTestId("internal-input");
       const file = new File(["file"], "fake-file.png", { type: "image/png" });
       await userEvent.upload(input, file);
       await reRender();
 
-      await expect.element(el).toHaveProperty("validity.valid", true);
+      await expect.element(el).toHaveProperty("validity", expect.objectContaining(validValidity));
 
       const formData = new FormData(form);
 
