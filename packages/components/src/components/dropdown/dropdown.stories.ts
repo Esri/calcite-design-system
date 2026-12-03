@@ -557,10 +557,8 @@ export const slottedText = (): string => html`
   <calcite-dropdown open width="m">
     <calcite-button slot="trigger">Slotted Text</calcite-button>
     <calcite-dropdown-group group-title="Links">
-      <calcite-dropdown-item>
-        <calcite-text href="palceholder"
-          >Long hyper link text that will wrap onto multiple lines if needed</calcite-text
-        >
+      <calcite-dropdown-item href="#placeholder">
+        <calcite-text>Long hyper link text that will wrap onto multiple lines if needed</calcite-text>
       </calcite-dropdown-item>
     </calcite-dropdown-group>
     <calcite-dropdown-group group-title="Options">
