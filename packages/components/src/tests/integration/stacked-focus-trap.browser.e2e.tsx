@@ -91,7 +91,7 @@ describe("stacked focus-trap components", () => {
       await mount(
         <>
           <calcite-sheet id="sheet">
-            <calcite-block open />
+            <calcite-block expanded />
             <calcite-button id="sheet-button">Open Dialog from Sheet</calcite-button>
           </calcite-sheet>
 
