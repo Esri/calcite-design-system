@@ -1468,9 +1468,8 @@ export class Input
       }
 
       const badInput = !!value && !isValidNumber(value) && origin !== "connected";
-      // Newly added messages may be absent until translated bundles are updated.
-      const message = this.messages.invalidNumber ?? T9nStrings.invalidNumber;
-      this.formSupport.setValidity({ badInput }, badInput ? message : "");
+      const message = badInput ? this.messages.invalidNumber : undefined;
+      this.formSupport.setValidity({ badInput }, message);
     } else {
       if (shouldStageValue) {
         this.draftValue = value;

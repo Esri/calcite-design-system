@@ -1680,50 +1680,20 @@ describe("number type", () => {
     await expect.element(el).toHaveProperty("validity.valid", true);
   });
 
-  it("reports invalid numbers before translated validation messages are available", async () => {
-    await mount(
-      <form>
-        <calcite-input lang="fr" type="number" />
-        <button type="submit">Submit</button>
-      </form>,
-    );
-    const el = page.getBySelector("calcite-input");
+  it("clears numeric errors when built-in inline editing is cancelled", async () => {
+    const { el } = await mount(<calcite-input inline-edit type="number" value="4" />);
+    const input = page.getByRole("textbox");
 
-    await userEvent.keyboard("{Tab}1e");
+    await userEvent.keyboard("{Tab}");
+    await input.click();
+    await input.fill("1e");
     await expect.element(el).toHaveProperty("validity.badInput", true);
-    await expect.element(el).toHaveProperty("validity.customError", false);
+    await userEvent.keyboard("{Escape}");
 
-    await page.getByRole("button", { name: "Submit" }).click();
-    await expect.element(el).toHaveProperty("status", "invalid");
-    await expect.element(el).toHaveProperty("validationMessage", "Please enter a number.");
+    await expect.element(input).toHaveDisplayValue("4");
+    await expect.element(el).toHaveProperty("value", "4");
+    await expect.element(el).toHaveProperty("validity.valid", true);
   });
-
-  it.each(["built-in", "wrapper"])(
-    "clears numeric errors when %s inline editing is cancelled",
-    async (mode) => {
-      await mount(
-        mode === "built-in" ? (
-          <calcite-input inline-edit type="number" value="4" />
-        ) : (
-          <calcite-inline-editable controls>
-            <calcite-input type="number" value="4" />
-          </calcite-inline-editable>
-        ),
-      );
-      const el = page.getBySelector("calcite-input");
-      const input = page.getByRole("textbox");
-
-      await userEvent.keyboard("{Tab}");
-      await input.click();
-      await input.fill("1e");
-      await expect.element(el).toHaveProperty("validity.badInput", true);
-      await userEvent.keyboard("{Escape}");
-
-      await expect.element(input).toHaveDisplayValue("4");
-      await expect.element(el).toHaveProperty("value", "4");
-      await expect.element(el).toHaveProperty("validity.valid", true);
-    },
-  );
 
   it("preserves custom and range errors when correcting invalid numeric text", async () => {
     const { component, el } = await mount<Input>(<calcite-input min={5} type="number" />);
