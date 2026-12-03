@@ -201,7 +201,7 @@ export class Card extends LitElement {
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * When `true`, the component is selected.
+   * When `true`, the component is selected. Typically managed by a parent `calcite-card-group`.
    *
    * @public
    */
@@ -247,7 +247,10 @@ export class Card extends LitElement {
   //#region Events
 
   /**
-   * Fires when the component is selected.
+   * Fires when within a parent `calcite-card-group` with a `selectionMode` that is not `"none"`
+   * and the component's `selected` state changes.
+   *
+   * Setting `selected` directly does not fire the event.
    *
    * @public
    */
