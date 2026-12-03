@@ -1,13 +1,12 @@
 import { afterEach, beforeEach, describe, it, expect } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { h, JsxNode, LitElement, method, property } from "@arcgis/lumina";
-import { useForm } from "./useForm";
-import { defaultValidity } from "../tests/common/defaults";
+import { useForm, type ValidationProps } from "./useForm";
 import { html, PropertyValues } from "lit";
 import { createRef } from "lit/directives/ref.js";
 import { page, userEvent } from "vitest/browser";
 
-describe("useForm", () => {
+describe(useForm, () => {
   class TestComponent extends LitElement {
     static formAssociated = true;
 
@@ -28,6 +27,24 @@ describe("useForm", () => {
 
     @property()
     validity!: ValidityState;
+
+    @property()
+    validationMessage = "";
+
+    @property()
+    validationIcon: ValidationProps["icon"] = false;
+
+    @property()
+    status: ValidationProps["status"] = "idle";
+
+    @property({ type: Number })
+    min = 0;
+
+    @property({ type: Number })
+    max = 10;
+
+    @property({ type: Number })
+    step = 2;
 
     defaultValue?: TestComponent["value"];
 
@@ -60,7 +77,7 @@ describe("useForm", () => {
       form.reset();
       await reRender();
 
-      expect(el).toHaveProperty("value", "");
+      await expect.element(el).toHaveProperty("value", "");
     });
   });
 
@@ -71,7 +88,168 @@ describe("useForm", () => {
         parent: form,
       });
 
-      expect(el.validity).toMatchObject(defaultValidity);
+      await expect.element(el).toHaveProperty("validity.valid", true);
+    });
+  });
+
+  describe("component validity", () => {
+    it.each([
+      ["-2", "rangeUnderflow"],
+      ["12", "rangeOverflow"],
+      ["3", "stepMismatch"],
+    ] as const)(
+      "preserves the native constraint for %s when component errors clear",
+      async (value, flag) => {
+        const { component, el } = await mount(TestComponent, { parent: form });
+        component.value = value;
+        component.formSupport.overrideInputType("number");
+        component.formSupport.setValidity({ badInput: true }, "Enter a number.");
+        await expect.element(el).toHaveProperty(`validity.${flag}`, true);
+
+        component.formSupport.setValidity({ badInput: false });
+        await expect.element(el).toHaveProperty("validity.badInput", false);
+        await expect.element(el).toHaveProperty(`validity.${flag}`, true);
+      },
+    );
+
+    it("preserves native constraints when setting and clearing component errors", async () => {
+      const { component, el } = await mount(TestComponent, { parent: form });
+      component.required = true;
+      component.formSupport.setValidity({ badInput: true }, "Enter a number.");
+
+      await expect.element(el).toHaveProperty("validity.badInput", true);
+      await expect.element(el).toHaveProperty("validity.valueMissing", true);
+      await expect.element(el).toHaveProperty("validity.customError", false);
+
+      component.name = "updated";
+      await component.updateComplete;
+      await expect.element(el).toHaveProperty("validity.badInput", true);
+
+      component.formSupport.setValidity({ badInput: false });
+      await expect.element(el).toHaveProperty("validity.badInput", false);
+      await expect.element(el).toHaveProperty("validity.valueMissing", true);
+
+      component.value = "2";
+      await expect.element(el).toHaveProperty("validity.valid", true);
+    });
+
+    it("keeps component and custom errors independent and prioritizes the custom message", async () => {
+      const { component, el } = await mount(TestComponent, { parent: form });
+      component.formSupport.setValidity({ badInput: true }, "Enter a number.");
+      component.formSupport.setCustomValidity("Application error.");
+
+      await expect.element(el).toHaveProperty("validity.badInput", true);
+      await expect.element(el).toHaveProperty("validity.customError", true);
+      await expect
+        .element(el)
+        .toHaveProperty("elementInternals.validationMessage", "Application error.");
+
+      component.formSupport.setCustomValidity("");
+      await expect.element(el).toHaveProperty("validity.badInput", true);
+      await expect.element(el).toHaveProperty("validity.customError", false);
+      await expect
+        .element(el)
+        .toHaveProperty("elementInternals.validationMessage", "Enter a number.");
+
+      component.formSupport.setCustomValidity("Application error.");
+      component.formSupport.setValidity({});
+      await expect.element(el).toHaveProperty("validity.badInput", false);
+      await expect.element(el).toHaveProperty("validity.customError", true);
+      await expect
+        .element(el)
+        .toHaveProperty("elementInternals.validationMessage", "Application error.");
+
+      component.formSupport.setCustomValidity("");
+      await expect.element(el).toHaveProperty("validity.valid", true);
+    });
+
+    it("displays the component message on validation without replacing caller-owned presentation", async () => {
+      const { component, el } = await mount(TestComponent, { parent: form });
+      component.formSupport.setValidity({ badInput: true }, "Enter a number.");
+      await expect.element(el).toHaveProperty("status", "idle");
+      expect(form.checkValidity()).toBe(false);
+      await expect.element(el).toHaveProperty("validationMessage", "Enter a number.");
+      await expect.element(el).toHaveProperty("status", "invalid");
+
+      component.validationMessage = "Caller message.";
+      component.validationIcon = "exclamation-mark-triangle";
+      component.formSupport.setValidity({ badInput: true }, "Updated number message.");
+      expect(form.checkValidity()).toBe(false);
+      await expect.element(el).toHaveProperty("validationMessage", "Caller message.");
+      await expect.element(el).toHaveProperty("validationIcon", "exclamation-mark-triangle");
+    });
+
+    it("retains owned errors while disabled and across reconnects", async () => {
+      const { component, el } = await mount(TestComponent, { parent: form });
+      component.formSupport.setValidity({ badInput: true }, "Enter a number.");
+      component.formSupport.setCustomValidity("Application error.");
+      component.disabled = true;
+      await expect.element(el).toHaveProperty("validity.valid", true);
+
+      component.disabled = false;
+      await expect.element(el).toHaveProperty("validity.badInput", true);
+      await expect.element(el).toHaveProperty("validity.customError", true);
+
+      el.remove();
+      form.append(el);
+      await component.updateComplete;
+      await expect.element(el).toHaveProperty("validity.badInput", true);
+      await expect
+        .element(el)
+        .toHaveProperty("elementInternals.validationMessage", "Application error.");
+    });
+
+    it("requires a message for failures without replacing the previous component state", async () => {
+      const { component, el } = await mount(TestComponent, { parent: form });
+      component.formSupport.setValidity({ badInput: true }, "Enter a number.");
+      expect(() => component.formSupport.setValidity({ badInput: true })).toThrow(TypeError);
+      await expect
+        .element(el)
+        .toHaveProperty("elementInternals.validationMessage", "Enter a number.");
+
+      component.formSupport.setValidity({});
+      await expect.element(el).toHaveProperty("validity.valid", true);
+    });
+
+    it("allows component reset handling to clear only its own errors when the value is unchanged", async () => {
+      const { component, el } = await mount(TestComponent, { parent: form });
+      component.listen("luminaFormResetCallback", () => component.formSupport.setValidity({}));
+      component.formSupport.setValidity({ badInput: true }, "Enter a number.");
+      component.formSupport.setCustomValidity("Application error.");
+
+      form.reset();
+      await expect.element(el).toHaveProperty("value", "");
+      await expect.element(el).toHaveProperty("validity.badInput", false);
+      await expect.element(el).toHaveProperty("validity.customError", true);
+    });
+
+    it("supports validation without an input delegate", async () => {
+      class ComponentWithoutDelegate extends LitElement {
+        static formAssociated = true;
+
+        @property({ type: Boolean })
+        disabled = false;
+
+        @property()
+        value = "";
+
+        @property()
+        validity!: ValidityState;
+
+        formSupport = useForm<this>({})(this);
+
+        @method()
+        async setFocus(): Promise<void> {}
+      }
+
+      const { component, el } = await mount(ComponentWithoutDelegate, { parent: form });
+      component.formSupport.setValidity({ badInput: true }, "Enter a number.");
+      await expect.element(el).toHaveProperty("validity.badInput", true);
+      expect(form.checkValidity()).toBe(false);
+
+      component.formSupport.setValidity({});
+      await expect.element(el).toHaveProperty("validity.valid", true);
+      expect(form.checkValidity()).toBe(true);
     });
   });
 
@@ -192,19 +370,19 @@ describe("useForm", () => {
         },
       );
 
-      expect(el.validity.valid).toBe(true);
+      await expect.element(el).toHaveProperty("validity.valid", true);
 
       el.required = true;
       await reRender();
 
-      expect(el.validity.valid).toBe(false);
+      await expect.element(el).toHaveProperty("validity.valid", false);
 
       const input = page.getByTestId("internal-input");
       const file = new File(["file"], "fake-file.png", { type: "image/png" });
       await userEvent.upload(input, file);
       await reRender();
 
-      expect(el.validity.valid).toBe(true);
+      await expect.element(el).toHaveProperty("validity.valid", true);
 
       const formData = new FormData(form);
 

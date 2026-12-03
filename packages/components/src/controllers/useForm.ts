@@ -251,6 +251,14 @@ interface UseForm {
    * Sets the custom validity of the component.
    */
   setCustomValidity: (message: string) => void;
+
+  /**
+   * Replaces the component-owned validation failures without clearing delegate or custom errors.
+   *
+   * A nonempty message is required when any flag is true. Pass empty flags to clear only the
+   * component-owned failures. Components must refresh these failures when their editing state resets.
+   */
+  setValidity: (validity: ValidityStateFlags, validationMessage?: string) => void;
 }
 
 export interface UseFormOptions {
@@ -275,6 +283,7 @@ export const useForm = <T extends FormComponent>(
 ): ReturnType<typeof makeGenericController<UseForm, T>> => {
   return makeGenericController<UseForm, T>((component, controller) => {
     let customValidityMessage = "";
+    let componentValidity: ReturnType<typeof validate> | undefined;
     let inputDelegate: HTMLInputElement | undefined;
     let lastAssociatedForm: HTMLFormElement | null = null;
     let effectiveInputType = options.inputType;
@@ -331,7 +340,9 @@ export const useForm = <T extends FormComponent>(
     });
 
     function handleInvalidInput(): void {
-      const validationMessage = customValidityMessage || inputDelegate?.validationMessage || "";
+      const validationMessage = componentValidity
+        ? component.elementInternals.validationMessage
+        : customValidityMessage || inputDelegate?.validationMessage || "";
 
       displayValidationMessage(component, {
         message: validationMessage,
@@ -412,6 +423,11 @@ export const useForm = <T extends FormComponent>(
           inputDelegate.type = effectiveInputType!;
           syncInternalInput(component, inputDelegate);
           ({ validity, validationMessage } = validate({ component, input: inputDelegate, value: getComponentValue() }));
+        }
+
+        if (componentValidity) {
+          validity = { ...validity, ...componentValidity.validity };
+          validationMessage = componentValidity.validationMessage;
         }
 
         if (customValidityMessage) {
@@ -495,6 +511,21 @@ export const useForm = <T extends FormComponent>(
       },
       setCustomValidity: (message) => {
         customValidityMessage = message;
+        updateValidity();
+      },
+      setValidity: (validity, validationMessage = "") => {
+        const failures = Object.fromEntries(Object.entries(validity).filter(([, value]) => value));
+
+        if (Object.keys(failures).length > 0) {
+          if (!validationMessage) {
+            throw new TypeError("Component validation failures require a nonempty message.");
+          }
+
+          componentValidity = { validity: failures, validationMessage };
+        } else {
+          componentValidity = undefined;
+        }
+
         updateValidity();
       },
     };
