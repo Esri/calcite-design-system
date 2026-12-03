@@ -8,7 +8,7 @@
         "calcite.theme": true
       },
       "$type": "borderRadius",
-      "$value": "{corner-radius.none}"
+      "$value": "{core.size.default.none}"
     },
     "sharp": {
       "attributes": {
