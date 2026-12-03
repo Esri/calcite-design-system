@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.64](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.63...@esri/calcite-components@6.0.0-next.64) (2026-12-03)
+
+### ⚠ BREAKING CHANGES
+
+- **block:** The deprecated `dragHandle`, `open`, and `status`
+  properties are removed from `block`.
+
+To migrate:
+
+- Replace `open` with `expanded`.
+- Replace `status` with `iconStart`.
+- Replace `dragHandle` on individual Blocks by wrapping them in a parent
+  `block-group` and configuring the group's `dragEnabled` property.
+
+### Code Refactoring
+
+- **block:** remove deprecated properties ([#15723](https://github.com/Esri/calcite-design-system/issues/15723)), closes [#15209](https://github.com/Esri/calcite-design-system/issues/15209)
+
 ## [6.0.0-next.63](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.62...@esri/calcite-components@6.0.0-next.63) (2026-12-02)
 
 ### ⚠ BREAKING CHANGES
