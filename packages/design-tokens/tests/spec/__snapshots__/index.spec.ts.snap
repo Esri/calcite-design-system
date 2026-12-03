@@ -7,8 +7,8 @@ exports[`CSS > breakpoints should match 1`] = `
  */
 
 :root {
-  --calcite-container-size-height-2xs-min: 0; /** Small handheld devices and mini-windows - Replaces \`--calcite-container-size-height-xxs-min\` */
-  --calcite-container-size-height-2xs-max: 154px; /** Small handheld devices and mini-windows - Replaces \`--calcite-container-size-height-xxs-max\` */
+  --calcite-container-size-height-2xs-min: 0; /** Small handheld devices and mini-windows */
+  --calcite-container-size-height-2xs-max: 154px; /** Small handheld devices and mini-windows */
   --calcite-container-size-height-xs-min: 155px; /** Handheld devices */
   --calcite-container-size-height-xs-max: 328px; /** Handheld devices */
   --calcite-container-size-height-sm-min: 329px; /** Small tablets */
@@ -18,8 +18,8 @@ exports[`CSS > breakpoints should match 1`] = `
   --calcite-container-size-height-lg-min: 679px; /** Large laptops and desktop computers */
   --calcite-container-size-height-lg-max: 854px; /** Large laptops and desktop computers */
   --calcite-container-size-height-xl-min: 855px; /** Projectors and televisions */
-  --calcite-container-size-width-2xs-min: 0; /** Small handheld devices and mini-windows - Replaces \`--calcite-container-size-width-xxs-min\` */
-  --calcite-container-size-width-2xs-max: 320px; /** Small handheld devices and mini-windows - Replaces \`--calcite-container-size-width-xxs-max\` */
+  --calcite-container-size-width-2xs-min: 0; /** Small handheld devices and mini-windows */
+  --calcite-container-size-width-2xs-max: 320px; /** Small handheld devices and mini-windows */
   --calcite-container-size-width-xs-min: 321px; /** Handheld devices */
   --calcite-container-size-width-xs-max: 476px; /** Handheld devices */
   --calcite-container-size-width-sm-min: 477px; /** Small tablets */
@@ -1013,7 +1013,7 @@ exports[`CSS > dark should match 1`] = `
   --calcite-color-surface-2: #2b2b2b; /** Replaces \`--calcite-color-foreground-1\` */
   --calcite-color-surface-3: #363636; /** Replaces \`--calcite-color-foreground-2\` */
   --calcite-color-surface-4: #404040; /** Replaces \`--calcite-color-foreground-3\` */
-  --calcite-color-surface-highlight: #2b465f; /** Replaces \`--calcite-color-foreground-current\` */
+  --calcite-color-surface-highlight: #2b465f;
   --calcite-color-background: #212121; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-color-surface-1\` instead. */
   --calcite-color-foreground-1: #2b2b2b; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-color-surface-2\` instead. */
   --calcite-color-foreground-2: #363636; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-color-surface-3\` instead. */
@@ -1085,10 +1085,7 @@ exports[`CSS > index should match 1`] = `
     #ebebeb,
     #404040
   ); /** Replaces \`--calcite-color-foreground-3\` */
-  --calcite-color-surface-highlight: light-dark(
-    #d6efff,
-    #2b465f
-  ); /** Replaces \`--calcite-color-foreground-current\` */
+  --calcite-color-surface-highlight: light-dark(#d6efff, #2b465f);
   --calcite-color-background: light-dark(
     #f7f7f7,
     #212121
@@ -1190,7 +1187,7 @@ exports[`CSS > light should match 1`] = `
   --calcite-color-surface-2: #ffffff; /** Replaces \`--calcite-color-foreground-1\` */
   --calcite-color-surface-3: #f2f2f2; /** Replaces \`--calcite-color-foreground-2\` */
   --calcite-color-surface-4: #ebebeb; /** Replaces \`--calcite-color-foreground-3\` */
-  --calcite-color-surface-highlight: #d6efff; /** Replaces \`--calcite-color-foreground-current\` */
+  --calcite-color-surface-highlight: #d6efff;
   --calcite-color-background: #f7f7f7; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-color-surface-1\` instead. */
   --calcite-color-foreground-1: #ffffff; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-color-surface-2\` instead. */
   --calcite-color-foreground-2: #f2f2f2; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-color-surface-3\` instead. */
@@ -1260,10 +1257,7 @@ exports[`CSS > light-dark should match 1`] = `
     #ebebeb,
     #404040
   ); /** Replaces \`--calcite-color-foreground-3\` */
-  --calcite-color-surface-highlight: light-dark(
-    #d6efff,
-    #2b465f
-  ); /** Replaces \`--calcite-color-foreground-current\` */
+  --calcite-color-surface-highlight: light-dark(#d6efff, #2b465f);
   --calcite-color-background: light-dark(
     #f7f7f7,
     #212121
@@ -1381,7 +1375,7 @@ exports[`CSS > semantic should match 1`] = `
   --calcite-font-size-md: 16px;
   --calcite-font-size-lg: 18px;
   --calcite-font-size-xl: 20px;
-  --calcite-font-size-2xl: 24px; /** Replaces \`--calcite-font-size-xxl\` */
+  --calcite-font-size-2xl: 24px;
   --calcite-font-size-relative-xs: 0.625rem;
   --calcite-font-size-relative-sm: 0.75rem;
   --calcite-font-size-relative-base: 0.875rem;
@@ -1446,11 +1440,8 @@ exports[`CSS > semantic should match 1`] = `
   --calcite-size-md: 2rem; /** Replaces \`--calcite-size-fixed-xxxl\` */
   --calcite-size-lg: 2.75rem;
   --calcite-size-xl: 3rem;
-  --calcite-size-2xl: 4rem; /** Replaces \`--calcite-size-xxl\` */
-  --calcite-size-3xl: 6rem; /** Replaces \`--calcite-size-xxxl\` */
-  --calcite-spacing-fixed-sm: 8px; /** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-sm\` instead. */
-  --calcite-spacing-fixed-md: 12px; /** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md\` instead. */
-  --calcite-spacing-fixed-lg: 14px; /** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md-plus\` instead. */
+  --calcite-size-2xl: 4rem;
+  --calcite-size-3xl: 6rem;
   --calcite-spacing-none: 0; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-none\` instead. */
   --calcite-spacing-px: 1px; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-px\` instead. */
   --calcite-spacing-base: 2px; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-base\` instead. */
@@ -17974,7 +17965,6 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "fontSize",
       "$value": "24px",
-      "$description": "Replaces \`--calcite-font-size-xxl\`",
       "filePath": "src/tokens/semantic/font.json",
       "isSource": true,
       "name": "Font Size 2xl",
@@ -19666,7 +19656,6 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "4rem",
-      "$description": "Replaces \`--calcite-size-xxl\`",
       "filePath": "src/tokens/semantic/size.json",
       "isSource": true,
       "name": "Size 2xl",
@@ -19693,7 +19682,6 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       },
       "$type": "dimension",
       "$value": "6rem",
-      "$description": "Replaces \`--calcite-size-xxxl\`",
       "filePath": "src/tokens/semantic/size.json",
       "isSource": true,
       "name": "Size 3xl",
@@ -19701,84 +19689,6 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       "theme": {
         "name": "--calcite-theme-size-3xl"
       }
-    },
-    {
-      "key": "{spacing.fixed.sm}",
-      "attributes": {
-        "category": "spacing",
-        "docs": "unlisted",
-        "type": "fixed",
-        "item": "sm",
-        "names": {
-          "scss": "$calcite-spacing-fixed-sm",
-          "css": "var(--calcite-spacing-fixed-sm)",
-          "docs": "spacing.fixed.sm",
-          "es6": "calciteSpacingFixedSm"
-        },
-        "calcite-schema": {
-          "system": "calcite",
-          "tier": "semantic"
-        }
-      },
-      "$type": "dimension",
-      "$value": "8px",
-      "$description": "Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-sm\` instead.",
-      "filePath": "src/tokens/semantic/space.json",
-      "isSource": true,
-      "name": "Spacing Fixed Sm",
-      "path": ["spacing", "fixed", "sm"]
-    },
-    {
-      "key": "{spacing.fixed.md}",
-      "attributes": {
-        "category": "spacing",
-        "docs": "unlisted",
-        "type": "fixed",
-        "item": "md",
-        "names": {
-          "scss": "$calcite-spacing-fixed-md",
-          "css": "var(--calcite-spacing-fixed-md)",
-          "docs": "spacing.fixed.md",
-          "es6": "calciteSpacingFixedMd"
-        },
-        "calcite-schema": {
-          "system": "calcite",
-          "tier": "semantic"
-        }
-      },
-      "$type": "dimension",
-      "$value": "12px",
-      "$description": "Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md\` instead.",
-      "filePath": "src/tokens/semantic/space.json",
-      "isSource": true,
-      "name": "Spacing Fixed Md",
-      "path": ["spacing", "fixed", "md"]
-    },
-    {
-      "key": "{spacing.fixed.lg}",
-      "attributes": {
-        "category": "spacing",
-        "docs": "unlisted",
-        "type": "fixed",
-        "item": "lg",
-        "names": {
-          "scss": "$calcite-spacing-fixed-lg",
-          "css": "var(--calcite-spacing-fixed-lg)",
-          "docs": "spacing.fixed.lg",
-          "es6": "calciteSpacingFixedLg"
-        },
-        "calcite-schema": {
-          "system": "calcite",
-          "tier": "semantic"
-        }
-      },
-      "$type": "dimension",
-      "$value": "14px",
-      "$description": "Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md-plus\` instead.",
-      "filePath": "src/tokens/semantic/space.json",
-      "isSource": true,
-      "name": "Spacing Fixed Lg",
-      "path": ["spacing", "fixed", "lg"]
     },
     {
       "key": "{spacing.default.none}",
@@ -20736,13 +20646,13 @@ exports[`ES6 > breakpoints should match 1`] = `
  * Do not edit directly, this file was auto-generated.
  */
 
-export const calciteContainerSizeHeight2xs = { min: "0", max: "154px" }; // Small handheld devices and mini-windows - Replaces \`--calcite-container-size-height-xxs-min\`
+export const calciteContainerSizeHeight2xs = { min: "0", max: "154px" }; // Small handheld devices and mini-windows
 export const calciteContainerSizeHeightXs = { min: "155px", max: "328px" }; // Handheld devices
 export const calciteContainerSizeHeightSm = { min: "329px", max: "504px" }; // Small tablets
 export const calciteContainerSizeHeightMd = { min: "505px", max: "678px" }; // Small laptops
 export const calciteContainerSizeHeightLg = { min: "679px", max: "854px" }; // Large laptops and desktop computers
 export const calciteContainerSizeHeightXl = { min: "855px" }; // Projectors and televisions
-export const calciteContainerSizeWidth2xs = { min: "0", max: "320px" }; // Small handheld devices and mini-windows - Replaces \`--calcite-container-size-width-xxs-min\`
+export const calciteContainerSizeWidth2xs = { min: "0", max: "320px" }; // Small handheld devices and mini-windows
 export const calciteContainerSizeWidthXs = { min: "321px", max: "476px" }; // Handheld devices
 export const calciteContainerSizeWidthSm = { min: "477px", max: "768px" }; // Small tablets
 export const calciteContainerSizeWidthMd = { min: "769px", max: "1152px" }; // Small laptops
@@ -20757,7 +20667,7 @@ exports[`ES6 > breakpoints types should match 1`] = `
  * Do not edit directly, this file was auto-generated.
  */
 
-/** Small handheld devices and mini-windows - Replaces \`--calcite-container-size-height-xxs-min\` */
+/** Small handheld devices and mini-windows */
 export const calciteContainerSizeHeight2xs: { min: string; max: string };
 /** Handheld devices */
 export const calciteContainerSizeHeightXs: { min: string; max: string };
@@ -20769,7 +20679,7 @@ export const calciteContainerSizeHeightMd: { min: string; max: string };
 export const calciteContainerSizeHeightLg: { min: string; max: string };
 /** Projectors and televisions */
 export const calciteContainerSizeHeightXl: { min: string };
-/** Small handheld devices and mini-windows - Replaces \`--calcite-container-size-width-xxs-min\` */
+/** Small handheld devices and mini-windows */
 export const calciteContainerSizeWidth2xs: { min: string; max: string };
 /** Handheld devices */
 export const calciteContainerSizeWidthXs: { min: string; max: string };
@@ -22101,7 +22011,7 @@ export const calciteFontSize = "14px";
 export const calciteFontSizeMd = "16px";
 export const calciteFontSizeLg = "18px";
 export const calciteFontSizeXl = "20px";
-export const calciteFontSize2xl = "24px"; // Replaces \`--calcite-font-size-xxl\`
+export const calciteFontSize2xl = "24px";
 export const calciteFontSizeRelativeXs = "0.625rem";
 export const calciteFontSizeRelativeSm = "0.75rem";
 export const calciteFontSizeRelativeBase = "0.875rem";
@@ -22202,11 +22112,8 @@ export const calciteSizeSm = "1.5rem"; // Replaces \`--calcite-size-fixed-xxl\`
 export const calciteSizeMd = "2rem"; // Replaces \`--calcite-size-fixed-xxxl\`
 export const calciteSizeLg = "2.75rem";
 export const calciteSizeXl = "3rem";
-export const calciteSize2xl = "4rem"; // Replaces \`--calcite-size-xxl\`
-export const calciteSize3xl = "6rem"; // Replaces \`--calcite-size-xxxl\`
-export const calciteSpacingFixedSm = "8px"; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-sm\` instead.
-export const calciteSpacingFixedMd = "12px"; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md\` instead.
-export const calciteSpacingFixedLg = "14px"; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md-plus\` instead.
+export const calciteSize2xl = "4rem";
+export const calciteSize3xl = "6rem";
 export const calciteSpacingNone = "0"; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-none\` instead.
 export const calciteSpacingPx = "1px"; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-px\` instead.
 export const calciteSpacingBase = "2px"; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-base\` instead.
@@ -22293,7 +22200,6 @@ export const calciteFontSize: string;
 export const calciteFontSizeMd: string;
 export const calciteFontSizeLg: string;
 export const calciteFontSizeXl: string;
-/** Replaces \`--calcite-font-size-xxl\` */
 export const calciteFontSize2xl: string;
 export const calciteFontSizeRelativeXs: string;
 export const calciteFontSizeRelativeSm: string;
@@ -22408,16 +22314,8 @@ export const calciteSizeSm: string;
 export const calciteSizeMd: string;
 export const calciteSizeLg: string;
 export const calciteSizeXl: string;
-/** Replaces \`--calcite-size-xxl\` */
 export const calciteSize2xl: string;
-/** Replaces \`--calcite-size-xxxl\` */
 export const calciteSize3xl: string;
-/** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-sm\` instead. */
-export const calciteSpacingFixedSm: string;
-/** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md\` instead. */
-export const calciteSpacingFixedMd: string;
-/** Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md-plus\` instead. */
-export const calciteSpacingFixedLg: string;
 /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-none\` instead. */
 export const calciteSpacingNone: string;
 /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-px\` instead. */
@@ -22489,8 +22387,8 @@ exports[`SCSS > breakpoints should match 1`] = `
 // Calcite Design System
 // Do not edit directly, this file was auto-generated.
 
-$calcite-container-size-height-2xs-min: 0; // Small handheld devices and mini-windows - Replaces \`--calcite-container-size-height-xxs-min\`
-$calcite-container-size-height-2xs-max: 154px; // Small handheld devices and mini-windows - Replaces \`--calcite-container-size-height-xxs-max\`
+$calcite-container-size-height-2xs-min: 0; // Small handheld devices and mini-windows
+$calcite-container-size-height-2xs-max: 154px; // Small handheld devices and mini-windows
 $calcite-container-size-height-xs-min: 155px; // Handheld devices
 $calcite-container-size-height-xs-max: 328px; // Handheld devices
 $calcite-container-size-height-sm-min: 329px; // Small tablets
@@ -22500,8 +22398,8 @@ $calcite-container-size-height-md-max: 678px; // Small laptops
 $calcite-container-size-height-lg-min: 679px; // Large laptops and desktop computers
 $calcite-container-size-height-lg-max: 854px; // Large laptops and desktop computers
 $calcite-container-size-height-xl-min: 855px; // Projectors and televisions
-$calcite-container-size-width-2xs-min: 0; // Small handheld devices and mini-windows - Replaces \`--calcite-container-size-width-xxs-min\`
-$calcite-container-size-width-2xs-max: 320px; // Small handheld devices and mini-windows - Replaces \`--calcite-container-size-width-xxs-max\`
+$calcite-container-size-width-2xs-min: 0; // Small handheld devices and mini-windows
+$calcite-container-size-width-2xs-max: 320px; // Small handheld devices and mini-windows
 $calcite-container-size-width-xs-min: 321px; // Handheld devices
 $calcite-container-size-width-xs-max: 476px; // Handheld devices
 $calcite-container-size-width-sm-min: 477px; // Small tablets
@@ -23121,7 +23019,7 @@ $calcite-color-surface-1: #212121; // Replaces \`--calcite-color-background\`
 $calcite-color-surface-2: #2b2b2b; // Replaces \`--calcite-color-foreground-1\`
 $calcite-color-surface-3: #363636; // Replaces \`--calcite-color-foreground-2\`
 $calcite-color-surface-4: #404040; // Replaces \`--calcite-color-foreground-3\`
-$calcite-color-surface-highlight: #2b465f; // Replaces \`--calcite-color-foreground-current\`
+$calcite-color-surface-highlight: #2b465f;
 $calcite-color-background: #212121; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-color-surface-1\` instead.
 $calcite-color-foreground-1: #2b2b2b; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-color-surface-2\` instead.
 $calcite-color-foreground-2: #363636; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-color-surface-3\` instead.
@@ -23192,10 +23090,7 @@ exports[`SCSS > index should match 1`] = `
     #ebebeb,
     #404040
   ); /** Replaces \`--calcite-color-foreground-3\` */
-  --calcite-color-surface-highlight: light-dark(
-    #d6efff,
-    #2b465f
-  ); /** Replaces \`--calcite-color-foreground-current\` */
+  --calcite-color-surface-highlight: light-dark(#d6efff, #2b465f);
   --calcite-color-background: light-dark(
     #f7f7f7,
     #212121
@@ -23298,7 +23193,7 @@ $calcite-color-surface-1: #f7f7f7; // Replaces \`--calcite-color-background\`
 $calcite-color-surface-2: #ffffff; // Replaces \`--calcite-color-foreground-1\`
 $calcite-color-surface-3: #f2f2f2; // Replaces \`--calcite-color-foreground-2\`
 $calcite-color-surface-4: #ebebeb; // Replaces \`--calcite-color-foreground-3\`
-$calcite-color-surface-highlight: #d6efff; // Replaces \`--calcite-color-foreground-current\`
+$calcite-color-surface-highlight: #d6efff;
 $calcite-color-background: #f7f7f7; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-color-surface-1\` instead.
 $calcite-color-foreground-1: #ffffff; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-color-surface-2\` instead.
 $calcite-color-foreground-2: #f2f2f2; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-color-surface-3\` instead.
@@ -23365,10 +23260,7 @@ $calcite-color-surface-4: light-dark(
   #ebebeb,
   #404040
 ); // Replaces \`--calcite-color-foreground-3\` */
-$calcite-color-surface-highlight: light-dark(
-  #d6efff,
-  #2b465f
-); // Replaces \`--calcite-color-foreground-current\` */
+$calcite-color-surface-highlight: light-dark(#d6efff, #2b465f);
 $calcite-color-background: light-dark(
   #f7f7f7,
   #212121
@@ -23851,7 +23743,7 @@ $calcite-font-size: 14px;
 $calcite-font-size-md: 16px;
 $calcite-font-size-lg: 18px;
 $calcite-font-size-xl: 20px;
-$calcite-font-size-2xl: 24px; // Replaces \`--calcite-font-size-xxl\`
+$calcite-font-size-2xl: 24px;
 $calcite-font-size-relative-xs: 0.625rem;
 $calcite-font-size-relative-sm: 0.75rem;
 $calcite-font-size-relative-base: 0.875rem;
@@ -23916,11 +23808,8 @@ $calcite-size-sm: 1.5rem; // Replaces \`--calcite-size-fixed-xxl\`
 $calcite-size-md: 2rem; // Replaces \`--calcite-size-fixed-xxxl\`
 $calcite-size-lg: 2.75rem;
 $calcite-size-xl: 3rem;
-$calcite-size-2xl: 4rem; // Replaces \`--calcite-size-xxl\`
-$calcite-size-3xl: 6rem; // Replaces \`--calcite-size-xxxl\`
-$calcite-spacing-fixed-sm: 8px; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-sm\` instead.
-$calcite-spacing-fixed-md: 12px; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md\` instead.
-$calcite-spacing-fixed-lg: 14px; // Deprecated in v3.0.0, removal target v6.0.0 - Use \`--calcite-space-md-plus\` instead.
+$calcite-size-2xl: 4rem;
+$calcite-size-3xl: 6rem;
 $calcite-spacing-none: 0; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-none\` instead.
 $calcite-spacing-px: 1px; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-px\` instead.
 $calcite-spacing-base: 2px; // Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-base\` instead.

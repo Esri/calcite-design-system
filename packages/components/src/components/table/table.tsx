@@ -547,11 +547,7 @@ export class Table extends LitElement {
     this.tableContainerResizeObserver?.disconnect();
   }
 
-  override updated(changes: PropertyValues<this>): void {
-    if (!changes.has("messages")) {
-      return;
-    }
-
+  override updated(): void {
     this.allRows.forEach((row) => {
       row.messages = this.messages;
     });
