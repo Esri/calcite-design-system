@@ -229,7 +229,7 @@ describe("translation support", () => {
 });
 
 describe("top layer placement", () => {
-  topLayer(() => mount(<calcite-block dragHandleInternal heading="heading" />), {
+  topLayer(() => mount(<calcite-block dragHandle heading="heading" />), {
     openProp: "sortHandleOpen",
     openEventName: "calciteBlockSortHandleOpen",
     closeEventName: "calciteBlockSortHandleClose",

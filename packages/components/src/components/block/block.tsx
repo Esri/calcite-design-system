@@ -361,7 +361,7 @@ export class Block extends LitElement {
   /**
    * When `true`, the component displays a draggable button.
    */
-  @property() dragHandleInternal = false;
+  @property() dragHandle = false;
 
   /**
    * Defines the "Move to" items.
@@ -736,7 +736,7 @@ export class Block extends LitElement {
         class={{
           [CSS.header]: true,
           [CSS.headerHasContent]: headerHasContent,
-          [CSS.headerDraggable]: this.dragHandleInternal,
+          [CSS.headerDraggable]: this.dragHandle,
         }}
         id={IDS.header}
       >
@@ -751,7 +751,7 @@ export class Block extends LitElement {
 
     const headerNode = (
       <div class={CSS.headerContainer}>
-        {this.dragHandleInternal ? (
+        {this.dragHandle ? (
           <calcite-sort-handle
             addToItems={addToItems}
             disabled={dragDisabled}

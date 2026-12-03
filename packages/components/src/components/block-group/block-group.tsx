@@ -334,7 +334,7 @@ export class BlockGroup extends LitElement {
             oldIndex: fromElItems.indexOf(item),
           }),
         );
-        item.dragHandleInternal = dragEnabled;
+        item.dragHandle = dragEnabled;
         item.sortDisabled = sortDisabled;
       }
     });
