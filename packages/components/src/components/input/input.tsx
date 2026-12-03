@@ -915,6 +915,10 @@ export class Input
     }
 
     if (changes.has("type") && (this.hasUpdated || this.type !== "text")) {
+      if (changes.get("type") === "number") {
+        this.formSupport.setValidity({});
+      }
+
       this.formSupport.overrideInputType(this.type);
     }
   }
@@ -1463,9 +1467,10 @@ export class Input
         this.value = validNewValue;
       }
 
-      const valid = isValidNumber(value);
-      const message = value && !valid && origin !== "connected" ? this.messages.invalidNumber : "";
-      this.formSupport.setCustomValidity(message);
+      const badInput = !!value && !isValidNumber(value) && origin !== "connected";
+      // Newly added messages may be absent until translated bundles are updated.
+      const message = this.messages.invalidNumber ?? T9nStrings.invalidNumber;
+      this.formSupport.setValidity({ badInput }, badInput ? message : "");
     } else {
       if (shouldStageValue) {
         this.draftValue = value;
