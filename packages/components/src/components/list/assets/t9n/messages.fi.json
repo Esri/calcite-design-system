@@ -1,4 +1,7 @@
 {
+  "close": "Close",
+  "collapse": "Collapse",
+  "expand": "Expand",
   "filterEnabled": "Suodatus käytössä.",
   "total": "Kohteita yhteensä: {count}."
 }

@@ -58,10 +58,6 @@ describe("defaults", () => {
         defaultValue: undefined,
       },
       {
-        propertyName: "open",
-        defaultValue: false,
-      },
-      {
         propertyName: "expanded",
         defaultValue: false,
       },
@@ -151,10 +147,6 @@ describe("reflects", () => {
         value: 2,
       },
       {
-        propertyName: "open",
-        value: true,
-      },
-      {
         propertyName: "expanded",
         value: true,
       },
@@ -237,7 +229,7 @@ describe("translation support", () => {
 });
 
 describe("top layer placement", () => {
-  topLayer(() => mount(<calcite-block drag-handle heading="heading" />), {
+  topLayer(() => mount(<calcite-block dragHandle heading="heading" />), {
     openProp: "sortHandleOpen",
     openEventName: "calciteBlockSortHandleOpen",
     closeEventName: "calciteBlockSortHandleClose",
@@ -263,12 +255,17 @@ describe("a11y attributes", () => {
   });
 
   it("should omit aria-busy on sortable blocks when not loading and set it when loading", async () => {
-    const { reRender, el } = await mount<Block>(<calcite-block drag-handle heading="heading" />);
+    const { el, reRender } = await mount(
+      <calcite-block-group drag-enabled label="Group">
+        <calcite-block heading="heading" />
+      </calcite-block-group>,
+    );
+    const block = el.querySelector<Block["el"]>("calcite-block")!;
     const container = page.getByRole("article");
 
     await expect.element(container).not.toHaveAttribute("aria-busy");
 
-    el.loading = true;
+    block.loading = true;
     await reRender();
 
     await expect.element(container).toHaveAttribute("aria-busy", "true");
@@ -396,25 +393,6 @@ describe("theme", () => {
         "--calcite-block-header-background-color": {
           shadowSelector: `.${CSS.toggle}`,
           targetProp: "backgroundColor",
-        },
-        "--calcite-block-padding": [
-          {
-            shadowSelector: `section.${CSS.content}`,
-            targetProp: "paddingBlock",
-          },
-          {
-            shadowSelector: `section.${CSS.content}`,
-            targetProp: "paddingInline",
-          },
-        ],
-        "--calcite-block-text-color": {
-          shadowSelector: `.${CSS.contentStart}`,
-          targetProp: "color",
-        },
-        "--calcite-block-heading-text-color-press": {
-          shadowSelector: `.${CSS.heading}`,
-          targetProp: "color",
-          state: { press: { attribute: "class", value: CSS.heading } },
         },
         "--calcite-block-icon-color": [
           {
