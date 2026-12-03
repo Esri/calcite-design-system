@@ -2,6 +2,8 @@
 //
 // Internal CSS custom properties for component use only. Overwriting is not recommended.
 //
+// --calcite-internal-input-affix-prefix-width
+// --calcite-internal-input-affix-suffix-width
 // --calcite-internal-input-text-alignment
 // --calcite-internal-input-text-focus-outline-color
 // --calcite-internal-input-text-icon-border-inline-start-width
@@ -18,26 +20,22 @@
     --calcite-color-focus,
     var(--calcite-ui-focus-color, var(--calcite-color-brand))
   );
+  --calcite-internal-input-affix-prefix-width: unset;
+  --calcite-internal-input-affix-suffix-width: unset;
 }
 
-@mixin input-affix-spacing($main-padding, $affix-padding, $custom-padding) {
-  .has-prefix input {
-    padding-inline-start: $affix-padding;
-  }
+@mixin input-affix-spacing($main-padding) {
   & .prefix {
-    padding-inline: $main-padding $affix-padding;
-  }
-  .has-suffix input {
-    padding-inline-end: var($custom-padding, var($affix-padding));
+    padding-inline: $main-padding 0;
   }
   & .suffix {
-    padding-inline: $affix-padding $main-padding;
+    padding-inline: 0 $main-padding;
   }
 }
 
 // scales
 :host([scale="s"]) {
-  --calcite-internal-input-text-icon-padding-inline: var(--calcite-theme-space-sm, var(--calcite-spacing-fixed-sm));
+  --calcite-internal-input-text-icon-padding-inline: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
 
   & input {
     padding-inline-start: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
@@ -55,11 +53,7 @@
     block-size: var(--calcite-space-2xl);
   }
 
-  @include input-affix-spacing(
-    var(--calcite-theme-space-sm, var(--calcite-spacing-sm)),
-    var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs)),
-    var(--calcite-internal-input-text-input-padding-inline-end)
-  );
+  @include input-affix-spacing(var(--calcite-theme-space-sm, var(--calcite-spacing-sm)));
 
   & .action-wrapper {
     block-size: var(--calcite-space-2xl);
@@ -71,7 +65,7 @@
 }
 
 :host([scale="m"]) {
-  --calcite-internal-input-text-icon-padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-fixed-md));
+  --calcite-internal-input-text-icon-padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-md));
 
   & input {
     padding-inline-start: var(--calcite-theme-space-md, var(--calcite-spacing-md));
@@ -89,11 +83,7 @@
     block-size: var(--calcite-space-3xl);
   }
 
-  @include input-affix-spacing(
-    var(--calcite-theme-space-md, var(--calcite-spacing-md)),
-    var(--calcite-theme-space-xs, var(--calcite-spacing-xs)),
-    var(--calcite-internal-input-text-input-padding-inline-end)
-  );
+  @include input-affix-spacing(var(--calcite-theme-space-md, var(--calcite-spacing-md)));
 
   & .action-wrapper {
     block-size: var(--calcite-space-3xl);
@@ -101,10 +91,7 @@
 }
 
 :host([scale="l"]) {
-  --calcite-internal-input-text-icon-padding-inline: var(
-    --calcite-theme-space-md-plus,
-    var(--calcite-spacing-fixed-lg)
-  );
+  --calcite-internal-input-text-icon-padding-inline: var(--calcite-theme-space-lg, var(--calcite-spacing-lg));
 
   & input {
     padding-inline-start: var(--calcite-theme-space-lg, var(--calcite-spacing-lg));
@@ -122,11 +109,7 @@
     block-size: var(--calcite-space-4xl);
   }
 
-  @include input-affix-spacing(
-    var(--calcite-theme-space-lg, var(--calcite-spacing-lg)),
-    var(--calcite-theme-space-sm, var(--calcite-spacing-sm)),
-    var(--calcite-internal-input-text-input-padding-inline-end)
-  );
+  @include input-affix-spacing(var(--calcite-theme-space-lg, var(--calcite-spacing-lg)));
 
   & .action-wrapper {
     block-size: var(--calcite-space-4xl);
@@ -190,22 +173,26 @@ input {
   );
 }
 
-.has-prefix,
-.element-wrapper:has(.icon) {
-  input {
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-    --calcite-internal-input-text-input-border-inline-start-width: var(--calcite-border-width-none);
-  }
+.has-prefix input,
+.element-wrapper:has(.icon) input {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 }
 
-.element-wrapper:has(.clear-button),
-.has-suffix {
-  input {
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
-    --calcite-internal-input-text-input-border-inline-end-width: var(--calcite-border-width-none);
-  }
+.has-prefix input:not(.inline-child:not(.inline-editing)),
+.element-wrapper:has(.icon) input {
+  --calcite-internal-input-text-input-border-inline-start-width: var(--calcite-border-width-none);
+}
+
+.element-wrapper:has(.clear-button) input,
+.has-suffix input {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.element-wrapper:has(.clear-button) input,
+.has-suffix input:not(.inline-child:not(.inline-editing)) {
+  --calcite-internal-input-text-input-border-inline-end-width: var(--calcite-border-width-none);
 }
 
 .has-prefix .prefix,
@@ -406,7 +393,7 @@ input[type="text"]::-ms-reveal {
 .prefix {
   order: 0;
   border-inline-end-width: var(--calcite-border-width-none);
-  inline-size: var(--calcite-input-prefix-size-x, auto);
+  inline-size: var(--calcite-internal-input-affix-prefix-width, var(--calcite-input-prefix-size-x, auto));
   background-color: var(
     --calcite-input-text-background-color,
     var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
@@ -416,7 +403,7 @@ input[type="text"]::-ms-reveal {
 .suffix {
   order: 5;
   border-inline-start-width: var(--calcite-border-width-none);
-  inline-size: var(--calcite-input-suffix-size-x, auto);
+  inline-size: var(--calcite-internal-input-affix-suffix-width, var(--calcite-input-suffix-size-x, auto));
   background-color: var(
     --calcite-input-text-background-color,
     var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))

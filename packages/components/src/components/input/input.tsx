@@ -42,6 +42,7 @@ import type { InlineEditable } from "../inline-editable/inline-editable"; // `ca
 import type { Label } from "../label/label";
 import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
+import { type UseAffixWidth, useAffixWidth } from "../../controllers/useAffixWidth";
 import { ClearButton } from "../functional/ClearButton";
 import { useForm } from "../../controllers/useForm";
 import T9nStrings from "./assets/t9n/messages.en.json";
@@ -286,6 +287,29 @@ export class Input
   /** number text input element for locale */
   private childNumberRef = createRef<HTMLInputElement>();
 
+  prefixRef = createRef<HTMLDivElement>();
+
+  suffixRef = createRef<HTMLDivElement>();
+
+  private _affixWidth = useAffixWidth<Input>({
+    getTrailingWidth: (affix) =>
+      affix === "suffix"
+        ? Math.ceil(this.numberButtonWrapperRef.value?.getBoundingClientRect().width ?? 0)
+        : 0,
+    trailingWidthReady: async () => {
+      const actions = this.numberButtonWrapperRef.value?.querySelectorAll("calcite-action") ?? [];
+      await Promise.all(Array.from(actions, (action) => action.componentOnReady()));
+    },
+    trailingWidthProperties: ["numberButtonType", "readOnly", "type"],
+  })(this);
+
+  private numberButtonWrapperRef = createRef<HTMLDivElement>();
+
+  /** @private */
+  @property({ attribute: false }) get affixWidth(): UseAffixWidth {
+    return this._affixWidth;
+  }
+
   private enableInlineEditingButtonRef = createRef<Action["el"]>();
 
   defaultValue?: Input["value"];
@@ -437,11 +461,8 @@ export class Input
   >;
 
   /**
-   * Specifies the type of content to autocomplete, for use in forms.
-   * Read the native attribute's documentation on MDN for more info.
-   *
    * @public
-   * @see [MDN - autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete)
+   * @copyDoc
    */
   @property() autocomplete?: AutoFill;
 
@@ -458,10 +479,8 @@ export class Input
   @property({ reflect: true }) clearable = false;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
-   * @see [MDN - disabled](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/disabled)
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -514,9 +533,8 @@ export class Input
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
   /**
-   * When `true` and the element direction is right-to-left (`"rtl"`), flips the component`s `icon`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -578,11 +596,8 @@ export class Input
   @property({ reflect: true }) min?: number;
 
   /**
-   * When the component resides in a form,
-   * specifies the minimum length of text for the component's `value`.
-   *
    * @public
-   * @see [MDN - minlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#minlength)
+   * @copyDoc
    */
   @property({ reflect: true }) minLength?: number;
 
@@ -635,9 +650,8 @@ export class Input
   @property() placeholder?: string;
 
   /**
-   * Specifies text to display at the start of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() prefixText?: string;
 
@@ -658,9 +672,8 @@ export class Input
   @property({ reflect: true }) required = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -680,9 +693,8 @@ export class Input
   @property({ reflect: true }) step?: number | "any";
 
   /**
-   * Specifies text to display at the end of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() suffixText?: string;
 
@@ -732,7 +744,7 @@ export class Input
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */
@@ -825,6 +837,10 @@ export class Input
 
   calciteInternalInputBlur = createEvent({ cancelable: false });
 
+  /** @private */
+  calciteInternalAffixChange = createEvent({ cancelable: false });
+
+  /** @private */
   calciteInternalInputFocus = createEvent({ cancelable: false });
 
   /** @private */
@@ -1573,14 +1589,22 @@ export class Input
     );
 
     const numberButtonsVertical = (
-      <div class={CSS.numberButtonWrapper}>
+      <div class={CSS.numberButtonWrapper} ref={this.numberButtonWrapperRef}>
         {numberButtonsHorizontalUp}
         {numberButtonsHorizontalDown}
       </div>
     );
 
-    const prefixText = <div class={CSS.prefix}>{this.prefixText}</div>;
-    const suffixText = <div class={CSS.suffix}>{this.suffixText}</div>;
+    const prefixText = (
+      <div class={CSS.prefix} ref={this.prefixRef}>
+        {this.prefixText}
+      </div>
+    );
+    const suffixText = (
+      <div class={CSS.suffix} ref={this.suffixRef}>
+        {this.suffixText}
+      </div>
+    );
 
     const autofocus = this.el.autofocus;
     const enterKeyHint = this.el.enterKeyHint as LuminaJsx.HTMLElementTags["input"]["enterKeyHint"];

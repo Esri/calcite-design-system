@@ -168,27 +168,6 @@ declare module "@arcgis/lumina" {
      * @public
      */
     "--calcite-popover-border-color": "*";
-    /**
-     * Specifies the padding of the component's content.
-     *
-     * @deprecated in v3.0.0, removal target v6.0.0 - Use `--calcite-panel-space` instead.
-     * @public
-     */
-    "--calcite-panel-content-space": "*";
-    /**
-     * Specifies the padding of the component's footer.
-     *
-     * @deprecated in v3.0.0, removal target v6.0.0 - Use `--calcite-panel-footer-space` instead.
-     * @public
-     */
-    "--calcite-panel-footer-padding": "*";
-    /**
-     * Specifies the component header's block end border.
-     *
-     * @deprecated in v3.0.0, removal target v6.0.0 - Use `--calcite-panel-border-color` instead.
-     * @public
-     */
-    "--calcite-panel-header-border-block-end": "*";
   }
 }
 
@@ -398,9 +377,8 @@ export class Panel extends LitElement {
   //#region Public Properties
 
   /**
-   * Passes a function to run before the component closes.
-   *
    * @public
+   * @copyDoc
    */
   @property() beforeClose?: () => Promise<void>;
 
@@ -433,16 +411,14 @@ export class Panel extends LitElement {
   @property() collapseDirection: CollapseDirection = "down";
 
   /**
-   * When `true`, hides the component's content area.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) collapsed = false;
 
   /**
-   * When `true`, the component is collapsible.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) collapsible = false;
 
@@ -453,9 +429,8 @@ export class Panel extends LitElement {
   @property() description?: string;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -479,9 +454,8 @@ export class Panel extends LitElement {
   @property({ reflect: true }) icon?: IconName;
 
   /**
-   * When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -508,13 +482,7 @@ export class Panel extends LitElement {
   @property() focusTrapDisabled = false;
 
   /**
-   * Specifies custom focus trap configuration on the component.
-   *
-   * - `"allowOutsideClick"` allows outside clicks.
-   * - `"initialFocus"` enables initial focus.
-   * - `"returnFocusOnDeactivate"` returns focus when not active.
-   * - `"extraContainers"` specifies additional focusable elements external to the trap, such as 3rd-party components appending elements to the document body.
-   * - `"setReturnFocus"` customizes the element to which focus is returned when the trap is deactivated. Return `false` to prevent focus return, or `undefined` to use the default behavior (returning focus to the element focused before activation).
+   * @copyDoc
    */
   @property() focusTrapOptions?: Partial<FocusTrapOptions>;
 
@@ -525,9 +493,8 @@ export class Panel extends LitElement {
   @property() menuFlipPlacements?: FlipPlacement[];
 
   /**
-   * When `true`, the action menu items in the `header-menu-actions` slot are open.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) menuOpen = false;
 
@@ -551,9 +518,8 @@ export class Panel extends LitElement {
   @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -569,17 +535,9 @@ export class Panel extends LitElement {
   //#region Public Methods
 
   /**
-   * Scrolls the component's content to a specified set of coordinates.
-   *
    * @public
-   * @example
-   * myCalciteFlowItem.scrollContentTo({
-   *   left: 0, // Specifies the number of pixels along the X axis to scroll the window or element.
-   *   top: 0, // Specifies the number of pixels along the Y axis to scroll the window or element
-   *   behavior: "auto" // Specifies whether the scrolling should animate smoothly (smooth), or happen instantly in a single jump (auto, the default value).
-   * });
-   * @param options - allows specific coordinates to be defined.
-   * @returns promise that resolves once the content is scrolled to.
+   * @copyDoc
+   * @param options
    */
   @method()
   async scrollContentTo(options?: ScrollToOptions): Promise<void> {

@@ -273,10 +273,8 @@ export class TextArea
   @property({ reflect: true }) columns?: number;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
-   * @see [MDN - disabled](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/disabled)
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -335,11 +333,8 @@ export class TextArea
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * When the component resides in a form,
-   * specifies the minimum number of characters allowed.
-   *
    * @public
-   * @see [MDN - minlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea#attr-minlength)
+   * @copyDoc
    */
   @property({ reflect: true }) minLength?: number;
 
@@ -398,9 +393,8 @@ export class TextArea
   @property({ reflect: true }) rows?: number;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: "l" | "m" | "s" = "m";
 
@@ -433,7 +427,7 @@ export class TextArea
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

@@ -33,13 +33,6 @@ declare module "@arcgis/lumina" {
      */
     "--calcite-switch-background-color-hover": "*";
     /**
-     * Specifies the component's border color.
-     *
-     * @deprecated in v3.2.0, removal target v6.0.0 - No longer necessary.
-     * @public
-     */
-    "--calcite-switch-border-color": "*";
-    /**
      * Specifies the component's corner radius.
      *
      * @public
@@ -51,20 +44,6 @@ declare module "@arcgis/lumina" {
      * @public
      */
     "--calcite-switch-handle-background-color": "*";
-    /**
-     * Specifies the handle's border color.
-     *
-     * @deprecated in v3.2.0, removal target v6.0.0 - No longer necessary.
-     * @public
-     */
-    "--calcite-switch-handle-border-color": "*";
-    /**
-     * Specifies the handle's shadow.
-     *
-     * @deprecated in v3.2.0, removal target v6.0.0 - No longer necessary.
-     * @public
-     */
-    "--calcite-switch-handle-shadow": "*";
   }
 }
 
@@ -107,9 +86,8 @@ export class Switch extends LitElement implements LabelableComponent {
   @property({ reflect: true }) checked = false;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -154,9 +132,8 @@ export class Switch extends LitElement implements LabelableComponent {
   @property({ reflect: true }) required = false;
 
   /**
-   * Specifies the component's size.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -168,7 +145,7 @@ export class Switch extends LitElement implements LabelableComponent {
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

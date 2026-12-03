@@ -14,6 +14,7 @@ import {
 import { useDirection, useWatchAttributes } from "@arcgis/lumina/controllers";
 import { setRequestedIcon } from "../../utils/dom";
 import { useForm } from "../../controllers/useForm";
+import { type UseAffixWidth, useAffixWidth } from "../../controllers/useAffixWidth";
 import { getLabelText } from "../../utils/label";
 import { type LabelableComponent, useLabel } from "../../controllers/useLabel";
 import { CSS_UTILITY } from "../../utils/resources";
@@ -260,6 +261,14 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   );
 
   private childRef = createRef<HTMLInputElement>();
+  prefixRef = createRef<HTMLDivElement>();
+  suffixRef = createRef<HTMLDivElement>();
+  private _affixWidth = useAffixWidth<InputText>()(this);
+
+  /** @private */
+  @property({ attribute: false }) get affixWidth(): UseAffixWidth {
+    return this._affixWidth;
+  }
 
   private enableInlineEditingButtonRef = createRef<Action["el"]>();
 
@@ -378,11 +387,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property({ reflect: true }) alignment: Alignment = "start";
 
   /**
-   * Specifies the type of content to autocomplete, for use in forms.
-   * Read the native attribute's documentation on MDN for more info.
-   *
    * @public
-   * @see [MDN - autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete)
+   * @copyDoc
    */
   @property() autocomplete?: AutoFill;
 
@@ -394,10 +400,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property({ reflect: true }) clearable = false;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
-   * @see [MDN - disabled](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/disabled)
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -436,9 +440,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
   /**
-   * When `true` and the element direction is right-to-left (`"rtl"`), flips the component`s `icon`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -477,11 +480,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * When the component resides in a form,
-   * specifies the minimum length of text for the component's value.
-   *
    * @public
-   * @see [MDN - minlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#minlength)
+   * @copyDoc
    */
   @property({ reflect: true }) minLength?: number;
 
@@ -511,9 +511,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property() placeholder?: string;
 
   /**
-   * Specifies text to display at the start of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() prefixText?: string;
 
@@ -534,9 +533,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property({ reflect: true }) required = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -548,9 +546,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property({ reflect: true }) status: Status = "idle";
 
   /**
-   * Specifies text to display at the end of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() suffixText?: string;
 
@@ -576,7 +573,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */
@@ -666,6 +663,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
     element: HTMLInputElement;
     value: string;
   }>();
+  /** @private */
+  calciteInternalAffixChange = createEvent({ cancelable: false });
 
   //#endregion
 
@@ -1010,8 +1009,16 @@ export class InputText extends LitElement implements LabelableComponent, Textual
         />
       </div>
     );
-    const prefixText = <div class={CSS.prefix}>{this.prefixText}</div>;
-    const suffixText = <div class={CSS.suffix}>{this.suffixText}</div>;
+    const prefixText = (
+      <div class={CSS.prefix} ref={this.prefixRef}>
+        {this.prefixText}
+      </div>
+    );
+    const suffixText = (
+      <div class={CSS.suffix} ref={this.suffixRef}>
+        {this.suffixText}
+      </div>
+    );
 
     const childEl = (
       <input

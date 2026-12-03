@@ -225,9 +225,8 @@ export class StepperItem extends LitElement {
   @property() description?: string;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -250,9 +249,8 @@ export class StepperItem extends LitElement {
   @property() icon = false;
 
   /**
-   * When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -280,7 +278,7 @@ export class StepperItem extends LitElement {
   @property() numberingSystem?: NumberingSystem;
 
   /**
-   * Specifies the size of the component inherited from the `calcite-stepper`, defaults to `m`.
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 

@@ -69,6 +69,9 @@ Start the component development server with `pnpm start:components`. Build the f
 
 - Pull requests should originate from a branch in the cloned repository rather than a fork because visual-test workflows require secrets.
 - Write and review PR titles using Conventional Commits and the rules in `CONTRIBUTING.md`. In `type(scope): description` (scope optional), the commit type and description are separate entities: apply descriptive-subject rules to the text after the colon, not the type or scope. This description is the title's subject, not the PR body.
+- Write and review PR descriptions for sufficient context to understand what changed and why, beyond the title. Additional context is unnecessary when the title is self-explanatory.
+- During review, identify breaking changes from the diff even when neither the title nor description declares them. Flag missing breaking-change markers: `CONTRIBUTING.md#breaking-changes` requires both `!` in the Conventional Commit title and a `BREAKING CHANGE:` footer in the PR description.
+- Verify that each breaking-change footer follows the template in `CONTRIBUTING.md#breaking-changes`, explaining what changes, why, and how users can migrate. Flag incomplete or incorrectly formatted footers.
 - Write review comments and PR text in a direct, collaborative, and specific tone.
 - Explain what should change and why without sounding absolute or dismissive.
 - When useful, prefix review comments with:

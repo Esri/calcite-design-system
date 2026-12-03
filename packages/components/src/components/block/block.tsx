@@ -6,7 +6,7 @@ import {
   slotChangeHasTextContent,
 } from "../../utils/dom";
 import { Heading, HeadingLevel } from "../functional/Heading";
-import { FlipContext, Position, Scale, Status } from "../types";
+import { FlipContext, Position, Scale } from "../types";
 import { getIconScale } from "../../utils/component";
 import {
   defaultEndMenuPlacement,
@@ -243,9 +243,8 @@ export class Block extends LitElement {
   @property() description?: string;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -255,14 +254,6 @@ export class Block extends LitElement {
    * @public
    */
   @property({ reflect: true }) dragDisabled = false;
-
-  /**
-   * When `true`, the component displays a draggable button.
-   *
-   * @public
-   * @deprecated in v3.0.0, removal target v6.0.0 - No longer necessary. Use Block Group for draggable functionality.
-   */
-  @property({ reflect: true }) dragHandle = false;
 
   /**
    * When `true`, expands the component and its contents.
@@ -317,9 +308,8 @@ export class Block extends LitElement {
   @property({ reflect: true }) iconEnd?: IconName;
 
   /**
-   * Displays the `iconStart` and/or `iconEnd` as flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl?: FlipContext;
 
@@ -367,6 +357,11 @@ export class Block extends LitElement {
   @property() addToItems: SortMenuItem[] = [];
 
   /**
+   * When `true`, the component displays a draggable button.
+   */
+  @property() dragHandle = false;
+
+  /**
    * Defines the "Move to" items.
    */
   @property() moveToItems: SortMenuItem[] = [];
@@ -377,35 +372,14 @@ export class Block extends LitElement {
   @property() sortDisabled = false;
 
   /**
-   * When `true`, expands the component and its contents.
-   *
-   * @public
-   * @deprecated in v3.1.0, removal target v6.0.0 - Use the `expanded` property instead.
-   */
-  @property({ reflect: true })
-  get open(): boolean {
-    return this.expanded;
-  }
-  set open(value: boolean) {
-    logger.deprecated("property", {
-      component: this,
-      name: "open",
-      removalVersion: 5,
-      suggested: "expanded",
-    });
-    this.expanded = value;
-  }
-
-  /**
    * @public
    * @copyDoc
    */
   @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -425,14 +399,6 @@ export class Block extends LitElement {
    * @public
    */
   @property({ reflect: true }) sortHandleOpen = false;
-
-  /**
-   * Displays a status-related indicator icon.
-   *
-   * @public
-   * @deprecated in v3.0.0, removal target v6.0.0 - Use the `icon-start` property instead.
-   */
-  @property({ reflect: true }) status?: Status;
 
   /**
    * Specifies how the component's toggle is displayed, where:
@@ -652,24 +618,12 @@ export class Block extends LitElement {
 
   //#region Rendering
 
-  private renderLoaderStatusIcon(): JsxNode {
-    const { loading, messages, status } = this;
+  private renderLoader(): JsxNode {
+    const { loading, messages } = this;
 
     return loading ? (
       <div class={CSS.icon} key="loader">
         <calcite-loader inline label={messages.loading} scale={this.scale} />
-      </div>
-    ) : status ? (
-      <div class={CSS.icon} key="status-icon">
-        <calcite-icon
-          class={{
-            [CSS.statusIcon]: true,
-            [CSS.valid]: status == "valid",
-            [CSS.invalid]: status == "invalid",
-          }}
-          icon={ICONS[status]}
-          scale={getIconScale(this.scale)}
-        />
       </div>
     ) : null;
   }
@@ -762,7 +716,6 @@ export class Block extends LitElement {
       hasContentEnd,
       hasContentStart,
       iconStart,
-      status,
     } = this;
 
     const toggleLabel = expanded ? messages.collapse : messages.expand;
@@ -772,8 +725,7 @@ export class Block extends LitElement {
       hasContentEnd ||
       hasContentStart ||
       iconStart ||
-      loading ||
-      status
+      loading
     );
 
     const headerContent = (
@@ -787,7 +739,7 @@ export class Block extends LitElement {
       >
         {this.renderIcon("start")}
         {this.renderContentStart()}
-        {this.renderLoaderStatusIcon()}
+        {this.renderLoader()}
         {this.renderTitle()}
       </header>
     );
