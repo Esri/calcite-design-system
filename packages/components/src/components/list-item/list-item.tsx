@@ -1156,7 +1156,9 @@ export class ListItem extends LitElement implements SortableComponentItem {
           <div class={CSS.description} key="description">
             {description}
           </div>
-        ) : null}
+        ) : (
+          <slot name="description" />
+        )}
       </div>
     ) : null;
   }
