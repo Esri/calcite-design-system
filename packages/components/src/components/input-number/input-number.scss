@@ -5,6 +5,8 @@
 // --calcite-internal-action-height
 // --calcite-internal-action-padding-block
 // --calcite-internal-action-padding-inline
+// --calcite-internal-input-affix-prefix-width
+// --calcite-internal-input-affix-suffix-width
 // --calcite-internal-input-number-alignment
 // --calcite-internal-input-number-focus-outline-color
 // --calcite-internal-input-number-icon-padding-inline
@@ -15,47 +17,41 @@
 @use "../../styles/shared";
 
 :host {
-  @apply block;
+  display: block;
 
   --calcite-internal-input-number-focus-outline-color: var(
     --calcite-color-focus,
     var(--calcite-ui-focus-color, var(--calcite-color-brand))
   );
   --calcite-internal-input-number-number-button-item-height: auto;
+  --calcite-internal-input-affix-prefix-width: unset;
+  --calcite-internal-input-affix-suffix-width: unset;
 }
 
-@mixin input-affix-spacing($main-padding, $affix-padding) {
-  .has-prefix input {
-    padding-inline-start: $affix-padding;
-  }
+@mixin input-affix-spacing($main-padding) {
   & .prefix {
-    padding-inline: $main-padding $affix-padding;
-  }
-  .has-suffix input {
-    padding-inline-end: $affix-padding;
+    padding-inline: $main-padding 0;
   }
   & .suffix {
-    padding-inline: $affix-padding $main-padding;
+    padding-inline: 0 $main-padding;
   }
 }
 
 // scales
 :host([scale="s"]) {
-  --calcite-internal-input-number-icon-padding-inline: var(--calcite-theme-space-sm, var(--calcite-spacing-fixed-sm));
+  --calcite-internal-input-number-icon-padding-inline: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
 
   & input,
   & .prefix,
   & .suffix {
-    @apply text-n2h;
+    @include shared.text-n2h();
+
     block-size: var(--calcite-input-number-height, 1.5rem);
   }
   & input {
     padding-inline: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
   }
-  @include input-affix-spacing(
-    var(--calcite-theme-space-sm, var(--calcite-spacing-sm)),
-    var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs))
-  );
+  @include input-affix-spacing(var(--calcite-theme-space-sm, var(--calcite-spacing-sm)));
   & .number-button-wrapper,
   & .action-wrapper {
     block-size: var(--calcite-input-number-height, 1.5rem);
@@ -80,21 +76,19 @@
 }
 
 :host([scale="m"]) {
-  --calcite-internal-input-number-icon-padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-fixed-md));
+  --calcite-internal-input-number-icon-padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-md));
 
   & input,
   & .prefix,
   & .suffix {
-    @apply text-n1h;
+    @include shared.text-n1h();
+
     block-size: var(--calcite-input-number-height, 2rem);
   }
   & input {
     padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-md));
   }
-  @include input-affix-spacing(
-    var(--calcite-theme-space-md, var(--calcite-spacing-md)),
-    var(--calcite-theme-space-xs, var(--calcite-spacing-xs))
-  );
+  @include input-affix-spacing(var(--calcite-theme-space-md, var(--calcite-spacing-md)));
   & .number-button-wrapper,
   & .action-wrapper {
     block-size: var(--calcite-input-number-height, 2rem);
@@ -110,24 +104,19 @@
 }
 
 :host([scale="l"]) {
-  --calcite-internal-input-number-icon-padding-inline: var(
-    --calcite-theme-space-md-plus,
-    var(--calcite-spacing-fixed-lg)
-  );
+  --calcite-internal-input-number-icon-padding-inline: var(--calcite-theme-space-lg, var(--calcite-spacing-lg));
 
   & input,
   & .prefix,
   & .suffix {
-    @apply text-0h;
+    @include shared.text-0h();
+
     block-size: var(--calcite-input-number-height, 2.75rem);
   }
   & input {
     padding-inline: var(--calcite-theme-space-lg, var(--calcite-spacing-lg));
   }
-  @include input-affix-spacing(
-    var(--calcite-theme-space-lg, var(--calcite-spacing-lg)),
-    var(--calcite-theme-space-sm, var(--calcite-spacing-sm))
-  );
+  @include input-affix-spacing(var(--calcite-theme-space-lg, var(--calcite-spacing-lg)));
   & .number-button-wrapper,
   & .action-wrapper {
     block-size: var(--calcite-input-number-height, 2.75rem);
@@ -156,17 +145,17 @@ input {
     block-size 0,
     outline-offset 0s;
   -webkit-appearance: none;
-  @apply box-border
-    flex
-    flex-1
-    font-inherit
-    font-normal
-    m-0
-    max-h-full
-    max-w-full
-    relative
-    text-ellipsis
-    w-full;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0%;
+  font-family: inherit;
+  font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-normal));
+  margin: var(--calcite-space-none);
+  max-block-size: 100%;
+  max-inline-size: 100%;
+  position: relative;
+  text-overflow: ellipsis;
+  inline-size: 100%;
   outline: none;
   background-color: var(
     --calcite-input-number-background-color,
@@ -175,7 +164,7 @@ input {
   color: var(--calcite-input-number-text-color, var(--calcite-color-text-1));
   text-align: var(--calcite-internal-input-number-alignment);
   &:placeholder-shown {
-    @apply text-ellipsis;
+    text-overflow: ellipsis;
   }
 }
 
@@ -196,20 +185,26 @@ input {
 }
 
 .element-wrapper:has(.number-button-item--horizontal[data-adjustment="down"]),
-.has-prefix,
 .element-wrapper:has(.icon) {
   input {
     border-inline-start-width: 0;
   }
 }
 
+.has-prefix input:not(.inline-child:not(.inline-editing)) {
+  border-inline-start-width: 0;
+}
+
 .element-wrapper:has(.clear-button),
-.has-suffix,
 .element-wrapper:has(.number-button-item--horizontal[data-adjustment="up"]),
 .element-wrapper:has(.number-button-item) {
   input {
     border-inline-end-width: 0;
   }
+}
+
+.has-suffix input:not(.inline-child:not(.inline-editing)) {
+  border-inline-end-width: 0;
 }
 
 .has-suffix input,
@@ -248,7 +243,7 @@ input {
 }
 
 :host([number-button-type="vertical"]) .number-button-item[data-adjustment="down"] {
-  @apply border-t-0;
+  border-block-start-width: var(--calcite-border-width-none);
   border-end-end-radius: var(
     --calcite-input-number-corner-radius,
     var(--calcite-theme-corner-radius-none, var(--calcite-corner-radius-sharp))
@@ -271,17 +266,17 @@ input {
 
 // states
 input {
-  @apply border
-    border-solid;
+  border-width: var(--calcite-border-width-sm);
+  border-style: solid;
   border-color: var(--calcite-input-number-border-color, var(--calcite-color-border-input));
 }
 input:focus {
-  @apply border-color-brand;
+  border-color: var(--calcite-color-brand);
   color: var(--calcite-input-number-text-color-focus, var(--calcite-color-text-1));
 }
 
 input[readonly] {
-  @apply font-medium;
+  font-weight: var(--calcite-font-weight-medium);
   background-color: var(
     --calcite-input-number-background-color,
     var(--calcite-theme-color-surface-1, var(--calcite-color-background))
@@ -304,10 +299,10 @@ input[readonly]:focus {
 }
 
 .element-wrapper {
-  @apply relative
-    inline-flex
-    flex-1
-    items-center;
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 0%;
+  align-items: center;
   order: 3;
   isolation: isolate;
 }
@@ -388,9 +383,9 @@ input[readonly]:focus {
 .loader {
   inset-block-start: var(--calcite-border-width-sm);
   inset-inline: var(--calcite-border-width-sm);
-  @apply pointer-events-none
-    absolute
-    block;
+  pointer-events: none;
+  position: absolute;
+  display: block;
   calcite-progress {
     --calcite-progress-background-color: var(--calcite-input-loading-background-color);
     --calcite-progress-fill-color: var(--calcite-input-loading-fill-color);
@@ -410,25 +405,25 @@ input[readonly]:focus {
 // prefix and suffix
 .prefix,
 .suffix {
-  @apply box-border
-    flex
-    h-auto
-    min-h-full
-    select-none
-    content-center
-    items-center
-    break-words
-    border
-    border-solid
-    leading-none;
+  box-sizing: border-box;
+  display: flex;
+  block-size: auto;
+  min-block-size: 100%;
+  user-select: none;
+  align-content: center;
+  align-items: center;
+  overflow-wrap: break-word;
+  border-width: var(--calcite-border-width-sm);
+  border-style: solid;
+  line-height: var(--calcite-font-line-height-relative-base);
   font-weight: var(--calcite-font-weight-regular);
   border-color: var(--calcite-input-number-border-color, var(--calcite-color-border-input));
 }
 
 .prefix {
   order: 0;
-  border-inline-end-width: theme("borderWidth.0");
-  inline-size: var(--calcite-input-prefix-size, auto);
+  border-inline-end-width: var(--calcite-border-width-none);
+  inline-size: var(--calcite-internal-input-affix-prefix-width, var(--calcite-input-prefix-size, auto));
   background-color: var(
     --calcite-input-number-background-color,
     var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
@@ -437,8 +432,8 @@ input[readonly]:focus {
 }
 .suffix {
   order: 5;
-  border-inline-start-width: theme("borderWidth.0");
-  inline-size: var(--calcite-input-suffix-size, auto);
+  border-inline-start-width: var(--calcite-border-width-none);
+  inline-size: var(--calcite-internal-input-affix-suffix-width, var(--calcite-input-suffix-size, auto));
   background-color: var(
     --calcite-input-number-background-color,
     var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
@@ -472,11 +467,11 @@ input[readonly]:focus {
 
 .number-button-wrapper {
   @include shared.transition-default();
-  @apply pointer-events-none
-    box-border
-    flex
-    flex-col;
 
+  pointer-events: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   order: 6;
 }
 
@@ -503,9 +498,9 @@ input[readonly]:focus {
 .number-button-item.number-button-item--horizontal {
   &[data-adjustment="down"],
   &[data-adjustment="up"] {
-    @apply max-h-full
-      min-h-full
-      self-stretch;
+    max-block-size: 100%;
+    min-block-size: 100%;
+    align-self: stretch;
     order: 1;
     & calcite-action {
       transform: rotate(90deg);
@@ -515,7 +510,7 @@ input[readonly]:focus {
 
 .number-button-item.number-button-item--horizontal[data-adjustment="down"] {
   border-inline-start-width: var(--calcite-border-width-sm);
-  border-inline-end-width: theme("borderWidth.0");
+  border-inline-end-width: var(--calcite-border-width-none);
   order: 0;
   padding-inline-start: var(--calcite-internal-input-number-number-button-item-horizontal-padding);
 }
@@ -539,7 +534,7 @@ input[readonly]:focus {
 }
 
 :host([number-button-type="vertical"]) .number-button-item[data-adjustment="down"] {
-  @apply border-t-0;
+  border-block-start-width: var(--calcite-border-width-none);
   border-end-end-radius: var(
     --calcite-input-number-corner-radius,
     var(--calcite-theme-corner-radius-none, var(--calcite-corner-radius-sharp))
@@ -602,18 +597,18 @@ input[readonly]:focus {
 }
 
 .wrapper {
-  @apply relative
-    flex
-    flex-row
-    items-center;
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
 }
 
 :host(.no-bottom-border) input {
-  @apply border-b-0;
+  border-block-end-width: var(--calcite-border-width-none);
 }
 
 :host(.border-top-color-one) input {
-  @apply border-t-color-1;
+  border-block-start-color: var(--calcite-color-border-1);
 }
 
 // input needed for higher specificity of these overrides
@@ -623,7 +618,7 @@ input {
 
     // `calcite-inline-editable` deprecated in v5.2.0, removal target v7.0.0 (remove &.inline-editable-child)
     &.inline-editable-child {
-      @apply bg-transparent;
+      background-color: var(--calcite-color-transparent);
     }
 
     .inline-editing {
@@ -632,9 +627,10 @@ input {
   }
 
   &.inline-child:not(.inline-editing) {
-    @apply border-color-transparent
-    flex
-    cursor-pointer text-ellipsis;
+    border-color: var(--calcite-color-transparent);
+    display: flex;
+    cursor: pointer;
+    text-overflow: ellipsis;
     padding-inline-start: 0;
   }
 }

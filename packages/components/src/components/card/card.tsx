@@ -1,21 +1,11 @@
 import { createRef } from "lit/directives/ref.js";
-import {
-  createEvent,
-  h,
-  JsxNode,
-  LitElement,
-  method,
-  property,
-  state,
-  ToEvents,
-} from "@arcgis/lumina";
+import { createEvent, h, JsxNode, LitElement, method, property, state } from "@arcgis/lumina";
 import { getIconScale } from "../../utils/component";
 import { slotChangeHasAssignedElement } from "../../utils/dom";
 import { LogicalFlowPosition, Scale, SelectionMode } from "../types";
 import { isActivationKey } from "../../utils/key";
 import { IconName } from "../icon/types";
 import { useT9n } from "../../controllers/useT9n";
-import type { Checkbox } from "../checkbox/checkbox";
 import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { CSS, ICONS, SLOTS } from "./resources";
@@ -33,91 +23,109 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the component's accent color when `selected`.
+     *
+     * @public
      */
     "--calcite-card-accent-color-selected": "*";
     /**
      * Specifies the component's background color.
+     *
+     * @public
      */
     "--calcite-card-background-color": "*";
     /**
      * Specifies the component's border color.
+     *
+     * @public
      */
     "--calcite-card-border-color": "*";
     /**
      * Specifies the component's corner radius.
+     *
+     * @public
      */
     "--calcite-card-corner-radius": "*";
     /**
      * Specifies the component's selection element background color when hovered.
+     *
+     * @public
      */
     "--calcite-card-selection-background-color-hover": "*";
     /**
      * Specifies the component's selection element background color when active.
+     *
+     * @public
      */
     "--calcite-card-selection-background-color-press": "*";
     /**
-     * Specifies the component's selection element background color.
-     *
-     * @deprecated in v2.13.0, removal target v6.0.0 - Use `--calcite-card-background-color` instead.
-     */
-    "--calcite-card-selection-background-color": "*";
-    /**
      * Specifies the component's selection element color when hovered or focused.
+     *
+     * @public
      */
     "--calcite-card-selection-color-hover": "*";
     /**
      * Specifies the component's selection element color.
+     *
+     * @public
      */
     "--calcite-card-selection-color": "*";
     /**
-     * Specifies the component's selection element icon color when hovered.
-     *
-     * @deprecated in v2.13.0, removal target v6.0.0 - Use `--calcite-card-selection-color-hover` instead.
-     */
-    "--calcite-card-selection-icon-color-hover": "*";
-    /**
-     * Specifies the component's selection element icon color when `selected`.
-     *
-     * @deprecated in v2.13.0, removal target v6.0.0 - Use `--calcite-card-accent-color-selected` instead.
-     */
-    "--calcite-card-selection-icon-color-selected": "*";
-    /**
      * Specifies the component's shadow.
+     *
+     * @public
      */
     "--calcite-card-shadow": "*";
   }
 }
 
+/** @public */
 interface CardSlots {
   /**
    * A slot for adding content.
+   *
+   * @public
    */
   "": Node[];
   /**
    * A slot for adding a thumbnail.
+   *
+   * @public
    */
   thumbnail: Node[];
   /**
    * A slot for adding a heading.
+   *
+   * @public
    */
   heading: Node[];
   /**
    * A slot for adding a description.
+   *
+   * @public
    */
   description: Node[];
   /**
    * A slot for adding a leading footer.
+   *
+   * @public
    */
   "footer-start": Node[];
   /**
    * A slot for adding a trailing footer.
+   *
+   * @public
    */
   "footer-end": Node[];
 }
 
+/**
+ * @public
+ * @docGroup Cards
+ */
 export class Card extends LitElement {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: CardSlots;
 
   //#endregion
@@ -134,12 +142,10 @@ export class Card extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>();
 
-  private focusSetter = useFocusable<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
 
@@ -163,45 +169,58 @@ export class Card extends LitElement {
 
   //#region Public Properties
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) disabled = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() label?: string;
 
-  /** When `true`, a busy indicator is displayed. */
+  /**
+   * When `true`, a busy indicator is displayed.
+   *
+   * @public
+   */
   @property({ reflect: true }) loading = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * Specifies the size of the component. When contained in a parent `calcite-card-group`, inherits the parent's `scale` value, but can be overridden if needed.
+   * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * When `true`, the component is selectable.
+   * When `true`, the component is selected.
    *
-   * @deprecated in v3.0.0, removal target v6.0.0 - Use the `selectionMode` property on a parent `calcite-card-group` instead.
+   * @public
    */
-  @property({ reflect: true }) selectable = false;
-
-  /** When `true`, the component is selected. */
   @property({ reflect: true }) selected = false;
 
   /**
    * This internal property, managed by a containing `calcite-card-group`, is
    * conditionally set based on the `selectionMode` of the parent
-   *
-   * @private
    */
   @property() selectionMode: Extract<
     "multiple" | "single" | "single-persist" | "none",
     SelectionMode
   > = "none";
 
-  /** Sets the placement of the thumbnail defined in the `thumbnail` slot. */
+  /**
+   * Sets the placement of the thumbnail defined in the `thumbnail` slot.
+   *
+   * @public
+   */
   @property({ reflect: true }) thumbnailPosition: LogicalFlowPosition = "block-start";
 
   //#endregion
@@ -211,8 +230,8 @@ export class Card extends LitElement {
   /**
    * Sets focus on the component.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -227,7 +246,11 @@ export class Card extends LitElement {
 
   //#region Events
 
-  /** Fires when the deprecated `selectable` is true, or `selectionMode` set on parent `calcite-card-group` is not `none` and the component is selected. */
+  /**
+   * Fires when the component is selected.
+   *
+   * @public
+   */
   calciteCardSelect = createEvent({ cancelable: false });
 
   //#endregion
@@ -259,7 +282,7 @@ export class Card extends LitElement {
   }
 
   private keyDownHandler(event: KeyboardEvent): void {
-    if (event.target === this.containerRef.value && !this.selectable && !this.disabled) {
+    if (event.target === this.containerRef.value && !this.disabled) {
       if (isActivationKey(event.key) && this.selectionMode !== "none") {
         this.calciteCardSelect.emit();
         event.preventDefault();
@@ -269,14 +292,9 @@ export class Card extends LitElement {
 
   private cardBodyClickHandler(event: MouseEvent): void {
     const isFromScreenReader = event.target === this.containerRef.value;
-    if (isFromScreenReader && !this.selectable && !this.disabled && this.selectionMode !== "none") {
+    if (isFromScreenReader && !this.disabled && this.selectionMode !== "none") {
       this.calciteCardSelect.emit();
     }
-  }
-
-  private selectCardDeprecated(event: ToEvents<Checkbox>["calciteCheckboxChange"]): void {
-    this.selected = event.currentTarget.checked;
-    this.calciteCardSelect.emit();
   }
 
   private cardSelectClick(event: PointerEvent): void {
@@ -290,18 +308,6 @@ export class Card extends LitElement {
   //#endregion
 
   //#region Rendering
-
-  private renderCheckboxDeprecated(): JsxNode {
-    return (
-      <calcite-label class={CSS.checkboxWrapperDeprecated}>
-        <calcite-checkbox
-          checked={this.selected}
-          label={this.messages.select}
-          oncalciteCheckboxChange={this.selectCardDeprecated}
-        />
-      </calcite-label>
-    );
-  }
 
   private renderThumbnail(): JsxNode {
     return (
@@ -333,7 +339,6 @@ export class Card extends LitElement {
 
     return (
       <header class={CSS.header} hidden={!showHeader}>
-        {this.selectable ? this.renderCheckboxDeprecated() : null}
         <div class={CSS.headerTextContainer}>
           <slot name={SLOTS.heading} onSlotChange={this.handleHeadingSlotChange} />
           <slot name={SLOTS.description} onSlotChange={this.handleDescriptionSlotChange} />
@@ -372,7 +377,7 @@ export class Card extends LitElement {
           onKeyDown={this.keyDownHandler}
           ref={this.containerRef}
           role={role}
-          tabIndex={!this.selectable || this.disabled ? 0 : -1}
+          tabIndex={0}
         >
           {this.loading ? (
             <div ariaLive="polite" class="calcite-card-loader-container">

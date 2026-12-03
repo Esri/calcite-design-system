@@ -7,7 +7,7 @@ import { repeat } from "lit/directives/repeat.js";
 import type { List } from "../components/list/list";
 import type { BlockGroup } from "../components/block-group/block-group";
 import type { SortHandle } from "../components/sort-handle/sort-handle";
-import { dragAndDrop } from "../tests/utils/browser";
+import { dragAndDrop } from "../tests/utils/interactions";
 import { commands } from "../tests/utils/commands";
 import { mockConsole } from "../tests/utils/logging";
 

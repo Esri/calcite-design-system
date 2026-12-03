@@ -1,5 +1,5 @@
-import { LitElement } from "@arcgis/lumina";
 import { makeGenericController } from "@arcgis/lumina/controllers";
+import type { Ref } from "lit/directives/ref.js";
 import {
   Accessibility,
   DragDropManager,
@@ -13,14 +13,17 @@ import {
 } from "@dnd-kit/dom";
 import { Sortable, SortableKeyboardPlugin, isSortable } from "@dnd-kit/dom/sortable";
 import { guid } from "../utils/guid";
-import { createObserver } from "../utils/observers";
 import { getSlotAssignedElements } from "../utils/dom";
+import { createObserver } from "../utils/observers";
 import type { BivariantHandler } from "../components/types";
+import type { InteractiveComponent } from "./useInteractive";
 
 interface SortableItemData {
   component: SortableComponent;
   item?: HTMLElement;
 }
+
+type SortableItem = HTMLElement & { updateComplete?: Promise<unknown> };
 
 interface ActiveDrag {
   component: SortableComponent;
@@ -41,11 +44,13 @@ interface DropPosition {
 }
 
 interface SortableItemState {
+  slot: HTMLSlotElement;
+  reset: () => void;
+}
+
+interface ManualSortableItemState {
   indices?: Map<HTMLElement, number>;
-  items?: HTMLElement[];
   observer: MutationObserver;
-  getSlot?: () => HTMLSlotElement | undefined;
-  reset?: () => void;
 }
 
 interface SortableManagerRecord {
@@ -60,8 +65,9 @@ interface SortableManagerRecord {
   dropPosition?: DropPosition;
   acceptedDropPosition?: DropPosition;
   dropCanceled: boolean;
-  pendingReset: Set<SortableComponent>;
+  pendingReset: Map<SortableComponent, () => void>;
   itemStates: Map<SortableComponent, SortableItemState>;
+  manualItemStates: Map<SortableComponent, ManualSortableItemState>;
   pendingPullOperations: Map<HTMLElement, { newIndex: number | undefined; operation: "move" | "clone" }>;
   acceptedPullOperations: Map<SortableComponent, "move" | "clone">;
   removeListeners: (() => void)[];
@@ -71,20 +77,42 @@ const managerRecords = new WeakMap<Document, SortableManagerRecord>();
 const componentGroupIds = new WeakMap<SortableComponent, string>();
 const sortableItemIds = new WeakMap<HTMLElement, string>();
 const sortableComponents = new WeakMap<HTMLElement, SortableComponent>();
+const sortableOptionsByComponent = new WeakMap<SortableComponent, SortableOptions>();
 const sortPositionAttribute = "data-calcite-sort-position";
 const copyPlaceholderAttribute = "data-calcite-sort-placeholder";
 const placeholderHeightProperty = "--calcite-internal-sortable-placeholder-height";
+const defaultHandleSelector = "calcite-sort-handle";
 
-/** Specifies whether Calcite or the application manages sortable item order. */
+/**
+ * Specifies whether Calcite or the application manages sortable item order.
+ *
+ * @public
+ */
 export type SortMode = "automatic" | "manual";
 
-/** Describes an order change for the application to render. */
+/**
+ * Describes an order change for the application to render.
+ *
+ * @public
+ */
 export type OrderRequestDetail<D extends DragDetail = DragDetail> = D & {
-  /** The source index when the operation started. */
+  /**
+   * The source index when the operation started.
+   *
+   * @public
+   */
   oldIndex: number;
-  /** The destination index after removing the source item for a move. */
+  /**
+   * The destination index after removing the source item for a move.
+   *
+   * @public
+   */
   newIndex: number;
-  /** Whether the application should move the item or create a copy in the destination. */
+  /**
+   * Whether the application should move the item or create a copy in the destination.
+   *
+   * @public
+   */
   operation: "move" | "clone";
 };
 
@@ -96,6 +124,7 @@ function isHandleDisabled(handle?: HTMLElement): boolean {
   );
 }
 
+/** Finds the configured handle in the event path, including handles inside an item's shadow root. */
 function getEventHandle(event: Event, source: Draggable): HTMLElement | undefined {
   if (!isSortable(source)) {
     return undefined;
@@ -104,7 +133,7 @@ function getEventHandle(event: Event, source: Draggable): HTMLElement | undefine
   const data = getSortableItemData(source);
   const item = data?.item;
 
-  if (!data || !item) {
+  if (!item) {
     return undefined;
   }
 
@@ -113,7 +142,7 @@ function getEventHandle(event: Event, source: Draggable): HTMLElement | undefine
     .find(
       (target): target is HTMLElement =>
         target instanceof HTMLElement &&
-        target.matches(data.component.handleSelector) &&
+        target.matches(getSortableOptions(data.component).handleSelector ?? defaultHandleSelector) &&
         (item.contains(target) || item.shadowRoot?.contains(target) === true),
     );
 }
@@ -130,31 +159,39 @@ export interface MoveDetail<
   relatedEl: Related;
 }
 
+/** @public */
 export interface DragDetail<
   To extends HTMLElement = HTMLElement,
   From extends HTMLElement = HTMLElement,
   Drag extends HTMLElement = HTMLElement,
 > {
+  /** @public */
   toEl: To;
+  /** @public */
   fromEl: From;
+  /** @public */
   dragEl: Drag;
+  /** @public */
   newIndex: number | undefined;
+  /** @public */
   oldIndex: number | undefined;
 }
 
+/** @public */
 export type DragStartDetail<D extends DragDetail = DragDetail> = Omit<D, "newIndex"> & {
+  /** @public */
   newIndex: undefined;
 };
 
 /**
  * Defines interface for components with sorting functionality.
  */
-interface SortableComponent<D extends DragDetail = DragDetail, M extends MoveDetail = MoveDetail> extends LitElement {
+interface SortableComponent<
+  D extends DragDetail = DragDetail,
+  M extends MoveDetail = MoveDetail,
+> extends InteractiveComponent {
   /** When `true`, dragging is enabled. */
   dragEnabled: boolean;
-
-  /** When `true`, interaction should be disabled. */
-  disabled?: boolean;
 
   /** When `true`, sorting is disabled. */
   sortDisabled?: boolean;
@@ -162,14 +199,8 @@ interface SortableComponent<D extends DragDetail = DragDetail, M extends MoveDet
   /** Specifies whether the component or the application owns item order. */
   sortMode?: SortMode;
 
-  /** Specifies which items inside the element should be draggable. */
-  dragSelector?: string;
-
   /** The list's group identifier. */
   group?: string;
-
-  /** The selector for the handle elements. */
-  handleSelector: string;
 
   /** The sortable items' layout direction. */
   layout?: "horizontal" | "vertical" | "grid";
@@ -200,12 +231,8 @@ interface SortableComponent<D extends DragDetail = DragDetail, M extends MoveDet
 
   /** Called by any change to the list (add / update / remove). */
   onDragSort: BivariantHandler<D, void>;
-
   /** Requests an application-managed order change on the source component only. */
   onOrderRequest?: BivariantHandler<OrderRequestDetail<D>, void>;
-
-  /** Returns the sortable items managed by the component. */
-  getSortableItems?: () => HTMLElement[];
 }
 
 export interface SortableComponentItem {
@@ -229,7 +256,13 @@ interface OrderChangeRequest {
 }
 
 interface SortableOptions {
-  getSlot?: () => HTMLSlotElement | undefined;
+  dragSelector?: string;
+  handleSelector?: string;
+  slotRef?: Ref<HTMLSlotElement>;
+}
+
+function getSortableOptions(component: SortableComponent): SortableOptions {
+  return sortableOptionsByComponent.get(component) ?? {};
 }
 
 interface UseSortable {
@@ -240,19 +273,22 @@ interface UseSortable {
   requestOrderChange: (request: OrderChangeRequest) => boolean;
 
   /**
-   * Resets the Sortable instance.
-   *
-   * This should be called after any change to the list that may affect Sortable's internal state (e.g. items added/removed, or changes to `dragDisabled` property).
+   * Manually resets the Sortable instance. Changes to `dragEnabled` and `disabled` reset automatically.
    */
   reset: () => void;
 }
 
-function getSortableItems(component: SortableComponent): HTMLElement[] {
-  const items = component.getSortableItems?.() ?? Array.from(component.el.children);
-  const { dragSelector } = component;
+function getSortableItems(component: SortableComponent): SortableItem[] {
+  const options = getSortableOptions(component);
+  const items = options.slotRef
+    ? options.slotRef.value
+      ? getSlotAssignedElements<SortableItem>(options.slotRef.value)
+      : []
+    : Array.from(component.el.children);
+  const { dragSelector } = options;
 
   return items.filter(
-    (item): item is HTMLElement =>
+    (item): item is SortableItem =>
       item instanceof HTMLElement &&
       !item.hasAttribute("data-dnd-placeholder") &&
       (!dragSelector || item.matches(dragSelector)),
@@ -274,7 +310,7 @@ function getSortableItemId(item: HTMLElement): string {
   let id = sortableItemIds.get(item);
 
   if (!id) {
-    id = item.id || guid();
+    id ||= item.id || guid();
     sortableItemIds.set(item, id);
   }
 
@@ -314,91 +350,61 @@ function getAppendIndex(
   return itemCount - Number(fromComponent === toComponent);
 }
 
-function invalidateSortableItems(
-  component: SortableComponent,
-  state: SortableItemState,
-  mutations: MutationRecord[],
-): void {
-  state.indices = undefined;
-  if (!state.reset) {
-    return;
-  }
-
-  const items = getSortableItems(component);
-  if (
-    mutations.some((mutation) => mutation.type === "childList") ||
-    items.length !== state.items?.length ||
-    items.some((item, index) => item !== state.items?.[index])
-  ) {
-    state.reset();
-  }
-}
-
-function getSortableItemState(record: SortableManagerRecord, component: SortableComponent): SortableItemState {
-  let state = record.itemStates.get(component);
-  if (!state) {
-    const nextState: SortableItemState = {
-      observer: createObserver("mutation", (mutations) => invalidateSortableItems(component, nextState, mutations))!,
-    };
-    nextState.observer.observe(component.el, { attributes: true, childList: true, subtree: true });
-    record.itemStates.set(component, nextState);
-    state = nextState;
-  }
-  return state;
-}
-
-function observeSortableItems(component: SortableComponent, state: SortableItemState): void {
-  state.observer.disconnect();
-  state.items = getSortableItems(component);
-  const parents = new Set<HTMLElement>([component.el]);
-  const slot = state.getSlot?.();
-  if (slot) {
-    getSlotAssignedElements<HTMLElement>(slot).forEach((item) => {
-      if (item.parentElement) {
-        parents.add(item.parentElement);
-      }
-    });
-  }
-  parents.forEach((parent) => state.observer.observe(parent, { attributes: true, childList: true, subtree: true }));
-}
-
 function getManualItemIndex(
   record: SortableManagerRecord,
   component: SortableComponent,
   dragEl: HTMLElement,
   targetItem: HTMLElement,
 ): number {
-  const snapshot = getSortableItemState(record, component);
-  const mutations = snapshot.observer.takeRecords();
-  if (mutations.length) {
-    invalidateSortableItems(component, snapshot, mutations);
+  let state = record.manualItemStates.get(component);
+  if (!state) {
+    const nextState: ManualSortableItemState = {
+      observer: createObserver("mutation", () => {
+        nextState.indices = undefined;
+      })!,
+    };
+    nextState.observer.observe(component.el, { attributes: true, childList: true, subtree: true });
+    const slot = getSortableOptions(component).slotRef?.value;
+    if (slot) {
+      const parents = new Set(
+        getSlotAssignedElements<HTMLElement>(slot)
+          .map((item) => item.parentElement)
+          .filter((parent): parent is HTMLElement => !!parent && !component.el.contains(parent)),
+      );
+      parents.forEach((parent) =>
+        nextState.observer.observe(parent, { attributes: true, childList: true, subtree: true }),
+      );
+    }
+    record.manualItemStates.set(component, nextState);
+    state = nextState;
   }
-  snapshot.indices ??= new Map(getSortableItems(component).map((item, index) => [item, index]));
-  const targetIndex = snapshot.indices.get(targetItem) ?? -1;
-  const sourceIndex = snapshot.indices.get(dragEl);
+  if (state.observer.takeRecords().length) {
+    state.indices = undefined;
+  }
+  state.indices ??= new Map(getSortableItems(component).map((item, index) => [item, index]));
+  const targetIndex = state.indices.get(targetItem) ?? -1;
+  const sourceIndex = state.indices.get(dragEl);
   return targetIndex - Number(sourceIndex !== undefined && sourceIndex < targetIndex);
 }
 
-function getAdjacentSortableItem(component: SortableComponent, targetItem: HTMLElement): HTMLElement | undefined {
-  const isSortableItem = (item: Element | null): item is HTMLElement =>
-    !!item &&
-    item instanceof HTMLElement &&
-    !item.hasAttribute("data-dnd-placeholder") &&
-    (!component.dragSelector || item.matches(component.dragSelector));
-
-  let adjacentItem = targetItem.nextElementSibling;
-  while (adjacentItem && !isSortableItem(adjacentItem)) {
-    adjacentItem = adjacentItem.nextElementSibling;
+function getAdjacentSortableItem(
+  component: SortableComponent,
+  targetItem: HTMLElement,
+  direction: "nextElementSibling" | "previousElementSibling",
+): HTMLElement | undefined {
+  const { dragSelector } = getSortableOptions(component);
+  let adjacentItem = targetItem[direction];
+  while (adjacentItem) {
+    if (
+      adjacentItem instanceof HTMLElement &&
+      !adjacentItem.hasAttribute("data-dnd-placeholder") &&
+      (!dragSelector || adjacentItem.matches(dragSelector))
+    ) {
+      return adjacentItem;
+    }
+    adjacentItem = adjacentItem[direction];
   }
-  if (adjacentItem) {
-    return adjacentItem;
-  }
-
-  adjacentItem = targetItem.previousElementSibling;
-  while (adjacentItem && !isSortableItem(adjacentItem)) {
-    adjacentItem = adjacentItem.previousElementSibling;
-  }
-  return adjacentItem ?? undefined;
+  return undefined;
 }
 
 function isAfterTarget(
@@ -406,8 +412,22 @@ function isAfterTarget(
   targetItem: HTMLElement,
   position: { x: number; y: number },
   center: { x: number; y: number },
+  sortables?: Map<HTMLElement, Sortable>,
 ): boolean {
-  const adjacentBounds = !component.layout && getAdjacentSortableItem(component, targetItem)?.getBoundingClientRect();
+  const adjacentItems =
+    component.sortMode === "manual"
+      ? [
+          getAdjacentSortableItem(component, targetItem, "nextElementSibling"),
+          getAdjacentSortableItem(component, targetItem, "previousElementSibling"),
+        ]
+      : [targetItem.nextElementSibling, targetItem.previousElementSibling].filter(
+          (item): item is HTMLElement => item instanceof HTMLElement && !!sortables?.has(item),
+        );
+  const adjacentItemsBounds = adjacentItems
+    .filter((item): item is HTMLElement => item instanceof HTMLElement)
+    .map((item) => item.getBoundingClientRect());
+  const adjacentBounds =
+    adjacentItemsBounds.find((bounds) => bounds.top <= center.y && bounds.bottom > center.y) ?? adjacentItemsBounds[0];
   const horizontal =
     component.layout === "horizontal" ||
     (component.layout === "grid" && Math.abs(position.x - center.x) > Math.abs(position.y - center.y)) ||
@@ -466,7 +486,11 @@ function getDropIndex(
   }
   return (
     targetIndex +
-    Number(!!center && targetItem instanceof HTMLElement && isAfterTarget(toComponent, targetItem, position, center))
+    Number(
+      !!center &&
+        targetItem instanceof HTMLElement &&
+        isAfterTarget(toComponent, targetItem, position, center, record.sortables.get(toComponent)),
+    )
   );
 }
 
@@ -505,7 +529,7 @@ function showDropIndicator(
     const bounds = dragEl.getBoundingClientRect();
     const placeholder = target.ownerDocument.createElement("div");
     placeholder.setAttribute("data-dnd-placeholder", "copy");
-    placeholder.setAttribute("aria-hidden", "true");
+    placeholder.ariaHidden = "true";
     placeholder.inert = true;
     placeholder.style.blockSize = `${bounds.height}px`;
     placeholder.style.inlineSize = `${
@@ -514,6 +538,10 @@ function showDropIndicator(
         : target.getBoundingClientRect().width
     }px`;
     const referenceItem = position.item ?? lastItem;
+    const display = referenceItem ? getComputedStyle(referenceItem).display : undefined;
+    if (display?.startsWith("inline")) {
+      placeholder.style.display = display;
+    }
     const parent = referenceItem?.parentElement ?? position.component.el;
     parent.insertBefore(placeholder, (placement === "before" ? referenceItem : referenceItem?.nextSibling) ?? null);
     position.copyPlaceholder = placeholder;
@@ -724,8 +752,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     isDragging: false,
     isAlive: true,
     dropCanceled: false,
-    pendingReset: new Set(),
+    pendingReset: new Map(),
     itemStates: new Map(),
+    manualItemStates: new Map(),
     pendingPullOperations: new Map(),
     acceptedPullOperations: new Map(),
     removeListeners: [clearDragPreview],
@@ -736,11 +765,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       return;
     }
 
-    const pending = [...record.pendingReset];
+    const pendingResets = [...record.pendingReset.values()];
     record.pendingReset.clear();
-    pending.forEach((component) => {
-      (component as unknown as { sortable?: { reset: () => void } }).sortable?.reset();
-    });
+    pendingResets.forEach((reset) => reset());
   };
 
   const setGlobalDragActive = (active: boolean): void => {
@@ -751,11 +778,6 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     record.isDragging = active;
 
     if (active) {
-      record.itemStates.forEach((state, component) => {
-        if (state.reset && component.sortMode !== "manual") {
-          state.observer.disconnect();
-        }
-      });
       record.components.forEach((component) => component.onGlobalDragStart?.());
       return;
     }
@@ -763,11 +785,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     record.pendingPullOperations.clear();
     record.acceptedPullOperations.clear();
     record.components.forEach((component) => component.onGlobalDragEnd?.());
-    Array.from(record.itemStates).forEach(([component, state]) => {
-      if (component.sortMode !== "manual") {
-        state.reset?.();
-      }
-    });
+    record.manualItemStates.forEach(({ observer }) => observer.disconnect());
+    record.manualItemStates.clear();
+    Array.from(record.itemStates.values()).forEach((state) => state.reset());
     flushPendingReset();
   };
 
@@ -779,6 +799,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     return (target as { sortable?: Sortable }).sortable;
   };
 
+  /** Tracks Calcite-specific destination state and copy feedback from dnd-kit's drag-over targets. */
   const handleDragOver = (
     event: Pick<DragOverEvent, "operation" | "preventDefault">,
     pointerPosition?: { x: number; y: number },
@@ -1037,6 +1058,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     fromComponent.onDragEnd(detail);
   };
 
+  /** Applies Calcite's final move or clone semantics and invokes the affected component callbacks. */
   const finishAutomaticDrop = (
     activeDrag: ActiveDrag,
     dropPosition: DropPosition | undefined,
@@ -1101,6 +1123,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
   };
 
   record.removeListeners.push(
+    // Prefer a nested sortable over an ancestor list container that also contains the pointer.
     manager.monitor.addEventListener("collision", ({ collisions }) => {
       let targetIndex = 0;
       const pointer = manager.dragOperation.position.current;
@@ -1111,7 +1134,6 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         const target = dropTargets.get(collisions[targetIndex].id);
         const candidate = dropTargets.get(collisions[index].id);
 
-        // Ancestor items also contain nested lists, but must not steal their pointer collisions.
         if (
           target?.element &&
           candidate?.element &&
@@ -1127,6 +1149,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         collisions.unshift(collision);
       }
     }),
+    // Snapshot the source location for cancellation recovery and notify components that dragging began.
     manager.monitor.addEventListener("dragstart", ({ operation }) => {
       const source = operation.source;
 
@@ -1166,7 +1189,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       component.onDragStart(makeDragStartDetail(component.el, item, source.initialIndex));
       setGlobalDragActive(true);
     }),
+    // Route dnd-kit's current target through Calcite's destination and clone bookkeeping.
     manager.monitor.addEventListener("dragover", (event) => handleDragOver(event)),
+    // Reconcile copy feedback with pointer movement, including when the pointer leaves a destination.
     manager.monitor.addEventListener("dragmove", (event) => {
       const manual = record.activeDrag?.component.sortMode === "manual";
       const clone = record.dropPosition && record.acceptedPullOperations.get(record.dropPosition.component) === "clone";
@@ -1198,6 +1223,8 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         handleDragOver({ operation: event.operation, preventDefault: () => {} }, position);
       }
     }),
+    // Copy placeholders are plain DOM nodes, so resolve drops over them from pointer bounds rather than dnd-kit targets.
+    // Wait for dnd-kit's final render before committing the move/clone or restoring a canceled drag.
     manager.monitor.addEventListener("dragend", (event) => {
       const activeDrag = record.activeDrag;
       const dropPosition = record.dropCanceled ? record.acceptedDropPosition : record.dropPosition;
@@ -1269,8 +1296,13 @@ function getManagerRecord(document: Document): SortableManagerRecord {
 }
 
 function tearDownSortable(component: SortableComponent, record: SortableManagerRecord): void {
-  record.itemStates.get(component)?.observer.disconnect();
+  const state = record.itemStates.get(component);
+  if (state) {
+    state.slot.removeEventListener("slotchange", state.reset);
+  }
   record.itemStates.delete(component);
+  record.manualItemStates.get(component)?.observer.disconnect();
+  record.manualItemStates.delete(component);
   const sortables = record.sortables.get(component);
 
   sortables?.forEach((sortable) => sortable.destroy());
@@ -1362,13 +1394,28 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
 }
 
 /**
- * A controller for managing Sortable interactions
+ * Installs Calcite sorting behavior on a component using dnd-kit Sortable primitives.
+ *
+ * One dnd-kit manager is shared per document. When `dragEnabled` is true and the component is not disabled, each
+ * eligible direct child gets a dnd-kit Sortable and the component host gets a Droppable. `dragSelector` filters
+ * eligible children, `handleSelector` selects the pointer handle (defaulting to `calcite-sort-handle`), and
+ * `slotRef` switches item discovery to the slot's assigned elements and resets on `slotchange`.
+ *
+ * dnd-kit provides pointer sensing, collision detection, and per-item sortable state. This controller adds
+ * Calcite's transfer policy: cross-component drops require a matching group and may be further restricted by
+ * `canPull` and `canPut`. It also manages copy placeholders, restores canceled moves, and clones accepted copy drops
+ * with `cloneNode(true)` before invoking the component callbacks. Components apply their own order/data updates in
+ * `onDragSort`.
+ *
+ * Changes to `dragEnabled` and `disabled` reset sortable setup automatically. Use the returned `reset` method when
+ * another relevant change is not observed by the controller.
  */
 export const useSortable = <T extends SortableComponent>(
   options: SortableOptions = {},
 ): ReturnType<typeof makeGenericController<UseSortable, T>> => {
   return makeGenericController<UseSortable, T>((component, controller) => {
     const sortableComponent = component as T & SortableComponent;
+    sortableOptionsByComponent.set(sortableComponent, options);
     let record: SortableManagerRecord | undefined;
     let setupGeneration = 0;
 
@@ -1386,7 +1433,7 @@ export const useSortable = <T extends SortableComponent>(
       }
 
       if (dragActive()) {
-        record.pendingReset.add(sortableComponent);
+        record.pendingReset.set(sortableComponent, reset);
         return;
       }
 
@@ -1400,11 +1447,10 @@ export const useSortable = <T extends SortableComponent>(
         return;
       }
 
+      // Await rendered items; generation checks below discard setup made stale by a reset or disconnect.
       await sortableComponent.updateComplete;
       const items = getSortableItems(sortableComponent);
-      await Promise.all(
-        items.map((item) => (item as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete),
-      );
+      await Promise.all(items.map((item) => item.updateComplete));
 
       if (generation !== setupGeneration || !sortableComponent.isConnected || record !== currentRecord) {
         return;
@@ -1416,17 +1462,18 @@ export const useSortable = <T extends SortableComponent>(
       }
 
       if (currentRecord.isDragging || currentRecord.activeDrag) {
-        currentRecord.pendingReset.add(sortableComponent);
+        currentRecord.pendingReset.set(sortableComponent, reset);
         return;
       }
 
       currentRecord.components.add(sortableComponent);
       createSortable(sortableComponent, currentRecord);
-      if (options.getSlot) {
-        const state = getSortableItemState(currentRecord, sortableComponent);
-        state.getSlot = options.getSlot;
-        state.reset = reset;
-        observeSortableItems(sortableComponent, state);
+      if (options.slotRef) {
+        const slot = options.slotRef.value;
+        if (slot) {
+          slot.addEventListener("slotchange", reset);
+          currentRecord.itemStates.set(sortableComponent, { slot, reset });
+        }
       }
     }
 
@@ -1435,7 +1482,7 @@ export const useSortable = <T extends SortableComponent>(
 
       if (!record?.isAlive || (!force && dragActive())) {
         if (record?.isAlive && dragActive()) {
-          record.pendingReset.add(sortableComponent);
+          record.pendingReset.set(sortableComponent, reset);
         }
         return;
       }
@@ -1462,12 +1509,12 @@ export const useSortable = <T extends SortableComponent>(
     }
 
     function reset(): void {
-      const state = record?.itemStates.get(sortableComponent);
+      const state = record?.manualItemStates.get(sortableComponent);
       if (state) {
         state.indices = undefined;
       }
       if (record?.isAlive && dragActive()) {
-        record.pendingReset.add(sortableComponent);
+        record.pendingReset.set(sortableComponent, reset);
         const activeDrag = record.activeDrag;
         if (
           activeDrag?.component === sortableComponent &&
@@ -1486,6 +1533,12 @@ export const useSortable = <T extends SortableComponent>(
       sortableComponents.set(sortableComponent.el, sortableComponent);
       record = getManagerRecord(sortableComponent.el.ownerDocument);
       void setUpSortable();
+    });
+
+    controller.onUpdate((changes) => {
+      if (changes.has("disabled") || changes.has("dragEnabled") || (changes.has("sortMode") && dragActive())) {
+        reset();
+      }
     });
 
     controller.onDisconnected(() => {
@@ -1512,10 +1565,10 @@ export const useSortable = <T extends SortableComponent>(
 
         onAccepted?.();
         if (fromComponent.sortMode === "manual") {
-          sortableComponent.onOrderRequest?.({ ...detail, operation });
+          fromComponent.onOrderRequest?.({ ...detail, operation });
         } else {
           apply();
-          sortableComponent.onDragSort(detail);
+          fromComponent.onDragSort(detail);
           if (fromComponent !== toComponent) {
             toComponent.onDragSort(detail);
           }

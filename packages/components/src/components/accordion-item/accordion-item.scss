@@ -18,33 +18,32 @@
 
 %icon-position {
   /* icon rotation variables */
-  --calcite-internal-accordion-item-icon-rotation: calc(theme("rotate.90") * -1);
-  --calcite-internal-accordion-item-active-icon-rotation: theme("rotate.0");
-  --calcite-internal-accordion-item-icon-rotation-rtl: theme("rotate.90");
-  --calcite-internal-accordion-item-active-icon-rotation-rtl: theme("rotate.0");
+  --calcite-internal-accordion-item-icon-rotation: calc(90deg * -1);
+  --calcite-internal-accordion-item-active-icon-rotation: 0deg;
+  --calcite-internal-accordion-item-icon-rotation-rtl: 90deg;
+  --calcite-internal-accordion-item-active-icon-rotation-rtl: 0deg;
 }
 
 :host([scale="s"]) {
   --calcite-internal-accordion-item-action-slot-spacing: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
-  --calcite-internal-accordion-item-description-font-size: var(--calcite-font-size--3);
+  --calcite-internal-accordion-item-description-font-size: var(--calcite-font-size-relative-xs);
 }
 :host([scale="m"]) {
   --calcite-internal-accordion-item-action-slot-spacing: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
-  --calcite-internal-accordion-item-description-font-size: var(--calcite-font-size--2);
+  --calcite-internal-accordion-item-description-font-size: var(--calcite-font-size-relative-sm);
 }
 :host([scale="l"]) {
   --calcite-internal-accordion-item-action-slot-spacing: var(--calcite-theme-space-xs, var(--calcite-spacing-xs));
-  --calcite-internal-accordion-item-description-font-size: var(--calcite-font-size--1);
+  --calcite-internal-accordion-item-description-font-size: var(--calcite-font-size-relative-base);
 }
 
 :host {
-  @apply relative
-    flex
-    flex-col
-    no-underline;
-
-  color: var(--calcite-accordion-text-color, var(--calcite-accordion-item-text-color, var(--calcite-color-text-3)));
-  background-color: var(--calcite-accordion-background-color, var(--calcite-accordion-item-background-color));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  text-decoration-line: none;
+  color: var(--calcite-accordion-text-color, var(--calcite-color-text-3));
+  background-color: var(--calcite-accordion-background-color);
   border-width: 0;
 
   .header {
@@ -99,10 +98,10 @@
 }
 
 .icon-position--end:not(.icon-type--plus-minus) {
-  --calcite-internal-accordion-item-icon-rotation: theme("rotate.0");
-  --calcite-internal-accordion-item-active-icon-rotation: theme("rotate.180");
-  --calcite-internal-accordion-item-icon-rotation-rtl: theme("rotate.0");
-  --calcite-internal-accordion-item-active-icon-rotation-rtl: calc(theme("rotate.180") * -1);
+  --calcite-internal-accordion-item-icon-rotation: 0deg;
+  --calcite-internal-accordion-item-active-icon-rotation: 180deg;
+  --calcite-internal-accordion-item-icon-rotation-rtl: 0deg;
+  --calcite-internal-accordion-item-active-icon-rotation-rtl: calc(180deg * -1);
 }
 
 // .header / content
@@ -110,16 +109,13 @@
 .header {
   border-block-end-width: var(--calcite-border-width-sm);
   border-block-end-style: solid;
-  border-color: var(
-    --calcite-accordion-border-color,
-    var(--calcite-accordion-item-border-color, theme("borderColor.color.2"))
-  );
+  border-color: var(--calcite-accordion-border-color, var(--calcite-color-border-2));
 }
 
 .header-content {
   padding: var(
     --calcite-internal-accordion-item-padding,
-    var(--calcite-internal-accordion-item-spacing-unit, theme("spacing.2") 0.75rem)
+    var(--calcite-internal-accordion-item-spacing-unit, var(--calcite-space-sm) 0.75rem)
   );
 
   background: none;
@@ -136,22 +132,24 @@
     --calcite-accordion-item-content-space,
     var(
       --calcite-internal-accordion-item-padding,
-      var(--calcite-internal-accordion-item-spacing-unit, theme("spacing.2") 0.75rem)
+      var(--calcite-internal-accordion-item-spacing-unit, var(--calcite-space-sm) 0.75rem)
     )
   );
 }
 
 .header {
-  @apply flex items-stretch;
+  display: flex;
+  align-items: stretch;
 
   &-content,
   &-container,
   .actions-start,
   .actions-end {
-    @apply flex
-      items-center
-      ease-in-out;
     @include shared.word-break();
+
+    display: flex;
+    align-items: center;
+    transition-timing-function: var(--calcite-animation-easing-function);
   }
   .has-actions {
     gap: var(--calcite-internal-accordion-item-action-slot-spacing);
@@ -166,12 +164,14 @@
 }
 
 .header-content {
-  @apply focus-base flex-grow cursor-pointer;
+  outline-color: var(--calcite-color-transparent);
+  flex-grow: 1;
+  cursor: pointer;
   flex-direction: var(--calcite-internal-accordion-item-flex-direction);
   color: var(--calcite-accordion-item-heading-text-color, var(--calcite-accordion-text-color, inherit));
 
   &:focus {
-    @apply focus-inset;
+    @include shared.focus-inset();
   }
 
   // Deprecated
@@ -200,60 +200,54 @@
 
 // accordion item title
 .header-text {
-  @apply my-0 flex-grow flex-col py-0;
+  margin-block: var(--calcite-space-none);
+  flex-grow: 1;
+  flex-direction: column;
+  padding-block: var(--calcite-space-none);
   text-align: initial;
-  margin-inline-end: theme("margin.auto");
+  margin-inline-end: auto;
 }
 
 .heading,
 .description {
-  @apply flex w-full;
+  display: flex;
+  inline-size: 100%;
   line-height: var(--calcite-font-line-height-relative-snug);
 }
 
 .heading {
-  @apply font-medium m-0 p-0;
+  font-weight: var(--calcite-font-weight-medium);
+  margin: var(--calcite-space-none);
+  padding: var(--calcite-space-none);
 }
 
 :host([scale="s"]) .heading {
-  font-size: var(--calcite-font-size--2);
+  font-size: var(--calcite-font-size-relative-sm);
 }
 
 :host([scale="m"]) .heading {
-  font-size: var(--calcite-font-size--1);
+  font-size: var(--calcite-font-size-relative-base);
 }
 
 :host([scale="l"]) .heading {
-  font-size: var(--calcite-font-size-0);
+  font-size: var(--calcite-font-size-relative-md);
 }
 
 .icon {
-  @apply ease-in-out
-    flex
-    items-center;
+  transition-timing-function: var(--calcite-animation-easing-function);
+  display: flex;
+  align-items: center;
   margin-inline-end: var(--calcite-internal-accordion-item-icon-spacing-start);
   margin-inline-start: var(--calcite-internal-accordion-item-icon-spacing-end);
 }
 
 .icon--start {
-  color: var(
-    --calcite-accordion-item-icon-color-start,
-    var(
-      --calcite-accordion-item-start-icon-color,
-      var(--calcite-accordion-item-icon-color, var(--calcite-ui-icon-color, currentColor))
-    )
-  );
+  color: var(--calcite-accordion-item-start-icon-color, var(--calcite-ui-icon-color, currentColor));
   margin-inline-end: var(--calcite-internal-accordion-icon-margin);
 }
 
 .icon--end {
-  color: var(
-    --calcite-accordion-item-icon-color-end,
-    var(
-      --calcite-accordion-item-end-icon-color,
-      var(--calcite-accordion-item-icon-color, var(--calcite-ui-icon-color, currentColor))
-    )
-  );
+  color: var(--calcite-accordion-item-end-icon-color, var(--calcite-ui-icon-color, currentColor));
   margin-inline-end: var(--calcite-internal-accordion-icon-margin);
   margin-inline-start: var(--calcite-internal-accordion-icon-margin);
 }
@@ -262,7 +256,7 @@
 .expand-icon {
   color: var(
     --calcite-accordion-item-expand-icon-color,
-    var(--calcite-accordion-text-color, var(--calcite-accordion-item-text-color, var(--calcite-color-text-3)))
+    var(--calcite-accordion-text-color, var(--calcite-color-text-3))
   );
   margin-inline-start: var(--calcite-internal-accordion-item-icon-spacing-start);
   margin-inline-end: var(--calcite-internal-accordion-item-icon-spacing-end);
@@ -278,7 +272,7 @@
 }
 
 .content {
-  @apply hidden;
+  display: none;
   text-align: initial;
 }
 
@@ -286,20 +280,14 @@
   .heading {
     color: var(
       --calcite-accordion-item-heading-text-color,
-      var(
-        --calcite-accordion-text-color-hover,
-        var(--calcite-accordion-item-text-color-hover, var(--calcite-color-text-1))
-      )
+      var(--calcite-accordion-text-color-hover, var(--calcite-color-text-1))
     );
     font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-normal));
   }
 }
 
 :host([expanded]) {
-  color: var(
-    --calcite-accordion-text-color-press,
-    var(--calcite-accordion-text-color, var(--calcite-accordion-item-text-color, var(--calcite-color-text-1)))
-  );
+  color: var(--calcite-accordion-text-color-press, var(--calcite-accordion-text-color, var(--calcite-color-text-1)));
 
   .header {
     border-block-end-color: transparent;
@@ -308,16 +296,7 @@
   .expand-icon {
     color: var(
       --calcite-accordion-item-expand-icon-color,
-      var(
-        --calcite-accordion-text-color-hover,
-        var(
-          --calcite-accordion-text-color,
-          var(
-            --calcite-accordion-item-text-color,
-            var(--calcite-accordion-item-text-color-hover, var(--calcite-color-text-2))
-          )
-        )
-      )
+      var(--calcite-accordion-text-color-hover, var(--calcite-accordion-text-color, var(--calcite-color-text-2)))
     );
     transform: rotate(var(--calcite-internal-accordion-item-active-icon-rotation));
   }
@@ -326,20 +305,11 @@
   }
 
   .description {
-    color: var(
-      --calcite-accordion-text-color-hover,
-      var(
-        --calcite-accordion-text-color,
-        var(
-          --calcite-accordion-item-text-color,
-          var(--calcite-accordion-item-text-color-hover, var(--calcite-color-text-2))
-        )
-      )
-    );
+    color: var(--calcite-accordion-text-color-hover, var(--calcite-accordion-text-color, var(--calcite-color-text-2)));
   }
 
   .content {
-    @apply block;
+    display: block;
   }
 }
 

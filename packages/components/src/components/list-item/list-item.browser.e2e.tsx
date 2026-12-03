@@ -1,6 +1,7 @@
 import { h } from "@arcgis/lumina";
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
+import { page, userEvent } from "vitest/browser";
 
 import {
   defaults,
@@ -41,10 +42,6 @@ describe("defaults", () => {
       {
         propertyName: "value",
         defaultValue: undefined,
-      },
-      {
-        propertyName: "open",
-        defaultValue: false,
       },
       {
         propertyName: "expanded",
@@ -121,10 +118,6 @@ describe("reflects", () => {
         value: true,
       },
       {
-        propertyName: "open",
-        value: true,
-      },
-      {
         propertyName: "expanded",
         value: true,
       },
@@ -175,6 +168,43 @@ describe("top layer placement", () => {
   );
 });
 
+it.each(["click", "Enter"])(
+  "honors defaultPrevented on %s from slotted content",
+  async (interaction) => {
+    const eventSpy = vi.fn();
+    const { el, component } = await mount<ListItem>(
+      <calcite-list-item
+        description="world"
+        label="hello"
+        oncalciteListItemSelect={eventSpy}
+        selection-mode="single"
+      >
+        <div
+          data-testid="content"
+          onClick={(event) => event.preventDefault()}
+          onKeyDown={(event) => event.preventDefault()}
+          slot="content"
+          tabIndex={0}
+        >
+          Hi
+        </div>
+      </calcite-list-item>,
+    );
+    const content = page.getByTestId("content");
+
+    await userEvent.click(content);
+    await expect.element(content).toHaveFocus();
+
+    if (interaction === "Enter") {
+      await userEvent.keyboard("{Enter}");
+    }
+    await component.updateComplete;
+
+    expect(eventSpy).not.toHaveBeenCalled();
+    await expect.element(el).toHaveProperty("selected", false);
+  },
+);
+
 it("emits calciteInternalListItemChange only when metadata values change", async () => {
   const { el, component } = await mount<ListItem>(<calcite-list-item />);
   const eventSpy = vi.fn();
@@ -218,6 +248,19 @@ it("emits calciteInternalListItemChange only when metadata values change", async
   await component.updateComplete;
 
   expect(eventSpy).toHaveBeenCalledTimes(6);
+});
+
+it("emits calciteInternalListItemChange once when dragDisabled and metadata change together", async () => {
+  const { el, component } = await mount<ListItem>(<calcite-list-item />);
+  const eventSpy = vi.fn();
+
+  el.addEventListener("calciteInternalListItemChange", eventSpy);
+
+  el.dragDisabled = true;
+  el.metadata = { key: "value" };
+  await component.updateComplete;
+
+  expect(eventSpy).toHaveBeenCalledTimes(1);
 });
 
 describe("themed", () => {
@@ -304,6 +347,35 @@ describe("themed", () => {
             shadowSelector: `.${CSS.containerBorderSelected}`,
             targetProp: "boxShadow",
             state: "focus",
+          },
+        ],
+      },
+    );
+  });
+
+  describe(`selection-appearance="highlight"`, () => {
+    themed(
+      () =>
+        mount(
+          <calcite-list-item
+            interaction-mode="interactive"
+            label="Park offices"
+            selected
+            selection-appearance="highlight"
+            selection-mode="single"
+          />,
+        ),
+      {
+        "--calcite-color-surface-highlight": [
+          {
+            shadowSelector: `.${CSS.container}`,
+            targetProp: "backgroundColor",
+            state: "hover",
+          },
+          {
+            shadowSelector: `.${CSS.container}`,
+            targetProp: "backgroundColor",
+            state: { press: `calcite-list-item >>> .${CSS.content}` },
           },
         ],
       },

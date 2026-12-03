@@ -110,31 +110,6 @@ calcite-link {
   overflow-wrap: break-word;
 }
 
-/* [Deprecated] - Use the content-top slot for rendering icon with alignment="center" instead */
-.large-visual-deprecated {
-  align-items: center;
-  justify-content: center;
-  min-block-size: 12rem;
-  text-align: center;
-
-  .icon {
-    align-self: center;
-    block-size: 64px;
-    inline-size: 64px;
-  }
-
-  .selection-icon {
-    position: absolute;
-    inset-inline-start: var(--calcite-internal-tile-spacing);
-    inset-block-start: var(--calcite-internal-tile-spacing);
-    z-index: var(--calcite-z-index);
-  }
-
-  .text-content-container {
-    justify-content: center;
-  }
-}
-
 :host([alignment="center"]) {
   .icon {
     align-self: center;
@@ -157,11 +132,11 @@ calcite-link {
   max-inline-size: 400px;
   min-inline-size: 100px;
   .heading {
-    font-size: var(--calcite-font-size--2);
+    font-size: var(--calcite-font-size-relative-sm);
     line-height: 1.03125rem;
   }
   .description {
-    font-size: var(--calcite-font-size--3);
+    font-size: var(--calcite-font-size-relative-xs);
     line-height: 0.85938rem;
   }
 }
@@ -172,11 +147,11 @@ calcite-link {
   max-inline-size: 460px;
   min-inline-size: 140px;
   .heading {
-    font-size: var(--calcite-font-size--1);
+    font-size: var(--calcite-font-size-relative-base);
     line-height: 1.20313rem;
   }
   .description {
-    font-size: var(--calcite-font-size--2);
+    font-size: var(--calcite-font-size-relative-sm);
     line-height: 1.03125rem;
   }
 }
@@ -188,11 +163,11 @@ calcite-link {
   min-inline-size: 160px;
 
   .heading {
-    font-size: var(--calcite-font-size-0);
+    font-size: var(--calcite-font-size-relative-md);
     line-height: 1.375rem;
   }
   .description {
-    font-size: var(--calcite-font-size--1);
+    font-size: var(--calcite-font-size-relative-base);
     line-height: 1.20313rem;
   }
 }
@@ -206,40 +181,13 @@ calcite-link {
   margin-block-end: var(--calcite-internal-tile-spacing);
 }
 
-:host([selection-appearance="border"][layout="horizontal"]),
-:host([selection-appearance="border"][layout="vertical"]) {
-  .container.selected:focus::before {
-    block-size: 100%;
-    box-shadow: inset 0 0 0 1px var(--calcite-tile-accent-color-press, var(--calcite-color-brand));
-    content: "";
-    display: block;
-    inline-size: 100%;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    position: absolute;
-  }
-}
-
 :host([selection-appearance="highlight"]) {
   .container.selected {
     background-color: var(--calcite-color-surface-highlight);
   }
 }
 
-:host([selection-appearance="border"][layout="horizontal"]) {
-  .container.selected {
-    box-shadow: inset 0 -4px 0 0 var(--calcite-tile-accent-color-press, var(--calcite-color-brand));
-  }
-}
-
-:host([selection-appearance="border"][layout="vertical"]) {
-  .container.selected {
-    box-shadow: inset 4px 0 0 0 var(--calcite-tile-accent-color-press, var(--calcite-color-brand));
-  }
-}
-
-:host(:hover:not([disabled])),
-:host([active]:not([disabled])) {
+:host(:hover:not([disabled])) {
   .heading {
     color: var(--calcite-tile-heading-text-color, var(--calcite-color-text-1));
   }
@@ -269,12 +217,6 @@ calcite-link {
   }
 }
 
-:host([embed]) {
-  .container {
-    padding: 0;
-  }
-}
-
 :host([selection-mode="none"]) {
   .container {
     &:hover,
@@ -283,6 +225,22 @@ calcite-link {
     }
     &:focus {
       outline-color: var(--calcite-tile-accent-color-press, var(--calcite-color-brand));
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .container.interactive {
+    &:hover,
+    &:focus,
+    &.selected {
+      outline-color: Highlight;
+      z-index: calc(var(--calcite-z-index) + 1);
+    }
+  }
+  :host([selection-appearance="highlight"]) {
+    .container.selected {
+      outline-width: calc(var(--calcite-border-width-sm, 1px) * 3);
     }
   }
 }

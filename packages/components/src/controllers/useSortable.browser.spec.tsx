@@ -1,8 +1,10 @@
 import { LitElement, property } from "@arcgis/lumina";
 import { html } from "lit";
+import { createRef, ref } from "lit/directives/ref.js";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
+import { afterNextFrame } from "../tests/utils/timing";
 import { useSortable, type DragDetail, type OrderRequestDetail } from "./useSortable";
 
 const {
@@ -156,8 +158,12 @@ vi.mock("@dnd-kit/dom/sortable", () => {
 
 class Test extends LitElement {
   static tagName = "sortable-test";
-  handleSelector = ".handle";
-  sortable: ReturnType<ReturnType<typeof useSortable>> = useSortable<this>()(this);
+  sortableOptions: { handleSelector: string; dragSelector?: string } = {
+    handleSelector: ".handle",
+  };
+  sortable: ReturnType<ReturnType<typeof useSortable>> = useSortable<this>(this.sortableOptions)(
+    this,
+  );
 
   onGlobalDragStart = vi.fn();
   onGlobalDragEnd = vi.fn();
@@ -169,17 +175,32 @@ class Test extends LitElement {
   onOrderRequest = vi.fn<(detail: OrderRequestDetail) => void>();
   canPull?: (detail: DragDetail) => boolean | "clone";
   canPut?: (detail: DragDetail) => boolean;
-  dragSelector?: string;
-  getSortableItems?: () => HTMLElement[];
-
   @property({ type: Boolean }) dragEnabled = false;
+  @property({ type: Boolean }) disabled = false;
   @property({ type: Boolean }) sortDisabled = false;
   @property() sortMode: "automatic" | "manual" = "automatic";
   @property() group?: string;
   @property() layout: "horizontal" | "vertical" | "grid" = "vertical";
 }
 
-const mountedComponents: Test[] = [];
+class SlotTest extends LitElement {
+  static tagName = "sortable-slot-test";
+
+  slotRef = createRef<HTMLSlotElement>();
+  sortable = useSortable<this>({ handleSelector: ".handle", slotRef: this.slotRef })(this);
+
+  onDragEnd = vi.fn();
+  onDragStart = vi.fn();
+  onDragSort = vi.fn();
+  @property({ type: Boolean }) dragEnabled = false;
+  @property({ type: Boolean }) disabled = false;
+
+  render() {
+    return html`<slot ${ref(this.slotRef)}></slot>`;
+  }
+}
+
+const mountedComponents: Array<Test | SlotTest> = [];
 
 beforeEach(() => {
   createSortableSpy.mockClear();
@@ -305,6 +326,37 @@ it("requests manual menu clones on the source without applying DOM changes", asy
   expect(dragEl.parentElement).toBe(source.el);
 });
 
+it("does not rebuild sortables when nested content changes", async () => {
+  const { component } = await mount(
+    html`<sortable-slot-test drag-enabled>
+      <div id="one">
+        <div id="nested"></div>
+        <button class="handle"></button>
+      </div>
+      <div id="two"><button class="handle"></button></div>
+    </sortable-slot-test>`,
+    { dynamicComponents: [SlotTest] },
+  );
+  mountedComponents.push(component);
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  const nested = page.getBySelector("#nested").element();
+  nested.append(nested.ownerDocument.createElement("span"));
+  await afterNextFrame();
+  await afterNextFrame();
+
+  expect(destroySortableSpy).not.toHaveBeenCalled();
+  expect(createSortableSpy).toHaveBeenCalledTimes(2);
+
+  const thirdItem = nested.ownerDocument.createElement("div");
+  thirdItem.id = "three";
+  component.el.append(thirdItem);
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(5));
+  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
+});
+
 it("does not create sortables when dragEnabled is false", async () => {
   const { component } = await mount(Test);
   mountedComponents.push(component);
@@ -385,8 +437,8 @@ it("uses the live source index for manual drop indicators", async () => {
   const draggedItem = items.getBySelector("#two").element();
   const target = items.getBySelector("#one");
   component.el.prepend(draggedItem);
-  const getItems = vi.fn(() => Array.from(component.el.children) as HTMLElement[]);
-  component.getSortableItems = getItems;
+  const getItems = vi.spyOn(component.el, "children", "get");
+  onTestFinished(() => getItems.mockRestore());
   const draggedBoundsSpy = vi
     .spyOn(draggedItem, "getBoundingClientRect")
     .mockReturnValue(new DOMRect(0, 0, 100, 40));
@@ -451,8 +503,8 @@ it("reuses manual acceptance indices across candidates and refreshes them after 
   );
   mountedComponents.push(target);
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(202));
-  const getItems = vi.fn(() => Array.from(target.el.children) as HTMLElement[]);
-  target.getSortableItems = getItems;
+  const getItems = vi.spyOn(target.el, "children", "get");
+  onTestFinished(() => getItems.mockRestore());
   const canPut = vi.fn<(detail: DragDetail) => boolean>(() => true);
   target.canPut = canPut;
   const sourceSortable = getSortableFor(source, "one")!;
@@ -482,7 +534,7 @@ it("refreshes manual acceptance indices after selector membership changes", asyn
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
   source.sortMode = "manual";
   target.sortMode = "manual";
-  target.dragSelector = ".included";
+  target.sortableOptions.dragSelector = ".included";
   const targetItems = page.elementLocator(target.el);
   const first = targetItems.getBySelector("#one").element();
   const second = targetItems.getBySelector("#two").element();
@@ -509,9 +561,6 @@ it("refreshes manual acceptance indices when a reset is queued during a drag", a
   target.sortMode = "manual";
   const targetItems = page.elementLocator(target.el);
   const first = targetItems.getBySelector("#one").element() as HTMLDivElement;
-  const second = targetItems.getBySelector("#two").element() as HTMLDivElement;
-  let items = [first, second];
-  target.getSortableItems = () => items;
   target.canPut = vi.fn(() => true);
   const sourceSortable = getSortableFor(source, "one")!;
   const targetSortable = getSortableFor(target, "two")!;
@@ -522,7 +571,7 @@ it("refreshes manual acceptance indices when a reset is queued during a drag", a
   expect(accept({ data: sourceSortable.data })).toBe(true);
   expect(target.canPut).toHaveBeenLastCalledWith(expect.objectContaining({ newIndex: 1 }));
 
-  items = [second];
+  first.remove();
   target.sortable.reset();
   expect(accept({ data: sourceSortable.data })).toBe(true);
   expect(target.canPut).toHaveBeenLastCalledWith(expect.objectContaining({ newIndex: 0 }));
@@ -735,7 +784,7 @@ it("retries setup when a peer starts dragging while component updates are pendin
   expect(peer.onGlobalDragStart).toHaveBeenCalledTimes(1);
 
   update.resolve(true);
-  await new Promise(requestAnimationFrame);
+  await afterNextFrame();
   expect(createSortableSpy).toHaveBeenCalledTimes(4);
 
   updateComplete.mockRestore();
@@ -782,13 +831,27 @@ it("destroys and recreates sortables when dragEnabled changes", async () => {
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
 
   component.dragEnabled = false;
-  component.sortable.reset();
 
   await vi.waitFor(() => expect(destroySortableSpy).toHaveBeenCalledTimes(2));
   expect(createSortableSpy).toHaveBeenCalledTimes(2);
 
   component.dragEnabled = true;
-  component.sortable.reset();
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
+  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
+});
+
+it("destroys and recreates sortables when disabled changes", async () => {
+  const { component } = await mountDragEnabled();
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  component.disabled = true;
+
+  await vi.waitFor(() => expect(destroySortableSpy).toHaveBeenCalledTimes(2));
+  expect(createSortableSpy).toHaveBeenCalledTimes(2);
+
+  component.disabled = false;
 
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
   expect(destroySortableSpy).toHaveBeenCalledTimes(2);

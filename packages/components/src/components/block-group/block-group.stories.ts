@@ -89,6 +89,31 @@ export const dragEnabled = (): string => html`
   <calcite-block-group drag-enabled label="My Group"> ${blockHTML} </calcite-block-group>
 `;
 
+export const wrappedCopyPlaceholder = (): string => html`
+  <style>
+    .wrapped-copy-group {
+      inline-size: 400px;
+    }
+    .wrapped-copy-item {
+      display: inline-block;
+      inline-size: 180px;
+      block-size: 240px;
+      vertical-align: top;
+    }
+  </style>
+  <calcite-block-group drag-enabled label="Horizontal blocks">
+    <calcite-block class="wrapped-copy-item" heading="First"></calcite-block>
+    <div class="wrapped-copy-item" data-dnd-placeholder="copy" aria-hidden="true" inert></div>
+    <calcite-block class="wrapped-copy-item" heading="Second"></calcite-block>
+  </calcite-block-group>
+  <calcite-block-group class="wrapped-copy-group" drag-enabled label="Wrapped blocks">
+    <calcite-block class="wrapped-copy-item" heading="First"></calcite-block>
+    <calcite-block class="wrapped-copy-item" heading="Second"></calcite-block>
+    <div class="wrapped-copy-item" data-dnd-placeholder="copy" aria-hidden="true" inert></div>
+    <calcite-block class="wrapped-copy-item" heading="Third"></calcite-block>
+  </calcite-block-group>
+`;
+
 export const sortHandleOpen = (): string => html`
   <calcite-block-group drag-enabled label="My Group">
     <calcite-block sort-handle-open expandable heading="Invisible ink" description="You can't see me!"
@@ -100,6 +125,25 @@ export const sortHandleOpen = (): string => html`
 
 export const loading = (): string => html`
   <calcite-block-group loading label="My Group"> ${blockHTML} </calcite-block-group>
+`;
+
+export const loadingNestedContent = (): string => html`
+  <style>
+    .loading-block-group {
+      inline-size: 400px;
+    }
+    .loading-block-content {
+      block-size: 120px;
+    }
+  </style>
+  <calcite-block-group class="loading-block-group" loading label="Loading parent group">
+    <calcite-block heading="Loading child" expandable expanded loading>
+      <div class="loading-block-content">Nested loading content</div>
+    </calcite-block>
+    <calcite-block heading="Sibling block" expandable expanded>
+      <div class="loading-block-content">Sibling content</div>
+    </calcite-block>
+  </calcite-block-group>
 `;
 
 export const disabled = (): string => html`

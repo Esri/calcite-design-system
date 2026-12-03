@@ -13,18 +13,14 @@ import {
 } from "@arcgis/lumina";
 import { createObserver } from "../../utils/observers";
 import {
-  MoveEventDetail,
-  SortMenuItem,
-  ReorderEventDetail,
   AddEventDetail,
+  MoveEventDetail,
+  ReorderEventDetail,
+  SortMenuItem,
 } from "../sort-handle/types";
 import { DEBOUNCE } from "../../utils/resources";
 import { Block } from "../block/block";
-import {
-  getRootNode,
-  getSlotAssignedElements,
-  slotChangeGetAssignedElements,
-} from "../../utils/dom";
+import { getRootNode, slotChangeGetAssignedElements } from "../../utils/dom";
 import { guid } from "../../utils/guid";
 import { useFocusable } from "../../controllers/useFocusable";
 import { useCancelable } from "../../controllers/useCancelable";
@@ -50,16 +46,24 @@ declare global {
   }
 }
 
+/** @public */
 interface BlockGroupSlots {
   /**
    * A slot for adding `calcite-block` elements.
+   *
+   * @public
    */
   "": Node[];
 }
 
+/**
+ * @public
+ * @docGroup Blocks
+ */
 export class BlockGroup extends LitElement {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: BlockGroupSlots;
 
   //#endregion
@@ -72,11 +76,13 @@ export class BlockGroup extends LitElement {
 
   //#region Private Properties
 
-  defaultSlotEl = createRef<HTMLSlotElement>();
+  defaultSlotRef = createRef<HTMLSlotElement>();
 
-  dragSelector = blockSelector;
-
-  handleSelector = "calcite-sort-handle";
+  private sortable = useSortable<this>({
+    dragSelector: blockSelector,
+    handleSelector: "calcite-sort-handle",
+    slotRef: this.defaultSlotRef,
+  })(this);
 
   mutationObserver = createObserver("mutation", () => {
     this.updateBlockItemsDebounced();
@@ -86,11 +92,9 @@ export class BlockGroup extends LitElement {
 
   private cancelable = useCancelable<this>()(this);
 
-  private focusSetter = useFocusable<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private parentBlockGroupEl?: BlockGroup["el"];
-
-  private sortable = useSortable<this>({ getSlot: () => this.defaultSlotEl.value })(this);
 
   private updateBlockItemsDebounced = debounce(this.updateBlockItems, DEBOUNCE.nextTick);
 
@@ -113,35 +117,58 @@ export class BlockGroup extends LitElement {
    * Returning `"clone"` keeps the item visible in the source while dragging and copies it on drop in automatic sort mode.
    * Drag-and-drop copies use native `cloneNode(true)` behavior, preserving attributes and light DOM.
    * Non-reflected custom element properties and event listeners are not copied.
+   *
+   * @public
    */
   @property() canPull?: (detail: BlockDragDetail) => boolean | "clone";
 
-  /** When provided, the method will be called to determine whether the element can be added from another `calcite-block-group`. */
+  /**
+   * When provided, the method will be called to determine whether the element can be added from another `calcite-block-group`.
+   *
+   * @public
+   */
   @property() canPut?: (detail: BlockDragDetail) => boolean;
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) disabled = false;
 
-  /** When `true`, `calcite-block`s are sortable via a draggable button. */
+  /**
+   * When `true`, `calcite-block`s are sortable via a draggable button.
+   *
+   * @public
+   */
   @property({ reflect: true }) dragEnabled = false;
 
   /**
    * Specifies the component's group identifier.
    *
    * To drag elements from one `calcite-block-group` into another, both must have the same group value.
+   *
+   * @public
    */
   @property({ reflect: true }) group?: string;
 
   /**
+   * @public
    * @copyDoc
    * @required
    */
   @property() label!: string;
 
-  /** When `true`, a busy indicator is displayed. */
+  /**
+   * When `true`, a busy indicator is displayed.
+   *
+   * @public
+   */
   @property({ reflect: true }) loading = false;
 
-  /** Specifies the size of the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
@@ -152,13 +179,19 @@ export class BlockGroup extends LitElement {
    * `"single"` allows only one `calcite-block` to be expanded, and
    *
    * `"single-persist"` allows one `calcite-block` to be expanded and prevents collapsing.
+   *
+   * @public
    */
   @property({ reflect: true }) expandMode: Extract<
     "single" | "single-persist" | "multiple",
     SelectionMode
   > = "multiple";
 
-  /** When `true`, and a `group` is defined, `calcite-block`s are no longer sortable. */
+  /**
+   * When `true`, and a `group` is defined, `calcite-block`s are no longer sortable.
+   *
+   * @public
+   */
   @property({ reflect: true }) sortDisabled = false;
 
   /**
@@ -166,6 +199,8 @@ export class BlockGroup extends LitElement {
    *
    * In `"manual"` mode, the application handles `calciteBlockGroupOrderRequest` and renders the new order.
    * Items do not reorder during dragging. Transfers require both components to have the same mode.
+   *
+   * @public
    */
   @property({ reflect: true }) sortMode: SortMode = "automatic";
 
@@ -174,10 +209,18 @@ export class BlockGroup extends LitElement {
   //#region Public Methods
 
   /**
+   * Emits the `calciteBlockGroupOrderChange` event.
+   */
+  @method()
+  emitOrderChangeEvent(detail: BlockDragDetail): void {
+    this.calciteBlockGroupOrderChange.emit(detail);
+  }
+
+  /**
    * Sets focus on the component's first focusable element.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -189,10 +232,20 @@ export class BlockGroup extends LitElement {
 
   //#region Events
 
-  /** Fires when the component's dragging has ended. */
-  calciteBlockGroupDragEnd = createEvent<BlockDragDetail>({ cancelable: false });
+  /**
+   * Fires when the component's dragging has ended.
+   *
+   * @public
+   */
+  calciteBlockGroupDragEnd = createEvent<BlockDragDetail>({
+    cancelable: false,
+  });
 
-  /** Fires when the component's dragging has started. */
+  /**
+   * Fires when the component's dragging has started.
+   *
+   * @public
+   */
   calciteBlockGroupDragStart = createEvent<BlockDragStartDetail>({ cancelable: false });
 
   /**
@@ -201,11 +254,19 @@ export class BlockGroup extends LitElement {
    * Calling `event.preventDefault()` cancels the proposed reorder, allowing apps to control item order.
    * In automatic mode, earlier accepted changes in the same drag still emit an order-change event unless the drag is canceled.
    * In manual mode, fires on drop or a sort-menu action before an order request, rather than during dragging.
+   *
+   * @public
    */
   calciteBlockGroupBeforeOrderChange = createEvent<BlockDragDetail>({ cancelable: true });
 
-  /** Fires when the component's item order changes. */
-  calciteBlockGroupOrderChange = createEvent<BlockDragDetail>({ cancelable: false });
+  /**
+   * Fires when the component's item order changes.
+   *
+   * @public
+   */
+  calciteBlockGroupOrderChange = createEvent<BlockDragDetail>({
+    cancelable: false,
+  });
 
   /**
    * Fires on the source component when a drop or sort-menu action requests an order change in `"manual"` mode.
@@ -213,6 +274,8 @@ export class BlockGroup extends LitElement {
    * The application must update its data and render the new order. No items are moved or cloned by the component.
    * `newIndex` is the destination index after removing the source item for a move.
    * Canceled and unchanged operations do not emit this event. `calciteBlockGroupOrderChange` is not emitted in this mode.
+   *
+   * @public
    */
   calciteBlockGroupOrderRequest = createEvent<BlockOrderRequestDetail>({ cancelable: false });
 
@@ -222,7 +285,6 @@ export class BlockGroup extends LitElement {
 
   constructor() {
     super();
-
     this.listen(
       "calciteInternalAssistiveTextChange",
       this.handleCalciteInternalAssistiveTextChange,
@@ -253,7 +315,6 @@ export class BlockGroup extends LitElement {
   override connectedCallback(): void {
     this.connectObserver();
     this.updateBlockItemsDebounced();
-    this.sortable.reset();
     this.setParentBlockGroup();
     this.cancelable.add(this.updateBlockItemsDebounced);
   }
@@ -282,12 +343,6 @@ export class BlockGroup extends LitElement {
   //#endregion
 
   //#region Private Methods
-
-  getSortableItems(): HTMLElement[] {
-    return this.defaultSlotEl.value
-      ? getSlotAssignedElements<HTMLElement>(this.defaultSlotEl.value, this.dragSelector)
-      : [];
-  }
 
   private updateBlockItems(): void {
     this.updateGroupItems();
@@ -328,8 +383,6 @@ export class BlockGroup extends LitElement {
         item.sortDisabled = sortDisabled;
       }
     });
-
-    this.sortable.reset();
   }
 
   private updateGroupItems(): void {
@@ -356,9 +409,9 @@ export class BlockGroup extends LitElement {
   }
 
   private handleCalciteInternalBlockDragDisabledChange(
-    event: CustomEvent<{ el: Block["el"]; parentElement?: BlockGroup["el"] }>,
+    event: ToEvents<Block>["calciteInternalBlockDragDisabledChange"],
   ): void {
-    if (event.detail.parentElement !== this.el) {
+    if (event.target.parentElement?.closest(blockGroupSelector) !== this.el) {
       return;
     }
 
@@ -366,7 +419,7 @@ export class BlockGroup extends LitElement {
     this.updateBlockItemsDebounced();
   }
 
-  private handleSortReorder(event: CustomEvent<ReorderEventDetail>): void {
+  private handleSortReorder(event: ToEvents<SortHandle>["calciteSortHandleReorder"]): void {
     if ((this.parentBlockGroupEl && this.sortMode !== "manual") || event.defaultPrevented) {
       return;
     }
@@ -375,7 +428,7 @@ export class BlockGroup extends LitElement {
     this.handleReorder(event);
   }
 
-  private handleSortAdd(event: CustomEvent<AddEventDetail>): void {
+  private handleSortAdd(event: ToEvents<SortHandle>["calciteSortHandleAdd"]): void {
     if ((this.parentBlockGroupEl && this.sortMode !== "manual") || event.defaultPrevented) {
       return;
     }
@@ -384,7 +437,7 @@ export class BlockGroup extends LitElement {
     this.handleAdd(event);
   }
 
-  private handleSortMove(event: CustomEvent<MoveEventDetail>): void {
+  private handleSortMove(event: ToEvents<SortHandle>["calciteSortHandleMove"]): void {
     if ((this.parentBlockGroupEl && this.sortMode !== "manual") || event.defaultPrevented) {
       return;
     }
@@ -457,7 +510,6 @@ export class BlockGroup extends LitElement {
 
     updateBlockChildren(blockChildren);
     this.updateBlockAndGroupScale();
-    this.sortable.reset();
   }
 
   private updateBlockAndGroupScale(): void {
@@ -466,11 +518,9 @@ export class BlockGroup extends LitElement {
     });
   }
 
-  private updateBlockChildrenExpanded(
-    event: CustomEvent<{ el: Block["el"]; parentElement?: BlockGroup["el"] }>,
-  ): void {
-    const { el, parentElement } = event.detail;
-    if (parentElement === this.el) {
+  private updateBlockChildrenExpanded(event: ToEvents<Block>["calciteInternalBlockChange"]): void {
+    const el = event.target;
+    if (el.parentElement?.closest(blockGroupSelector) === this.el) {
       event.stopPropagation();
 
       const blockChildren: Block["el"][] = this.blockAndGroups.filter((item): item is Block["el"] =>
@@ -620,15 +670,15 @@ export class BlockGroup extends LitElement {
               {this.assistiveText}
             </span>
           ) : null}
-          {loading ? <calcite-scrim class={CSS.scrim} loading={loading} /> : null}
           <div
             ariaBusy={toAriaBoolean(loading, undefined)}
             ariaLabel={label || ""}
             class={CSS.groupContainer}
             role="group"
           >
-            <slot onSlotChange={this.handleDefaultSlotChange} ref={this.defaultSlotEl} />
+            <slot onSlotChange={this.handleDefaultSlotChange} ref={this.defaultSlotRef} />
           </div>
+          {loading ? <calcite-scrim class={CSS.scrim} loading={loading} /> : null}
         </div>
       </this.interactiveContainer>
     );
