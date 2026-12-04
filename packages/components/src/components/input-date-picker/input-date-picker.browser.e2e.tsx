@@ -25,14 +25,12 @@ import { mockConsole } from "../../tests/utils/logging";
 import { defaultValidity } from "../../tests/common/defaults";
 import { FloatingCSS } from "../../utils/floating-ui";
 import { afterNextTask } from "../../tests/utils/timing";
-import { getDateFormatSupportedLocale } from "../../utils/locale";
 import { CSS as CLEAR_BUTTON_CSS } from "../functional/ClearButton";
 import { CSS as MONTH_CSS } from "../date-picker-month/resources";
 import { CSS as MONTH_HEADER_CSS } from "../date-picker-month-header/resources";
 import { CSS } from "./resources";
 import type { InputDatePicker } from "./input-date-picker";
-import type { Position } from "../types";
-import { waitForEvent } from "../../tests/common/utils";
+import type { Dir, Position } from "../types";
 
 describe("labelable", () => {
   labelable((mountOptions) => mount("calcite-input-date-picker", mountOptions));
@@ -1506,6 +1504,37 @@ describe("proximitySelectionDisabled", () => {
 });
 
 describe("localization", () => {
+  const supportedCalendarDates: {
+    locale: string;
+    dir: Dir;
+    value: string;
+    formattedValue: string;
+    commitOnBlur?: boolean;
+  }[] = [
+    { locale: "th", dir: "ltr", value: "2024-05-23", formattedValue: "23/5/2567" },
+    { locale: "ja-JP", dir: "ltr", value: "2024-05-23", formattedValue: "2024/5/23" },
+    { locale: "ko-KR", dir: "ltr", value: "2024-05-23", formattedValue: "2024. 5. 23." },
+    { locale: "zh-HK", dir: "ltr", value: "2024-05-23", formattedValue: "23/5/2024" },
+    { locale: "zh-TW", dir: "ltr", value: "2024-05-23", formattedValue: "2024/5/23" },
+    { locale: "he-IL", dir: "rtl", value: "2024-05-23", formattedValue: "23.5.2024" },
+    { locale: "en-US", dir: "ltr", value: "2024-05-23", formattedValue: "5/23/2024" },
+    { locale: "ar", dir: "rtl", value: "2024-05-23", formattedValue: "23\u200f/5\u200f/2024" },
+    {
+      locale: "th",
+      dir: "ltr",
+      value: "2024-02-29",
+      formattedValue: "29/2/2567",
+      commitOnBlur: true,
+    },
+    {
+      locale: "en-US",
+      dir: "ltr",
+      value: "2024-02-29",
+      formattedValue: "2/29/2024",
+      commitOnBlur: true,
+    },
+  ];
+
   it("renders arabic numerals while typing in the input when numbering-system is set to arab", async () => {
     await mount(<calcite-input-date-picker lang="ar" numbering-system="arab" />);
 
@@ -1588,52 +1617,74 @@ describe("localization", () => {
       },
     );
 
-    const testLocaleDateSelection = async (locale: string, expectedFormattedValue?: string) => {
-      const { el, reRender } = await mount(
-        <calcite-input-date-picker lang={locale} value="2023-05-31" />,
-      );
-      const calciteInputDatePickerOpenEvent = waitForEvent(el, "calciteInputDatePickerOpen");
+    it.each<(typeof supportedCalendarDates)[number]>([
+      ...supportedCalendarDates,
+      { locale: "ar-SA", dir: "rtl", value: "2024-05-23", formattedValue: "23\u200f/5\u200f/2024" },
+      { locale: "bs", dir: "ltr", value: "2024-05-23", formattedValue: "23. 5. 2024." },
+      { locale: "it-CH", dir: "ltr", value: "2024-05-23", formattedValue: "23.5.2024" },
+    ])(
+      "preserves the localized popup selection on blur ($locale, $value)",
+      async ({ locale, dir, value, formattedValue }) => {
+        const changeSpy = vi.fn();
+        const { el, component } = await mount(
+          <>
+            <calcite-input-date-picker
+              dir={dir}
+              lang={locale}
+              oncalciteInputDatePickerChange={changeSpy}
+              value={`${value.slice(0, 7)}-01`}
+            />
+            <button type="button">Move focus</button>
+          </>,
+        );
+        const next = page.getByRole("button", { name: "Move focus" });
 
-      if (expectedFormattedValue) {
-        await expect
-          .element(getDateInput())
-          .toHaveValue(
-            new Intl.DateTimeFormat(getDateFormatSupportedLocale(locale)).format(
-              new Date(2023, 4, 31),
-            ),
-          );
-      }
+        await userEvent.click(getDateInput());
+        await userEvent.click(getDayById(value.replaceAll("-", "")));
 
-      await userEvent.click(el);
-      await calciteInputDatePickerOpenEvent;
+        await expect.element(el).toHaveProperty("value", value);
+        await expect.element(el).toHaveProperty("valueAsDate", new Date(`${value}T00:00:00`));
+        await expect.element(getDateInput()).toHaveValue(formattedValue);
+        await expect.element(el).toHaveProperty("open", false);
 
-      await selectDayInMonthByIndex(1);
-      await reRender();
-      el.blur();
+        await userEvent.click(next);
+        await expect.element(next).toHaveFocus();
+        await component.updateComplete;
 
-      await expect.element(el).toHaveValue("2023-05-01");
+        await expect.element(el).toHaveProperty("value", value);
+        await expect.element(getDateInput()).toHaveValue(formattedValue);
+        expect(changeSpy).toHaveBeenCalledTimes(1);
+      },
+    );
 
-      if (expectedFormattedValue) {
-        const inputText = page.getBySelector("calcite-input-date-picker calcite-input-text");
-        await expect.element(inputText).toHaveValue(expectedFormattedValue);
-      }
-    };
+    it.each(supportedCalendarDates)(
+      "commits a localized typed date ($locale, $value)",
+      async ({ locale, dir, value, formattedValue, commitOnBlur }) => {
+        const changeSpy = vi.fn();
+        const { el } = await mount(
+          <>
+            <calcite-input-date-picker
+              dir={dir}
+              lang={locale}
+              oncalciteInputDatePickerChange={changeSpy}
+            />
+            <button type="button">Move focus</button>
+          </>,
+        );
 
-    it("handles Buddhist calendar (Thai) locale", async () => {
-      await testLocaleDateSelection("th");
-    });
+        await userEvent.keyboard("{Tab}");
+        await userEvent.type(getNativeDateInput(), formattedValue);
 
-    it("handles Arabic with Saudi Arabia region fallback", async () => {
-      await testLocaleDateSelection("ar-SA");
-    });
+        await (commitOnBlur
+          ? userEvent.click(page.getByRole("button", { name: "Move focus" }))
+          : userEvent.keyboard("{Enter}"));
 
-    it("handles Bosnian locale", async () => {
-      await testLocaleDateSelection("bs", "1. 5. 2023.");
-    });
-
-    it("handles Italian (Switzerland) locale", async () => {
-      await testLocaleDateSelection("it-CH", "1.5.2023");
-    });
+        await expect.element(el).toHaveProperty("value", value);
+        await expect.element(el).toHaveProperty("valueAsDate", new Date(`${value}T00:00:00`));
+        await expect.element(getDateInput()).toHaveValue(formattedValue);
+        expect(changeSpy).toHaveBeenCalledTimes(1);
+      },
+    );
   });
 });
 
