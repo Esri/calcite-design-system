@@ -166,9 +166,8 @@ export class RadioButtonGroup extends LitElement {
   @property() selectedItem: RadioButton["el"] | null = null;
 
   /**
-   * Specifies the status of the validation message.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 

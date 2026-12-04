@@ -228,9 +228,8 @@ export class Rating extends LitElement implements LabelableComponent {
   @property({ reflect: true }) showChip = false;
 
   /**
-   * Specifies the status of the input field, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 
