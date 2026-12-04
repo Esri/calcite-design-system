@@ -154,8 +154,8 @@ catalogs:
       specifier: 10.10.0
       version: 10.10.0
     eslint-config-prettier:
-      specifier: 10.1.8
-      version: 10.1.8
+      specifier: 10.1.9
+      version: 10.1.9
     eslint-plugin-jsdoc:
       specifier: 62.9.0
       version: 62.9.0
@@ -815,7 +815,7 @@ importers:
         version: 10.10.0(jiti@1.21.7)(supports-color@10.2.2)
       eslint-config-prettier:
         specifier: 'catalog:'
-        version: 10.1.8(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))
+        version: 10.1.9(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))
       eslint-plugin-jsdoc:
         specifier: 'catalog:'
         version: 62.9.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)
@@ -5236,8 +5236,8 @@ packages:
     engines: {node: '>=6.0'}
     hasBin: true
 
-  eslint-config-prettier@10.1.8:
-    resolution: {integrity: sha512-82GZUjRS0p/jganf6q1rEO25VSoHH0hKPCTrgillPjdI/3bgBhAE1QzHrHTizjpRvy6pGAvKjDJtk2pF9NDq8w==}
+  eslint-config-prettier@10.1.9:
+    resolution: {integrity: sha512-JnOR0K4u67CWOiSS3vaduGlLUWS32lGiyglMIV6AyvK9DBRpS+QhR2ESKaUe2eWGRsdVmrxy77yaOk2hzDa4Bg==}
     hasBin: true
     peerDependencies:
       eslint: '>=7.0.0'
@@ -13693,7 +13693,7 @@ snapshots:
     optionalDependencies:
       source-map: 0.6.1
 
-  eslint-config-prettier@10.1.8(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2)):
+  eslint-config-prettier@10.1.9(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2)):
     dependencies:
       eslint: 10.10.0(jiti@1.21.7)(supports-color@10.2.2)
 
