@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.67](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.66...@esri/calcite-components@6.0.0-next.67) (2026-12-04)
+
+### Bug Fixes
+
+- **split-button:** round the outer corners in RTL layouts ([#15806](https://github.com/Esri/calcite-design-system/issues/15806)), closes [#15486](https://github.com/Esri/calcite-design-system/issues/15486)
+
 ## [6.0.0-next.66](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.65...@esri/calcite-components@6.0.0-next.66) (2026-12-04)
 
 ### Bug Fixes
