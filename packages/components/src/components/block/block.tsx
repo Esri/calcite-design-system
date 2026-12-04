@@ -1,4 +1,5 @@
 import { PropertyValues } from "lit";
+import { createRef } from "lit/directives/ref.js";
 import { LitElement, property, createEvent, h, method, state, JsxNode } from "@arcgis/lumina";
 import {
   slotChangeGetAssignedElements,
@@ -202,6 +203,10 @@ export class Block extends LitElement {
   //#endregion
 
   //#region Private Properties
+
+  transitionProp = "opacity" as const;
+
+  transitionRef = createRef<HTMLElement>();
 
   private blockSectionChildren: BlockSection["el"][] = [];
 
@@ -841,8 +846,8 @@ export class Block extends LitElement {
               [CSS.content]: true,
               [CSS.hasSlottedContent]: this.hasContent || loading,
             }}
-            hidden={!expanded}
             id={IDS.content}
+            ref={this.transitionRef}
           >
             <slot onSlotChange={this.handleDefaultSlotChange} />
           </section>

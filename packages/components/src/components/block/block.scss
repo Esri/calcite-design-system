@@ -102,8 +102,6 @@
 
 :host {
   @extend %component-host;
-  @include shared.transition-default($target-props: "margin");
-  transition-timing-function: var(--calcite-animation-easing-function);
   display: flex;
   flex-shrink: 0;
   flex-grow: 0;
@@ -292,7 +290,10 @@ calcite-sort-handle {
   position: relative;
   min-block-size: 0;
   opacity: 0;
-  transition: opacity var(--calcite-internal-animation-timing-slow) shared.$easing-function;
+  display: none;
+  transition:
+    opacity var(--calcite-animation-timing) shared.$easing-function,
+    display var(--calcite-animation-timing) shared.$easing-function allow-discrete;
 }
 
 .has-slotted-content {
@@ -315,8 +316,6 @@ calcite-action-menu {
 }
 
 :host([expanded]) {
-  margin-block: var(--calcite-space-sm);
-
   .header .title .heading {
     color: var(--calcite-block-heading-text-color, var(--calcite-color-text-1));
     font-weight: var(--calcite-font-weight-medium);
@@ -335,21 +334,13 @@ calcite-action-menu {
   }
 
   .content {
+    display: block;
     opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
   }
-
-  @starting-style {
-    margin-block-start: 0;
-    opacity: 0;
-  }
-}
-
-:host([expanded][scale="s"]) {
-  margin-block: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
-}
-
-:host([expanded][scale="l"]) {
-  margin-block: var(--calcite-theme-space-md, var(--calcite-spacing-md));
 }
 
 @include shared.base-component();
