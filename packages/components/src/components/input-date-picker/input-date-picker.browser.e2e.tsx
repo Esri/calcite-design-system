@@ -483,6 +483,35 @@ describe("clearable", () => {
 });
 
 describe("theme", () => {
+  it.each([
+    { child: "", parent: "", radius: "8px" },
+    { child: "12px", parent: "", radius: "12px" },
+    { child: "", parent: "16px", radius: "16px" },
+    { child: "12px", parent: "16px", radius: "16px" },
+  ])(
+    "preserves the nested input radius token: $child, $parent",
+    async ({ child, parent, radius }) => {
+      const style = [
+        "--calcite-corner-radius: 8px",
+        child && `--calcite-input-text-corner-radius: ${child}`,
+        parent && `--calcite-input-date-picker-corner-radius: ${parent}`,
+      ]
+        .filter(Boolean)
+        .join(";");
+      const { el } = await mount(<calcite-input-date-picker style={style} />);
+      const input = page.elementLocator(el).getBySelector("calcite-input-text");
+
+      await expect
+        .element(input.getBySelector(".wrapper"))
+        .toHaveStyle(`border-radius: ${radius};`);
+      expect(
+        getComputedStyle(input.element())
+          .getPropertyValue("--calcite-input-text-corner-radius")
+          .trim(),
+      ).toBe(child);
+    },
+  );
+
   describe("default", () => {
     themed(() => mount("calcite-input-date-picker"), {
       "--calcite-input-date-picker-actions-icon-color": {
@@ -507,8 +536,8 @@ describe("theme", () => {
         targetProp: "--calcite-input-text-border-color",
       },
       "--calcite-input-date-picker-corner-radius": {
-        shadowSelector: `.${CSS.input}`,
-        targetProp: "--calcite-input-text-corner-radius",
+        shadowSelector: `.${CSS.input} >>> .wrapper`,
+        targetProp: "borderRadius",
       },
       "--calcite-input-date-picker-icon-color": {
         shadowSelector: `.${CSS.input}`,
@@ -522,6 +551,84 @@ describe("theme", () => {
         shadowSelector: `.${CSS.input}`,
         targetProp: "--calcite-input-text-placeholder-text-color",
       },
+    });
+  });
+
+  describe("range corner radius", () => {
+    describe.each(["ltr", "rtl"] as const)("%s multi-value radius", (direction) => {
+      it.each(["12px 0px", "12px / 4px"])("preserves composed shorthand %s", async (radius) => {
+        await mount(
+          <div>
+            <calcite-input-date-picker
+              dir={direction}
+              layout="horizontal"
+              range
+              style={`--calcite-input-date-picker-corner-radius: ${radius}`}
+            />
+            <calcite-input-date-picker
+              dir={direction}
+              layout="vertical"
+              range
+              style={`--calcite-input-date-picker-corner-radius: ${radius}`}
+            />
+            <calcite-input-date-picker
+              dir={direction}
+              layout="vertical"
+              range
+              readOnly
+              style={`--calcite-input-date-picker-corner-radius: ${radius}`}
+            />
+          </div>,
+        );
+        const pickers = page.getBySelector("calcite-input-date-picker");
+        const rounded = radius.includes("/") ? "12px 4px" : "12px";
+        const alternate = radius.includes("/") ? rounded : "0px";
+        const start =
+          direction === "ltr"
+            ? [rounded, "0px", "0px", alternate]
+            : ["0px", alternate, rounded, "0px"];
+        const end =
+          direction === "ltr"
+            ? ["0px", alternate, rounded, "0px"]
+            : [rounded, "0px", "0px", alternate];
+        const style = (corners: string[]) =>
+          corners
+            .map(
+              (value, index) =>
+                `${["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"][index]}: ${value};`,
+            )
+            .join(" ");
+
+        await expect
+          .element(
+            pickers.nth(0).getBySelector(`.${CSS.startInput}`).getBySelector(".element-wrapper"),
+          )
+          .toHaveStyle(style(start));
+        await expect
+          .element(
+            pickers.nth(0).getBySelector(`.${CSS.endInput}`).getBySelector(".element-wrapper"),
+          )
+          .toHaveStyle(style(end));
+        await expect
+          .element(pickers.nth(0).getBySelector(`.${CSS.startInput}`).getBySelector(".icon"))
+          .toHaveStyle(style(start));
+        await expect
+          .element(pickers.nth(0).getBySelector(`.${CSS.endInput}`).getBySelector("input"))
+          .toHaveStyle(style(end));
+        await expect
+          .element(pickers.nth(1).getBySelector(`.${CSS.verticalActionsContainer}`))
+          .toHaveStyle(style(end));
+        await expect
+          .element(
+            pickers.nth(2).getBySelector(`.${CSS.startInput}`).getBySelector(".element-wrapper"),
+          )
+          .toHaveStyle(style([rounded, alternate, "0px", "0px"]));
+        await expect
+          .element(
+            pickers.nth(2).getBySelector(`.${CSS.endInput}`).getBySelector(".element-wrapper"),
+          )
+          .toHaveStyle(style(["0px", "0px", rounded, alternate]));
+      });
     });
   });
 

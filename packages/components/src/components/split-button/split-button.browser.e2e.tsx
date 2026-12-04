@@ -1,5 +1,5 @@
 import { h, JsxNode } from "@arcgis/lumina";
-import { describe } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { page } from "vitest/browser";
 
@@ -214,6 +214,30 @@ describe("top layer placement", () => {
 });
 
 describe("theme", () => {
+  it.each(["ltr", "rtl"] as const)(
+    "preserves the split button shorthand in %s",
+    async (direction) => {
+      const { el } = await mount(
+        <calcite-split-button
+          dir={direction}
+          primary-text="Run"
+          style="--calcite-corner-radius: 12px / 4px"
+        />,
+      );
+      const split = page.elementLocator(el);
+      const primary = split.getBySelector('calcite-button[split-child="primary"]');
+      const secondary = split.getBySelector('calcite-button[split-child="secondary"]');
+      const primaryStyle =
+        "border-start-start-radius: 12px 4px; border-end-start-radius: 12px 4px; border-start-end-radius: 0px; border-end-end-radius: 0px;";
+      const secondaryStyle =
+        "border-start-start-radius: 0px; border-end-start-radius: 0px; border-start-end-radius: 12px 4px; border-end-end-radius: 12px 4px;";
+      await expect.element(primary).toHaveStyle(primaryStyle);
+      await expect.element(primary.getBySelector("button")).toHaveStyle(primaryStyle);
+      await expect.element(secondary).toHaveStyle(secondaryStyle);
+      await expect.element(secondary.getBySelector("button")).toHaveStyle(secondaryStyle);
+    },
+  );
+
   themed(
     () =>
       mount(

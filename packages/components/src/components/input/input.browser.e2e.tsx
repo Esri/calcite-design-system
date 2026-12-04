@@ -2101,6 +2101,69 @@ describe("prefix and suffix", () => {
 });
 
 describe("theme", () => {
+  describe.each(["ltr", "rtl"] as const)("%s exposed input corners", (direction) => {
+    it.each(["none", "vertical", "horizontal"] as const)(
+      "preserves the global shorthand across joined elements with %s buttons",
+      async (numberButtonType) => {
+        const { el } = await mount(
+          <calcite-input
+            clearable
+            dir={direction}
+            numberButtonType={numberButtonType}
+            prefixText="$"
+            style="--calcite-corner-radius: 12px 0px"
+            suffixText="%"
+            type="number"
+            value="1"
+          />,
+        );
+        const input = page.elementLocator(el);
+        const start =
+          numberButtonType === "horizontal"
+            ? input.getBySelector('[data-adjustment="down"]')
+            : input.getBySelector(".prefix");
+        const end =
+          numberButtonType === "none"
+            ? input.getBySelector(".suffix")
+            : input.getBySelector('[data-adjustment="up"]');
+        await expect
+          .element(start)
+          .toHaveStyle(
+            direction === "ltr"
+              ? "border-top-left-radius: 12px;"
+              : "border-bottom-right-radius: 12px;",
+          );
+        await expect
+          .element(end)
+          .toHaveStyle(
+            numberButtonType === "vertical" && direction === "ltr"
+              ? "border-top-right-radius: 0px;"
+              : direction === "ltr"
+                ? "border-bottom-right-radius: 12px;"
+                : "border-top-left-radius: 12px;",
+          );
+        await expect
+          .element(input.getBySelector(".clear-button"))
+          .toHaveStyle("border-radius: 0px;");
+      },
+    );
+  });
+
+  describe("global corner radius", () => {
+    themed(() => mount("calcite-input"), {
+      "--calcite-corner-radius": [
+        {
+          shadowSelector: `.${CSS.wrapper}`,
+          targetProp: "borderRadius",
+        },
+        {
+          shadowSelector: "input",
+          targetProp: "borderRadius",
+        },
+      ],
+    });
+  });
+
   describe("default", () => {
     themed(() => mount("calcite-input"), {
       "--calcite-input-background-color": {

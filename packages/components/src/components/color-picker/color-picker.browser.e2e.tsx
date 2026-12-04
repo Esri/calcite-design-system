@@ -2572,6 +2572,226 @@ it("does not throw when initialized with different format value (format='auto')"
 });
 
 describe("themed", () => {
+  it.each([
+    { child: "", parent: "", radius: "8px" },
+    { child: "12px", parent: "", radius: "12px" },
+    { child: "", parent: "16px", radius: "16px" },
+    { child: "12px", parent: "16px", radius: "16px" },
+  ])("preserves nested input radius tokens: $child, $parent", async ({ child, parent, radius }) => {
+    const style = [
+      "--calcite-corner-radius: 8px",
+      child && `--calcite-input-text-corner-radius: ${child}`,
+      child && `--calcite-input-number-corner-radius: ${child}`,
+      parent && `--calcite-color-picker-corner-radius: ${parent}`,
+    ]
+      .filter(Boolean)
+      .join(";");
+    const { el } = await mount(<calcite-color-picker alpha-channel style={style} />);
+    const picker = page.elementLocator(el);
+    const hex = picker.getBySelector("calcite-color-picker-hex-input");
+    const inputs = [
+      {
+        locator: hex.getBySelector("calcite-input-text"),
+        token: "--calcite-input-text-corner-radius",
+      },
+      {
+        locator: hex.getBySelector("calcite-input-number"),
+        token: "--calcite-input-number-corner-radius",
+      },
+      {
+        locator: picker.getBySelector(`.${CSS.channel}`).first(),
+        token: "--calcite-input-number-corner-radius",
+      },
+    ];
+
+    for (const { locator, token } of inputs) {
+      await expect
+        .element(locator.getBySelector(".wrapper"))
+        .toHaveStyle(`border-radius: ${radius};`);
+      expect(getComputedStyle(locator.element()).getPropertyValue(token).trim()).toBe(child);
+    }
+  });
+
+  it("preserves the outer shorthand when the color field is toggled", async () => {
+    const { el, reRender } = await mount<ColorPicker>(
+      <calcite-color-picker style="--calcite-corner-radius: 12px / 4px" />,
+    );
+    const container = page.elementLocator(el).getBySelector(`.${CSS.container}`).first();
+    await expect
+      .element(container)
+      .toHaveStyle("border-bottom-left-radius: 12px 4px; border-top-left-radius: 0px;");
+    el.fieldDisabled = true;
+    await reRender();
+    await expect.element(container).toHaveStyle("border-radius: 12px / 4px;");
+  });
+
+  describe.each(["ltr", "rtl"] as const)("%s multi-value radius", (direction) => {
+    describe.each([false, true])("alphaChannel=%s", (alphaChannel) => {
+      it.each(["12px 0px", "12px / 4px"])("preserves composed shorthand %s", async (radius) => {
+        const { el } = await mount(
+          <calcite-color-picker
+            alphaChannel={alphaChannel}
+            dir={direction}
+            style={`--calcite-color-picker-corner-radius: ${radius}`}
+          />,
+        );
+        const picker = page.elementLocator(el);
+        const rounded = radius.includes("/") ? "12px 4px" : "12px";
+        const alternate = radius.includes("/") ? rounded : "0px";
+        const left = `border-top-left-radius: ${rounded}; border-top-right-radius: 0px; border-bottom-right-radius: 0px; border-bottom-left-radius: ${alternate};`;
+        const right = `border-top-left-radius: 0px; border-top-right-radius: ${alternate}; border-bottom-right-radius: ${rounded}; border-bottom-left-radius: 0px;`;
+        const hex = picker.getBySelector("calcite-color-picker-hex-input");
+
+        const hexInput = hex.getBySelector("calcite-input-text");
+        await expect
+          .element(hexInput.getBySelector(".element-wrapper"))
+          .toHaveStyle(
+            alphaChannel ? (direction === "ltr" ? left : right) : `border-radius: ${radius};`,
+          );
+        await expect
+          .element(hexInput.getBySelector(".prefix"))
+          .toHaveStyle(direction === "ltr" ? left : right);
+        await expect
+          .element(hexInput.getBySelector("input"))
+          .toHaveStyle(alphaChannel ? "border-radius: 0px;" : direction === "ltr" ? right : left);
+        expect(hex.getBySelector("calcite-input-number").length).toBe(Number(alphaChannel));
+        for (const opacity of alphaChannel ? [hex.getBySelector("calcite-input-number")] : []) {
+          await expect
+            .element(opacity.getBySelector(".element-wrapper"))
+            .toHaveStyle(direction === "ltr" ? right : left);
+          await expect
+            .element(opacity.getBySelector(".suffix"))
+            .toHaveStyle(direction === "ltr" ? right : left);
+          await expect.element(opacity.getBySelector("input")).toHaveStyle("border-radius: 0px;");
+        }
+        const channels = picker.getBySelector(`.${CSS.channel}`);
+        const count = alphaChannel ? 4 : 3;
+        for (const [modeIndex, mode] of ["RGB", "HSV"].entries()) {
+          if (modeIndex > 0) {
+            await userEvent.click(page.getByRole("tab", { name: mode }));
+          }
+          const first = channels.nth(modeIndex * count);
+          const middle = channels.nth(modeIndex * count + 1);
+          const last = channels.nth((modeIndex + 1) * count - 1);
+          await expect.element(first.getBySelector(".element-wrapper")).toHaveStyle(left);
+          await expect.element(first.getBySelector("input")).toHaveStyle(left);
+          await expect
+            .element(middle.getBySelector(".element-wrapper"))
+            .toHaveStyle("border-radius: 0px;");
+          await expect.element(last.getBySelector(".element-wrapper")).toHaveStyle(right);
+          await expect
+            .element(last.getBySelector("input"))
+            .toHaveStyle(alphaChannel && direction === "ltr" ? "border-radius: 0px;" : right);
+          expect(last.getBySelector(".suffix").length).toBe(Number(alphaChannel));
+          for (const suffix of alphaChannel ? [last.getBySelector(".suffix")] : []) {
+            await expect
+              .element(suffix)
+              .toHaveStyle(direction === "ltr" ? right : "border-radius: 0px;");
+          }
+        }
+      });
+    });
+  });
+
+  it.each(["ltr", "rtl"] as const)(
+    "rounds the exposed input corners without opacity in %s and when alpha changes",
+    async (direction) => {
+      const { el, reRender } = await mount<ColorPicker>(
+        <calcite-color-picker dir={direction} style="--calcite-color-picker-corner-radius: 12px" />,
+      );
+      const picker = page.elementLocator(el);
+      const hexInput = picker
+        .getBySelector("calcite-color-picker-hex-input")
+        .getBySelector("calcite-input-text");
+      const channels = picker.getBySelector(`.${CSS.channel}`);
+
+      await expect
+        .element(hexInput.getBySelector(".element-wrapper"))
+        .toHaveStyle("border-radius: 12px;");
+
+      await userEvent.click(page.getByRole("tab", { name: "HSV" }));
+      await expect
+        .element(channels.nth(5).getBySelector(".element-wrapper"))
+        .toHaveStyle("border-radius: 0px 12px 12px 0px;");
+
+      el.alphaChannel = true;
+      await reRender();
+      await expect
+        .element(hexInput.getBySelector(".element-wrapper"))
+        .toHaveStyle(
+          direction === "rtl"
+            ? "border-radius: 0px 12px 12px 0px;"
+            : "border-radius: 12px 0px 0px 12px;",
+        );
+      await expect
+        .element(channels.nth(6).getBySelector(".element-wrapper"))
+        .toHaveStyle("border-radius: 0px;");
+
+      el.alphaChannel = false;
+      await reRender();
+      await expect
+        .element(hexInput.getBySelector(".element-wrapper"))
+        .toHaveStyle("border-radius: 12px;");
+      await expect
+        .element(channels.nth(5).getBySelector(".element-wrapper"))
+        .toHaveStyle("border-radius: 0px 12px 12px 0px;");
+    },
+  );
+
+  describe("default swatch corner radius", () => {
+    it.each([
+      { style: "--calcite-corner-radius: 8px", radius: "8px", swatchToken: "" },
+      {
+        style: "--calcite-corner-radius: 8px; --calcite-swatch-corner-radius: 12px",
+        radius: "12px",
+        swatchToken: "12px",
+      },
+      {
+        style: "--calcite-corner-radius: 8px; --calcite-color-picker-swatch-corner-radius: 16px",
+        radius: "16px",
+        swatchToken: "",
+      },
+      {
+        style:
+          "--calcite-corner-radius: 8px; --calcite-swatch-corner-radius: 12px; --calcite-color-picker-swatch-corner-radius: 16px",
+        radius: "16px",
+        swatchToken: "12px",
+      },
+    ])(
+      "preserves inherited swatch customization with $style",
+      async ({ style, radius, swatchToken }) => {
+        await mount(
+          <div style={style}>
+            <calcite-color-picker />
+          </div>,
+        );
+        const swatch = page
+          .getBySelector("calcite-color-picker")
+          .getBySelector("calcite-swatch")
+          .first();
+
+        await expect
+          .element(swatch.getBySelector(".container"))
+          .toHaveStyle(`border-radius: ${radius};`);
+        expect(
+          getComputedStyle(swatch.getBySelector(".container").element(), "::after").borderRadius,
+        ).toBe(radius);
+        expect(
+          getComputedStyle(swatch.element())
+            .getPropertyValue("--calcite-swatch-corner-radius")
+            .trim(),
+        ).toBe(swatchToken);
+      },
+    );
+
+    themed(() => mount(<calcite-color-picker />), {
+      "--calcite-corner-radius": {
+        shadowSelector: `.${CSS.container} >>> calcite-swatch >>> .container`,
+        targetProp: "borderRadius",
+      },
+    });
+  });
+
   describe("default", () => {
     themed(() => mount(<calcite-color-picker alpha-channel />), {
       "--calcite-color-picker-background-color": {
@@ -2582,26 +2802,6 @@ describe("themed", () => {
         shadowSelector: `.${CSS.container}`,
         targetProp: "borderColor",
       },
-      "--calcite-color-picker-corner-radius": [
-        {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "borderTopLeftRadius",
-          expectedValue: "0px",
-        },
-        {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "borderTopRightRadius",
-          expectedValue: "0px",
-        },
-        {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "borderBottomLeftRadius",
-        },
-        {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "borderBottomRightRadius",
-        },
-      ],
       "--calcite-color-picker-shadow": {
         shadowSelector: `.${CSS.container}`,
         targetProp: "boxShadow",
@@ -2639,36 +2839,13 @@ describe("themed", () => {
         targetProp: "--calcite-tab-text-color",
       },
       "--calcite-color-picker-swatch-corner-radius": {
-        shadowSelector: `.${CSS.container} >>> calcite-swatch`,
-        targetProp: "--calcite-swatch-corner-radius",
+        shadowSelector: `.${CSS.container} >>> calcite-swatch >>> .container`,
+        targetProp: "borderRadius",
       },
       "--calcite-color-picker-action-text-color": {
         shadowSelector: `.${CSS.container} >>> calcite-button`,
         targetProp: "--calcite-button-text-color",
       },
-    });
-  });
-
-  describe("field disabled", () => {
-    themed(() => mount(<calcite-color-picker alpha-channel fieldDisabled />), {
-      "--calcite-color-picker-corner-radius": [
-        {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "borderTopLeftRadius",
-        },
-        {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "borderTopRightRadius",
-        },
-        {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "borderBottomLeftRadius",
-        },
-        {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "borderBottomRightRadius",
-        },
-      ],
     });
   });
 });
