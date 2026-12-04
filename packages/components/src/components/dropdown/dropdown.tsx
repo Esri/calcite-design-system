@@ -317,9 +317,8 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
   //#region Public Methods
 
   /**
-   * Updates the component's position.
-   *
    * @public
+   * @copyDoc
    * @param delayed
    */
   @method()

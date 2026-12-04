@@ -561,9 +561,8 @@ export class Autocomplete
   //#region Public Methods
 
   /**
-   * Updates the position of the component.
-   *
    * @public
+   * @copyDoc
    * @param delayed - `true` if the placement should be updated after the component is finished rendering.
    */
   @method()
@@ -596,9 +595,8 @@ export class Autocomplete
   }
 
   /**
-   * Selects the text of the component's `value`.
-   *
    * @public
+   * @copyDoc
    */
   @method()
   async selectText(): Promise<void> {

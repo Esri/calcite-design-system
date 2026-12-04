@@ -302,9 +302,8 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
   //#region Public Methods
 
   /**
-   * Updates the position of the component.
-   *
    * @public
+   * @copyDoc
    * @param delayed
    */
   @method()
@@ -352,9 +351,8 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
   }
 
   /**
-   * Updates the element(s) that are included in the component's focus-trap.
-   *
    * @public
+   * @copyDoc
    * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
    */
   @method()

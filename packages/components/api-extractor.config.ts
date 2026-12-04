@@ -394,6 +394,9 @@ The component should not be placed within its own \`referenceElement\` to avoid 
         },
       },
       methods: {
+        reposition: {
+          description: "Updates the component's position.",
+        },
         scrollContentTo(apiMethod) {
           // Check for params, as Lumina's minimal extraction
           // used in CI tests omits method parameters.
@@ -426,6 +429,16 @@ myCalciteFlowItem.scrollContentTo({
               },
             ],
           };
+        },
+        selectText: {
+          description: "Selects the text of the component's `value`.",
+        },
+        updateFocusTrapElements: {
+          description: "Updates the element(s) that are included in the component’s focus-trap.",
+        },
+        updateSize: {
+          description:
+            "Updates the component's size by setting its inline and/or block dimensions.\n\nUse this method to programmatically override the component's width (inline) and/or height (block).\nPass `null` to clear the override and revert to the default or CSS variable size.",
         },
       },
     },
