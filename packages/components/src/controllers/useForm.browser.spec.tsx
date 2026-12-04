@@ -4,7 +4,7 @@ import { h, JsxNode, LitElement, method, property } from "@arcgis/lumina";
 import { useForm, type ValidationProps } from "./useForm";
 import { html, PropertyValues } from "lit";
 import { createRef } from "lit/directives/ref.js";
-import { validValidity } from "../tests/common/validity";
+import { validValidity } from "../tests/utils/validity";
 import { page, userEvent } from "vitest/browser";
 
 describe(useForm, () => {
