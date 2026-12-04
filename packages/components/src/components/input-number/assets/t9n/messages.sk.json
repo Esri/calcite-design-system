@@ -5,5 +5,6 @@
   "enableInlineEditing": "Editovať",
   "invalidNumber": "Please enter a number.",
   "loading": "Načítava sa",
-  "required": "Vyžadované"
+  "required": "Vyžadované",
+  "invalidNumber": "Please enter a number."
 }

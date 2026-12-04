@@ -5,5 +5,6 @@
   "enableInlineEditing": "编辑",
   "invalidNumber": "Please enter a number.",
   "loading": "正在加载",
-  "required": "必需项"
+  "required": "必需项",
+  "invalidNumber": "Please enter a number."
 }

@@ -5,5 +5,6 @@
   "enableInlineEditing": "Modifier",
   "invalidNumber": "Please enter a number.",
   "loading": "Chargement",
-  "required": "Obligatoire"
+  "required": "Obligatoire",
+  "invalidNumber": "Please enter a number."
 }

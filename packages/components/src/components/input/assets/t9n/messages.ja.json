@@ -5,5 +5,6 @@
   "enableInlineEditing": "編集",
   "invalidNumber": "Please enter a number.",
   "loading": "読み込んでいます",
-  "required": "必須"
+  "required": "必須",
+  "invalidNumber": "Please enter a number."
 }
