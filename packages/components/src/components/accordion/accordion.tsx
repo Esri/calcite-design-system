@@ -12,36 +12,104 @@ declare global {
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's border color.
+     *
+     * @public
+     */
+    "--calcite-accordion-border-color": "*";
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-accordion-background-color": "*";
+    /**
+     * Specifies the component's text color.
+     *
+     * @public
+     */
+    "--calcite-accordion-text-color": "*";
+    /**
+     * Specifies the component's main text color on hover.
+     *
+     * @public
+     */
+    "--calcite-accordion-text-color-hover": "*";
+    /**
+     * Specifies the component's main text color when pressed.
+     *
+     * @public
+     */
+    "--calcite-accordion-text-color-press": "*";
+  }
+}
+
+/** @public */
+interface AccordionSlots {
+  /**
+   * A slot for adding `calcite-accordion-item`s. `calcite-accordion` cannot be nested, however `calcite-accordion-item`s can.
+   *
+   * @public
+   */
+  "": Node[];
+}
+
 /**
+ * @public
+ * @docGroup Accordion
  * @deprecated in v5.2.0, removal target v7.0.0 - Use the `calcite-block-group` component instead.
- * @slot - A slot for adding `calcite-accordion-item`s. `calcite-accordion` cannot be nested, however `calcite-accordion-item`s can.
  */
 export class Accordion extends LitElement {
-  // #region Static Members
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: AccordionSlots;
+
+  //#endregion
+
+  //#region Static Members
 
   static override styles = styles;
 
-  // #endregion
+  //#endregion
 
-  // #region Private Properties
+  //#region Private Properties
 
   private mutationObserver = createObserver("mutation", () => this.updateAccordionItems());
 
-  // #endregion
+  //#endregion
 
-  // #region Public Properties
+  //#region Public Properties
 
-  /** Specifies the appearance of the component. */
+  /**
+   * Specifies the appearance of the component.
+   *
+   * @public
+   */
   @property({ reflect: true }) appearance: Extract<"solid" | "transparent", Appearance> = "solid";
 
-  /** Specifies the position of the expand and collapse icons within `calcite-accordion-item`s */
+  /**
+   * Specifies the position of the expand and collapse icons within `calcite-accordion-item`s
+   *
+   * @public
+   */
   @property({ reflect: true }) iconPosition: Extract<"start" | "end", Position> = "end";
 
-  /** Specifies the type of the icon in the header. */
+  /**
+   * Specifies the type of the icon in the header.
+   *
+   * @public
+   */
   @property({ reflect: true }) iconType: Extract<"chevron" | "caret" | "plus-minus", IconType> =
     "chevron";
 
-  /** Specifies the size of the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
@@ -50,22 +118,25 @@ export class Accordion extends LitElement {
    * - `"multiple"` allows any number of selections.
    * - `"single"` allows only one selection.
    * - `"single-persist"` allows one selection and prevents de-selection.
+   *
+   * @public
    */
   @property({ reflect: true }) selectionMode: Extract<
     "single" | "single-persist" | "multiple",
     SelectionMode
   > = "multiple";
 
-  // #endregion
+  //#endregion
 
-  // #region Events
+  //#region Events
 
-  /** @private */
-  private calciteInternalAccordionChange = createEvent<RequestedItem>({ cancelable: false });
+  private calciteInternalAccordionChange = createEvent<RequestedItem>({
+    cancelable: false,
+  });
 
-  // #endregion
+  //#endregion
 
-  // #region Lifecycle
+  //#region Lifecycle
 
   constructor() {
     super();
@@ -93,13 +164,18 @@ export class Accordion extends LitElement {
     }
   }
 
+  loaded(): void {
+    this.dispatchAccordionItemsSync();
+  }
+
   override disconnectedCallback(): void {
     this.mutationObserver?.disconnect();
   }
 
-  // #endregion
+  //#endregion
 
-  // #region Private Methods
+  //#region Private Methods
+
   private updateActiveItemOnChange(event: CustomEvent): void {
     this.calciteInternalAccordionChange.emit({
       requestedAccordionItem: event.detail.requestedAccordionItem,
@@ -115,13 +191,19 @@ export class Accordion extends LitElement {
       item.scale = this.scale;
     });
 
+    if (this.manager.loadedCalled) {
+      this.dispatchAccordionItemsSync();
+    }
+  }
+
+  private dispatchAccordionItemsSync(): void {
     // sync props on items across shadow DOM
     document.dispatchEvent(new CustomEvent("calciteInternalAccordionItemsSync"));
   }
 
-  // #endregion
+  //#endregion
 
-  // #region Rendering
+  //#region Rendering
 
   override render(): JsxNode {
     const transparent = this.appearance === "transparent";
@@ -137,5 +219,5 @@ export class Accordion extends LitElement {
     );
   }
 
-  // #endregion
+  //#endregion
 }

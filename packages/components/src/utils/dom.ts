@@ -2,7 +2,6 @@ import { focusable, tabbable } from "tabbable";
 import { LitElement } from "@arcgis/lumina";
 import { IconName } from "../components/icon/types";
 import { guid } from "./guid";
-import { CSS_UTILITY } from "./resources";
 
 /**
  * The default `focus-trap/tabbable` options.
@@ -48,15 +47,16 @@ export type Direction = "ltr" | "rtl";
  * @returns The Calcite mode.
  */
 export function getModeName(el: HTMLElement): "light" | "dark" {
-  const closestElWithMode = closestElementCrossShadowBoundary(
-    el,
-    `.${CSS_UTILITY.darkMode}, .${CSS_UTILITY.lightMode}, .${CSS_UTILITY.autoMode}`,
-  );
-  return closestElWithMode?.classList.contains("calcite-mode-dark") ||
-    (closestElWithMode?.classList.contains("calcite-mode-auto") &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches)
-    ? "dark"
-    : "light";
+  const colorSchemes = window.getComputedStyle(el).colorScheme.split(" ");
+
+  const hasDarkMode = colorSchemes.includes("dark");
+  const hasLightMode = colorSchemes.includes("light");
+
+  if (hasDarkMode !== hasLightMode) {
+    return hasDarkMode ? "dark" : "light";
+  }
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 /**
@@ -114,13 +114,14 @@ export function getShadowRootNode(el: Element): ShadowRoot | null {
  * @param text The string of text to measure.
  * @param font The CSS font attribute's value, which should include size and face, e.g. "12px Arial".
  */
-export function getTextWidth(text: string | undefined, font: string): number {
+export function getTextWidth(text: string | undefined, font: string, letterSpacing?: string): number {
   if (!text) {
     return 0;
   }
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d")!;
   context.font = font;
+  context.letterSpacing = letterSpacing || "normal";
   return context.measureText(text).width;
 }
 
@@ -220,6 +221,20 @@ export interface SetFocusable extends LitElement {
   setFocus: (options?: FocusOptions) => Promise<void>;
 }
 
+/** Checks whether an element is an HTML or SVG element in the current window. */
+export function isFocusableElement(element: Element): element is HTMLElement | SVGElement {
+  return element instanceof HTMLElement || element instanceof SVGElement;
+}
+
+/** Returns unique focusable elements, including the container and its shadow trees. */
+export function getFocusableElements(container: Element | undefined): (HTMLElement | SVGElement)[] {
+  if (!container) {
+    return [];
+  }
+
+  return focusable(container, { ...tabbableOptions, includeContainer: true }).filter(isFocusableElement);
+}
+
 /**
  * This helper returns true when an element has a setFocus method.
  *
@@ -297,10 +312,7 @@ export function focusFirstTabbable(element: HTMLElement, includeContainer?: bool
  *
  * @param element The html element containing focusable elements.
  * @param includeContainer When true, the container element will be considered as well.
- *
  * @returns the first focusable element.
- *
- * @internal
  */
 function getFirstFocusable(element: HTMLElement, includeContainer?: boolean): HTMLElement | undefined {
   if (!element) {
@@ -315,8 +327,6 @@ function getFirstFocusable(element: HTMLElement, includeContainer?: boolean): HT
  *
  * @param element The html element containing focusable elements.
  * @param includeContainer When true, the container element will be considered as well.
- *
- * @internal
  */
 function focusFirstFocusable(element: HTMLElement, includeContainer?: boolean, options?: FocusOptions): void {
   getFirstFocusable(element, includeContainer)?.focus(options);
@@ -379,6 +389,19 @@ export function intersects(rect1: DOMRect, rect2: DOMRect): boolean {
     rect2.top > rect1.bottom ||
     rect2.bottom < rect1.top
   );
+}
+
+/**
+ * Returns whether two horizontal bounds overlap, including touching edges.
+ *
+ * @param first The first bounds.
+ * @param second The second bounds.
+ */
+export function intersectsHorizontally(
+  first: Pick<DOMRectReadOnly, "left" | "right">,
+  second: Pick<DOMRectReadOnly, "left" | "right">,
+): boolean {
+  return first.left <= second.right && second.left <= first.right;
 }
 
 /**
@@ -704,10 +727,22 @@ export function getStylePixelValue(value: string): number {
 
 /**
  * Exported for testing purposes only.
- *
- * @private
  */
 export function viewportUnitToPixel(value: number, viewportSize: number): number {
   // intentionally dividing last to avoid rounding errors
   return (value * viewportSize) / 100;
+}
+
+/**
+ * This helper retrieves the assigned text nodes from a given slot element.
+ *
+ * @param slotEl - The slot element to retrieve text nodes from.
+ * @returns An array of assigned text nodes.
+ */
+export function getAssignedTextNodesFromSlotEl(slotEl: HTMLSlotElement): CharacterData[] {
+  return (
+    (slotEl.assignedNodes({ flatten: true }).filter((node) => node.nodeType === Node.TEXT_NODE) as
+      | CharacterData[]
+      | undefined) ?? []
+  );
 }

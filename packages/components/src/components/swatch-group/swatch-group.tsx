@@ -3,7 +3,7 @@ import { createRef } from "lit/directives/ref.js";
 import { LitElement, property, createEvent, h, method, JsxNode } from "@arcgis/lumina";
 import { focusElementInGroup, slotChangeGetAssignedElements } from "../../utils/dom";
 import { Scale, SelectionMode } from "../types";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import type { Swatch } from "../swatch/swatch";
 import { useInteractive } from "../../controllers/useInteractive";
 import { CSS } from "./resources";
@@ -15,8 +15,39 @@ declare global {
     "calcite-swatch-group": SwatchGroup;
   }
 }
-/** @slot - A slot for adding one or more `calcite-swatch`s. */
+
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the space between slotted elements.
+     *
+     * @public
+     */
+    "--calcite-swatch-group-space": "*";
+  }
+}
+
+/** @public */
+interface SwatchGroupSlots {
+  /**
+   * A slot for adding one or more `calcite-swatch`s.
+   *
+   * @public
+   */
+  "": Node[];
+}
+/**
+ * @public
+ * @docGroup Swatch
+ */
 export class SwatchGroup extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: SwatchGroupSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = styles;
@@ -29,7 +60,7 @@ export class SwatchGroup extends LitElement {
 
   private slotRef = createRef<HTMLSlotElement>();
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
 
@@ -37,21 +68,29 @@ export class SwatchGroup extends LitElement {
 
   //#region Public Properties
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) disabled = false;
 
   /**
+   * @public
    * @copyDoc
    * @required
    */
   @property() label!: string;
 
-  /** Specifies the component's size. Child `calcite-swatch`s inherit the component's value. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
    * Specifies the component's selected items.
    *
+   * @public
    * @readonly
    */
   @property() selectedItems: Swatch["el"][] = [];
@@ -63,6 +102,8 @@ export class SwatchGroup extends LitElement {
    * - `"single"` allows only one selection.
    * - `"single-persist"` allows one selection and prevents de-selection.
    * - `"none"` does not allow any selections.
+   *
+   * @public
    */
   @property({ reflect: true }) selectionMode: Extract<
     "multiple" | "single" | "single-persist" | "none",
@@ -76,6 +117,7 @@ export class SwatchGroup extends LitElement {
   /**
    * Sets focus on the component's first focusable element.
    *
+   * @public
    * @param options
    */
   @method()
@@ -87,7 +129,11 @@ export class SwatchGroup extends LitElement {
 
   //#region Events
 
-  /** Fires when the component's selection changes. */
+  /**
+   * Fires when the component's selection changes.
+   *
+   * @public
+   */
   calciteSwatchGroupSelect = createEvent({ cancelable: false });
 
   //#endregion

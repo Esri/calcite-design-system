@@ -1,3 +1,4 @@
+import "../components/input-date-picker/input-date-picker";
 import { html } from "../../support/formatting";
 
 export const inputDatePickerTokens = {
@@ -15,7 +16,6 @@ export const inputDatePickerTokens = {
   calciteInputDatePickerCalendarCurrentDayTextColor: "",
   calciteInputDatePickerCalendarDayBackgroundColor: "",
   calciteInputDatePickerCalendarDayBackgroundColorHover: "",
-  calciteInputDatePickerCalendarDayCurrentTextColor: "",
   calciteInputDatePickerCalendarDayRangeTextColor: "",
   calciteInputDatePickerCalendarDayTextColorSelected: "",
   calciteInputDatePickerCalendarDayOutsideRangeBackgroundColorHover: "",

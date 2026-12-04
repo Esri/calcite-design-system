@@ -2,6 +2,7 @@ import { h } from "@arcgis/lumina";
 import { describe, it, expect } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { page, userEvent } from "vitest/browser";
+import type { Block } from "./block";
 
 import {
   defaults,
@@ -14,12 +15,11 @@ import {
   handlesActionMenuPlacements,
   t9n,
   disabled,
-  openClose,
   accessible,
   scalePropagates,
   topLayer,
   themed,
-} from "../../tests/commonTests/browser";
+} from "../../tests/common";
 import { defaultEndMenuPlacement } from "../../utils/floating-ui";
 import { mockConsole } from "../../tests/utils/logging";
 import { CSS as DropdownCSS } from "../dropdown/resources";
@@ -56,10 +56,6 @@ describe("defaults", () => {
       {
         propertyName: "headingLevel",
         defaultValue: undefined,
-      },
-      {
-        propertyName: "open",
-        defaultValue: false,
       },
       {
         propertyName: "expanded",
@@ -132,10 +128,6 @@ describe("setFocus", () => {
       },
     );
   });
-
-  describe("openClose", () => {
-    openClose((mountOptions) => mount("calcite-block", mountOptions));
-  });
 });
 
 describe("reflects", () => {
@@ -153,10 +145,6 @@ describe("reflects", () => {
       {
         propertyName: "headingLevel",
         value: 2,
-      },
-      {
-        propertyName: "open",
-        value: true,
       },
       {
         propertyName: "expanded",
@@ -241,7 +229,7 @@ describe("translation support", () => {
 });
 
 describe("top layer placement", () => {
-  topLayer(() => mount(<calcite-block drag-handle heading="heading" />), {
+  topLayer(() => mount(<calcite-block dragHandle heading="heading" />), {
     openProp: "sortHandleOpen",
     openEventName: "calciteBlockSortHandleOpen",
     closeEventName: "calciteBlockSortHandleClose",
@@ -251,6 +239,37 @@ describe("top layer placement", () => {
 
 describe("disabled", () => {
   disabled(() => mount(<calcite-block description="description" expandable heading="heading" />));
+});
+
+describe("a11y attributes", () => {
+  it("should omit aria-busy when not loading and set it when loading", async () => {
+    const { reRender, el } = await mount<Block>(<calcite-block heading="heading" />);
+    const container = page.getByRole("article");
+
+    await expect.element(container).not.toHaveAttribute("aria-busy");
+
+    el.loading = true;
+    await reRender();
+
+    await expect.element(container).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("should omit aria-busy on sortable blocks when not loading and set it when loading", async () => {
+    const { el, reRender } = await mount(
+      <calcite-block-group drag-enabled label="Group">
+        <calcite-block heading="heading" />
+      </calcite-block-group>,
+    );
+    const block = el.querySelector<Block["el"]>("calcite-block")!;
+    const container = page.getByRole("article");
+
+    await expect.element(container).not.toHaveAttribute("aria-busy");
+
+    block.loading = true;
+    await reRender();
+
+    await expect.element(container).toHaveAttribute("aria-busy", "true");
+  });
 });
 
 describe("theme", () => {
@@ -272,6 +291,9 @@ describe("theme", () => {
           </calcite-block>,
         ),
       {
+        "--calcite-block-background-color": {
+          targetProp: "backgroundColor",
+        },
         "--calcite-block-border-color": {
           targetProp: "borderColor",
         },
@@ -285,10 +307,6 @@ describe("theme", () => {
             targetProp: "paddingInline",
           },
         ],
-        "--calcite-block-header-background-color": {
-          shadowSelector: `.${CSS.toggle}`,
-          targetProp: "backgroundColor",
-        },
         "--calcite-block-header-background-color-hover": {
           shadowSelector: `.${CSS.toggle}`,
           targetProp: "backgroundColor",
@@ -316,11 +334,11 @@ describe("theme", () => {
           shadowSelector: `.${CSS.iconEnd}`,
           targetProp: "color",
         },
-        "--calcite-block-collapsible-icon-color": {
+        "--calcite-block-expandable-icon-color": {
           shadowSelector: `.${CSS.toggleIcon}`,
           targetProp: "color",
         },
-        "--calcite-block-collapsible-icon-color-hover": {
+        "--calcite-block-expandable-icon-color-hover": {
           shadowSelector: `.${CSS.toggleIcon}`,
           targetProp: "color",
           state: "hover",
@@ -335,6 +353,22 @@ describe("theme", () => {
         shadowSelector: `.${CSS.heading}`,
         targetProp: "color",
       },
+    });
+  });
+
+  describe("toggleDisplay", () => {
+    it("should toggle the expanded state when the toggleDisplay is switch", async () => {
+      const { el } = await mount(
+        <calcite-block expandable heading="heading" toggle-display="switch">
+          <div>content</div>
+        </calcite-block>,
+      );
+      expect(el).toHaveProperty("expanded", false);
+
+      await userEvent.click(el);
+      expect(el).toHaveProperty("expanded", true);
+      const slottedEl = page.getByText("content");
+      await expect.element(slottedEl).toBeVisible();
     });
   });
 
@@ -356,24 +390,9 @@ describe("theme", () => {
           </calcite-block>,
         ),
       {
-        "--calcite-block-padding": [
-          {
-            shadowSelector: `section.${CSS.content}`,
-            targetProp: "paddingBlock",
-          },
-          {
-            shadowSelector: `section.${CSS.content}`,
-            targetProp: "paddingInline",
-          },
-        ],
-        "--calcite-block-text-color": {
-          shadowSelector: `.${CSS.contentStart}`,
-          targetProp: "color",
-        },
-        "--calcite-block-heading-text-color-press": {
-          shadowSelector: `.${CSS.heading}`,
-          targetProp: "color",
-          state: { press: { attribute: "class", value: CSS.heading } },
+        "--calcite-block-header-background-color": {
+          shadowSelector: `.${CSS.toggle}`,
+          targetProp: "backgroundColor",
         },
         "--calcite-block-icon-color": [
           {
@@ -394,23 +413,16 @@ describe("theme", () => {
           targetProp: "color",
           state: "hover",
         },
+        "--calcite-block-collapsible-icon-color": {
+          shadowSelector: `.${CSS.toggleIcon}`,
+          targetProp: "color",
+        },
+        "--calcite-block-collapsible-icon-color-hover": {
+          shadowSelector: `.${CSS.toggleIcon}`,
+          targetProp: "color",
+          state: "hover",
+        },
       },
     );
-  });
-
-  describe("toggleDisplay", () => {
-    it("should toggle the expanded state when the toggleDisplay is switch", async () => {
-      const { el } = await mount(
-        <calcite-block expandable heading="heading" toggle-display="switch">
-          <div>content</div>
-        </calcite-block>,
-      );
-      expect(el).toHaveProperty("expanded", false);
-
-      await userEvent.click(el);
-      expect(el).toHaveProperty("expanded", true);
-      const slottedEl = page.getByText("content");
-      await expect.element(slottedEl).toBeVisible();
-    });
   });
 });

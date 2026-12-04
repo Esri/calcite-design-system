@@ -12,7 +12,7 @@ import {
   openClose,
   accessible,
   themed,
-} from "../../tests/commonTests/browser";
+} from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
 import { css } from "../../../support/formatting";
 import {
@@ -24,7 +24,7 @@ import { FloatingCSS } from "../../utils/floating-ui";
 import { CSS } from "./resources";
 import { Tooltip } from "./tooltip";
 import { html } from "lit";
-import { waitForEvent } from "../../tests/commonTests/browser/utils";
+import { waitForEvent } from "../../tests/common/utils";
 import { logger } from "../../utils/logger";
 
 declare global {
@@ -85,9 +85,7 @@ describe("accessible", () => {
     accessible(() =>
       mount(
         <>
-          <calcite-tooltip label="hello world" referenceElement="ref">
-            Hello World!
-          </calcite-tooltip>
+          <calcite-tooltip referenceElement="ref">Hello World!</calcite-tooltip>
           <div id="ref">Tooltip Reference</div>
         </>,
       ),
@@ -98,7 +96,7 @@ describe("accessible", () => {
     accessible(() =>
       mount(
         <>
-          <calcite-tooltip label="hello world" open referenceElement="ref">
+          <calcite-tooltip open referenceElement="ref">
             Hello World!
           </calcite-tooltip>
           <div id="ref">Tooltip Reference</div>
@@ -118,7 +116,7 @@ describe("pointer movement toggling", () => {
   interface PointerMoveOptions {
     delay: number;
     selector: string;
-    property: string;
+    property: "open";
     value: boolean;
   }
 

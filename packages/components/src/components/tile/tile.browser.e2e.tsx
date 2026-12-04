@@ -1,7 +1,7 @@
 import { h } from "@arcgis/lumina";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import {
   defaults,
@@ -13,7 +13,7 @@ import {
   slots,
   accessible,
   themed,
-} from "../../tests/commonTests/browser";
+} from "../../tests/common";
 import { CSS, SLOTS } from "./resources";
 
 describe("accessible", () => {
@@ -60,10 +60,8 @@ describe("defaults", () => {
   defaults(
     () => mount("calcite-tile"),
     [
-      { propertyName: "active", defaultValue: false },
       { propertyName: "alignment", defaultValue: "start" },
       { propertyName: "disabled", defaultValue: false },
-      { propertyName: "embed", defaultValue: false },
       { propertyName: "hidden", defaultValue: false },
       { propertyName: "iconFlipRtl", defaultValue: false },
       { propertyName: "interactive", defaultValue: false },
@@ -85,22 +83,43 @@ describe("hidden", () => {
   hidden(() => mount("calcite-tile"));
 });
 
+describe("link interactivity", () => {
+  it("navigates when activated with Enter", async () => {
+    const targetPage = "#test";
+    const navigateHandler = vi.fn().mockImplementation((event) => {
+      event.preventDefault();
+    });
+    window.navigation.addEventListener("navigate", navigateHandler);
+
+    try {
+      await mount(<calcite-tile href={`/${targetPage}`} />);
+
+      await userEvent.keyboard("{Tab}{Enter}");
+
+      expect(navigateHandler).toHaveBeenCalledTimes(1);
+      expect(navigateHandler.mock.lastCall![0].destination.url).toBe(
+        `${window.location.origin}/${targetPage}`,
+      );
+    } finally {
+      window.navigation.removeEventListener("navigate", navigateHandler);
+    }
+  });
+});
+
 describe("reflects", () => {
   reflects(
     () => mount("calcite-tile"),
     [
-      { propertyName: "active", value: true },
       { propertyName: "alignment", value: "center" },
       { propertyName: "description", value: "My test description" },
       { propertyName: "disabled", value: true },
-      { propertyName: "embed", value: true },
       { propertyName: "heading", value: "My test heading" },
       { propertyName: "href", value: "http://www.esri.com" },
       { propertyName: "icon", value: "layers" },
       { propertyName: "iconFlipRtl", value: true },
       { propertyName: "scale", value: "s" },
       { propertyName: "selected", value: true },
-      { propertyName: "selectionAppearance", value: "border" },
+      { propertyName: "selectionAppearance", value: "highlight" },
       { propertyName: "selectionMode", value: "single-persist" },
       { propertyName: "headingLevel", value: 2 },
     ],
@@ -162,19 +181,6 @@ describe("renders", () => {
     await expect.element(icon).not.toBeInTheDocument();
     await expect.element(heading).not.toBeInTheDocument();
     await expect.element(description).toHaveTextContent("My Calcite Tile Description.");
-  });
-
-  it("renders large icon when only icon and heading are supplied", async () => {
-    await mount(<calcite-tile heading="My Large Visual Calcite Tile" icon="layers" />);
-
-    const icon = page.getBySelector(`calcite-tile .${CSS.icon}`);
-    const heading = page.getBySelector(`calcite-tile .${CSS.heading}`);
-    const description = page.getBySelector(`calcite-tile .${CSS.description}`);
-
-    await expect.element(icon).toHaveAttribute("icon", "layers");
-    await expect.element(icon).toHaveAttribute("scale", "l");
-    await expect.element(heading).toHaveTextContent("My Large Visual Calcite Tile");
-    await expect.element(description).not.toBeInTheDocument();
   });
 });
 
@@ -373,28 +379,6 @@ describe("theme", () => {
           "--calcite-tile-accent-color-press": {
             shadowSelector: `.${CSS.selectionIcon}`,
             targetProp: "color",
-          },
-        },
-      );
-    });
-    describe(`applies to selected item's border using selection-appearance="border"`, () => {
-      themed(
-        () =>
-          mount(
-            <calcite-tile
-              description="Leverage agile frameworks to provide a robust synopsis for high level overviews."
-              heading="Tile heading lorem ipsum"
-              icon="layers"
-              interactive
-              selected
-              selection-appearance="border"
-              selection-mode="single"
-            />,
-          ),
-        {
-          "--calcite-tile-accent-color-press": {
-            shadowSelector: `.${CSS.container}`,
-            targetProp: "boxShadow",
           },
         },
       );

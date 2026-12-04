@@ -2,12 +2,9 @@ import { KeyInput } from "puppeteer";
 import { E2EPage, newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { beforeEach, describe, expect, it } from "vitest";
 import { html } from "../../../support/formatting";
-import { labelable } from "../../tests/commonTests";
-import { assertCaretPosition, findAll, isElementFocused } from "../../tests/utils/puppeteer";
+import { assertCaretPosition, findAll } from "../../tests/utils/puppeteer";
 import { letterKeys, numberKeys } from "../../utils/key";
 import { numberStringFormatter } from "../../utils/locale";
-import { testWorkaroundForGlobalPropRemoval } from "../input/common/tests";
-import type { InputMessage } from "../input-message/input-message";
 import { mockConsole } from "../../tests/utils/logging";
 import { DIRECTION } from "./resources";
 import type { InputNumber } from "./input-number";
@@ -23,10 +20,6 @@ const delayFor2UpdatesInMs = 200;
 async function typeNumberValue(page: E2EPage, numberAsText: string): Promise<void> {
   await page.keyboard.type(numberAsText, numberAsText.length > 1 ? { delay: 100 } : undefined);
 }
-
-describe("labelable", () => {
-  labelable("calcite-input-number");
-});
 
 it("when disabled, spinner buttons  should not be interactive/should not nudge the number", async () => {
   const page = await newE2EPage();
@@ -166,19 +159,6 @@ it("allows exponential number format", async () => {
   expect(Number(await element.getProperty("value"))).toBe(0.000012);
 });
 
-it("sanitizes numbers when using exponential format", async () => {
-  const page = await newE2EPage();
-  await page.setContent(html`<calcite-input-number></calcite-input-number>`);
-
-  const element = await page.find("calcite-input-number");
-  await element.callMethod("setFocus");
-  await page.waitForChanges();
-  await typeNumberValue(page, "------000005eeee00005----eee");
-  await page.waitForChanges();
-  expect(await element.getProperty("value")).toBe("-5e5");
-  expect(Number(await element.getProperty("value"))).toBe(-500000);
-});
-
 it("increments correctly with exponential numbers", async () => {
   const page = await newE2EPage();
   await page.setContent(html`<calcite-input-number></calcite-input-number>`);
@@ -209,35 +189,6 @@ it("decrements correctly with exponential numbers", async () => {
   await page.keyboard.press("ArrowDown");
   await page.waitForChanges();
   expect(Number(await element.getProperty("value"))).toBe(195);
-});
-
-it("allows deleting exponential number from decimal and adding trailing zeros", async () => {
-  const page = await newE2EPage();
-  await page.setContent(html`<calcite-input-number></calcite-input-number>`);
-
-  const calciteInput = await page.find("calcite-input-number");
-  const input = await page.find("calcite-input-number >>> input");
-  await calciteInput.callMethod("setFocus");
-  await page.waitForChanges();
-  await typeNumberValue(page, "2.100e10");
-  await page.waitForChanges();
-  expect(await calciteInput.getProperty("value")).toBe("2.1e10");
-  expect(await input.getProperty("value")).toBe("2.1e10");
-
-  await page.keyboard.press("Backspace");
-  await page.waitForChanges();
-  expect(await calciteInput.getProperty("value")).toBe("2.1e1");
-  expect(await input.getProperty("value")).toBe("2.1e1");
-
-  await page.keyboard.press("Backspace");
-  await page.waitForChanges();
-  expect(await calciteInput.getProperty("value")).toBe("2.1");
-  expect(await input.getProperty("value")).toBe("2.1");
-
-  await page.keyboard.type("000");
-  await page.waitForChanges();
-  expect(await calciteInput.getProperty("value")).toBe("2.1000");
-  expect(await input.getProperty("value")).toBe("2.1000");
 });
 
 it("disallows typing non-numeric characters with shift modifier key down", async () => {
@@ -312,25 +263,6 @@ it("typing zero and then a non-zero number sets and emits the non-zero number", 
 
   expect(await calciteInput.getProperty("value")).toBe("1");
   expect(calciteInputNumberInput).toHaveReceivedEventTimes(2);
-});
-
-it("prevent typing invalid characters", async () => {
-  const page = await newE2EPage();
-  await page.setContent(html`<calcite-input-number></calcite-input-number>`);
-  const input = await page.find("calcite-input-number");
-  const internalInput = await page.find("calcite-input-number >>> input");
-  await input.callMethod("setFocus");
-  await page.waitForChanges();
-
-  await typeNumberValue(page, "是");
-  await page.waitForChanges();
-  expect(await input.getProperty("value")).toBe("");
-  expect(await internalInput.getProperty("value")).toBe("");
-
-  await typeNumberValue(page, "-1士2大3.4夫5李6");
-  await page.waitForChanges();
-  expect(await input.getProperty("value")).toBe("-123.456");
-  expect(await internalInput.getProperty("value")).toBe("-123.456");
 });
 
 it("allows any valid number", async () => {
@@ -699,26 +631,6 @@ it("sanitize leading zeros from value", async () => {
   expect(await element.getProperty("value")).toBe("10000000");
 });
 
-it("sanitize extra dashes from value", async () => {
-  const page = await newE2EPage();
-  await page.setContent(`<calcite-input-number></calcite-input-number>`);
-
-  const element = await page.find("calcite-input-number");
-  await element.callMethod("setFocus");
-  await page.waitForChanges();
-
-  await typeNumberValue(page, "1--2---3");
-  await page.waitForChanges();
-  expect(await element.getProperty("value")).toBe("123");
-
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowLeft");
-  await typeNumberValue(page, "----");
-  await page.waitForChanges();
-  expect(await element.getProperty("value")).toBe("-123");
-});
-
 describe("ArrowUp/ArrowDown function of moving caret to the beginning/end of text", () => {
   let page: E2EPage;
 
@@ -781,31 +693,6 @@ describe("ArrowUp/ArrowDown function of moving caret to the beginning/end of tex
     expect(cursorHomeCount).toBe(0);
   });
 });
-
-it("should not focus when clicking validation message", async () => {
-  const page = await newE2EPage();
-  const componentTag = "calcite-input-number";
-  await page.setContent(
-    html` <${componentTag} status="invalid" type="text" validation-message="Info message"></${componentTag}>`,
-  );
-  await page.waitForChanges();
-
-  expect(await isElementFocused(page, componentTag)).toBe(false);
-
-  await page.$eval(`${componentTag} >>> calcite-input-message`, (element: InputMessage["el"]) => {
-    element.click();
-  });
-  await page.waitForChanges();
-
-  expect(await isElementFocused(page, componentTag)).toBe(false);
-
-  await page.keyboard.press("Tab");
-  await page.waitForChanges();
-
-  expect(await isElementFocused(page, componentTag)).toBe(true);
-});
-
-testWorkaroundForGlobalPropRemoval("calcite-input-number");
 
 it("should not change the value when user Tab out of the input with ArrowUp/ArrowDown keys are down", async () => {
   const page = await newE2EPage();

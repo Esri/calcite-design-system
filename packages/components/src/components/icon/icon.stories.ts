@@ -2,12 +2,13 @@ import { iconNames } from "../../../.storybook/helpers";
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
 import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
-import { setCSSVariables } from "../../tests/utils/cssTokenValues";
+import { setCSSVariables } from "../../tests/utils/css-token-values";
 import { Icon } from "./icon";
+import "./icon"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
 const { scale } = ATTRIBUTES;
 
-const sampleIcon = iconNames.find((item) => item === "arrowRight");
+const sampleIcon = iconNames.find((item) => item === "arrow-right");
 
 type IconStoryArgs = Pick<Icon, "flipRtl" | "icon" | "preload" | "scale" | "textLabel">;
 

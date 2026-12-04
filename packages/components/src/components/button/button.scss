@@ -1,17 +1,3 @@
-/**
- * CSS Custom Properties
- *
- * These properties can be overridden using the component's tag as selector.
- *
- * @prop --calcite-button-background-color: Specifies the component's background color.
- * @prop --calcite-button-border-color: Specifies the component's border color.
- * @prop --calcite-button-corner-radius: Specifies the component's corner radius.
- * @prop --calcite-button-icon-color: Specifies the component's `iconStart` and `iconEnd` color.
- * @prop --calcite-button-loader-color: Specifies the component's loader color.
- * @prop --calcite-button-text-color: Specifies the component's text color.
- * @prop --calcite-button-shadow: Specifies the component's shadow.
- */
-
 // AUTO-GENERATED — do not modify. Changes will be overwritten.
 //
 // Internal CSS custom properties for component use only. Overwriting is not recommended.
@@ -27,11 +13,12 @@
 // --calcite-internal-button-padding-y
 // --calcite-internal-button-text-color
 
-@use "../../styles/includes";
+@use "../../styles/shared";
 
 :host {
-  @apply inline-block w-auto align-middle;
-
+  display: inline-block;
+  inline-size: auto;
+  vertical-align: middle;
   border-radius: var(
     --calcite-button-corner-radius,
     var(--calcite-internal-button-corner-radius, var(--calcite-corner-radius))
@@ -39,26 +26,25 @@
 
   a,
   button {
-    --calcite-internal-button-content-margin: theme("margin.2");
+    --calcite-internal-button-content-margin: var(--calcite-space-sm);
     --calcite-internal-button-padding-x: 7px;
     --calcite-internal-button-padding-y: 3px;
 
-    @apply appearance-none
-    border-none
-    box-border
-    cursor-pointer
-    flex
-    focus-base
-    font-inherit
-    font-normal
-    h-full
-    items-center
-    justify-center
-    no-underline
-    relative
-    select-none
-    text-center
-    w-full;
+    appearance: none;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: flex;
+    outline-color: transparent;
+    font-family: inherit;
+    font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-normal));
+    block-size: 100%;
+    align-items: center;
+    justify-content: center;
+    text-decoration-line: none;
+    position: relative;
+    user-select: none;
+    text-align: center;
+    inline-size: 100%;
     box-shadow: var(--calcite-button-shadow, var(--calcite-shadow-none));
     background-color: var(
       --calcite-button-background-color,
@@ -110,7 +96,7 @@
       outline-color var(--calcite-internal-animation-timing-fast) ease-in-out;
 
     &:hover {
-      @apply no-underline;
+      text-decoration-line: none;
       background-color: var(
         --calcite-button-background-color,
         var(--calcite-internal-button-background-color-hover, var(--calcite-color-transparent))
@@ -118,8 +104,7 @@
     }
 
     &:focus {
-      @apply focus-outset;
-      background-color: var(--calcite-button-background-color, var(--calcite-internal-button-background-color));
+      @include shared.focus-outset();
     }
 
     &:active {
@@ -130,7 +115,7 @@
     }
 
     span {
-      @apply truncate;
+      @include shared.truncate();
     }
 
     calcite-loader {
@@ -168,52 +153,52 @@
 :host([scale="m"]) {
   button,
   a {
-    --calcite-internal-button-content-margin: theme("margin.3");
+    --calcite-internal-button-content-margin: var(--calcite-space-md);
   }
 }
 :host([scale="l"]) {
   button,
   a {
-    --calcite-internal-button-content-margin: theme("margin.4");
+    --calcite-internal-button-content-margin: var(--calcite-space-lg);
   }
 }
 
 // button width
 :host([width="auto"]) {
-  @apply w-auto;
+  inline-size: auto;
 }
 
 :host([width="half"]) {
-  @apply w-2/4;
+  inline-size: 50%;
 }
 
 :host([width="full"]) {
-  @apply w-full;
+  inline-size: 100%;
 }
 
 // alignment
 :host([alignment="center"]:not([width="auto"])) {
   a,
   button {
-    @apply justify-center;
+    justify-content: center;
   }
 }
 :host([alignment="start"]:not([width="auto"])) {
   a,
   button {
-    @apply justify-start;
+    justify-content: flex-start;
   }
 }
 :host([alignment="end"]:not([width="auto"])) {
   a,
   button {
-    @apply justify-end;
+    justify-content: flex-end;
   }
 }
 :host([alignment*="space-between"]:not([width="auto"])) {
   a,
   button {
-    @apply justify-between;
+    justify-content: space-between;
   }
 }
 :host([alignment="icon-start-space-between"]:not([width="auto"])) {
@@ -249,7 +234,7 @@
 .icon--end {
   color: var(--calcite-button-icon-color, var(--calcite-icon-color, var(--calcite-ui-icon-color)));
 }
-@include includes.disabled();
+@include shared.disabled();
 
 @keyframes loader-in {
   0% {
@@ -277,9 +262,9 @@
 }
 
 .calcite-button--loader {
-  @apply flex;
+  display: flex;
   calcite-loader {
-    @apply m-0;
+    margin: 0;
   }
 }
 
@@ -296,7 +281,7 @@
   a:not(.content--slotted) {
     .icon--start,
     .icon--end {
-      @apply hidden;
+      display: none;
     }
   }
 }
@@ -307,8 +292,7 @@
   a {
     --calcite-internal-button-border-color: var(--calcite-color-transparent);
 
-    @apply border-solid;
-
+    border-style: solid;
     border-width: var(--calcite-button-border-size, 1px);
   }
 }
@@ -328,9 +312,15 @@
   --calcite-internal-button-text-color: var(--calcite-color-text-inverse);
 }
 :host([kind="neutral"]) {
-  --calcite-internal-button-background-color: var(--calcite-color-foreground-3);
-  --calcite-internal-button-background-color-hover: var(--calcite-color-foreground-2);
-  --calcite-internal-button-background-color-press: var(--calcite-color-foreground-1);
+  --calcite-internal-button-background-color: var(--calcite-theme-color-surface-4, var(--calcite-color-foreground-3));
+  --calcite-internal-button-background-color-hover: var(
+    --calcite-theme-color-surface-3,
+    var(--calcite-color-foreground-2)
+  );
+  --calcite-internal-button-background-color-press: var(
+    --calcite-theme-color-surface-2,
+    var(--calcite-color-foreground-1)
+  );
   --calcite-internal-button-loader-color: var(--calcite-color-text-1);
   --calcite-internal-button-text-color: var(--calcite-color-text-1);
 }
@@ -343,12 +333,18 @@
 }
 
 :host([appearance="outline-fill"]) {
-  --calcite-internal-button-background-color: var(--calcite-color-foreground-1);
-  --calcite-internal-button-background-color-hover: var(--calcite-color-foreground-2);
-  --calcite-internal-button-background-color-press: var(--calcite-color-foreground-3);
+  --calcite-internal-button-background-color: var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1));
+  --calcite-internal-button-background-color-hover: var(
+    --calcite-theme-color-surface-3,
+    var(--calcite-color-foreground-2)
+  );
+  --calcite-internal-button-background-color-press: var(
+    --calcite-theme-color-surface-4,
+    var(--calcite-color-foreground-3)
+  );
   button,
   a {
-    @apply border-solid;
+    border-style: solid;
     border-width: var(--calcite-button-border-size, 1px);
   }
 }
@@ -356,23 +352,19 @@
   button,
   a {
     --calcite-internal-button-border-color: var(--calcite-color-brand);
-    --calcite-internal-button-text-color: theme("colors.brand");
+    --calcite-internal-button-text-color: var(--calcite-color-brand);
     --calcite-internal-button-loader-color: var(--calcite-color-brand);
 
     &:hover {
       --calcite-internal-button-border-color: var(--calcite-color-brand-hover);
-      --calcite-internal-button-text-color: theme("colors.brand-hover");
-    }
-    &:focus {
-      --calcite-internal-button-border-color: var(--calcite-color-brand);
-      --calcite-internal-button-text-color: theme("colors.brand");
+      --calcite-internal-button-text-color: var(--calcite-color-brand-hover);
     }
     &:active {
       --calcite-internal-button-border-color: var(--calcite-color-brand-press);
-      --calcite-internal-button-text-color: theme("colors.brand-press");
+      --calcite-internal-button-text-color: var(--calcite-color-brand-press);
     }
     calcite-loader {
-      --calcite-internal-button-loader-color: theme("colors.brand");
+      --calcite-internal-button-loader-color: var(--calcite-color-brand);
     }
   }
 }
@@ -380,38 +372,31 @@
   button,
   a {
     --calcite-internal-button-border-color: var(--calcite-color-status-danger);
-    --calcite-internal-button-text-color: theme("colors.danger");
+    --calcite-internal-button-text-color: var(--calcite-color-status-danger);
     --calcite-internal-button-loader-color: var(--calcite-color-status-danger);
 
     &:hover {
       --calcite-internal-button-border-color: var(--calcite-color-status-danger-hover);
-      --calcite-internal-button-text-color: theme("colors.danger-hover");
-    }
-    &:focus {
-      --calcite-internal-button-border-color: var(--calcite-color-status-danger);
-      --calcite-internal-button-text-color: theme("colors.danger");
+      --calcite-internal-button-text-color: var(--calcite-color-status-danger-hover);
     }
     &:active {
       --calcite-internal-button-border-color: var(--calcite-color-status-danger-press);
-      --calcite-internal-button-text-color: theme("colors.danger-press");
+      --calcite-internal-button-text-color: var(--calcite-color-status-danger-press);
     }
     calcite-loader {
-      --calcite-internal-button-loader-color: theme("colors.danger");
+      --calcite-internal-button-loader-color: var(--calcite-color-status-danger);
     }
   }
 }
 :host([appearance="outline-fill"][kind="neutral"]) {
   button,
   a {
-    --calcite-internal-button-border-color: theme("borderColor.color.1");
+    --calcite-internal-button-border-color: var(--calcite-color-border-1);
     --calcite-internal-button-text-color: var(--calcite-color-text-1);
     --calcite-internal-button-loader-color: var(--calcite-color-text-1);
 
     &:hover {
       --calcite-internal-button-border-color: var(--calcite-color-border-input);
-    }
-    &:focus {
-      --calcite-internal-button-border-color: var(--calcite-color-foreground-3);
     }
     &:active {
       --calcite-internal-button-border-color: var(--calcite-color-text-3);
@@ -432,9 +417,6 @@
     &:hover {
       --calcite-internal-button-border-color: var(--calcite-color-inverse-hover);
     }
-    &:focus {
-      --calcite-internal-button-border-color: var(--calcite-color-inverse);
-    }
     &:active {
       --calcite-internal-button-border-color: var(--calcite-color-inverse-press);
     }
@@ -446,7 +428,7 @@
   --calcite-internal-button-background-color-press: var(--calcite-color-transparent-press);
   button,
   a {
-    @apply border-solid;
+    border-style: solid;
     border-width: var(--calcite-button-border-size, 1px);
   }
 }
@@ -454,23 +436,19 @@
   button,
   a {
     --calcite-internal-button-border-color: var(--calcite-color-brand);
-    --calcite-internal-button-text-color: theme("colors.brand");
+    --calcite-internal-button-text-color: var(--calcite-color-brand);
     --calcite-internal-button-loader-color: var(--calcite-color-brand);
 
     &:hover {
       --calcite-internal-button-border-color: var(--calcite-color-brand-hover);
-      --calcite-internal-button-text-color: theme("colors.brand-hover");
-    }
-    &:focus {
-      --calcite-internal-button-border-color: var(--calcite-color-brand);
-      --calcite-internal-button-text-color: theme("colors.brand");
+      --calcite-internal-button-text-color: var(--calcite-color-brand-hover);
     }
     &:active {
       --calcite-internal-button-border-color: var(--calcite-color-brand-press);
-      --calcite-internal-button-text-color: theme("colors.brand-press");
+      --calcite-internal-button-text-color: var(--calcite-color-brand-press);
     }
     calcite-loader {
-      --calcite-internal-button-loader-color: theme("colors.brand");
+      --calcite-internal-button-loader-color: var(--calcite-color-brand);
     }
   }
 }
@@ -478,23 +456,19 @@
   button,
   a {
     --calcite-internal-button-border-color: var(--calcite-color-status-danger);
-    --calcite-internal-button-text-color: theme("colors.danger");
+    --calcite-internal-button-text-color: var(--calcite-color-status-danger);
     --calcite-internal-button-loader-color: var(--calcite-color-status-danger);
 
     &:hover {
       --calcite-internal-button-border-color: var(--calcite-color-status-danger-hover);
-      --calcite-internal-button-text-color: theme("colors.danger-hover");
-    }
-    &:focus {
-      --calcite-internal-button-border-color: var(--calcite-color-status-danger);
-      --calcite-internal-button-text-color: theme("colors.danger");
+      --calcite-internal-button-text-color: var(--calcite-color-status-danger-hover);
     }
     &:active {
       --calcite-internal-button-border-color: var(--calcite-color-status-danger-press);
-      --calcite-internal-button-text-color: theme("colors.danger-press");
+      --calcite-internal-button-text-color: var(--calcite-color-status-danger-press);
     }
     calcite-loader {
-      --calcite-internal-button-loader-color: theme("colors.danger");
+      --calcite-internal-button-loader-color: var(--calcite-color-status-danger);
     }
   }
 }
@@ -502,14 +476,11 @@
   button,
   a {
     --calcite-internal-button-text-color: var(--calcite-color-text-1);
-    --calcite-internal-button-border-color: theme("borderColor.color.1");
+    --calcite-internal-button-border-color: var(--calcite-color-border-1);
     --calcite-internal-button-loader-color: var(--calcite-color-text-1);
 
     &:hover {
       --calcite-internal-button-border-color: var(--calcite-color-border-input);
-    }
-    &:focus {
-      --calcite-internal-button-border-color: var(--calcite-color-foreground-3);
     }
     &:active {
       --calcite-internal-button-border-color: var(--calcite-color-text-3);
@@ -525,9 +496,6 @@
     &:hover {
       --calcite-internal-button-border-color: var(--calcite-color-inverse-hover);
     }
-    &:focus {
-      --calcite-internal-button-border-color: var(--calcite-color-inverse);
-    }
     &:active {
       --calcite-internal-button-border-color: var(--calcite-color-inverse-press);
     }
@@ -539,7 +507,7 @@
 :host([appearance="outline-fill"][split-child="primary"]) a,
 :host([appearance="outline"][split-child="primary"]) a {
   border-inline-end-width: 0;
-  border-inline-start-width: theme("borderWidth.DEFAULT");
+  border-inline-start-width: var(--calcite-border-width-sm);
 }
 
 :host([appearance="outline-fill"][split-child="secondary"]) button,
@@ -547,7 +515,7 @@
 :host([appearance="outline-fill"][split-child="secondary"]) a,
 :host([appearance="outline"][split-child="secondary"]) a {
   border-inline-start-width: 0;
-  border-inline-end-width: theme("borderWidth.DEFAULT");
+  border-inline-end-width: var(--calcite-border-width-sm);
 }
 
 // transparent
@@ -563,19 +531,16 @@
 :host([appearance="transparent"][kind="brand"]) {
   button,
   a {
-    --calcite-internal-button-text-color: theme("colors.brand");
+    --calcite-internal-button-text-color: var(--calcite-color-brand);
     --calcite-internal-button-loader-color: var(--calcite-color-brand);
     &:hover {
-      --calcite-internal-button-text-color: theme("colors.brand-hover");
-    }
-    &:focus {
-      --calcite-internal-button-text-color: theme("colors.brand");
+      --calcite-internal-button-text-color: var(--calcite-color-brand-hover);
     }
     &:active {
-      --calcite-internal-button-text-color: theme("colors.brand-press");
+      --calcite-internal-button-text-color: var(--calcite-color-brand-press);
     }
     calcite-loader {
-      --calcite-internal-button-loader-color: theme("colors.brand");
+      --calcite-internal-button-loader-color: var(--calcite-color-brand);
     }
   }
 }
@@ -583,19 +548,16 @@
 :host([appearance="transparent"][kind="danger"]) {
   button,
   a {
-    --calcite-internal-button-text-color: theme("colors.danger");
+    --calcite-internal-button-text-color: var(--calcite-color-status-danger);
     --calcite-internal-button-loader-color: var(--calcite-color-status-danger);
     &:hover {
-      --calcite-internal-button-text-color: theme("colors.danger-hover");
-    }
-    &:focus {
-      --calcite-internal-button-text-color: theme("colors.danger");
+      --calcite-internal-button-text-color: var(--calcite-color-status-danger-hover);
     }
     &:active {
-      --calcite-internal-button-text-color: theme("colors.danger-press");
+      --calcite-internal-button-text-color: var(--calcite-color-status-danger-press);
     }
     calcite-loader {
-      --calcite-internal-button-loader-color: theme("colors.danger");
+      --calcite-internal-button-loader-color: var(--calcite-color-status-danger);
     }
   }
 }
@@ -643,13 +605,13 @@
 // generate button scales (scenario: text exists)
 :host([scale="s"]) button.content--slotted,
 :host([scale="s"]) a.content--slotted {
-  @apply text-n2h;
+  @include shared.text-n2h();
 }
 
 // accommodate for transparent buttons not having borders
 :host([scale="s"][appearance="transparent"]) button.content--slotted,
 :host([scale="s"][appearance="transparent"]) a.content--slotted {
-  --calcite-internal-button-padding-x: theme("padding.2");
+  --calcite-internal-button-padding-x: var(--calcite-space-sm);
 }
 
 :host([scale="s"]) button,
@@ -660,7 +622,8 @@
 :host([scale="m"]) button.content--slotted,
 :host([scale="m"]) a.content--slotted {
   --calcite-internal-button-padding-x: 11px;
-  @apply text-n1h;
+
+  @include shared.text-n1h();
 }
 
 :host([scale="m"]) button,
@@ -670,18 +633,19 @@
 // accommodate for transparent buttons not having borders
 :host([scale="m"][appearance="transparent"]) button.content--slotted,
 :host([scale="m"][appearance="transparent"]) a.content--slotted {
-  --calcite-internal-button-padding-x: theme("padding.3");
+  --calcite-internal-button-padding-x: var(--calcite-space-md);
 }
 
 :host([scale="l"]) button.content--slotted,
 :host([scale="l"]) a.content--slotted {
   --calcite-internal-button-padding-x: 15px;
-  @apply text-0h;
+
+  @include shared.text-0h();
 }
 
 :host([scale="l"]) {
   .button-padding {
-    --calcite-internal-button-padding-x: theme("padding.4");
+    --calcite-internal-button-padding-x: var(--calcite-space-lg);
     --calcite-internal-button-padding-y: 11px;
   }
   //shrink the padding if an icon is present to preserve the height
@@ -693,25 +657,34 @@
 // generate fab scales (scenario: 1 icon, ie., should be square)
 :host([scale="s"]) button:not(.content--slotted),
 :host([scale="s"]) a:not(.content--slotted) {
-  --calcite-internal-button-padding-x: theme("padding[0.5]");
+  --calcite-internal-button-padding-x: 0.125rem;
   --calcite-internal-button-padding-y: 3px;
-  @apply text-0h w-6;
-  min-block-size: theme("height.6");
+
+  @include shared.text-0h();
+
+  inline-size: var(--calcite-space-2xl);
+  min-block-size: var(--calcite-size-sm);
 }
 
 :host([scale="m"]) button:not(.content--slotted),
 :host([scale="m"]) a:not(.content--slotted) {
-  --calcite-internal-button-padding-x: theme("padding[0.5]");
+  --calcite-internal-button-padding-x: 0.125rem;
   --calcite-internal-button-padding-y: 7px;
-  @apply text-0h w-8;
-  min-block-size: theme("height.8");
+
+  @include shared.text-0h();
+
+  inline-size: var(--calcite-space-3xl);
+  min-block-size: var(--calcite-size-md);
 }
 :host([scale="l"]) button:not(.content--slotted),
 :host([scale="l"]) a:not(.content--slotted) {
-  --calcite-internal-button-padding-x: theme("padding[0.5]");
+  --calcite-internal-button-padding-x: 0.125rem;
   --calcite-internal-button-padding-y: 9px;
-  @apply text-0h w-11;
-  min-block-size: theme("height.11");
+
+  @include shared.text-0h();
+
+  inline-size: var(--calcite-space-4xl);
+  min-block-size: var(--calcite-size-lg);
 }
 
 :host(:is([scale="s"], [scale="m"], [scale="l"])[width="full"]) {
@@ -726,24 +699,30 @@
 // accommodate for transparent buttons not having borders
 :host([scale="l"][appearance="transparent"]) button:not(.content--slotted),
 :host([scale="l"][appearance="transparent"]) a:not(.content--slotted) {
-  --calcite-internal-button-padding-y: theme("padding[2.5]");
+  --calcite-internal-button-padding-y: var(--calcite-space-sm-plus);
 }
 
 // generate fab scales (scenario: 2 icons, ie., should not be square)
 :host([scale="s"][icon-start][icon-end]) button:not(.content--slotted),
 :host([scale="s"][icon-start][icon-end]) a:not(.content--slotted) {
   --calcite-internal-button-padding-x: 23px;
-  @apply text-0h h-6;
+
+  @include shared.text-0h();
+
+  block-size: var(--calcite-space-2xl);
 }
 // accommodate for transparent buttons not having borders
 :host([scale="s"][icon-start][icon-end][appearance="transparent"]) button:not(.content--slotted),
 :host([scale="s"][icon-start][icon-end][appearance="transparent"]) a:not(.content--slotted) {
-  --calcite-internal-button-padding-x: theme("padding.6");
+  --calcite-internal-button-padding-x: var(--calcite-space-2xl);
 }
 :host([scale="m"][icon-start][icon-end]) button:not(.content--slotted),
 :host([scale="m"][icon-start][icon-end]) a:not(.content--slotted) {
-  --calcite-internal-button-padding-x: theme("padding.8");
-  @apply text-0h h-8;
+  --calcite-internal-button-padding-x: var(--calcite-space-3xl);
+
+  @include shared.text-0h();
+
+  block-size: var(--calcite-space-3xl);
 }
 // accommodate for transparent buttons not having borders
 :host([scale="m"][icon-start][icon-end][appearance="transparent"]) button:not(.content--slotted),
@@ -753,16 +732,20 @@
 :host([scale="l"][icon-start][icon-end]) button:not(.content--slotted),
 :host([scale="l"][icon-start][icon-end]) a:not(.content--slotted) {
   --calcite-internal-button-padding-x: 43px;
-  @apply text-0h h-11;
+
+  @include shared.text-0h();
+
+  block-size: var(--calcite-space-4xl);
+
   // add space between when only 2 icons
   .icon--start + .icon--end {
-    margin-inline-start: theme("margin.4");
+    margin-inline-start: var(--calcite-space-lg);
   }
 }
 // accommodate for transparent buttons not having borders
 :host([scale="l"][icon-start][icon-end][appearance="transparent"]) button:not(.content--slotted),
 :host([scale="l"][icon-start][icon-end][appearance="transparent"]) a:not(.content--slotted) {
-  --calcite-internal-button-padding-x: theme("padding.11");
+  --calcite-internal-button-padding-x: var(--calcite-space-4xl);
 }
 
-@include includes.base-component();
+@include shared.base-component();

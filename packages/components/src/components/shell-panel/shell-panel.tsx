@@ -1,16 +1,7 @@
 import interact from "interactjs";
 import type { Interactable, ResizeEvent } from "@interactjs/types";
 import { type PropertyValues } from "lit";
-import {
-  createEvent,
-  h,
-  JsxNode,
-  LitElement,
-  method,
-  property,
-  state,
-  ToEvents,
-} from "@arcgis/lumina";
+import { createEvent, h, JsxNode, LitElement, method, property, state } from "@arcgis/lumina";
 import { createRef } from "lit/directives/ref.js";
 import { useDirection } from "@arcgis/lumina/controllers";
 import {
@@ -18,7 +9,6 @@ import {
   slotChangeGetAssignedElements,
   slotChangeHasAssignedElement,
 } from "../../utils/dom";
-import { createObserver } from "../../utils/observers";
 import { getDimensionClass } from "../../utils/dynamicClasses";
 import type { Height, Layout, Position, ResizeValues, Scale, Width } from "../types";
 import { CSS_UTILITY, resizeShiftStep, resizeStep } from "../../utils/resources";
@@ -46,11 +36,112 @@ declare global {
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-background-color": "*";
+    /**
+     * When `displayMode` is `"float-all"`, specifies the component's border color.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-border-color": "*";
+    /**
+     * When `displayMode` is `"float-all"`, specifies the component's corner radius.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-corner-radius": "*";
+    /**
+     * When `layout` is `horizontal`, or `layout` is `vertical` and `displayMode` is `float-content` or `float-all`, specifies the component's height.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-height": "*";
+    /**
+     * When `layout` is `horizontal`, or `layout` is `vertical` and `displayMode` is `float-content`, specifies the component's maximum height.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-max-height": "*";
+    /**
+     * When `layout` is `horizontal`, or `layout` is `vertical` and `displayMode` is `float-content`, specifies the component's minimum height.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-min-height": "*";
+    /**
+     * Specifies the component's maximum width.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-max-width": "*";
+    /**
+     * Specifies the resize handle's text color.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-resize-icon-color": "*";
+    /**
+     * When `displayMode` is `float-all`, `float-content`, or `overlay`, specifies the component's shadow.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-shadow": "*";
+    /**
+     * Specifies the component's text color.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-text-color": "*";
+    /**
+     * Specifies the component's width.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-width": "*";
+    /**
+     * Specifies the component's z-index value.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-z-index": "*";
+  }
+}
+
+/** @public */
+interface ShellPanelSlots {
+  /**
+   * A slot for adding custom content.
+   *
+   * @public
+   */
+  "": Node[];
+  /**
+   * A slot for adding a `calcite-action-bar` to the component.
+   *
+   * @public
+   */
+  "action-bar": Node[];
+}
+
 /**
- * @slot - A slot for adding custom content.
- * @slot action-bar - A slot for adding a `calcite-action-bar` to the component.
+ * @public
+ * @docGroup Shell
+ * @parent calcite-shell
  */
 export class ShellPanel extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: ShellPanelSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = [styles, animationStyles];
@@ -67,21 +158,7 @@ export class ShellPanel extends LitElement {
 
   private actionBars: ActionBar["el"][] = [];
 
-  private actionBar?: ActionBar["el"];
-
   private actionBarContainerEl?: HTMLDivElement;
-
-  private actionBarContainerResizeObserver = createObserver("resize", () =>
-    this.updateActionBarSize(),
-  );
-
-  private handleActionBarExpand = (): void => {
-    this.isActionBarExpanded = true;
-  };
-
-  private handleActionBarCollapse = (): void => {
-    this.isActionBarExpanded = false;
-  };
 
   private contentRef = createRef<HTMLDivElement>();
 
@@ -89,16 +166,20 @@ export class ShellPanel extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>();
 
   private sizeOverride = useSizeOverride({
     targetElement: this.contentRef,
     getBounds: () => ({
-      inline: { min: this.resizeValues.minInlineSize, max: this.getMaxInlineSize() },
-      block: { min: this.resizeValues.minBlockSize, max: this.getMaxBlockSize() },
+      inline: {
+        min: this.resizeValues.minInlineSize,
+        max: this.getMaxInlineSize(),
+      },
+      block: {
+        min: this.resizeValues.minBlockSize,
+        max: this.getMaxBlockSize(),
+      },
     }),
     onResize: (resizeValues) => {
       this.resizeValues = resizeValues;
@@ -118,18 +199,16 @@ export class ShellPanel extends LitElement {
     maxBlockSize: null,
   };
 
-  @state() isActionBarExpanded = false;
-
   @state() hasHeader = false;
 
   //#endregion
 
   //#region Public Properties
 
-  /** Specifies the placement of the `calcite-action-bar` (when slotted). */
-  @property({ reflect: true }) actionBarPosition?: Position;
-
-  /** When `true`, hides the component's content area. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) collapsed = false;
 
   /**
@@ -139,52 +218,54 @@ export class ShellPanel extends LitElement {
    * - `"overlay"` displays at full height on top of center content.
    * - `"float-content"` does not display at full height with content separately detached from `calcite-action-bar` on top of center content.
    * - `"float-all"` detaches the `calcite-panel` and `calcite-action-bar` on top of center content.
-   * - `"float"` does not display at full height with content separately detached from `calcite-action-bar` on top of center content. [Deprecated] in v2.11.0, removal target v6.0.0 - use `"float-content"` instead.
+   *
+   * @public
    */
   @property({ reflect: true }) displayMode: DisplayMode = "dock";
 
   /**
-   * When `layout` is `horizontal`, specifies the component's maximum height.
-   *
-   * @deprecated in v3.0.0, removal target v6.0.0 - Use the `height` property instead.
-   */
-  @property({ reflect: true }) heightScale?: Scale;
-
-  /**
    * Specifies the component's direction.
    *
-   * @deprecated in v5.0.0, removal target v6.0.0 -  No longer necessary.
+   * @public
+   * @deprecated in v5.0.0, removal target v7.0.0 - No longer necessary.
    */
   @property({ reflect: true }) layout: Extract<"horizontal" | "vertical", Layout> = "vertical";
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
    * Specifies the component's position. Will be flipped when the element direction is right-to-left (`"rtl"`).
    *
-   * @deprecated in v5.0.0, removal target v6.0.0 -  No longer necessary.
+   * @public
+   * @deprecated in v5.0.0, removal target v7.0.0 - No longer necessary.
    */
   @property({ reflect: true }) position: Extract<"start" | "end", Position> = "start";
 
-  /** When `true` and `displayMode` is `"dock"` or `"overlay"`, the component's content area is resizable. */
+  /**
+   * When `true` and `displayMode` is `"dock"` or `"overlay"`, the component's content area is resizable.
+   *
+   * @public
+   */
   @property({ reflect: true }) resizable = false;
 
-  /** @internal */
-  @property({ attribute: false }) shellSizingDataProvider?: ShellSizingDataProvider;
+  @property() shellSizingDataProvider?: ShellSizingDataProvider;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) height?: Height;
 
   /**
-   * When `layout` is `vertical`, specifies the component's width.
+   * Specifies the component's width.
    *
-   * @deprecated in v3.0.0, removal target v6.0.0 -  Use the `width` property instead.
+   * @public
    */
-  @property({ reflect: true }) widthScale: Scale = "m";
-
-  /** Specifies the component's width. */
-  @property({ reflect: true }) width?: Extract<Width, Scale>;
+  @property({ reflect: true }) width: Extract<Width, Scale> = "m";
 
   //#endregion
 
@@ -195,6 +276,9 @@ export class ShellPanel extends LitElement {
    *
    * Use this method to programmatically override the component's width (inline) and/or height (block).
    * Pass `null` to clear the override and revert to the default or CSS variable size.
+   *
+   * @public
+   * @param size
    */
   @method()
   async updateSize(size: { inline?: number | null; block?: number | null }): Promise<void> {
@@ -205,45 +289,36 @@ export class ShellPanel extends LitElement {
 
   //#region Events
 
-  /** @private */
-  calciteInternalShellPanelActionBarPositionChange = createEvent({ cancelable: false });
-
-  /** @private */
-  calciteInternalShellPanelResizableChange = createEvent({ cancelable: false });
-
-  /** @private */
   calciteInternalShellPanelResizeEnd = createEvent({ cancelable: false });
 
-  /** @private */
   calciteInternalShellPanelResizeStart = createEvent({ cancelable: false });
 
-  /** Fires when the component's content area is collapsed. */
+  /**
+   * Fires when the component's content area is collapsed.
+   *
+   * @public
+   */
   calciteShellPanelCollapse = createEvent({ cancelable: false });
 
-  /** Fires when the component's content area is expanded. */
+  /**
+   * Fires when the component's content area is expanded.
+   *
+   * @public
+   */
   calciteShellPanelExpand = createEvent({ cancelable: false });
 
   //#endregion
 
   //#region Lifecycle
 
-  constructor() {
-    super();
-    this.listen<ToEvents<ActionBar>["calciteActionBarExpand"]>(
-      "calciteActionBarExpand",
-      this.handleActionBarExpandEvent,
-    );
-    this.listen<ToEvents<ActionBar>["calciteActionBarCollapse"]>(
-      "calciteActionBarCollapse",
-      this.handleActionBarCollapseEvent,
-    );
-  }
-
   override connectedCallback(): void {
     if (this.hasUpdated) {
       this.refreshResize();
-      this.syncActionBarExpandedState();
     }
+  }
+
+  load(): void {
+    this.listenOn(window, "resize", this.handleWindowResize);
   }
 
   override willUpdate(changes: PropertyValues<this>): void {
@@ -254,7 +329,7 @@ export class ShellPanel extends LitElement {
     let shouldRefreshResize = false;
 
     if (changes.has("layout") && (this.hasUpdated || this.layout !== "vertical")) {
-      this.setActionBarLayout(this.actionBar);
+      this.setActionBarsLayout(this.actionBars);
       this.updateSizeInternal({ inline: null, block: null }); // we clear sizing as it won't be applicable across axes
       shouldRefreshResize = true;
     }
@@ -280,12 +355,7 @@ export class ShellPanel extends LitElement {
     if (shouldRefreshResize) {
       this.refreshResize();
     }
-    if (changes.has("actionBarPosition") && this.hasUpdated) {
-      this.setActionBarLayout(this.actionBar);
-    }
-    if (changes.has("resizable") && this.hasUpdated) {
-      this.calciteInternalShellPanelResizableChange.emit();
-    }
+
     if (changes.has("collapsed") && this.hasUpdated) {
       if (this.collapsed) {
         this.calciteShellPanelCollapse.emit();
@@ -295,23 +365,19 @@ export class ShellPanel extends LitElement {
     }
   }
 
-  override updated(changes: PropertyValues<this>): void {
-    if (changes.has("actionBarPosition")) {
-      this.calciteInternalShellPanelActionBarPositionChange.emit();
-    }
-  }
-
   override disconnectedCallback(): void {
     this.cleanUpInteractions();
-
-    if (this.actionBarContainerEl) {
-      this.actionBarContainerResizeObserver?.unobserve(this.actionBarContainerEl);
-    }
   }
 
   //#endregion
 
   //#region Private Methods
+
+  private handleWindowResize(): void {
+    if (this.resizable && !this.collapsed) {
+      this.refreshResize();
+    }
+  }
 
   /** Internal synchronous size-override update — calls the controller directly to avoid promise wrapping. */
   private updateSizeInternal(size: { inline?: number | null; block?: number | null }): void {
@@ -560,9 +626,14 @@ export class ShellPanel extends LitElement {
     const restrictSizeMin =
       this.resizeValues.minInlineSize === null || this.resizeValues.minBlockSize === null
         ? undefined
-        : { width: this.resizeValues.minInlineSize, height: this.resizeValues.minBlockSize };
+        : {
+            width: this.resizeValues.minInlineSize,
+            height: this.resizeValues.minBlockSize,
+          };
 
-    this.interaction = interact(contentRef.value, { context: el.ownerDocument }).resizable({
+    this.interaction = interact(contentRef.value, {
+      context: el.ownerDocument,
+    }).resizable({
       edges: {
         top: position === "end" && layout === "horizontal" ? resizeHandle : false,
         right: position === (rtl ? "end" : "start") && layout === "vertical" ? resizeHandle : false,
@@ -586,68 +657,15 @@ export class ShellPanel extends LitElement {
     });
   }
 
-  private setActionBarContainerEl(el: HTMLDivElement): void {
-    if (this.actionBarContainerEl) {
-      this.actionBarContainerResizeObserver?.unobserve(this.actionBarContainerEl);
-    }
-
-    this.actionBarContainerEl = el;
-
-    if (el) {
-      this.actionBarContainerResizeObserver?.observe(el);
-      this.updateActionBarSize();
-    }
-  }
-
-  private updateActionBarSize(): void {
-    if (!this.actionBarContainerEl) {
-      return;
-    }
-    const rect = this.actionBarContainerEl.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    this.el.style.setProperty("--calcite-internal-shell-panel-action-bar-width", `${width}px`);
-    this.el.style.setProperty("--calcite-internal-shell-panel-action-bar-height", `${height}px`);
-  }
-
-  private setActionBarLayout(actionBar?: ActionBar["el"]): void {
-    if (!actionBar) {
-      return;
-    }
-
-    if (this.actionBarPosition) {
-      actionBar.layout =
-        this.actionBarPosition === "top" || this.actionBarPosition === "bottom"
-          ? "horizontal"
-          : "vertical";
-      return;
-    }
-
-    actionBar.layout = this.layout;
+  private setActionBarsLayout(actionBars: ActionBar["el"][]): void {
+    actionBars.forEach((actionBar) => (actionBar.layout = this.layout));
   }
 
   private handleActionBarSlotChange(event: Event): void {
-    const actionBar = slotChangeGetAssignedElements(event).find(isActionBar);
+    const actionBars = slotChangeGetAssignedElements(event).filter(isActionBar);
 
-    this.actionBar = actionBar;
-    this.setActionBarLayout(actionBar);
-    this.syncActionBarExpandedState(actionBar);
-  }
-
-  private handleActionBarExpandEvent(event: CustomEvent<void>): void {
-    if (event.target !== this.actionBar) {
-      return;
-    }
-
-    this.handleActionBarExpand();
-  }
-
-  private handleActionBarCollapseEvent(event: CustomEvent<void>): void {
-    if (event.target !== this.actionBar) {
-      return;
-    }
-
-    this.handleActionBarCollapse();
+    this.actionBars = actionBars;
+    this.setActionBarsLayout(actionBars);
   }
 
   private handleHeaderSlotChange(event: Event): void {
@@ -658,10 +676,6 @@ export class ShellPanel extends LitElement {
     const { layout } = this;
 
     return layout === "horizontal" ? ICONS.dragVertical : ICONS.dragHorizontal;
-  }
-
-  private syncActionBarExpandedState(actionBar = this.actionBar): void {
-    this.isActionBarExpanded = !!actionBar?.expanded;
   }
 
   //#endregion
@@ -733,17 +747,12 @@ export class ShellPanel extends LitElement {
           class={{
             [CSS_UTILITY.rtl]: dir === "rtl",
             [CSS.content]: true,
-            [CSS.contentActionBarExpanded]: this.isActionBarExpanded,
             [CSS.contentOverlay]: displayMode === "overlay",
-            [CSS.floatContent]: displayMode === "float-content" || displayMode === "float",
+            [CSS.floatContent]: displayMode === "float-content",
             [CSS_UTILITY.calciteAnimate]: displayMode === "overlay",
             [getAnimationDir()]: displayMode === "overlay",
-            [getDimensionClass("width", this.width, this.widthScale)]: !!(
-              this.width || this.widthScale
-            ),
-            [getDimensionClass("height", this.height, this.heightScale)]: !!(
-              this.height || this.heightScale
-            ),
+            [getDimensionClass("width", this.width)]: true,
+            [getDimensionClass("height", this.height)]: !!this.height,
           }}
           hidden={collapsed}
           key="content"
@@ -759,25 +768,23 @@ export class ShellPanel extends LitElement {
     );
 
     const actionBarNode = (
-      <div
-        class={CSS.actionBarContainer}
-        key="action-bar-container"
-        ref={this.setActionBarContainerEl}
-      >
+      <div class={CSS.actionBarContainer} key="action-bar-container">
         <slot name={SLOTS.actionBar} onSlotChange={this.handleActionBarSlotChange} />
       </div>
     );
 
-    const effectivePosition = this.actionBarPosition || position;
     const mainNodes = [actionBarNode, contentNode];
 
-    if (effectivePosition === "end" || effectivePosition === "bottom") {
+    if (position === "end") {
       mainNodes.reverse();
     }
 
     return (
       <div
-        class={{ [CSS.container]: true, [CSS.floatAll]: displayMode === "float-all" }}
+        class={{
+          [CSS.container]: true,
+          [CSS.floatAll]: displayMode === "float-all",
+        }}
         ref={this.containerRef}
       >
         {mainNodes}

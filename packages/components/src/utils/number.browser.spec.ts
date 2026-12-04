@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportedNlsLocales } from "../components/date-picker/utils";
+import { supportedLocales } from "@arcgis/toolkit/intl";
 import { numberStringFormatter } from "./locale";
 import {
   BigDecimal,
@@ -11,20 +11,100 @@ import {
 } from "./number";
 
 describe("isValidNumber", () => {
-  it("returns false for string values that can't compute to a number", () => {
-    expect(isValidNumber("undefined")).toBe(false);
-    expect(isValidNumber(";lkj2323")).toBe(false);
-    expect(isValidNumber("")).toBe(false);
-    expect(isValidNumber(undefined)).toBe(false);
-    expect(isValidNumber(null)).toBe(false);
-    expect(isValidNumber("null")).toBe(false);
-    expect(isValidNumber("not a number")).toBe(false);
-    expect(isValidNumber("1 2345,67")).toBe(false);
+  const expectedInvalidValues = [
+    "undefined",
+    ";lkj2323",
+    "",
+    undefined,
+    null,
+    "null",
+    "not a number",
+    "1 2345,67",
+    "e",
+    "E",
+    "-",
+    "+",
+    ".",
+    ",",
+    "1-",
+    "1+",
+    "1-e",
+    "1+e",
+    "1-E",
+    "1+E",
+    "-1-e",
+    "-1-E",
+    "+1+e",
+    "5-1",
+    "5+1",
+    "5-e-1",
+    "5-E-1",
+    "5+e+1",
+    "5+E+1",
+    "5e1.",
+    "5-e1.",
+    "5+e1.",
+    "5e-1.",
+    "5e+1.",
+  ];
+  it.each(expectedInvalidValues)("returns false for string values that can't compute to a number", (value) => {
+    expect(isValidNumber(value)).toBe(false);
   });
 
-  it("returns true for string values that compute to a valid number", () => {
-    expect(isValidNumber("123345345")).toBe(true);
-    expect(isValidNumber("123123.234234")).toBe(true);
+  const expectedValidValues = [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "0.",
+    "1.",
+    "2.",
+    "3.",
+    "4.",
+    "5.",
+    "6.",
+    "7.",
+    "8.",
+    "9.",
+    "10.",
+    ".0",
+    ".1",
+    ".2",
+    ".3",
+    ".4",
+    ".5",
+    ".6",
+    ".7",
+    ".8",
+    ".9",
+    ".10",
+    "123345345",
+    "123123.234234",
+    "1.2e3",
+    "+1.2e3",
+    "1.2e+3",
+    "+1.2e+3",
+    "-1.2e3",
+    "-1.2e3",
+    "1.2e-3",
+    "-1.2e-3",
+    "1234.23e4",
+    "+1234.23e4",
+    "1234.23e+4",
+    "+1234.23e+4",
+    "-1234.23e4",
+    "1234.23e-4",
+    "-1234.23e-4",
+  ];
+  it.each(expectedValidValues)("returns true for string values that compute to a valid number", (value) => {
+    expect(isValidNumber(value)).toBe(true);
   });
 });
 
@@ -105,9 +185,9 @@ describe("sanitizeNumberString", () => {
     expect(sanitizeNumberString(exponentialString)).toBe("2.5e123");
     expect(sanitizeNumberString(negativeExponentialString)).toBe("-2.5e-123");
     expect(sanitizeNumberString(multipleEString)).toBe("2e42421");
-    expect(sanitizeNumberString(singleEString)).toBe("");
-    expect(sanitizeNumberString(leadingEString)).toBe("1e5");
-    expect(sanitizeNumberString(trailingEString)).toBe("12");
+    expect(sanitizeNumberString(singleEString)).toBe("e");
+    expect(sanitizeNumberString(leadingEString)).toBe("e5");
+    expect(sanitizeNumberString(trailingEString)).toBe("12e");
     expect(sanitizeNumberString(leadingZeroExponentialString)).toBe("5e6");
     expect(sanitizeNumberString(nonLeadingZeroExponentialString)).toBe("500000e600");
     expect(sanitizeNumberString(multiDecimalExponentialString)).toBe("1.2e21");
@@ -137,7 +217,77 @@ describe("BigDecimal", () => {
     expect(new BigDecimal("123.0123456789").format(numberStringFormatter)).toBe("123.0123456789");
   });
 
-  supportedNlsLocales.forEach((locale) => {
+  const testValue = "-12345678.9";
+
+  it("includes bidirectional marks for read-only formatting", () => {
+    numberStringFormatter.numberFormatOptions = {
+      locale: "ar",
+      numberingSystem: "arab",
+      useGrouping: true,
+    };
+
+    const number = new BigDecimal(testValue);
+    const expectedIntegerParts: Intl.NumberFormatPart[] = [
+      { type: "literal", value: "\u061C" },
+      { type: "minusSign", value: "-" },
+      { type: "integer", value: "١٢" },
+      { type: "group", value: "٬" },
+      { type: "integer", value: "٣٤٥" },
+      { type: "group", value: "٬" },
+      { type: "integer", value: "٦٧٨" },
+    ];
+    const expectedValue = "\u061C-١٢٬٣٤٥٬٦٧٨٫٩";
+    const expectedFormattedValue = "-١٢٬٣٤٥٬٦٧٨٫٩";
+
+    expect(number.format(numberStringFormatter)).toBe(expectedFormattedValue);
+    expect(numberStringFormatter.localize(testValue)).toBe(expectedFormattedValue);
+    expect(number.formatToParts(numberStringFormatter)).toEqual([
+      { type: "minusSign", value: "-" },
+      { type: "integer", value: "١٢" },
+      { type: "group", value: "٬" },
+      { type: "integer", value: "٣٤٥" },
+      { type: "group", value: "٬" },
+      { type: "integer", value: "٦٧٨" },
+      { type: "decimal", value: numberStringFormatter.decimal },
+      { type: "fraction", value: "9" },
+    ]);
+    expect(number.format(numberStringFormatter, true)).toBe(expectedValue);
+    expect(numberStringFormatter.localize(testValue, true)).toBe(expectedValue);
+    expect(number.formatToParts(numberStringFormatter, true)).toEqual([
+      ...expectedIntegerParts,
+      { type: "decimal", value: numberStringFormatter.decimal },
+      { type: "fraction", value: "9" },
+    ]);
+    expect(numberStringFormatter.delocalize(number.format(numberStringFormatter, true))).toBe(testValue);
+  });
+
+  it("preserves the negative sign for read-only fractional values between negative one and zero", () => {
+    numberStringFormatter.numberFormatOptions = {
+      locale: "ar",
+      numberingSystem: "arab",
+      useGrouping: true,
+    };
+
+    const testValue = "-0.1";
+    const number = new BigDecimal(testValue);
+    const expectedIntegerParts: Intl.NumberFormatPart[] = [
+      { type: "literal", value: "\u061C" },
+      { type: "minusSign", value: "-" },
+      { type: "integer", value: "٠" },
+    ];
+    const expectedValue = "\u061C-٠٫١";
+
+    expect(number.format(numberStringFormatter, true)).toBe(expectedValue);
+    expect(numberStringFormatter.localize(testValue, true)).toBe(expectedValue);
+    expect(number.formatToParts(numberStringFormatter, true)).toEqual([
+      ...expectedIntegerParts,
+      { type: "decimal", value: numberStringFormatter.decimal },
+      { type: "fraction", value: "1" },
+    ]);
+    expect(numberStringFormatter.delocalize(expectedValue)).toBe(testValue);
+  });
+
+  supportedLocales.forEach((locale) => {
     it(`correctly localizes number parts - ${locale}`, () => {
       numberStringFormatter.numberFormatOptions = {
         locale,
@@ -146,7 +296,7 @@ describe("BigDecimal", () => {
         useGrouping: true,
       };
 
-      const parts = new BigDecimal("-12345678.9").formatToParts(numberStringFormatter);
+      const parts = new BigDecimal(testValue).formatToParts(numberStringFormatter);
       const groupPart = parts.find((part) => part.type === "group")!.value;
       expect(groupPart.trim().length === 0 || groupPart === " " ? "\u00A0" : groupPart).toBe(
         numberStringFormatter.group,
@@ -190,7 +340,7 @@ describe("addLocalizedTrailingDecimalZeros", () => {
     return `${localizedValue}`.padEnd(localizedValue.length + trailingZeros, localizedZeroValue);
   }
 
-  supportedNlsLocales.forEach((locale) => {
+  supportedLocales.forEach((locale) => {
     it(`add back sanitized trailing decimal zero values - ${locale}`, () => {
       numberStringFormatter.numberFormatOptions = {
         locale,

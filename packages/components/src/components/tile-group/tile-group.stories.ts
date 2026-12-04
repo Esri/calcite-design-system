@@ -4,6 +4,8 @@ import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { allModes } from "../../../.storybook/modes";
 import type { TileGroup } from "./tile-group";
+import "../tile/tile"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "./tile-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
 const { alignment, dir, layout, scale, tileSelectionAppearance, tileSelectionMode } = ATTRIBUTES;
 
@@ -174,7 +176,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
         display: flex;
         color: var(--calcite-color-text-3);
         font-family: var(--calcite-sans-family);
-        font-size: var(--calcite-font-size-0);
+        font-size: var(--calcite-font-size-relative-md);
         font-weight: var(--calcite-font-weight-medium);
       }
 
@@ -303,50 +305,6 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
       </div>
     </div>
 
-    <!-- single selection-appearance="border" (deprecated) -->
-    <div class="parent">
-      <div class="child right-aligned-text">single selection-appearance="border" (deprecated)</div>
-      <div class="child">
-        ${getTileGroupHtml(
-          {
-            heading: true,
-            description: true,
-            icon: true,
-          },
-          layout,
-          "single",
-          "s",
-          "border",
-        )}
-      </div>
-      <div class="child">
-        ${getTileGroupHtml(
-          {
-            heading: true,
-            description: true,
-            icon: true,
-          },
-          layout,
-          "single",
-          "m",
-          "border",
-        )}
-      </div>
-      <div class="child">
-        ${getTileGroupHtml(
-          {
-            heading: true,
-            description: true,
-            icon: true,
-          },
-          layout,
-          "single",
-          "l",
-          "border",
-        )}
-      </div>
-    </div>
-
     <!-- multiple -->
     <div class="parent">
       <div class="child right-aligned-text">multiple</div>
@@ -428,50 +386,6 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           "multiple",
           "l",
           "highlight",
-        )}
-      </div>
-    </div>
-
-    <!-- multiple selection-appearance="border" (deprecated) -->
-    <div class="parent">
-      <div class="child right-aligned-text">multiple selection-appearance="border" (deprecated)</div>
-      <div class="child">
-        ${getTileGroupHtml(
-          {
-            heading: true,
-            description: true,
-            icon: true,
-          },
-          layout,
-          "multiple",
-          "s",
-          "border",
-        )}
-      </div>
-      <div class="child">
-        ${getTileGroupHtml(
-          {
-            heading: true,
-            description: true,
-            icon: true,
-          },
-          layout,
-          "multiple",
-          "m",
-          "border",
-        )}
-      </div>
-      <div class="child">
-        ${getTileGroupHtml(
-          {
-            heading: true,
-            description: true,
-            icon: true,
-          },
-          layout,
-          "multiple",
-          "l",
-          "border",
         )}
       </div>
     </div>
@@ -815,7 +729,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
     </div>
 
     <div class="parent">
-      <div class="child right-aligned-text">icon and heading (large visual) + none selection mode</div>
+      <div class="child right-aligned-text">icon and heading + none selection mode</div>
       <div class="child">
         ${getTileGroupHtml(
           {
@@ -852,7 +766,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
     </div>
 
     <div class="parent">
-      <div class="child right-aligned-text">icon and heading (large visual) + multiple selection mode</div>
+      <div class="child right-aligned-text">icon and heading + multiple selection mode</div>
       <div class="child">
         ${getTileGroupHtml(
           {
@@ -888,9 +802,9 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
       </div>
     </div>
 
-    <!-- icon and heading (large visual) links -->
+    <!-- icon and heading links -->
     <div class="parent">
-      <div class="child right-aligned-text">icon and heading (large visual) links</div>
+      <div class="child right-aligned-text">icon and heading links</div>
       <div class="child">
         ${getTileGroupHtml(
           {

@@ -1,16 +1,47 @@
 import type { Decorator } from "@storybook/web-components-vite";
-import { Shell } from "./shell";
+import { userEvent } from "storybook/test";
 import { ShellPanel } from "../shell-panel/shell-panel";
-import type { Position } from "../types";
+import { Shell } from "./shell";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
 import { boolean, modesDarkDefault } from "../../../.storybook/utils";
 import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Dialog } from "../dialog/dialog";
+import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../action-bar/action-bar"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../action-group/action-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../alert/alert"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../block/block"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../block-group/block-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../block-section/block-section"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../button/button"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../chip/chip"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../chip-group/chip-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../dialog/dialog"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../dropdown/dropdown"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../dropdown-group/dropdown-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../dropdown-item/dropdown-item"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../fab/fab"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../flow/flow"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../flow-item/flow-item"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../icon/icon"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../list/list"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../list-item/list-item"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../notice/notice"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../panel/panel"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../popover/popover"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../sheet/sheet"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "./shell"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../shell-panel/shell-panel"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../tab/tab"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../tab-nav/tab-nav"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../tab-title/tab-title"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../tabs/tabs"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../tooltip/tooltip"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
 const { dialogPlacement, shellDisplayMode, position, scale } = ATTRIBUTES;
 
-interface ShellPanelArgs extends Pick<ShellPanel, "collapsed" | "displayMode" | "heightScale" | "resizable"> {
+interface ShellPanelArgs extends Pick<ShellPanel, "collapsed" | "displayMode" | "height" | "resizable"> {
   centerPanelPosition: ShellPanel["position"];
   leadingPanelPosition: ShellPanel["position"];
   trailingPanelPosition: ShellPanel["position"];
@@ -24,33 +55,6 @@ type ShellSlottedElementsStoryArgs = {
   dialogHeight: number;
 };
 
-type ShellPanelSlot = "panel-start" | "panel-end" | "panel-top" | "panel-bottom";
-
-type PanelWithActionBarPositionStoryArgs = {
-  shellPanelSlot: ShellPanelSlot;
-  actionBarPosition: Position;
-  applyShellBorderColor: boolean;
-  includeActionBar: boolean;
-  isResizable: boolean;
-};
-
-type ActionBarPositionPanelSlotItem = {
-  id: string;
-  shellId: string;
-  slot: ShellPanelSlot;
-  actionBarPosition: Position;
-  applyShellBorderColor: boolean;
-  layout: "horizontal" | "vertical";
-  position: Position;
-  resizable: boolean;
-  sizeAttribute: string;
-};
-
-type ShellPanelWithActionBarPositionPanelSlotStoryArgs = Pick<
-  PanelWithActionBarPositionStoryArgs,
-  "applyShellBorderColor"
->;
-
 export default {
   title: "Components/Shell",
   args: {
@@ -62,7 +66,7 @@ export default {
     resizable: true,
     contentBehind: false,
     detached: false,
-    heightScale: scale.values[0],
+    height: scale.values[0],
   },
   argTypes: {
     centerPanelPosition: {
@@ -81,7 +85,7 @@ export default {
       options: position.values,
       control: { type: "select" },
     },
-    heightScale: {
+    height: {
       options: scale.values,
       control: { type: "select" },
     },
@@ -199,28 +203,28 @@ const contentHTML = html`
 const advancedLeadingPanelHTML = html`
   ${actionBarStartHTML}
   <calcite-panel heading="Advanced panel example">
-    <calcite-block expandable open heading="Start Content" description="This is the primary.">
+    <calcite-block expandable expanded heading="Start Content" description="This is the primary.">
       <calcite-block-content>
         <calcite-action text="Play" text-enabled indicator icon="play"></calcite-action>
         <calcite-action text="Extent" text-enabled icon="extent"></calcite-action>
         <calcite-action text="Chart" text-enabled icon="arrow-up-right"></calcite-action>
       </calcite-block-content>
     </calcite-block>
-    <calcite-block expandable open heading="Another Block" description="This is the primary.">
+    <calcite-block expandable expanded heading="Another Block" description="This is the primary.">
       <calcite-block-content>
         <div style="height: 300px;">
           <p>Cool thing.</p>
         </div>
       </calcite-block-content>
     </calcite-block>
-    <calcite-block expandable open heading="Additional Block" description="This is the primary.">
+    <calcite-block expandable expanded heading="Additional Block" description="This is the primary.">
       <calcite-block-content>
         <div style="height: 300px;">
           <p>Cool thing.</p>
         </div>
       </calcite-block-content>
     </calcite-block>
-    <calcite-block expandable open heading="More Block" description="This is the primary.">
+    <calcite-block expandable expanded heading="More Block" description="This is the primary.">
       <calcite-block-content>
         <div style="height: 300px;">
           <p>Cool thing.</p>
@@ -239,7 +243,7 @@ const advancedTrailingPanelHTMl = html`
       <calcite-action slot="header-menu-actions" text="Cool thing" text-enabled></calcite-action>
       <calcite-action slot="header-menu-actions" text="Cool thing" text-enabled></calcite-action>
       <calcite-action slot="header-menu-actions" text="Cool thing" text-enabled></calcite-action>
-      <calcite-block expandable open heading="End Content" description="Select goodness">
+      <calcite-block expandable expanded heading="End Content" description="Select goodness">
         <calcite-block-content>
           <img alt="demo" src="${placeholderImage({ width: 640, height: 480 })}" width="100%" />
           <calcite-block-section text="Cool things">
@@ -258,7 +262,7 @@ const advancedTrailingPanelHTMl = html`
       <calcite-button slot="footer" width="half">Save</calcite-button>
     </calcite-flow-item>
     <calcite-flow-item heading="Deeper flow item">
-      <calcite-block expandable open heading="End Content" description="Select goodness">
+      <calcite-block expandable expanded heading="End Content" description="Select goodness">
         <calcite-block-content>
           <calcite-block-section text="Cool things">
             <calcite-action text="Cool thing" text-enabled></calcite-action>
@@ -273,7 +277,7 @@ const advancedTrailingPanelHTMl = html`
           </calcite-block-section>
         </calcite-block-content>
       </calcite-block>
-      <calcite-block expandable open heading="Even more content" description="Select goodness">
+      <calcite-block expandable expanded heading="Even more content" description="Select goodness">
         <calcite-block-content>
           <calcite-block-section text="Cool things">
             <calcite-action text="Cool thing" text-enabled></calcite-action>
@@ -294,118 +298,6 @@ const advancedTrailingPanelHTMl = html`
   </calcite-flow>
 `;
 
-const shellSetStyles = `
-  <style>
-    .shell-set {
-      display: flex;
-      flex-direction: column;
-      gap: 32px;
-      background-color: white;
-    }
-
-    .shell-set__item {
-      position: relative;
-      height: 750px;
-    }
-  </style>`;
-
-const shellSampleContentStyles = `
-  <style>
-    .panel-content {
-      font-weight: bold;
-      color: black;
-      background-color: white;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-    }
-
-    .panel-content > div:nth-child(2) {
-      justify-self: end;
-      align-self: start;
-    }
-
-    .panel-content > div:nth-child(3) {
-      justify-self: start;
-      align-self: end;
-    }
-
-    .panel-content > div:nth-child(4) {
-      justify-self: end;
-      align-self: end;
-    }
-  </style>
-`;
-
-const actionBarHTML = html`
-  <calcite-action-bar slot="action-bar">
-    <calcite-action-group>
-      <calcite-action text="Save" icon="save" indicator> </calcite-action>
-      <calcite-action text-enabled icon="map" text="New" slot="menu-actions"> </calcite-action>
-      <calcite-action text-enabled icon="collection" text="Open" slot="menu-actions"> </calcite-action>
-    </calcite-action-group>
-    <calcite-action-group>
-      <calcite-action icon="layers" text="Layers" active> </calcite-action>
-      <calcite-action icon="basemap" text="Basemaps"> </calcite-action>
-      <calcite-action icon="legend" text="Legend"> </calcite-action>
-      <calcite-action icon="bookmark" text="Bookmarks"> </calcite-action>
-    </calcite-action-group>
-    <calcite-action-group>
-      <calcite-action text="Share" icon="share"></calcite-action>
-      <calcite-action text="Print" icon="print"></calcite-action>
-    </calcite-action-group>
-    <calcite-action-group slot="actions-end">
-      <calcite-action text="Feedback" icon="speech-bubble-plus"></calcite-action>
-      <calcite-action text="What's next" icon="mega-phone"></calcite-action>
-    </calcite-action-group>
-  </calcite-action-bar>
-`;
-
-const panelHTML = html`
-  <calcite-panel heading="Panel heading">
-    <calcite-block expandable heading="Block heading" description="Description">
-      <calcite-notice open>
-        <div slot="message">The viewers are going to love this</div>
-      </calcite-notice>
-    </calcite-block>
-    <calcite-block expandable heading="Block heading" description="Description">
-      <calcite-notice open>
-        <div slot="message">The viewers are going to love this</div>
-      </calcite-notice>
-    </calcite-block>
-    <calcite-block expandable heading="Block heading" description="Description">
-      <calcite-notice open>
-        <div slot="message">The viewers are going to love this</div>
-      </calcite-notice>
-    </calcite-block>
-    <calcite-block expandable heading="Block heading" description="Description">
-      <calcite-notice open>
-        <div slot="message">The viewers are going to love this</div>
-      </calcite-notice>
-    </calcite-block>
-    <calcite-block expandable heading="Block heading" description="Description">
-      <calcite-notice open>
-        <div slot="message">The viewers are going to love this</div>
-      </calcite-notice>
-    </calcite-block>
-  </calcite-panel>
-`;
-
-const actionBarPositionPanelHTML = html`
-  <calcite-panel>
-    <div class="panel-content">
-      <div>ESRI</div>
-      <div>ESRI</div>
-      <div>ESRI</div>
-      <div>ESRI</div>
-    </div>
-    <div class="media"></div>
-  </calcite-panel>
-`;
-
 export const simple = (args: ShellStoryArgs): string => html`
   <calcite-shell ${boolean("content-behind", args.contentBehind)}>
     ${headerHTML}
@@ -420,7 +312,7 @@ export const simple = (args: ShellStoryArgs): string => html`
     ${contentHTML}
     <calcite-shell-panel
       display-mode="${args.displayMode}"
-      height-scale="${args.heightScale}"
+      height="${args.height}"
       position="${args.centerPanelPosition}"
       slot="panel-bottom"
     >
@@ -483,7 +375,7 @@ export const fullResizeHorizontal = (): string => html`
 export const fullResizeHorizontalFloat = (): string => html`
   <calcite-shell>
     <calcite-shell-panel
-      display-mode="float"
+      display-mode="float-content"
       slot="panel-start"
       resizable
       style="
@@ -502,7 +394,7 @@ export const fullResizeHorizontalFloat = (): string => html`
       </calcite-panel>
     </calcite-shell-panel>
     <calcite-shell-panel
-      display-mode="float"
+      display-mode="float-content"
       slot="panel-end"
       resizable
       style="
@@ -613,7 +505,7 @@ export const fullResizeVertical = (): string => html`
 export const fullResizeVerticalFloat = (): string => html`
   <calcite-shell>
     <calcite-shell-panel
-      display-mode="float"
+      display-mode="float-content"
       slot="panel-top"
       resizable
       style="
@@ -632,7 +524,7 @@ export const fullResizeVerticalFloat = (): string => html`
       </calcite-panel>
     </calcite-shell-panel>
     <calcite-shell-panel
-      display-mode="float"
+      display-mode="float-content"
       slot="panel-bottom"
       resizable
       style="
@@ -703,7 +595,7 @@ export const darkModeRTL = (): string => html`
     ${headerHTML}
     <calcite-shell-panel slot="panel-start" display-mode="dock"> ${advancedLeadingPanelHTML} </calcite-shell-panel>
     ${contentHTML}
-    <calcite-shell-panel height-scale="s" slot="panel-bottom"> ${centerPanelHTML} </calcite-shell-panel>
+    <calcite-shell-panel height="s" slot="panel-bottom"> ${centerPanelHTML} </calcite-shell-panel>
     ${contentHTML}
     <calcite-shell-panel slot="panel-end" display-mode="dock"> ${advancedTrailingPanelHTMl} </calcite-shell-panel>
     ${footerHTML}
@@ -712,46 +604,40 @@ export const darkModeRTL = (): string => html`
 
 darkModeRTL.parameters = { themes: modesDarkDefault };
 
-const closedPanelsHtml: string[] = [];
-["float", "float-content"].forEach((d, i) => {
-  closedPanelsHtml[i] = html`<calcite-shell content-behind>
-    <calcite-shell-panel slot="panel-start" display-mode="${d}">
-      <calcite-action-bar slot="action-bar">
-        <calcite-action data-action-id="layers" icon="layers" text="Layers"></calcite-action>
-        <calcite-action data-action-id="basemaps" icon="basemap" text="Basemaps"></calcite-action>
-        <calcite-action data-action-id="legend" icon="legend" text="Legend"></calcite-action>
-        <calcite-action data-action-id="bookmarks" icon="bookmark" text="Bookmarks"></calcite-action>
-        <calcite-action data-action-id="print" icon="print" text="Print"></calcite-action>
-      </calcite-action-bar>
-      <calcite-panel heading="Layers" height-scale="l" data-panel-id="layers" closable closed>
-        <div id="layers-container"></div>
-      </calcite-panel>
-      <calcite-panel heading="Basemaps" height-scale="l" data-panel-id="basemaps" closable closed>
-        <div id="basemaps-container"></div>
-      </calcite-panel>
-      <calcite-panel heading="Legend" height-scale="l" data-panel-id="legend" closable closed>
-        <div id="legend-container"></div>
-      </calcite-panel>
-      <calcite-panel heading="Bookmarks" height-scale="l" data-panel-id="bookmarks" closable closed>
-        <div id="bookmarks-container"></div>
-      </calcite-panel>
-      <calcite-panel heading="Print" height-scale="l" data-panel-id="print" closable closed>
-        <div id="print-container"></div>
-      </calcite-panel>
-    </calcite-shell-panel>
-  </calcite-shell>`;
-});
-export const closedPanelsFloat = (): string => closedPanelsHtml[0];
-export const closedPanelsFloatContent = (): string => closedPanelsHtml[1];
+const closedPanelsHtml = html`<calcite-shell content-behind>
+  <calcite-shell-panel slot="panel-start" display-mode="float-content">
+    <calcite-action-bar slot="action-bar">
+      <calcite-action data-action-id="layers" icon="layers" text="Layers"></calcite-action>
+      <calcite-action data-action-id="basemaps" icon="basemap" text="Basemaps"></calcite-action>
+      <calcite-action data-action-id="legend" icon="legend" text="Legend"></calcite-action>
+      <calcite-action data-action-id="bookmarks" icon="bookmark" text="Bookmarks"></calcite-action>
+      <calcite-action data-action-id="print" icon="print" text="Print"></calcite-action>
+    </calcite-action-bar>
+    <calcite-panel heading="Layers" height-scale="l" data-panel-id="layers" closable closed>
+      <div id="layers-container"></div>
+    </calcite-panel>
+    <calcite-panel heading="Basemaps" height-scale="l" data-panel-id="basemaps" closable closed>
+      <div id="basemaps-container"></div>
+    </calcite-panel>
+    <calcite-panel heading="Legend" height-scale="l" data-panel-id="legend" closable closed>
+      <div id="legend-container"></div>
+    </calcite-panel>
+    <calcite-panel heading="Bookmarks" height-scale="l" data-panel-id="bookmarks" closable closed>
+      <div id="bookmarks-container"></div>
+    </calcite-panel>
+    <calcite-panel heading="Print" height-scale="l" data-panel-id="print" closable closed>
+      <div id="print-container"></div>
+    </calcite-panel>
+  </calcite-shell-panel>
+</calcite-shell>`;
+export const closedPanelsFloatContent = (): string => closedPanelsHtml;
 
-const endPanelHtml: string[] = [];
-["float", "float-content"].forEach((d, i) => {
-  endPanelHtml[i] = html`<calcite-shell content-behind>
-    <header slot="header">
-      <h2>My Shell Header</h2>
-    </header>
-    <div
-      style="
+const endPanelHtml = html`<calcite-shell content-behind>
+  <header slot="header">
+    <h2>My Shell Header</h2>
+  </header>
+  <div
+    style="
 width:100%;
 height:100%;
 background-image: linear-gradient(45deg, #ccc 25%, transparent 25%),
@@ -761,131 +647,129 @@ background-image: linear-gradient(45deg, #ccc 25%, transparent 25%),
 background-size: 20px 20px;
 background-position: 0 0, 0 10px, 10px -10px, -10px 0;
 "
-    ></div>
-    <calcite-shell-panel slot="panel-end" display-mode="${d}">
-      <calcite-action-bar slot="action-bar">
-        <calcite-action-group>
-          <calcite-action text="Idea" label="Add Item" icon="lightbulb" appearance="solid" scale="m"></calcite-action>
-          <calcite-action
-            text="Information"
-            label="Save Item"
-            icon="information"
-            appearance="solid"
-            scale="m"
-          ></calcite-action>
-        </calcite-action-group>
-        <calcite-action-group>
-          <calcite-action
-            text="Question"
-            label="View Layers"
-            icon="question"
-            appearance="solid"
-            scale="m"
-          ></calcite-action>
-        </calcite-action-group>
-      </calcite-action-bar>
-      <calcite-flow>
-        <calcite-flow-item heading="Layer settings">
-          <calcite-action
-            slot="header-menu-actions"
-            text="Cool thing"
-            text-enabled
-            appearance="solid"
-            scale="m"
-          ></calcite-action>
-          <calcite-action
-            slot="header-menu-actions"
-            text="Cool thing"
-            text-enabled
-            appearance="solid"
-            scale="m"
-          ></calcite-action>
-          <calcite-action
-            slot="header-menu-actions"
-            text="Cool thing"
-            text-enabled
-            appearance="solid"
-            scale="m"
-          ></calcite-action>
-          <calcite-block expandable open heading="End Content" description="Select goodness">
-            <calcite-block-content>
-              <img
-                alt="demo"
-                src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22480%22%20viewBox%3D%220%200%20640%20480%22%3E%20%3Crect%20fill%3D%22%23ddd%22%20width%3D%22640%22%20height%3D%22480%22%2F%3E%20%3Ctext%20fill%3D%22rgba%280%2C0%2C0%2C0.5%29%22%20font-family%3D%22sans-serif%22%20font-size%3D%2296%22%20dy%3D%2233.599999999999994%22%20font-weight%3D%22bold%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3E640%C3%97480%3C%2Ftext%3E%20%3C%2Fsvg%3E"
-                width="100%"
-              />
-              <calcite-block-section text="Cool things" toggle-display="button">
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-              </calcite-block-section>
-              <calcite-block-section text="Neat things" toggle-display="button">
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-              </calcite-block-section>
-            </calcite-block-content>
-          </calcite-block>
-          <calcite-button slot="footer" width="half" appearance="outline" alignment="center" kind="brand" scale="m">
-            Cancel
-          </calcite-button>
-          <calcite-button slot="footer" width="half" alignment="center" appearance="solid" kind="brand" scale="m">
-            Save
-          </calcite-button>
-        </calcite-flow-item>
-        <calcite-flow-item heading="Deeper flow item" show-back-button>
-          <calcite-block expandable open heading="End Content" description="Select goodness">
-            <calcite-block-content>
-              <calcite-block-section text="Cool things" toggle-display="button">
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-              </calcite-block-section>
-              <img
-                alt="demo"
-                src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22480%22%20viewBox%3D%220%200%20640%20480%22%3E%20%3Crect%20fill%3D%22%23ddd%22%20width%3D%22640%22%20height%3D%22480%22%2F%3E%20%3Ctext%20fill%3D%22rgba%280%2C0%2C0%2C0.5%29%22%20font-family%3D%22sans-serif%22%20font-size%3D%2296%22%20dy%3D%2233.599999999999994%22%20font-weight%3D%22bold%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3E640%C3%97480%3C%2Ftext%3E%20%3C%2Fsvg%3E"
-                width="100%"
-              />
-              <calcite-block-section text="Neat things" toggle-display="button">
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-              </calcite-block-section>
-            </calcite-block-content>
-          </calcite-block>
-          <calcite-block expandable open heading="Even more content" description="Select goodness">
-            <calcite-block-content>
-              <calcite-block-section text="Cool things" toggle-display="button">
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-              </calcite-block-section>
-              <img
-                alt="demo"
-                src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22480%22%20viewBox%3D%220%200%20640%20480%22%3E%20%3Crect%20fill%3D%22%23ddd%22%20width%3D%22640%22%20height%3D%22480%22%2F%3E%20%3Ctext%20fill%3D%22rgba%280%2C0%2C0%2C0.5%29%22%20font-family%3D%22sans-serif%22%20font-size%3D%2296%22%20dy%3D%2233.599999999999994%22%20font-weight%3D%22bold%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3E640%C3%97480%3C%2Ftext%3E%20%3C%2Fsvg%3E"
-                width="100%"
-              />
-              <calcite-block-section text="Neat things" toggle-display="button">
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-                <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
-              </calcite-block-section>
-            </calcite-block-content>
-          </calcite-block>
-          <calcite-button slot="footer" width="half" appearance="outline" alignment="center" kind="brand" scale="m">
-            Cancel
-          </calcite-button>
-          <calcite-button slot="footer" width="half" alignment="center" appearance="solid" kind="brand" scale="m">
-            Save
-          </calcite-button>
-        </calcite-flow-item>
-      </calcite-flow>
-    </calcite-shell-panel>
-    <footer slot="footer">My Shell Footer</footer>
-  </calcite-shell>`;
-});
-export const endPanelFloat = (): string => endPanelHtml[0];
-export const endPanelFloatContent = (): string => endPanelHtml[1];
+  ></div>
+  <calcite-shell-panel slot="panel-end" display-mode="float-content">
+    <calcite-action-bar slot="action-bar">
+      <calcite-action-group>
+        <calcite-action text="Idea" label="Add Item" icon="lightbulb" appearance="solid" scale="m"></calcite-action>
+        <calcite-action
+          text="Information"
+          label="Save Item"
+          icon="information"
+          appearance="solid"
+          scale="m"
+        ></calcite-action>
+      </calcite-action-group>
+      <calcite-action-group>
+        <calcite-action
+          text="Question"
+          label="View Layers"
+          icon="question"
+          appearance="solid"
+          scale="m"
+        ></calcite-action>
+      </calcite-action-group>
+    </calcite-action-bar>
+    <calcite-flow>
+      <calcite-flow-item heading="Layer settings">
+        <calcite-action
+          slot="header-menu-actions"
+          text="Cool thing"
+          text-enabled
+          appearance="solid"
+          scale="m"
+        ></calcite-action>
+        <calcite-action
+          slot="header-menu-actions"
+          text="Cool thing"
+          text-enabled
+          appearance="solid"
+          scale="m"
+        ></calcite-action>
+        <calcite-action
+          slot="header-menu-actions"
+          text="Cool thing"
+          text-enabled
+          appearance="solid"
+          scale="m"
+        ></calcite-action>
+        <calcite-block expandable expanded heading="End Content" description="Select goodness">
+          <calcite-block-content>
+            <img
+              alt="demo"
+              src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22480%22%20viewBox%3D%220%200%20640%20480%22%3E%20%3Crect%20fill%3D%22%23ddd%22%20width%3D%22640%22%20height%3D%22480%22%2F%3E%20%3Ctext%20fill%3D%22rgba%280%2C0%2C0%2C0.5%29%22%20font-family%3D%22sans-serif%22%20font-size%3D%2296%22%20dy%3D%2233.599999999999994%22%20font-weight%3D%22bold%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3E640%C3%97480%3C%2Ftext%3E%20%3C%2Fsvg%3E"
+              width="100%"
+            />
+            <calcite-block-section text="Cool things" toggle-display="button">
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+            </calcite-block-section>
+            <calcite-block-section text="Neat things" toggle-display="button">
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+            </calcite-block-section>
+          </calcite-block-content>
+        </calcite-block>
+        <calcite-button slot="footer" width="half" appearance="outline" alignment="center" kind="brand" scale="m">
+          Cancel
+        </calcite-button>
+        <calcite-button slot="footer" width="half" alignment="center" appearance="solid" kind="brand" scale="m">
+          Save
+        </calcite-button>
+      </calcite-flow-item>
+      <calcite-flow-item heading="Deeper flow item" show-back-button>
+        <calcite-block expandable expanded heading="End Content" description="Select goodness">
+          <calcite-block-content>
+            <calcite-block-section text="Cool things" toggle-display="button">
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+            </calcite-block-section>
+            <img
+              alt="demo"
+              src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22480%22%20viewBox%3D%220%200%20640%20480%22%3E%20%3Crect%20fill%3D%22%23ddd%22%20width%3D%22640%22%20height%3D%22480%22%2F%3E%20%3Ctext%20fill%3D%22rgba%280%2C0%2C0%2C0.5%29%22%20font-family%3D%22sans-serif%22%20font-size%3D%2296%22%20dy%3D%2233.599999999999994%22%20font-weight%3D%22bold%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3E640%C3%97480%3C%2Ftext%3E%20%3C%2Fsvg%3E"
+              width="100%"
+            />
+            <calcite-block-section text="Neat things" toggle-display="button">
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+            </calcite-block-section>
+          </calcite-block-content>
+        </calcite-block>
+        <calcite-block expandable expanded heading="Even more content" description="Select goodness">
+          <calcite-block-content>
+            <calcite-block-section text="Cool things" toggle-display="button">
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+            </calcite-block-section>
+            <img
+              alt="demo"
+              src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22480%22%20viewBox%3D%220%200%20640%20480%22%3E%20%3Crect%20fill%3D%22%23ddd%22%20width%3D%22640%22%20height%3D%22480%22%2F%3E%20%3Ctext%20fill%3D%22rgba%280%2C0%2C0%2C0.5%29%22%20font-family%3D%22sans-serif%22%20font-size%3D%2296%22%20dy%3D%2233.599999999999994%22%20font-weight%3D%22bold%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3E640%C3%97480%3C%2Ftext%3E%20%3C%2Fsvg%3E"
+              width="100%"
+            />
+            <calcite-block-section text="Neat things" toggle-display="button">
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+              <calcite-action text="Cool thing" text-enabled appearance="solid" scale="m"></calcite-action>
+            </calcite-block-section>
+          </calcite-block-content>
+        </calcite-block>
+        <calcite-button slot="footer" width="half" appearance="outline" alignment="center" kind="brand" scale="m">
+          Cancel
+        </calcite-button>
+        <calcite-button slot="footer" width="half" alignment="center" appearance="solid" kind="brand" scale="m">
+          Save
+        </calcite-button>
+      </calcite-flow-item>
+    </calcite-flow>
+  </calcite-shell-panel>
+  <footer slot="footer">My Shell Footer</footer>
+</calcite-shell>`;
+export const endPanelFloatContent = (): string => endPanelHtml;
 
 export const slottedDialogAndAlert = (): string =>
   html` <main>
@@ -932,7 +816,7 @@ export const slottedDialogAndAlert = (): string =>
       </calcite-shell-panel>
       <calcite-shell-panel slot="panel-end">
         <calcite-action-bar slot="action-bar">
-          <calcite-tooltip slot="expand-tooltip" label="tooltip">Add layers</calcite-tooltip>
+          <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
           <calcite-action-group>
             <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
             <calcite-action text="Styles" icon="shapes"> </calcite-action>
@@ -985,7 +869,7 @@ export const slottedSheetOverlay = (): string => html`
     "
   >
     <div class="global-nav" slot="header">Header Example</div>
-    <calcite-sheet open slot="sheets" label="libero nunc" position="inline-start" display-mode="overlay">
+    <calcite-sheet modal open slot="sheets" label="libero nunc" position="inline-start" display-mode="overlay">
       <calcite-panel closable heading="Ultrices neque"
         ><p>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
@@ -1018,7 +902,7 @@ export const slottedSheetOverlay = (): string => html`
     </calcite-shell-panel>
     <calcite-shell-panel slot="panel-end">
       <calcite-action-bar slot="action-bar">
-        <calcite-tooltip slot="expand-tooltip" label="tooltip">Add layers</calcite-tooltip>
+        <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
         <calcite-action-group>
           <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
           <calcite-action text="Styles" icon="shapes"> </calcite-action>
@@ -1077,7 +961,7 @@ const slottedSheetHtml: string[] = [];
     "
     >
       <div class="global-nav" slot="header">Header Example</div>
-      <calcite-sheet open slot="sheets" label="libero nunc" position="inline-start" display-mode="${d}">
+      <calcite-sheet modal open slot="sheets" label="libero nunc" position="inline-start" display-mode="${d}">
         <calcite-panel closable heading="Ultrices neque"
           ><p>
             Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et
@@ -1110,7 +994,7 @@ const slottedSheetHtml: string[] = [];
       </calcite-shell-panel>
       <calcite-shell-panel slot="panel-end">
         <calcite-action-bar slot="action-bar">
-          <calcite-tooltip slot="expand-tooltip" label="tooltip">Add layers</calcite-tooltip>
+          <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
           <calcite-action-group>
             <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
             <calcite-action text="Styles" icon="shapes"> </calcite-action>
@@ -1188,19 +1072,17 @@ export const slottedPanelTop = (): string =>
     <footer slot="footer">Footer Example</footer>
   </calcite-shell> `;
 
-const contentBehindPanelBottomHtml: string[] = [];
-["float", "float-content"].forEach((d, i) => {
-  contentBehindPanelBottomHtml[i] = html`
-    <calcite-shell
-      content-behind
-      style="
+const contentBehindPanelBottomHtml = html`
+  <calcite-shell
+    content-behind
+    style="
       width:700px;
       height:700px;
       position:relative;
       "
-    >
-      <div
-        style="
+  >
+    <div
+      style="
         width:100%;
         height:100%;
         background-image: linear-gradient(45deg, #ccc 25%, transparent 25%),
@@ -1209,13 +1091,11 @@ const contentBehindPanelBottomHtml: string[] = [];
         linear-gradient(-45deg, transparent 75%, #ccc 75%);
         background-size: 20px 20px;
         background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
-      ></div>
-      <calcite-shell-panel slot="panel-bottom" display-mode="${d}">${bottomPanelHTML}</calcite-shell-panel>
-    </calcite-shell>
-  `;
-});
-export const contentBehindPanelBottomFloat = (): string => contentBehindPanelBottomHtml[0];
-export const contentBehindPanelBottomFloatContent = (): string => contentBehindPanelBottomHtml[1];
+    ></div>
+    <calcite-shell-panel slot="panel-bottom" display-mode="float-content">${bottomPanelHTML}</calcite-shell-panel>
+  </calcite-shell>
+`;
+export const contentBehindPanelBottomFloatContent = (): string => contentBehindPanelBottomHtml;
 
 export const slottedPanelBottom = (): string => html`
   <calcite-shell
@@ -1291,10 +1171,10 @@ export const slottedPanelTopAndBottomAndSides = (): string => html`
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
     <div class="global-nav" slot="header">Header Example</div>
-    <calcite-shell-panel slot="panel-start" display-mode="dock" width-scale="m">
+    <calcite-shell-panel slot="panel-start" display-mode="dock" width="m">
       ${advancedLeadingPanelHTML}
     </calcite-shell-panel>
-    <calcite-shell-panel slot="panel-end" display-mode="dock" width-scale="m">
+    <calcite-shell-panel slot="panel-end" display-mode="dock" width="m">
       ${advancedTrailingPanelHTMl}
     </calcite-shell-panel>
     <calcite-shell-panel slot="panel-top">${centerPanelHTML}</calcite-shell-panel>
@@ -1638,7 +1518,7 @@ position:relative;
       </calcite-action-bar>
       <calcite-panel heading="Layers" height-scale="l" width-scale="m">
         <calcite-fab slot="fab" id="layer-fab" text="Add layers"></calcite-fab>
-        <calcite-tooltip label="tooltip" reference-element="layer-fab">Add layers</calcite-tooltip>
+        <calcite-tooltip reference-element="layer-fab">Add layers</calcite-tooltip>
       </calcite-panel>
     </calcite-shell-panel>
     <calcite-shell-panel display-mode="overlay" resizable slot="panel-end">
@@ -1682,8 +1562,8 @@ position:relative;
               </div>
             </div>
           </calcite-block>
-          <calcite-sortable-list>
-            <calcite-block drag-handle heading="Attributes" description="2/98" expandable icon-start="feature-details">
+          <calcite-block-group drag-enabled label="Attributes">
+            <calcite-block heading="Attributes" description="2/98" expandable icon-start="feature-details">
               <calcite-action label="ellipsis" slot="actions-end" icon="ellipsis" scale="m"></calcite-action>
               <calcite-list drag-enabled>
                 <calcite-list-item
@@ -1703,7 +1583,7 @@ position:relative;
                 >
               </div>
             </calcite-block>
-            <calcite-block drag-handle heading="Image" expandable icon-start="image">
+            <calcite-block heading="Image" expandable icon-start="image">
               <calcite-action label="ellipsis" slot="actions-end" icon="ellipsis" scale="m"></calcite-action>
               <section class="form-section">
                 <label>
@@ -1752,19 +1632,13 @@ position:relative;
                 </section>
               </calcite-block-section>
             </calcite-block>
-            <calcite-block
-              drag-handle
-              heading="Text"
-              description="Cool. he {expression/..."
-              expandable
-              icon-start="image"
-            >
+            <calcite-block heading="Text" description="Cool. he {expression/..." expandable icon-start="image">
               <calcite-action label="ellipsis" slot="actions-end" icon="ellipsis" scale="m"></calcite-action>
               <button class="multiline-button">Cool. he {expression/expr1} population is {expression/expr2}%...</button>
             </calcite-block>
-          </calcite-sortable-list>
+          </calcite-block-group>
           <calcite-fab slot="fab" id="label-fab" text="Add label class"></calcite-fab>
-          <calcite-tooltip label="tooltip" reference-element="label-fab"> Add label class </calcite-tooltip>
+          <calcite-tooltip reference-element="label-fab"> Add label class </calcite-tooltip>
         </calcite-flow-item>
       </calcite-flow>
     </calcite-shell-panel>
@@ -1835,7 +1709,7 @@ overlayDisplayMode.parameters = {
 
 export const panelEndWithPositionStart = (): string =>
   html`<calcite-shell>
-    <calcite-shell-panel slot="panel-end" width-scale="l" resizable>
+    <calcite-shell-panel slot="panel-end" width="l" resizable>
       <calcite-action-bar slot="action-bar">
         <calcite-action text="Save" icon="save" indicator></calcite-action>
         <calcite-action active icon="map" text="Map"></calcite-action>
@@ -1870,7 +1744,7 @@ export const panelEndWithPositionStart = (): string =>
 
 export const panelTopFloatHorizontal = (): string =>
   html`<calcite-shell>
-    <calcite-shell-panel slot="panel-top" display-mode="float-all" width-scale="m">
+    <calcite-shell-panel slot="panel-top" display-mode="float-all" width="m">
       <calcite-action-bar slot="action-bar" expand-toggle-disabled layout="horizontal" overlay-positioning="absolute">
         <calcite-action-group layout="horizontal" overlay-positioning="absolute">
           <calcite-action text="Save" icon="save" indicator appearance="solid" scale="m"> </calcite-action>
@@ -1893,7 +1767,7 @@ export const panelTopFloatHorizontal = (): string =>
         </calcite-action-group>
       </calcite-action-bar>
       <calcite-panel heading="Example" closable id="panel-top" overlay-positioning="absolute" scale="m">
-        <calcite-block open heading="Preview display-mode" overlay-positioning="absolute">
+        <calcite-block expanded heading="Preview display-mode" overlay-positioning="absolute">
           <calcite-chip-group id="chip-group-panel-top" selection-mode="single-persist" scale="m">
             <calcite-chip value="dock" appearance="solid" kind="neutral" scale="m">dock</calcite-chip>
             <calcite-chip value="float-content" appearance="solid" kind="neutral" scale="m">float content</calcite-chip>
@@ -1916,7 +1790,7 @@ export const panelTopFloatHorizontal = (): string =>
 
 export const panelTopFloatVertical = (): string =>
   html`<calcite-shell>
-    <calcite-shell-panel slot="panel-top" display-mode="float-all" width-scale="m">
+    <calcite-shell-panel slot="panel-top" display-mode="float-all" width="m">
       <calcite-action-bar slot="action-bar" expand-toggle-disabled layout="vertical" overlay-positioning="absolute">
         <calcite-action-group layout="vertical" overlay-positioning="absolute">
           <calcite-action text="Save" icon="save" indicator appearance="solid" scale="m"> </calcite-action>
@@ -1951,7 +1825,7 @@ export const panelTopFloatVertical = (): string =>
         </calcite-action-group>
       </calcite-action-bar>
       <calcite-panel heading="Example" closable id="panel-top" overlay-positioning="absolute" scale="m">
-        <calcite-block open heading="Preview display-mode" overlay-positioning="absolute">
+        <calcite-block expanded heading="Preview display-mode" overlay-positioning="absolute">
           <calcite-chip-group id="chip-group-panel-top" selection-mode="single-persist" scale="m">
             <calcite-chip value="dock" appearance="solid" kind="neutral" scale="m">dock</calcite-chip>
             <calcite-chip value="float-content" appearance="solid" kind="neutral" scale="m">float content</calcite-chip>
@@ -2239,12 +2113,12 @@ export const floatAllArrangements = (): string =>
         </calcite-action-group>
       </calcite-action-bar>
       <calcite-panel closable heading="Layers" height-scale="l" width-scale="m">
-        <calcite-block open heading="Preview display-mode"> </calcite-block>
+        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
       </calcite-panel>
     </calcite-shell-panel>
     <calcite-shell-panel display-mode="float-all" slot="panel-end" >
       <calcite-action-bar slot="action-bar" expand-toggle-disabled>
-        <calcite-tooltip slot="expand-tooltip" label="tooltip">Add layers</calcite-tooltip>
+        <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
         <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
         </calcite-action>
         <calcite-action text-enabled text="Labels" icon="label" slot="menu-actions"> </calcite-action>
@@ -2261,7 +2135,7 @@ export const floatAllArrangements = (): string =>
         description="Popular Demographics in the United States (Beta) - County"
         width-scale="m"
       >
-        <calcite-block open heading="Preview display-mode"> </calcite-block>
+        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
       </calcite-panel>
     </calcite-shell-panel>
     <calcite-shell-panel display-mode="float-all"  slot="panel-top" >
@@ -2278,7 +2152,7 @@ export const floatAllArrangements = (): string =>
         </calcite-action-group>
       </calcite-action-bar>
       <calcite-panel heading="Example" closable>
-        <calcite-block open heading="Preview display-mode"> </calcite-block>
+        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
       </calcite-panel>
     </calcite-shell-panel>
     <calcite-shell-panel display-mode="float-all"  slot="panel-bottom" >
@@ -2295,7 +2169,7 @@ export const floatAllArrangements = (): string =>
         <calcite-action text="What's next" icon="mega-phone" slot="actions-end"></calcite-action>
       </calcite-action-bar>
       <calcite-panel heading="Example" closable>
-        <calcite-block open heading="Preview display-mode"> </calcite-block>
+        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
       </calcite-panel>
     </calcite-shell-panel>
   </calcite-shell>`;
@@ -2313,14 +2187,14 @@ export const resizableShellPanelWithDropdown = (): string =>
       background-size: 20px 20px;
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
-    <calcite-shell-panel slot="panel-start" id="shell-panel-start" resizable width="s">
+    <calcite-shell-panel slot="panel-start" id="shell-panel-start" resizable width="s" focus-trap-disabled>
       <calcite-action-bar slot="action-bar">
         <calcite-action text="Save" icon="save" indicator text-enabled></calcite-action>
         <calcite-action active icon="map" text="Map" text-enabled></calcite-action>
         <calcite-action icon="layer" text="Layer" text-enabled></calcite-action>
       </calcite-action-bar>
       <calcite-panel heading="Map" id="panel-start">
-        <calcite-dropdown open width="m" overlay-positioning="fixed">
+        <calcite-dropdown width="m" overlay-positioning="fixed">
           <calcite-button slot="trigger">Select landform</calcite-button>
           <calcite-dropdown-group group-title="Natural places">
             <calcite-dropdown-item>Mountain</calcite-dropdown-item>
@@ -2334,6 +2208,15 @@ export const resizableShellPanelWithDropdown = (): string =>
       </calcite-panel>
     </calcite-shell-panel>
   </calcite-shell>`;
+
+resizableShellPanelWithDropdown.play = async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
+  const shell = canvasElement.querySelector<Shell["el"]>("calcite-shell")!;
+  const trigger = canvasElement.querySelector("calcite-button[slot='trigger']")!;
+
+  await shell.componentOnReady();
+  await userEvent.click(trigger);
+};
+resizableShellPanelWithDropdown.parameters = { chromatic: { delay: 0 } };
 
 export const floatAllArrangementsStart = (): string =>
   html` <calcite-shell content-behind>
@@ -2364,12 +2247,12 @@ export const floatAllArrangementsStart = (): string =>
         </calcite-action-group>
       </calcite-action-bar>
       <calcite-panel closable heading="Layers" height-scale="l" width-scale="m">
-        <calcite-block open heading="Preview display-mode"> </calcite-block>
+        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
       </calcite-panel>
     </calcite-shell-panel>
     <calcite-shell-panel display-mode="float-all" slot="panel-end" >
       <calcite-action-bar slot="action-bar" expand-toggle-disabled>
-        <calcite-tooltip slot="expand-tooltip" label="tooltip">Add layers</calcite-tooltip>
+        <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
         <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
         </calcite-action>
         <calcite-action text-enabled text="Labels" icon="label" slot="menu-actions"> </calcite-action>
@@ -2386,7 +2269,7 @@ export const floatAllArrangementsStart = (): string =>
         description="Popular Demographics in the United States (Beta) - County"
         width-scale="m"
       >
-        <calcite-block open heading="Preview display-mode"> </calcite-block>
+        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
       </calcite-panel>
     </calcite-shell-panel>
     <calcite-shell-panel display-mode="float-all"  slot="panel-top" >
@@ -2403,7 +2286,7 @@ export const floatAllArrangementsStart = (): string =>
         </calcite-action-group>
       </calcite-action-bar>
       <calcite-panel heading="Example">
-        <calcite-block open heading="Preview display-mode"> </calcite-block>
+        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
       </calcite-panel>
     </calcite-shell-panel>
     <calcite-shell-panel display-mode="float-all"  slot="panel-bottom" >
@@ -2420,7 +2303,7 @@ export const floatAllArrangementsStart = (): string =>
         <calcite-action text="What's next" icon="mega-phone" slot="actions-end"></calcite-action>
       </calcite-action-bar>
       <calcite-panel heading="Example" closable>
-        <calcite-block open heading="Preview display-mode"> </calcite-block>
+        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
       </calcite-panel>
     </calcite-shell-panel>
   </calcite-shell>`;
@@ -2621,7 +2504,7 @@ export const panelsWithOverflowingContent = (): string =>
     </calcite-shell-panel>
     <calcite-shell-panel slot="panel-end">
       <calcite-action-bar slot="action-bar">
-        <calcite-tooltip slot="expand-tooltip" label="tooltip">Add layers</calcite-tooltip>
+        <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
         <calcite-action-group>
           <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
           <calcite-action text="Styles" icon="shapes"> </calcite-action>
@@ -2807,7 +2690,7 @@ export const customPanelWithOverflowingContent = (): string =>
     --calcite-shell-panel-min-height: auto;
     --calcite-shell-panel-height: auto;"
     >
-      <calcite-shell-panel display-mode="float" width-scale="l" slot="panel-bottom" style="height: 100%;">
+      <calcite-shell-panel display-mode="float-content" width="l" slot="panel-bottom" style="height: 100%;">
         <calcite-panel heading="Panel">
           <div style="display: flex; flex-direction: row; height: 100%; width:100%">
             <calcite-action-bar
@@ -2991,7 +2874,7 @@ export const customPanelWithOverflowingContent = (): string =>
     </calcite-shell-panel>
     <calcite-shell-panel display-mode="float-all" slot="panel-end">
       <calcite-action-bar slot="action-bar">
-        <calcite-tooltip slot="expand-tooltip" label="tooltip">Add layers</calcite-tooltip>
+        <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
         <calcite-action-group>
           <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
           <calcite-action text="Styles" icon="shapes"> </calcite-action>
@@ -3100,6 +2983,20 @@ export const customPanelWithOverflowingContent = (): string =>
     </calcite-shell-panel>
   </calcite-shell>`;
 
+customPanelWithOverflowingContent.parameters = {
+  chromatic: {
+    modes: {
+      specific: {
+        viewport: {
+          width: 1200,
+          height: 400,
+        },
+      },
+    },
+    cropToViewport: true,
+  },
+};
+
 const embeddedSlotsShellDecorator: Decorator = (storyFn) => html`
   <style>
     calcite-shell {
@@ -3145,7 +3042,7 @@ export const embeddedSlots = (): string => html`
     <calcite-alert open slot="alerts" placement="top-end"
       ><span slot="title">Alert slotted in Shell</span>
     </calcite-alert>
-    <calcite-sheet open slot="sheets" label="libero nunc" position="inline-start" display-mode="overlay">
+    <calcite-sheet modal open slot="sheets" label="libero nunc" position="inline-start" display-mode="overlay">
       <calcite-panel closable heading="Ultrices neque"
         ><p>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
@@ -3179,7 +3076,7 @@ export const embeddedSlots = (): string => html`
 
     <calcite-shell-panel slot="panel-end" position="end">
       <calcite-action-bar slot="action-bar">
-        <calcite-tooltip slot="expand-tooltip" label="tooltip">Add layers</calcite-tooltip>
+        <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
         <calcite-action-group>
           <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
           <calcite-action text="Styles" icon="shapes"> </calcite-action>
@@ -3250,7 +3147,7 @@ export const embeddedSlotsInteractive = (args: ShellSlottedElementsStoryArgs): s
 
     <calcite-shell-panel slot="panel-end" position="end">
       <calcite-action-bar slot="action-bar">
-        <calcite-tooltip slot="expand-tooltip" label="tooltip">Add layers</calcite-tooltip>
+        <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
         <calcite-action-group>
           <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
           <calcite-action text="Styles" icon="shapes"> </calcite-action>
@@ -3289,10 +3186,10 @@ export const floatAllHeights = (): string => html`
     </calcite-shell>
   </div>
   <br />
-  <h3>layout="horizontal" & display-mode="float-all" & height-scale="m"</h3>
+  <h3>layout="horizontal" & display-mode="float-all" & height="m"</h3>
   <div style="position:relative; height: 280px">
     <calcite-shell>
-      <calcite-shell-panel layout="horizontal" display-mode="float-all" height-scale="m">
+      <calcite-shell-panel layout="horizontal" display-mode="float-all" height="m">
         <calcite-panel heading="Example" description="example" closable> </calcite-panel>
       </calcite-shell-panel>
     </calcite-shell>
@@ -3389,236 +3286,3 @@ embeddedSlotsInteractive.argTypes = {
   },
 };
 embeddedSlotsInteractive.decorators = [embeddedSlotsShellDecorator];
-
-export const shellPanelWithActionBarPositionProp = (args: PanelWithActionBarPositionStoryArgs): string => {
-  const isHorizontal = args.shellPanelSlot === "panel-top" || args.shellPanelSlot === "panel-bottom";
-  const panelPosition = args.shellPanelSlot === "panel-end" || args.shellPanelSlot === "panel-bottom" ? "end" : "start";
-
-  return html`
-    ${shellSampleContentStyles}
-    <calcite-shell
-      style="
-        --calcite-shell-panel-height: 400px; 
-        --calcite-shell-panel-min-height: 200px; 
-        --calcite-shell-panel-max-height: 900px; 
-        --calcite-shell-panel-min-width: 200px; 
-        --calcite-shell-panel-max-width: 900px;
-        ${args.applyShellBorderColor ? "--calcite-shell-border-color: red;" : ""}"
-    >
-      <calcite-shell-panel
-        id="shellPanel"
-        slot="${args.shellPanelSlot}"
-        action-bar-position="${args.actionBarPosition}"
-        layout="${isHorizontal ? "horizontal" : "vertical"}"
-        position="${panelPosition}"
-        width="l"
-        ${boolean("resizable", args.isResizable)}
-      >
-        ${args.includeActionBar ? actionBarHTML : ""} ${panelHTML}
-      </calcite-shell-panel>
-      ${actionBarPositionPanelHTML}
-    </calcite-shell>
-  `;
-};
-
-shellPanelWithActionBarPositionProp.args = {
-  shellPanelSlot: "panel-start",
-  actionBarPosition: "start",
-  applyShellBorderColor: false,
-  includeActionBar: true,
-  isResizable: true,
-};
-
-shellPanelWithActionBarPositionProp.argTypes = {
-  shellPanelSlot: {
-    options: ["panel-start", "panel-end", "panel-top", "panel-bottom"],
-    control: { type: "inline-radio" },
-  },
-  actionBarPosition: {
-    options: ["start", "end", "top", "bottom"],
-    control: { type: "inline-radio" },
-  },
-  includeActionBar: {
-    control: { type: "boolean" },
-  },
-  applyShellBorderColor: {
-    control: { type: "boolean" },
-  },
-  isResizable: {
-    name: "resizable",
-    control: { type: "boolean" },
-  },
-  resizable: {
-    table: {
-      disable: true,
-    },
-    control: false,
-  },
-};
-
-shellPanelWithActionBarPositionProp.parameters = {
-  chromatic: {
-    modes: {
-      specific: {
-        viewport: {
-          width: 1200,
-          height: 700,
-        },
-      },
-    },
-    cropToViewport: true,
-  },
-  controls: {
-    include: ["shellPanelSlot", "actionBarPosition", "applyShellBorderColor", "includeActionBar", "resizable"],
-    sort: "none",
-  },
-};
-
-function renderActionBarPositionPanelSlotItem(config: ActionBarPositionPanelSlotItem): string {
-  return html`
-    <calcite-shell
-      class="shell-set__item"
-      id="${config.shellId}"
-      style="
-        --calcite-shell-panel-height: 400px;
-        --calcite-shell-panel-min-height: 200px;
-        --calcite-shell-panel-max-height: 900px;
-        --calcite-shell-panel-min-width: 200px;
-        --calcite-shell-panel-max-width: 900px;
-        ${config.applyShellBorderColor ? "--calcite-shell-border-color: red;" : ""}
-      "
-    >
-      <calcite-shell-panel
-        id="${config.id}"
-        slot="${config.slot}"
-        action-bar-position="${config.actionBarPosition}"
-        layout="${config.layout}"
-        position="${config.position}"
-        ${config.sizeAttribute}
-        ${boolean("resizable", config.resizable)}
-      >
-        ${actionBarHTML} ${panelHTML}
-      </calcite-shell-panel>
-      ${actionBarPositionPanelHTML}
-    </calcite-shell>
-  `;
-}
-
-const shellPanelActionBarPositions: Position[] = ["start", "end", "top", "bottom"];
-
-const shellPanelWithActionBarPositionPanelSlotStoryParameters = {
-  chromatic: {
-    modes: {
-      specific: {
-        viewport: {
-          width: 1200,
-          height: 6112, // height of 8 panels plus 7 gaps (8 * 750 + 112)
-        },
-      },
-    },
-    cropToViewport: true,
-  },
-  controls: {
-    include: ["applyShellBorderColor"],
-  },
-};
-
-function renderShellPanelWithActionBarPositionPanelSlotStory(
-  slot: ShellPanelSlot,
-  layout: "horizontal" | "vertical",
-  position: Position,
-  applyShellBorderColor = false,
-): string {
-  const panelItemConfigs: ActionBarPositionPanelSlotItem[] = shellPanelActionBarPositions.flatMap((actionBarPosition) =>
-    [false, true].map((resizable) => {
-      const itemId = `${slot}-${actionBarPosition}-${resizable ? "resizable" : "fixed"}`;
-      const sizeAttribute = layout === "horizontal" ? 'height-scale="m"' : 'width="l"';
-
-      return {
-        id: `shellPanel-${itemId}`,
-        shellId: `shell-${itemId}`,
-        slot,
-        actionBarPosition,
-        applyShellBorderColor,
-        layout,
-        position,
-        resizable,
-        sizeAttribute,
-      };
-    }),
-  );
-
-  return html` ${shellSetStyles} ${shellSampleContentStyles}
-    <div class="shell-set">
-      ${panelItemConfigs.map((itemConfig) => renderActionBarPositionPanelSlotItem(itemConfig)).join("")}
-    </div>`;
-}
-
-function createShellPanelWithActionBarPositionPanelSlotStory(
-  slot: ShellPanelSlot,
-  layout: "horizontal" | "vertical",
-  position: Position,
-): ((args: ShellPanelWithActionBarPositionPanelSlotStoryArgs) => string) & {
-  args?: ShellPanelWithActionBarPositionPanelSlotStoryArgs;
-  argTypes?: {
-    applyShellBorderColor: {
-      control: {
-        type: "boolean";
-      };
-    };
-  };
-  parameters?: typeof shellPanelWithActionBarPositionPanelSlotStoryParameters;
-} {
-  const story = (({ applyShellBorderColor }: ShellPanelWithActionBarPositionPanelSlotStoryArgs): string =>
-    renderShellPanelWithActionBarPositionPanelSlotStory(slot, layout, position, applyShellBorderColor)) as ((
-    args: ShellPanelWithActionBarPositionPanelSlotStoryArgs,
-  ) => string) & {
-    args?: ShellPanelWithActionBarPositionPanelSlotStoryArgs;
-    argTypes?: {
-      applyShellBorderColor: {
-        control: {
-          type: "boolean";
-        };
-      };
-    };
-    parameters?: typeof shellPanelWithActionBarPositionPanelSlotStoryParameters;
-  };
-
-  story.args = {
-    applyShellBorderColor: false,
-  };
-
-  story.argTypes = {
-    applyShellBorderColor: {
-      control: { type: "boolean" },
-    },
-  };
-
-  story.parameters = shellPanelWithActionBarPositionPanelSlotStoryParameters;
-
-  return story;
-}
-
-export const shellPanelWithActionBarPositionAndPanelStart = createShellPanelWithActionBarPositionPanelSlotStory(
-  "panel-start",
-  "vertical",
-  "start",
-);
-
-export const shellPanelWithActionBarPositionAndPanelEnd = createShellPanelWithActionBarPositionPanelSlotStory(
-  "panel-end",
-  "vertical",
-  "end",
-);
-
-export const shellPanelWithActionBarPositionAndPanelTop = createShellPanelWithActionBarPositionPanelSlotStory(
-  "panel-top",
-  "horizontal",
-  "start",
-);
-
-export const shellPanelWithActionBarPositionAndPanelBottom = createShellPanelWithActionBarPositionPanelSlotStory(
-  "panel-bottom",
-  "horizontal",
-  "end",
-);

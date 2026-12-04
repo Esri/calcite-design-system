@@ -2,6 +2,16 @@ import { html } from "../../../support/formatting";
 import { boolean, modesDarkDefault } from "../../../.storybook/utils";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Table } from "./table";
+import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../button/button"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../chip/chip"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../chip-group/chip-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../icon/icon"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../input/input"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "./table"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../table-cell/table-cell"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../table-header/table-header"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../table-row/table-row"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
 const { interactionMode, selectionDisplay, selectionMode, scale, layout } = ATTRIBUTES;
 
@@ -1415,21 +1425,29 @@ export const tableCellCssBackgroundVariable = (): string =>
       <calcite-table-header heading="Heading" description="Description"></calcite-table-header>
     </calcite-table-row>
     <calcite-table-row>
-      <calcite-table-cell style="--calcite-table-cell-background: rgba(20, 200, 50, 0.15)">cell</calcite-table-cell>
+      <calcite-table-cell style="--calcite-table-cell-background-color: rgba(20, 200, 50, 0.15)"
+        >cell</calcite-table-cell
+      >
       <calcite-table-cell>cell</calcite-table-cell>
       <calcite-table-cell>cell</calcite-table-cell>
       <calcite-table-cell>cell</calcite-table-cell>
     </calcite-table-row>
     <calcite-table-row>
-      <calcite-table-cell style="--calcite-table-cell-background: rgba(200, 50, 20, 0.15)">cell</calcite-table-cell>
+      <calcite-table-cell style="--calcite-table-cell-background-color: rgba(200, 50, 20, 0.15)"
+        >cell</calcite-table-cell
+      >
       <calcite-table-cell>cell</calcite-table-cell>
-      <calcite-table-cell style="--calcite-table-cell-background: rgba(20, 200, 50, 0.15)">cell</calcite-table-cell>
+      <calcite-table-cell style="--calcite-table-cell-background-color: rgba(20, 200, 50, 0.15)"
+        >cell</calcite-table-cell
+      >
       <calcite-table-cell>cell</calcite-table-cell>
     </calcite-table-row>
     <calcite-table-row>
       <calcite-table-cell>cell</calcite-table-cell>
       <calcite-table-cell>cell</calcite-table-cell>
-      <calcite-table-cell style="--calcite-table-cell-background: rgba(200, 50, 20, 0.15)">cell</calcite-table-cell>
+      <calcite-table-cell style="--calcite-table-cell-background-color: rgba(200, 50, 20, 0.15)"
+        >cell</calcite-table-cell
+      >
       <calcite-table-cell>cell</calcite-table-cell>
     </calcite-table-row>
   </calcite-table>`;

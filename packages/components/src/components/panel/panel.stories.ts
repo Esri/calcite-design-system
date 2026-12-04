@@ -4,8 +4,38 @@ import { ATTRIBUTES } from "../../../.storybook/resources";
 import { defaultEndMenuPlacement } from "../../utils/floating-ui";
 import { Panel } from "./panel";
 import { SLOTS } from "./resources";
+import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../action-bar/action-bar"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../action-group/action-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../alert/alert"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../button/button"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../fab/fab"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../link/link"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../list/list"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../list-item/list-item"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "./panel"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../tooltip/tooltip"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
 const { collapseDirection, placement, scale } = ATTRIBUTES;
+
+export const loadingNestedContent = (): string => html`
+  <style>
+    .loading-parent-panel {
+      inline-size: 400px;
+      block-size: 400px;
+    }
+    .loading-child-panel {
+      block-size: 160px;
+      flex: none;
+    }
+  </style>
+  <calcite-panel class="loading-parent-panel" heading="Loading parent" loading>
+    <calcite-button slot="header-actions-end" icon-start="gear" appearance="transparent">Settings</calcite-button>
+    <calcite-panel class="loading-child-panel" heading="Loading child" loading> Nested content </calcite-panel>
+    <p>Parent content below the loading child</p>
+    <calcite-button slot="footer" width="full">Footer action</calcite-button>
+  </calcite-panel>
+`;
 
 interface PanelStoryArgs extends Pick<
   Panel,
@@ -208,11 +238,11 @@ export const withPaginationHeaderTop = (): string => html`
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      background-color: var(--calcite-color-foreground-1);
+      background-color: var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1));
     }
 
     .pagination-menu-button {
-      padding-inline: var(--calcite-spacing-xxs);
+      padding-inline: var(--calcite-space-2xs);
       border-inline-start: var(--calcite-border-width-sm) solid var(--calcite-color-border-3);
     }
 
@@ -224,7 +254,7 @@ export const withPaginationHeaderTop = (): string => html`
     <div class="header" slot="header-top">
       <calcite-action-bar
         class="pagination-action-bar"
-        expand-disabled
+        expand-toggle-disabled
         layout="horizontal"
         overflow-actions-disabled
         scale="s"
@@ -349,23 +379,44 @@ export const collapsedWithActions = (): string => html`
 `;
 
 export const withActionBar = (): string =>
-  html`<div style="width: 300px;">
-    <calcite-panel height-scale="s">
-      <calcite-action-bar slot="action-bar">
-        <calcite-action-group>
-          <calcite-action text="Add" icon="plus"> </calcite-action>
-          <calcite-action text="Save" icon="save"> </calcite-action>
-          <calcite-action text="Layers" icon="layers"> </calcite-action>
-        </calcite-action-group>
-      </calcite-action-bar>
-      <div slot="header-content">Header!</div>
-      <p>Slotted content!</p>
-    </calcite-panel>
-  </div>`;
+  html`<style>
+      .action-bar-example {
+        inline-size: 300px;
+      }
+      .action-bar-example-panel {
+        --calcite-panel-content-top-space: 0;
+      }
+    </style>
+    ${["Header!", ""]
+      .map(
+        (heading) => html`
+          <div class="action-bar-example">
+            <calcite-panel class="action-bar-example-panel" height-scale="s">
+              <calcite-action-bar slot="content-top" layout="horizontal">
+                <calcite-action-group>
+                  <calcite-action text="Add" icon="plus"> </calcite-action>
+                  <calcite-action text="Save" icon="save"> </calcite-action>
+                  <calcite-action text="Layers" icon="layers"> </calcite-action>
+                </calcite-action-group>
+              </calcite-action-bar>
+              ${heading ? html`<div slot="header-content">${heading}</div>` : ""}
+              <p>Slotted content!</p>
+            </calcite-panel>
+          </div>
+        `,
+      )
+      .join("")}`;
+
+export const genericContentTopWithoutHeader = (): string => html`
+  <calcite-panel style="width: 300px; height: 200px; --calcite-panel-content-top-space: 0;">
+    <div slot="content-top">Content top</div>
+    <p>Panel content</p>
+  </calcite-panel>
+`;
 
 export const footerPadding = (): string =>
   html`<div style="width: 300px;">
-    <calcite-panel height-scale="s" style="--calcite-panel-footer-padding: 20px;">
+    <calcite-panel height-scale="s" style="--calcite-panel-footer-space: 20px;">
       <div slot="header-content">Header!</div>
       <p>Slotted content!</p>
       <calcite-button type="button" slot="footer">1</calcite-button>
@@ -458,7 +509,7 @@ export const footerWithoutContent = (): string =>
   html`<calcite-panel
     height-scale="s"
     heading="Header!"
-    style="width: 300px; height:auto; --calcite-panel-header-border-block-end:none;"
+    style="width: 300px; height:auto; --calcite-panel-border-color:transparent;"
   >
     <p slot="footer">Footer!</p>
   </calcite-panel>`;
@@ -467,7 +518,7 @@ export const actionBarWithoutContent = (): string =>
   html`<calcite-panel
     height-scale="s"
     heading="Header!"
-    style="width: 300px; height:auto; --calcite-panel-header-border-block-end:none;"
+    style="width: 300px; height:auto; --calcite-panel-border-color:transparent;"
   >
     <calcite-action-bar slot="action-bar">
       <calcite-action-group>
@@ -499,7 +550,7 @@ export const footerAndActionBarWithoutContent = (): string =>
   html`<calcite-panel
     height-scale="s"
     heading="Header!"
-    style="width: 300px; height:auto; --calcite-panel-header-border-block-end:none;"
+    style="width: 300px; height:auto; --calcite-panel-border-color:transparent;"
   >
     <calcite-action-bar slot="action-bar">
       <calcite-action-group>
@@ -575,7 +626,7 @@ export const withTextContentOnly = (): string =>
   html`<calcite-panel height-scale="s" heading="My Panel">Slotted content!</calcite-panel>`;
 
 export const withNoHeaderBorderBlockEnd = (): string =>
-  html`<calcite-panel style="--calcite-panel-header-border-block-end:none;" height-scale="s" heading="My Panel"
+  html`<calcite-panel style="--calcite-panel-border-color:transparent;" height-scale="s" heading="My Panel"
     >Slotted content!</calcite-panel
   >`;
 

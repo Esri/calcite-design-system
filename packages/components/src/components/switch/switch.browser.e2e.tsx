@@ -8,13 +8,20 @@ import {
   formAssociated,
   hidden,
   internalLabel,
+  labelable,
   defaults,
   renders,
   accessible,
   themed,
   reflects,
-} from "../../tests/commonTests/browser";
-import { defaultValidity } from "../../tests/commonTests/browser/defaults";
+} from "../../tests/common";
+import { defaultValidity } from "../../tests/common/defaults";
+
+describe("labelable", () => {
+  labelable((mountOptions) => mount("calcite-switch", mountOptions), {
+    propertyToToggle: "checked",
+  });
+});
 
 describe("accessible", () => {
   describe("default", () => {
@@ -101,23 +108,6 @@ describe("themed", () => {
       "--calcite-switch-handle-background-color": {
         shadowSelector: `.${CSS.handle}`,
         targetProp: "backgroundColor",
-      },
-    });
-  });
-
-  describe("deprecated", () => {
-    themed(() => mount("calcite-switch"), {
-      "--calcite-switch-border-color": {
-        shadowSelector: `.${CSS.track}`,
-        targetProp: "borderColor",
-      },
-      "--calcite-switch-handle-border-color": {
-        shadowSelector: `.${CSS.handle}`,
-        targetProp: "borderColor",
-      },
-      "--calcite-switch-handle-shadow": {
-        shadowSelector: `.${CSS.handle}`,
-        targetProp: "boxShadow",
       },
     });
   });

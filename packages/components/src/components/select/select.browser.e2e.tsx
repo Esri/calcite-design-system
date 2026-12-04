@@ -10,15 +10,20 @@ import {
   formAssociated,
   hidden,
   internalLabel,
+  labelable,
   reflects,
   renders,
   t9n,
   accessible,
   themed,
-} from "../../tests/commonTests/browser";
-import { defaultValidity } from "../../tests/commonTests/browser/defaults";
+} from "../../tests/common";
+import { defaultValidity } from "../../tests/common/defaults";
 import { Select } from "./select";
 import { CSS } from "./resources";
+
+describe("labelable", () => {
+  labelable((mountOptions) => mount("calcite-select", mountOptions));
+});
 
 describe("accessible", () => {
   accessible(() =>
@@ -40,6 +45,8 @@ describe("defaults", () => {
       { propertyName: "status", defaultValue: "idle" },
       { propertyName: "validationIcon", defaultValue: undefined },
       { propertyName: "validationMessage", defaultValue: undefined },
+      { propertyName: "value", defaultValue: undefined },
+      { propertyName: "selectedOption", defaultValue: undefined },
       {
         propertyName: "validity",
         defaultValue: defaultValidity,

@@ -23,7 +23,6 @@ import {
 } from "../utils/time";
 import { decimalPlaces, getDecimals } from "../utils/math";
 import { isValidNumber } from "../utils/number";
-import { capitalizeWord } from "../utils/text";
 import { Locale, NumberingSystem } from "../utils/locale";
 import { numberKeys } from "../utils/key";
 
@@ -38,8 +37,6 @@ export interface TimeComponent extends LitElement {
   hourFormat: HourFormat;
   /**
    * Translated messages and locale information
-   *
-   * @internal
    */
   messages: Partial<GenericT9nStrings> | T9nMeta<GenericT9nStrings>;
   /**
@@ -142,8 +139,14 @@ type TimeProperties = {
   second: string;
 };
 
+const localizedTimePartProperty = {
+  hour: "localizedHour",
+  minute: "localizedMinute",
+  second: "localizedSecond",
+} as const;
+
 class TimeController extends GenericController<TimeProperties, TimeComponent> {
-  //#region Properties
+  //#region Private Properties
 
   fractionalSecond?: string | null;
 
@@ -376,7 +379,7 @@ class TimeController extends GenericController<TimeProperties, TimeComponent> {
 
   //#endregion
 
-  //#region Public Methods
+  //#region Private Methods
 
   decrementHour(): void {
     const newHour = !this.hour ? 0 : this.hour === "00" ? 23 : parseInt(this.hour, 10) - 1;
@@ -453,10 +456,6 @@ class TimeController extends GenericController<TimeProperties, TimeComponent> {
     }
     this.setValuePart("meridiem", newMeridiem);
   }
-
-  //#endregion
-
-  //#region Private Methods
 
   hostConnected(): void {
     this.setHourFormat();
@@ -667,7 +666,7 @@ class TimeController extends GenericController<TimeProperties, TimeComponent> {
     } else {
       const oldValue = this[key];
       this[key] = typeof value === "number" ? formatTimePart(value) : value;
-      this[`localized${capitalizeWord(key)}`] = localizeTimePart({
+      this[localizedTimePartProperty[key]] = localizeTimePart({
         value: this[key],
         part: key,
         locale,
@@ -693,5 +692,4 @@ class TimeController extends GenericController<TimeProperties, TimeComponent> {
   //#endregion
 }
 
-/** @public */
 export const useTime = toFunction(TimeController);

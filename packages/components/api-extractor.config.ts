@@ -1,9 +1,27 @@
 import type { ApiExtractorConfig } from "@arcgis/api-extractor/extractor/config";
 
 export const config: ApiExtractorConfig = {
+  strict: true,
   documentation: {
+    basePath: "/calcite-design-system/api/",
     copyDocDefinitions: {
       properties: {
+        autocomplete: {
+          description:
+            "Specifies the type of content to autocomplete, for use in forms. Read the native attribute's documentation on MDN for more info.",
+          docsTags: [
+            {
+              name: "see",
+              text: "[MDN - autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete)",
+            },
+          ],
+        },
+        beforeClose: {
+          description: "Specifies a function to run before the component closes.",
+        },
+        calendars: {
+          description: "When `range` is `true`, specifies the number of calendars displayed.",
+        },
         checked: {
           description: "When `true`, the component is checked.",
         },
@@ -20,6 +38,12 @@ export const config: ApiExtractorConfig = {
             description:
               descriptionOverrides[apiClass.name] ?? "When `true`, displays a close button in the component.",
           };
+        },
+        collapsed: {
+          description: "When `true`, hides the component's content area.",
+        },
+        collapsible: {
+          description: "When `true`, the component's content area is collapsible.",
         },
         description(_apiProperty, apiClass) {
           const descriptionWithPlacement = (placement: string): string =>
@@ -40,6 +64,23 @@ export const config: ApiExtractorConfig = {
             description: descriptionOverrides[apiClass.name] ?? "Specifies a description for the component.",
           };
         },
+        disabled(_apiProperty, apiClass) {
+          const descriptionOverrides: Record<string, string> = {
+            Stack: "When `true`, content interaction is prevented and displayed with lower opacity.",
+          };
+
+          return {
+            description:
+              descriptionOverrides[apiClass.name] ??
+              "When true, prevents interaction and decreases the component's opacity.",
+            docsTags: [
+              {
+                name: "see",
+                text: "[MDN - disabled](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/disabled)",
+              },
+            ],
+          };
+        },
         flipPlacements(_apiProperty, apiClass) {
           const description =
             "Specifies the component's fallback `placement` for slotted {{content}} when its initial or specified `placement` has insufficient space available.";
@@ -52,6 +93,15 @@ export const config: ApiExtractorConfig = {
           return {
             description: descriptionOverrides[apiClass.name] ?? descriptionWithContent("content"),
           };
+        },
+        focusTrapOptions: {
+          description: `Specifies custom focus trap configuration on the component.
+
+- \`"allowOutsideClick"\` allows outside clicks.
+- \`"initialFocus"\` enables initial focus.
+- \`"returnFocusOnDeactivate"\` returns focus when not active.
+- \`"extraContainers"\` specifies additional focusable elements external to the trap, such as 3rd-party components appending elements to the document body.
+- \`"setReturnFocus"\` customizes the element to which focus is returned when the trap is deactivated. Return \`false\` to prevent focus return, or \`undefined\` to use the default behavior (returning focus to the element focused before activation).`,
         },
         form: {
           description:
@@ -77,8 +127,29 @@ export const config: ApiExtractorConfig = {
         iconEnd: {
           description: "Specifies an icon to display at the end of the component.",
         },
+        iconFlipRtl(apiProperty, apiClass) {
+          const iconFlipScope = apiClass.name === "TreeItem" ? "`iconStart`" : "`iconStart` and/or `iconEnd`";
+
+          return {
+            description:
+              apiProperty.type.text === "boolean"
+                ? 'When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`)'
+                : `Displays the ${iconFlipScope} as flipped when the element direction is right-to-left (\`"rtl"\`).`,
+          };
+        },
         iconStart: {
           description: "Specifies an icon to display at the start of the component.",
+        },
+        inlineEdit: {
+          description: `Enables inline editing. When not editing, the component displays without a border.
+When \`true\`, edits must be saved or cancelled via controls.
+When \`"controls-disabled"\` is specified, edits are saved on blur.`,
+        },
+        inlineEditing: {
+          description: "When `true` and `inlineEdit` is defined, the component is editable.",
+        },
+        inlineEditingBeforeConfirm: {
+          description: "When `inlineEdit` is `true`, specifies a callback to be run when changes are saved.",
         },
         label(_apiProperty, apiClass) {
           const baseDescription = "Specifies an accessible label for the component.";
@@ -104,8 +175,32 @@ export const config: ApiExtractorConfig = {
           description:
             "Specifies the component's fallback `menuPlacement` when its initial or specified `menuPlacement` has insufficient space available.",
         },
+        menuOpen(_apiProperty, apiClass) {
+          const descriptionOverrides: Record<string, string> = {
+            ActionGroup: "When `true`, the `calcite-action-menu` is open.",
+          };
+
+          return {
+            description:
+              descriptionOverrides[apiClass.name] ??
+              "When `true`, the action menu items in the `header-menu-actions` slot are open.",
+          };
+        },
         messageOverrides: {
           description: `Replace localized message strings with your own strings.\n\n_**Note**: Individual message keys may change between releases._`,
+        },
+        minLength: {
+          description:
+            "When the component resides in a form, specifies the minimum string length of the component's `value`.",
+          docsTags: [
+            {
+              name: "see",
+              text: `[MDN - minlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/minlength)`,
+            },
+          ],
+        },
+        monthStyle: {
+          description: "Specifies the component's month style.",
         },
         name: {
           description:
@@ -115,9 +210,98 @@ export const config: ApiExtractorConfig = {
           description:
             'Specifies the type of positioning to use for overlaid content.\n\n- `"absolute"` works for most cases - positioning the component inside of overflowing parent containers, which affects the container\'s layout.\n\n- `"fixed"` is used to escape an overflowing parent container, or when the reference element\'s `position` CSS property is `"fixed"`.',
         },
-        referenceElement: {
-          description:
-            "The `referenceElement` is used to position the component according to its `placement` value.\n\nSetting the value to an `HTMLElement` is preferred so the component does not need to query the DOM.\n\nHowever, a string `id` of the reference element can also be used.\n\nThe component should not be placed within its own `referenceElement` to avoid unintended behavior.",
+        prefixText: {
+          description: "Specifies text to display at the start of the component.",
+        },
+        range: {
+          description: "When `true`, enables selecting a start and end date.",
+        },
+        referenceElement(_apiProperty, apiClass) {
+          const interactivityOverrides: Record<string, string> = {
+            Dropdown:
+              "When a DOM element is specified, clicking or pressing the `referenceElement` toggles the component's `open` state.",
+            Popover:
+              "When a DOM element is specified and `triggerDisabled` is not specified, clicking or pressing the `referenceElement` toggles the component's `open` state.",
+            Tooltip:
+              "When a DOM element is specified, hovering or focusing the `referenceElement` toggles the component's `open` state.",
+          };
+
+          return {
+            description: `The \`referenceElement\` is used to position the component according to its \`placement\` value. ${interactivityOverrides[apiClass.name] ?? ""}
+
+Setting the value to an \`HTMLElement\` is preferred so the component does not need to query the DOM. However, a string \`id\` of the reference element can also be used.
+
+The component should not be placed within its own \`referenceElement\` to avoid unintended behavior.`,
+          };
+        },
+        scale(_apiProperty, apiClass) {
+          const baseDescription = "Specifies the component's size.";
+          const cardOverrideDescription = (componentName: string): string =>
+            componentName === "Card" ? " The value can be overridden on the component if needed." : "";
+          const descriptionOverrides: Record<string, string> = {
+            ActionBar: "Specifies the size of the expand `calcite-action`.",
+            ActionGroup: "Specifies the size of the `calcite-action-menu`.",
+            ActionMenu: "Specifies the size of the component's trigger `calcite-action`.",
+          };
+          const childComponents: Record<string, string> = {
+            CardGroup: "calcite-card",
+            ChipGroup: "calcite-chip",
+            SwatchGroup: "calcite-swatch",
+          };
+          const parentOverrides: Record<string, string> = {
+            Card: "calcite-card-group",
+            Chip: "calcite-chip-group",
+            RadioButton: "calcite-radio-button-group",
+            Swatch: "calcite-swatch-group",
+          };
+          const inheritedComponents = new Set([
+            "AutocompleteItem",
+            "AutocompleteItemGroup",
+            "ComboboxItem",
+            "ComboboxItemGroup",
+            "DropdownGroup",
+            "DropdownItem",
+            "NavigationLogo",
+            "NavigationUser",
+            "SegmentedControlItem",
+            "StepperItem",
+            "Tab",
+            "TabNav",
+            "TabTitle",
+          ]);
+
+          const descriptionOverride = descriptionOverrides[apiClass.name];
+          if (descriptionOverride) {
+            return { description: descriptionOverride };
+          }
+
+          const child = childComponents[apiClass.name];
+          if (child) {
+            return {
+              description: `${baseDescription} Child \`${child}\`s inherit the component's \`scale\` value.`,
+            };
+          }
+
+          const inheritsScale = inheritedComponents.has(apiClass.name);
+          const parent =
+            parentOverrides[apiClass.name] ??
+            (inheritsScale ? apiClass.docsTags?.find((tag) => tag.name === "parent")?.text : undefined);
+
+          if (inheritsScale && !parent) {
+            throw new Error(`Expected @parent for ${apiClass.name} scale inheritance documentation.`);
+          }
+
+          return {
+            description: parent
+              ? `${baseDescription} When contained in a parent \`${parent}\`, the component inherits the parent's \`scale\` value.${cardOverrideDescription(apiClass.name)}`
+              : baseDescription,
+          };
+        },
+        selectedItem: {
+          description: "Specifies the component's selected item.",
+        },
+        suffixText: {
+          description: "Specifies text to display at the end of the component.",
         },
         topLayerDisabled: {
           description:
@@ -125,6 +309,41 @@ export const config: ApiExtractorConfig = {
         },
         validity: {
           description: "The component's current validation state.",
+        },
+      },
+      methods: {
+        scrollContentTo(apiMethod) {
+          // Check for params, as Lumina's minimal extraction
+          // used in CI tests omits method parameters.
+          if (apiMethod.parameters !== undefined) {
+            const [options] = apiMethod.parameters;
+
+            if (apiMethod.parameters.length !== 1 || options.name !== "options") {
+              throw Error("Expected only parameter to be named 'options'");
+            }
+
+            options.description = "When specified, an optional object customizes the component's scrolling process.";
+          }
+
+          return {
+            description: "Scrolls the component's content to a specified set of coordinates.",
+            docsTags: [
+              {
+                name: "see",
+                text: "[MDN - scrollTo(options)](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo#options)",
+              },
+              {
+                name: "example",
+                text: `\`\`\`ts
+myCalciteFlowItem.scrollContentTo({
+  left: 0,
+  top: 0,
+  behavior: "auto"
+});
+\`\`\``,
+              },
+            ],
+          };
         },
       },
     },

@@ -1,12 +1,19 @@
 import { BlockSection } from "../block-section/block-section";
 import { iconNames } from "../../../.storybook/helpers";
-import { boolean, optionalAttribute } from "../../../.storybook/utils";
+import { boolean, optionalAttribute, modesDarkDefault } from "../../../.storybook/utils";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
 import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { defaultEndMenuPlacement } from "../../utils/floating-ui";
 import { Scale } from "../types";
 import { Block } from "./block";
+import "./block"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../block-section/block-section"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../panel/panel"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../notice/notice"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../icon/icon"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../label/label"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
 const { headingLevelWithNone, placement, toggleDisplay, scale } = ATTRIBUTES;
 
@@ -125,7 +132,7 @@ export const paddingDisabled = (): string =>
       description="example summary heading"
       expandable
       expanded
-      style="--calcite-block-padding: 0;"
+      style="--calcite-block-content-space: 0;"
     >
       <div>calcite components ninja</div>
     </calcite-block>
@@ -149,6 +156,22 @@ export const darkModeRTL = (): string => html`
     </calcite-block-section>
   </calcite-block>
 `;
+darkModeRTL.parameters = { themes: modesDarkDefault };
+
+export const transparentAppearance = (): string => html`
+  <style>
+    calcite-block {
+      --calcite-block-background-color: var(--calcite-color-transparent);
+      --calcite-block-border-color: var(--calcite-color-transparent);
+      --calcite-block-header-background-color-hover: var(--calcite-color-transparent-hover);
+      --calcite-block-header-background-color-press: var(--calcite-color-transparent-press);
+    }
+  </style>
+  <calcite-block-group>
+    <calcite-block heading="Heading" description="Description" expandable> Block content </calcite-block>
+    <calcite-block heading="Heading" description="Description" expandable expanded> Block content </calcite-block>
+  </calcite-block-group>
+`;
 
 export const contentCanTakeFullHeight = (): string =>
   html`<calcite-block expanded heading="Heading" description="description" style="height: 250px">
@@ -170,15 +193,91 @@ export const contentSpacing = (): string => html`
 `;
 
 export const loading = (): string => html`
+  <style>
+    .valid-status {
+      --calcite-block-icon-start-color: var(--calcite-color-status-success);
+    }
+
+    .invalid-status {
+      --calcite-block-icon-start-color: var(--calcite-color-status-danger);
+    }
+  </style>
   <calcite-block expandable expanded loading heading="Layer effects" description="Adjust blur">
     With no status
+    <calcite-block slot="children" expandable expanded heading="Nested Block" description="Child content">
+      Nested default slot content
+      <calcite-block
+        slot="children"
+        heading="Nested child"
+        description="Another level of child content"
+      ></calcite-block>
+    </calcite-block>
+    <calcite-block-group slot="children">
+      <calcite-block heading="Grouped child" description="Block Group child content"></calcite-block>
+    </calcite-block-group>
   </calcite-block>
   <br />
-  <calcite-block loading heading="Valid status" description="summary" expandable status="valid">
+  <calcite-block
+    class="valid-status"
+    loading
+    heading="Valid status"
+    description="summary"
+    expandable
+    icon-start="check-circle"
+  >
     With valid status
   </calcite-block>
   <br />
-  <calcite-block heading="Invalid status" description="summary" status="invalid"> With invalid status </calcite-block>
+  <calcite-block
+    class="invalid-status"
+    heading="Invalid status"
+    description="summary"
+    icon-start="exclamation-mark-triangle"
+  >
+    With invalid status
+  </calcite-block>
+`;
+
+export const loadingNestedContent = (): string => html`
+  <style>
+    .loading-blocks {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--calcite-spacing-lg);
+    }
+    .loading-block {
+      inline-size: 240px;
+    }
+    .loading-block-content {
+      block-size: 80px;
+    }
+  </style>
+  <div class="loading-blocks">
+    ${(["s", "m", "l"] as const)
+      .map(
+        (scale) => html`
+          <calcite-block
+            class="loading-block"
+            heading="Parent heading wraps onto multiple lines"
+            description="Parent header remains uncovered"
+            expandable
+            expanded
+            loading
+            scale="${scale}"
+          >
+            <div class="loading-block-content">Default slot content</div>
+            <calcite-block heading="Loading child" slot="children" expandable expanded loading scale="${scale}">
+              <div class="loading-block-content">Nested loading content</div>
+              <calcite-block heading="Grandchild" slot="children" scale="${scale}"></calcite-block>
+            </calcite-block>
+            <calcite-block-group slot="children" scale="${scale}">
+              <calcite-block heading="Grouped child" scale="${scale}"></calcite-block>
+            </calcite-block-group>
+          </calcite-block>
+        `,
+      )
+      .join("")}
+  </div>
 `;
 
 export const longWrappingTextInBlockAndBlockSection = (): string => html`
@@ -276,7 +375,6 @@ export const icons = (): string => html`
       icon-end="pen"
       icon-start="pen"
       toggle-display="switch"
-      status="valid"
     >
       <p>Block section content</p>
     </calcite-block-section>
@@ -287,7 +385,6 @@ export const icons = (): string => html`
       icon-end="pen"
       icon-start="pen"
       toggle-display="button"
-      status="valid"
     >
       <p>Block section content</p>
     </calcite-block-section>
@@ -324,15 +421,7 @@ export const iconStartEnd = (): string => html`
 
   <h1>loading and actions-end</h1>
 
-  <calcite-block
-    heading="Valid status"
-    expandable
-    status="valid"
-    icon-start="pen"
-    icon-end="pen"
-    loading
-    style="width: 500px"
-  >
+  <calcite-block heading="Valid status" expandable icon-start="pen" icon-end="pen" loading style="width: 500px">
     <calcite-action appearance="transparent" icon="ellipsis" text="menu" label="menu" slot="actions-end" />
   </calcite-block>
 `;
@@ -378,26 +467,27 @@ export const allScales = (): string =>
     <div class="container">${blockHTML("s")} ${blockHTML("m")} ${blockHTML("l")}</div>`;
 
 export const nonCollapsible = (): string =>
-  html` <calcite-block
-    icon-end="3d-building"
-    heading="Layer effects"
-    description="Adjust blur, highlight, and more"
-    icon-start="effects"
-    loading
-    drag-handle
-  >
-    <div slot="content-start">
-      <calcite-action icon="information"></calcite-action>
-    </div>
-    <div slot="content-end">
-      <calcite-action icon="information"></calcite-action>
-    </div>
-    <calcite-action icon="layers" slot="actions-end"></calcite-action>
-    <div slot="header-menu-actions">
-      <calcite-action text="Information" icon="information" text-enabled></calcite-action>
-    </div>
-    <p>Block content</p>
-  </calcite-block>`;
+  html` <calcite-block-group drag-enabled label="Layer effects">
+    <calcite-block
+      icon-end="3d-building"
+      heading="Layer effects"
+      description="Adjust blur, highlight, and more"
+      icon-start="effects"
+      loading
+    >
+      <div slot="content-start">
+        <calcite-action icon="information"></calcite-action>
+      </div>
+      <div slot="content-end">
+        <calcite-action icon="information"></calcite-action>
+      </div>
+      <calcite-action icon="layers" slot="actions-end"></calcite-action>
+      <div slot="header-menu-actions">
+        <calcite-action text="Information" icon="information" text-enabled></calcite-action>
+      </div>
+      <p>Block content</p>
+    </calcite-block>
+  </calcite-block-group>`;
 
 export const emptyHeader = (): string => html`
   <calcite-block expanded calcite-hydrated>

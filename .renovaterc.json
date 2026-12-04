@@ -3,26 +3,17 @@
   "extends": ["config:recommended", "security:minimumReleaseAgeNpm", "workarounds:typesNodeVersioning"],
   "prBodyTemplate": "{{{table}}}{{{warnings}}}{{{notes}}}{{{changelogs}}}{{{controls}}}",
   "platformCommit": "auto",
+  "postUpdateOptions": ["pnpmDedupe"],
   "enabledManagers": ["npm", "github-actions"],
   "timezone": "America/Los_Angeles",
   "schedule": ["before 5am every weekday"],
   "labels": ["dependencies"],
-  "ignoreDeps": [
-    "@types/node",
-    "@types/react",
-    "@types/react-dom",
-    "node",
-    "npm",
-    "puppeteer",
-    "react",
-    "react-dom",
-    "typescript"
-  ],
+  "ignoreDeps": ["@types/node", "@types/react", "@types/react-dom", "puppeteer", "react", "react-dom", "typescript"],
   "ignorePaths": ["examples/**"],
   "packageRules": [
     {
       "groupName": "Linting",
-      "matchDepTypes": ["devDependencies"],
+      "matchDepTypes": ["devDependencies", "pnpm.catalog.default"],
       "matchPackageNames": [
         "@cspell/**",
         "@morev/stylelint-testing-library",
@@ -37,22 +28,22 @@
     },
     {
       "groupName": "Build",
-      "matchDepTypes": ["devDependencies"],
+      "matchDepTypes": ["devDependencies", "pnpm.catalog.default"],
       "matchPackageNames": ["autoprefixer", "packages:vite", "postcss", "sass-embedded", "tailwindcss"]
     },
     {
       "groupName": "Build (Monorepo)",
-      "matchDepTypes": ["devDependencies"],
+      "matchDepTypes": ["devDependencies", "pnpm.catalog.default"],
       "matchPackageNames": ["lerna", "turbo"]
     },
     {
       "groupName": "Build (Tokens)",
-      "matchDepTypes": ["devDependencies"],
+      "matchDepTypes": ["devDependencies", "pnpm.catalog.default"],
       "matchPackageNames": ["@tokens-studio/**", "style-dictionary"]
     },
     {
       "groupName": "Util Scripts",
-      "matchDepTypes": ["devDependencies"],
+      "matchDepTypes": ["devDependencies", "pnpm.catalog.default"],
       "matchPackageNames": [
         "@inquirer/**",
         "concurrently",
@@ -67,22 +58,22 @@
     },
     {
       "groupName": "Tests (Browser)",
-      "matchDepTypes": ["devDependencies"],
+      "matchDepTypes": ["devDependencies", "pnpm.catalog.default"],
       "matchPackageNames": ["!@vitest/eslint-plugin", "@vitest/**", "happy-dom", "playwright", "vitest"]
     },
     {
       "groupName": "Tests (A11y)",
-      "matchDepTypes": ["devDependencies"],
+      "matchDepTypes": ["devDependencies", "pnpm.catalog.default"],
       "matchPackageNames": ["axe-core", "jest-axe", "@types/jest-axe"]
     },
     {
       "groupName": "Tests (Visual)",
-      "matchDepTypes": ["devDependencies"],
+      "matchDepTypes": ["devDependencies", "pnpm.catalog.default"],
       "matchPackageNames": ["chromatic", "@storybook/**", "storybook**"]
     },
     {
       "groupName": "Calcite Components (Core Deps)",
-      "matchDepTypes": ["dependencies"],
+      "matchDepTypes": ["dependencies", "pnpm.catalog.default", "pnpm.catalog.dependency-ranges"],
       "matchPackageNames": [
         "@floating-ui/**",
         "@lit/**",
@@ -104,7 +95,13 @@
       "matchPackageNames": ["@arcgis/**"],
       "rangeStrategy": "bump",
       "ignoreUnstable": false,
-      "respectLatest": false
+      "respectLatest": false,
+      "minimumReleaseAge": null,
+      "statusCheckWhen": {
+        "configValidation": "never",
+        "mergeConfidence": "never",
+        "minimumReleaseAge": "never"
+      }
     },
     {
       "matchPackageNames": ["*"],

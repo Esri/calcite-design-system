@@ -13,7 +13,7 @@ import {
 import Color, { ColorInstance } from "color";
 import { slotChangeHasAssignedElement } from "../../utils/dom";
 import { Scale, SelectionMode } from "../types";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import type { SwatchGroup } from "../swatch-group/swatch-group";
 import { hexify } from "../color-picker/utils";
 import { useInteractive } from "../../controllers/useInteractive";
@@ -27,10 +27,39 @@ declare global {
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's corner radius.
+     *
+     * @public
+     */
+    "--calcite-swatch-corner-radius": "*";
+  }
+}
+
+/** @public */
+interface SwatchSlots {
+  /**
+   * A slot for adding an image or pattern.
+   *
+   * @public
+   */
+  image: Node[];
+}
+
 /**
- * @slot image - A slot for adding an image or pattern.
+ * @public
+ * @docGroup Swatch
  */
 export class Swatch extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: SwatchSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = styles;
@@ -43,7 +72,7 @@ export class Swatch extends LitElement {
 
   private containerRef = createRef<HTMLDivElement>();
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
 
@@ -60,48 +89,59 @@ export class Swatch extends LitElement {
   /**
    * Specifies the component's color
    *
+   * @public
    * @see [MDN - CSS color value](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value)
    */
   @property() color?: string;
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) disabled = false;
 
   /**
    * When `true`, enables the swatch to be focused, and allows the `calciteSwatchSelect` event to emit.
    * This is set to `true` by a parent Swatch Group component.
-   *
-   * @private
    */
   @property() interactive = false;
 
   /**
+   * @public
    * @copyDoc
    * @required
    */
   @property() label!: string;
 
-  /** @private */
   @property() parentSwatchGroup?: SwatchGroup["el"];
 
-  /** Specifies the component's size. When contained in a parent `calcite-swatch-group`, the component inherits the parent's `scale` value. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) scale: Scale = "m";
 
-  /** When `true`, the component is selected. */
+  /**
+   * When `true`, the component is selected.
+   *
+   * @public
+   */
   @property({ reflect: true }) selected = false;
 
   /**
    * This internal property, managed by a containing `calcite-swatch-group`, is
    * conditionally set based on the `selectionMode` of the parent
-   *
-   * @private
    */
   @property() selectionMode: Extract<
     "multiple" | "single" | "single-persist" | "none",
     SelectionMode
   > = "none";
 
-  /** The component's value. */
+  /**
+   * Specifies the component's value.
+   *
+   * @public
+   */
   @property() value: any;
 
   //#endregion
@@ -111,6 +151,7 @@ export class Swatch extends LitElement {
   /**
    * Sets focus on the component.
    *
+   * @public
    * @param options
    */
   @method()
@@ -122,13 +163,15 @@ export class Swatch extends LitElement {
 
   //#region Events
 
-  /** @private */
   calciteInternalSwatchSelect = createEvent({ cancelable: false });
 
-  /** @private */
   calciteInternalSyncSelectedSwatches = createEvent({ cancelable: false });
 
-  /** Fires when the selected state of the component changes. */
+  /**
+   * Fires when the selected state of the component changes.
+   *
+   * @public
+   */
   calciteSwatchSelect = createEvent({ cancelable: false });
 
   //#endregion

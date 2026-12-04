@@ -1,7 +1,7 @@
 import { Fragment, JsxNode, LitElement, method } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { html } from "lit";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, afterEach, vi } from "vitest";
 import type { ModeName } from "../components/types";
 import type { IconName } from "../components/icon/types";
 import { guidPattern } from "./guid.browser.spec";
@@ -10,14 +10,18 @@ import {
   focusElement,
   focusElementInGroup,
   focusFirstTabbable,
+  getAssignedTextNodesFromSlotEl,
+  getFocusableElements,
   getModeName,
   getShadowRootNode,
   getSlotAssignedElements,
   getStylePixelValue,
   hasVisibleContent,
   isBefore,
+  isFocusableElement,
   isKeyboardTriggeredClick,
   isPrimaryPointerButton,
+  intersectsHorizontally,
   nextFrame,
   queryElementRoots,
   setRequestedIcon,
@@ -40,6 +44,18 @@ const myButtonClass = "my-class";
 const insideHost = "Inside Host";
 const outsideHost = "Outside Host";
 const insideShadow = "Inside Shadow";
+
+describe(intersectsHorizontally, () => {
+  it.each([
+    [{ left: 0, right: 10 }, { left: 5, right: 15 }, true],
+    [{ left: 0, right: 10 }, { left: 10, right: 20 }, true],
+    [{ left: 0, right: 10 }, { left: 11, right: 20 }, false],
+    [{ left: 0, right: 20 }, { left: 5, right: 10 }, true],
+  ])("detects horizontal intersections between %o and %o", (first, second, expected) => {
+    expect(intersectsHorizontally(first, second)).toBe(expected);
+    expect(intersectsHorizontally(second, first)).toBe(expected);
+  });
+});
 
 describe(setRequestedIcon, () => {
   const iconObject: Record<string, IconName> = { exampleValue: "3d-glasses" };
@@ -81,6 +97,89 @@ describe(ensureId, () => {
   });
 });
 
+describe(isFocusableElement, () => {
+  it("accepts HTML elements with native focus APIs", () => {
+    expect(isFocusableElement(document.createElement("div"))).toBe(true);
+  });
+
+  it("accepts SVG elements with native focus APIs", () => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+
+    expect(isFocusableElement(element)).toBe(true);
+  });
+});
+
+describe(getFocusableElements, () => {
+  it("returns no elements without a container", () => {
+    expect(getFocusableElements(undefined)).toEqual([]);
+  });
+
+  it("includes a focusable container only once", async () => {
+    await mount(html`<button type="button">Container</button>`);
+    const container = page.getByRole("button", { name: "Container" }).element();
+
+    expect(getFocusableElements(container)).toEqual([container]);
+  });
+
+  it("includes a focusable shadow host and its programmatically focusable descendant", async () => {
+    class FocusableShadowHost extends LitElement {
+      static tagName = "focusable-shadow-host";
+
+      override render(): JsxNode {
+        return (
+          <button tabIndex={-1} type="button">
+            Nested
+          </button>
+        );
+      }
+    }
+
+    const { el } = await mount(html`<focusable-shadow-host tabindex="0"></focusable-shadow-host>`, {
+      dynamicComponents: [FocusableShadowHost],
+    });
+    const button = page.elementLocator(el).getByRole("button", { name: "Nested" }).element();
+
+    const elements = getFocusableElements(el);
+
+    expect(elements).toHaveLength(2);
+    expect(elements).toEqual(expect.arrayContaining([el, button]));
+  });
+
+  it("excludes a disabled container", async () => {
+    await mount(html`<button data-testid="container" disabled type="button">Container</button>`);
+    const container = page.getByTestId("container").element();
+
+    expect(getFocusableElements(container)).toEqual([]);
+  });
+
+  it("excludes a hidden container", async () => {
+    await mount(html`<button data-testid="container" hidden type="button">Container</button>`);
+    const container = page.getByTestId("container").element();
+
+    expect(getFocusableElements(container)).toEqual([]);
+  });
+
+  it("excludes an inert container", async () => {
+    await mount(html`<button data-testid="container" inert type="button">Container</button>`);
+    const container = page.getByTestId("container").element();
+
+    expect(getFocusableElements(container)).toEqual([]);
+  });
+
+  it("excludes disabled, hidden, and inert descendants", async () => {
+    await mount(html`
+      <div data-testid="container">
+        <button disabled type="button">Disabled</button>
+        <button hidden type="button">Hidden</button>
+        <button inert type="button">Inert</button>
+      </div>
+    `);
+    const container = page.getByTestId("container").element();
+
+    expect(getFocusableElements(container)).toEqual([]);
+  });
+});
+
 describe(getModeName, () => {
   class ModeComponent extends LitElement {
     static tagName = "mode-element";
@@ -92,77 +191,168 @@ describe(getModeName, () => {
     }
   }
 
-  it("finds the closest mode if set (light)", async () => {
-    const { el } = await mount(
-      html` <div class="calcite-mode-dark">
-        <div class="calcite-mode-light">
-          <mode-element></mode-element>
-        </div>
-      </div>`,
-      {
-        dynamicComponents: [ModeComponent],
-      },
-    );
-
-    expect(el.foundModeName).toBe("light");
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
-  it("finds the closest mode if set (dark)", async () => {
-    const { el } = await mount(
-      html`
-        <div class="calcite-mode-light">
-          <div class="calcite-mode-dark">
+  describe("with mode classes", () => {
+    it("uses the inherited light mode class over an outer dark mode class", async () => {
+      const { el } = await mount(
+        html` <div class="calcite-mode-dark">
+          <div class="calcite-mode-light">
             <mode-element></mode-element>
           </div>
-        </div>
-      `,
-      {
-        dynamicComponents: [ModeComponent],
-      },
-    );
+        </div>`,
+        {
+          dynamicComponents: [ModeComponent],
+        },
+      );
 
-    expect(el.foundModeName).toBe("dark");
-  });
-
-  it("sets to default (light) if no mode is set", async () => {
-    const { el } = await mount(
-      html`
-        <div>
-          <div>
-            <mode-element></mode-element>
-          </div>
-        </div>
-      `,
-      {
-        dynamicComponents: [ModeComponent],
-      },
-    );
-
-    expect(el.foundModeName).toBe("light");
-  });
-
-  it("returns 'dark' if the closest element has 'calcite-mode-auto' class and prefers-color-scheme is dark", async () => {
-    vi.stubGlobal("matchMedia", (query) => ({
-      matches: query === "(prefers-color-scheme: dark)",
-    }));
-
-    onTestFinished(() => {
-      vi.unstubAllGlobals();
+      expect(el.foundModeName).toBe("light");
     });
 
-    const { el } = await mount(
-      html`
-        <div class="calcite-mode-auto">
-          <div>
-            <mode-element></mode-element>
+    it("uses the inherited dark mode class over an outer light mode class", async () => {
+      const { el } = await mount(
+        html`
+          <div class="calcite-mode-light">
+            <div class="calcite-mode-dark">
+              <mode-element></mode-element>
+            </div>
           </div>
-        </div>
-      `,
-      {
+        `,
+        {
+          dynamicComponents: [ModeComponent],
+        },
+      );
+
+      expect(el.foundModeName).toBe("dark");
+    });
+  });
+
+  describe("with color-scheme", () => {
+    it("returns light if color-scheme is set to 'only light'", async () => {
+      const { el } = await mount(
+        html`
+          <style>
+            mode-element {
+              color-scheme: only light;
+            }
+          </style>
+          <mode-element></mode-element>
+        `,
+        {
+          dynamicComponents: [ModeComponent],
+        },
+      );
+
+      expect(el.foundModeName).toBe("light");
+    });
+
+    it("returns light if color-scheme is set to 'light'", async () => {
+      const { el } = await mount(
+        html`
+          <style>
+            mode-element {
+              color-scheme: light;
+            }
+          </style>
+          <mode-element></mode-element>
+        `,
+        {
+          dynamicComponents: [ModeComponent],
+        },
+      );
+
+      expect(el.foundModeName).toBe("light");
+    });
+
+    it("returns dark if color-scheme is set to 'dark'", async () => {
+      const { el } = await mount(
+        html`
+          <style>
+            mode-element {
+              color-scheme: dark;
+            }
+          </style>
+          <mode-element></mode-element>
+        `,
+        {
+          dynamicComponents: [ModeComponent],
+        },
+      );
+
+      expect(el.foundModeName).toBe("dark");
+    });
+
+    it("returns dark if color-scheme is set to 'only dark'", async () => {
+      const { el } = await mount(
+        html`
+          <style>
+            mode-element {
+              color-scheme: only dark;
+            }
+          </style>
+          <mode-element style="color-scheme: only dark"></mode-element>
+        `,
+        {
+          dynamicComponents: [ModeComponent],
+        },
+      );
+
+      expect(el.foundModeName).toBe("dark");
+    });
+
+    it("returns light if color-scheme supports light and dark and OS is set to default scheme", async () => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query !== "(prefers-color-scheme: dark)",
+      }));
+      vi.stubGlobal("getComputedStyle", () => ({ colorScheme: "light dark" }) as const);
+
+      const { el } = await mount(html` <mode-element></mode-element> `, {
         dynamicComponents: [ModeComponent],
-      },
-    );
-    expect(el.foundModeName).toBe("dark");
+      });
+
+      expect(el.foundModeName).toBe("light");
+    });
+
+    it("returns dark if color-scheme supports light and dark and OS is set to dark scheme", async () => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query === "(prefers-color-scheme: dark)",
+      }));
+      vi.stubGlobal("getComputedStyle", () => ({ colorScheme: "light dark" }) as const);
+
+      const { el } = await mount(html` <mode-element></mode-element> `, {
+        dynamicComponents: [ModeComponent],
+      });
+
+      expect(el.foundModeName).toBe("dark");
+    });
+
+    it("returns dark if color-scheme is not set and OS is set to dark scheme", async () => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query === "(prefers-color-scheme: dark)",
+      }));
+      vi.stubGlobal("getComputedStyle", () => ({ colorScheme: "normal" }) as const);
+
+      const { el } = await mount(html` <mode-element></mode-element> `, {
+        dynamicComponents: [ModeComponent],
+      });
+
+      expect(el.foundModeName).toBe("dark");
+    });
+
+    it("returns light if color-scheme is not set", async () => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query !== "(prefers-color-scheme: dark)",
+      }));
+      vi.stubGlobal("getComputedStyle", () => ({ colorScheme: "normal" }) as const);
+
+      const { el } = await mount(html` <mode-element></mode-element> `, {
+        dynamicComponents: [ModeComponent],
+      });
+
+      expect(el.foundModeName).toBe("light");
+    });
   });
 });
 
@@ -609,6 +799,27 @@ describe("slot utils", () => {
       await reRender();
 
       expect(slotChangeHandler).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe(getAssignedTextNodesFromSlotEl, () => {
+    it("retrieves text nodes from a slot element", async () => {
+      const { el, reRender, slotEl } = await setUpSimpleSlotTest();
+      const nodes = [document.createTextNode("hello"), document.createTextNode("world")];
+      el.append(...nodes);
+      await reRender();
+
+      const assignedTextNodes = getAssignedTextNodesFromSlotEl(slotEl);
+      expect(assignedTextNodes).toEqual(nodes);
+    });
+    it("does not retrieve non-text nodes from a slot element", async () => {
+      const { el, reRender, slotEl } = await setUpSimpleSlotTest();
+      const nodes = [document.createElement("div"), document.createElement("span")];
+      el.append(...nodes);
+      await reRender();
+
+      const assignedTextNodes = getAssignedTextNodesFromSlotEl(slotEl);
+      expect(assignedTextNodes).toEqual([]);
     });
   });
 });

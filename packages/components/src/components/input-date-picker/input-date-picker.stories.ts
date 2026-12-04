@@ -1,10 +1,11 @@
-import { defaultLocale } from "@arcgis/toolkit/intl";
+import { defaultLocale, supportedLocales } from "@arcgis/toolkit/intl";
 import { boolean, createBreakpointStories, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
 import { html } from "../../../support/formatting";
 import { iconNames } from "../../../.storybook/helpers";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { allModes } from "../../../.storybook/modes";
 import { InputDatePicker } from "./input-date-picker";
+import "./input-date-picker"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
 const { calendarCount, horizontalVerticalLayout, menuPlacement, scale, status, supportedNlsLocale } = ATTRIBUTES;
 
@@ -194,6 +195,18 @@ export const flipPlacements = (): string => html`
 
 export const readOnlyHasNoDropdownAffordance = (): string => html`
   <calcite-input-date-picker read-only value="2020-12-12"></calcite-input-date-picker>
+`;
+
+export const readOnlyVerticalRangeHasNoDropdownAffordance = (): string => html`
+  <calcite-input-date-picker
+    id="read-only-vertical-range"
+    layout="vertical"
+    range
+    read-only
+  ></calcite-input-date-picker>
+  <script>
+    document.querySelector("#read-only-vertical-range").value = ["2020-12-12", "2020-12-14"];
+  </script>
 `;
 
 export const validationMessageAllScales = (): string => html`
@@ -424,42 +437,41 @@ export const Focus = (): string =>
       })();
     </script>`;
 
-export const localized = (): string => {
-  const locales = ["ar", "bs", "fr-CA", "it-CH", "zh-CN"];
+export const localized = (): string => html`
+  <style>
+    .localized-input-calendars {
+      display: grid;
+      grid-template-columns: repeat(4, 300px);
+      gap: 24px;
+    }
 
-  return html`
-    <style>
-      .use-cases {
-        display: flex;
-        flex-wrap: wrap;
-        flex-direction: row;
-        gap: 350px 25px;
-        max-width: 1200px;
-      }
-      calcite-input-date-picker {
-        width: 300px;
-        height: 300px;
-      }
-    </style>
-    <div class="use-cases">
-      ${locales.map(
-        (locale) =>
-          html`<div>
-            <h3>${locale}</h3>
-            <calcite-input-date-picker
-              lang="${locale}"
-              open
-              placement="bottom-start"
-              value="2020-12-12"
-            ></calcite-input-date-picker>
-          </div>`,
-      )}
-    </div>
-  `;
-};
+    .localized-input-calendar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .localized-input-calendar calcite-input-date-picker {
+      width: 300px;
+    }
+  </style>
+  <div class="localized-input-calendars">
+    ${[...supportedLocales]
+      .map(
+        (locale) => html`
+          <div class="localized-input-calendar">
+            <strong>${locale}</strong>
+            <calcite-input-date-picker lang="${locale}" value="2020-12-12"></calcite-input-date-picker>
+          </div>
+        `,
+      )
+      .join("")}
+  </div>
+`;
 localized.parameters = {
   chromatic: {
-    delay: 1000,
+    delay: 2000,
+    cropToViewport: false,
   },
 };
 

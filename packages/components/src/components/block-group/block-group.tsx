@@ -21,17 +21,20 @@ import { DEBOUNCE } from "../../utils/resources";
 import { Block } from "../block/block";
 import { getRootNode, slotChangeGetAssignedElements } from "../../utils/dom";
 import { guid } from "../../utils/guid";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import { useCancelable } from "../../controllers/useCancelable";
 import { Scale, SelectionMode } from "../types";
 import { useInteractive } from "../../controllers/useInteractive";
 import { useSortable } from "../../controllers/useSortable";
 import { blockGroupSelector, blockSelector, CSS, isBlockGroup } from "./resources";
 import { styles } from "./block-group.scss";
+import { styles as screenReaderStyles } from "../../styles/component/screen-reader.scss";
 import type { BlockDragDetail } from "./types";
 import { updateBlockChildren } from "./utils";
 import type { SortHandle } from "../sort-handle/sort-handle";
 import { isBlock } from "../block/resources";
+import { toAriaBoolean } from "../../utils/aria";
+import { CSS_UTILITY } from "../../utils/resources";
 
 declare global {
   interface DeclareElements {
@@ -39,13 +42,31 @@ declare global {
   }
 }
 
+/** @public */
+interface BlockGroupSlots {
+  /**
+   * A slot for adding `calcite-block` elements.
+   *
+   * @public
+   */
+  "": Node[];
+}
+
 /**
- * @slot - A slot for adding `calcite-block` elements.
+ * @public
+ * @docGroup Blocks
  */
 export class BlockGroup extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: BlockGroupSlots;
+
+  //#endregion
+
   //#region Static Members
 
-  static override styles = styles;
+  static override styles = [styles, screenReaderStyles];
 
   //#endregion
 
@@ -63,7 +84,7 @@ export class BlockGroup extends LitElement {
 
   private cancelable = useCancelable<this>()(this);
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private parentBlockGroupEl?: BlockGroup["el"];
 
@@ -85,52 +106,83 @@ export class BlockGroup extends LitElement {
 
   //#region Public Properties
 
-  /** When provided, the method will be called to determine whether the element can move from the component. */
+  /**
+   * When provided, the method will be called to determine whether the element can be moved from the component.
+   *
+   * @public
+   */
   @property() canPull?: (detail: BlockDragDetail) => boolean | "clone";
 
-  /** When provided, the method will be called to determine whether the element can be added from another component. */
+  /**
+   * When provided, the method will be called to determine whether the element can be added from another `calcite-block-group`.
+   *
+   * @public
+   */
   @property() canPut?: (detail: BlockDragDetail) => boolean;
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) disabled = false;
 
-  /** When `true`, `calcite-block`s are sortable via a draggable button. */
+  /**
+   * When `true`, `calcite-block`s are sortable via a draggable button.
+   *
+   * @public
+   */
   @property({ reflect: true }) dragEnabled = false;
 
   /**
    * Specifies the component's group identifier.
    *
-   * To drag elements from one group into another, both groups must have the same group value.
+   * To drag elements from one `calcite-block-group` into another, both must have the same group value.
+   *
+   * @public
    */
   @property({ reflect: true }) group?: string;
 
   /**
+   * @public
    * @copyDoc
    * @required
    */
   @property() label!: string;
 
-  /** When `true`, a busy indicator is displayed. */
+  /**
+   * When `true`, a busy indicator is displayed.
+   *
+   * @public
+   */
   @property({ reflect: true }) loading = false;
 
-  /** Specifies the size of the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * Specifies the selection mode of the component, where:
+   * Specifies the expansion mode of the component, where:
    *
-   * `"multiple"` allows any number of selections,
+   * `"multiple"` allows any number of `calcite-block`s to be expanded,
    *
-   * `"single"` allows only one selection, and
+   * `"single"` allows only one `calcite-block` to be expanded, and
    *
-   * `"single-persist"` allows one selection and prevents de-selection.
+   * `"single-persist"` allows one `calcite-block` to be expanded and prevents collapsing.
+   *
+   * @public
    */
   @property({ reflect: true }) expandMode: Extract<
     "single" | "single-persist" | "multiple",
     SelectionMode
   > = "multiple";
 
-  /** When `true`, and a `group` is defined, `calcite-block`s are no longer sortable. */
+  /**
+   * When `true`, and a `group` is defined, `calcite-block`s are no longer sortable.
+   *
+   * @public
+   */
   @property({ reflect: true }) sortDisabled = false;
 
   //#endregion
@@ -139,8 +191,6 @@ export class BlockGroup extends LitElement {
 
   /**
    * Emits the `calciteBlockGroupOrderChange` event.
-   *
-   * @private
    */
   @method()
   emitOrderChangeEvent(detail: BlockDragDetail): void {
@@ -150,8 +200,8 @@ export class BlockGroup extends LitElement {
   /**
    * Sets focus on the component's first focusable element.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -163,21 +213,32 @@ export class BlockGroup extends LitElement {
 
   //#region Events
 
-  /** Fires when the component's dragging has ended. */
-  calciteBlockGroupDragEnd = createEvent<BlockDragDetail>({ cancelable: false });
-
-  /** Fires when the component's dragging has started. */
-  calciteBlockGroupDragStart = createEvent<BlockDragDetail>({ cancelable: false });
+  /**
+   * Fires when the component's dragging has ended.
+   *
+   * @public
+   */
+  calciteBlockGroupDragEnd = createEvent<BlockDragDetail>({
+    cancelable: false,
+  });
 
   /**
-   * Fires when a user attempts to move an element using the sort menu and 'canPut' or 'canPull' returns falsy.
+   * Fires when the component's dragging has started.
    *
-   * @deprecated in v3.3.0, removal target v6.0.0 - No longer necessary.
+   * @public
    */
-  calciteBlockGroupMoveHalt = createEvent<BlockDragDetail>({ cancelable: false });
+  calciteBlockGroupDragStart = createEvent<BlockDragDetail>({
+    cancelable: false,
+  });
 
-  /** Fires when the component's item order changes. */
-  calciteBlockGroupOrderChange = createEvent<BlockDragDetail>({ cancelable: false });
+  /**
+   * Fires when the component's item order changes.
+   *
+   * @public
+   */
+  calciteBlockGroupOrderChange = createEvent<BlockDragDetail>({
+    cancelable: false,
+  });
 
   //#endregion
 
@@ -481,7 +542,16 @@ export class BlockGroup extends LitElement {
     const oldIndex = fromElItems.indexOf(dragEl);
     const newIndex = 0;
 
-    if (!this.validateSortMenuItem({ type: "add", fromEl, toEl, dragEl, newIndex, oldIndex })) {
+    if (
+      !this.validateSortMenuItem({
+        type: "add",
+        fromEl,
+        toEl,
+        dragEl,
+        newIndex,
+        oldIndex,
+      })
+    ) {
       return;
     }
 
@@ -516,7 +586,16 @@ export class BlockGroup extends LitElement {
     const oldIndex = fromElItems.indexOf(dragEl);
     const newIndex = 0;
 
-    if (!this.validateSortMenuItem({ type: "move", fromEl, toEl, dragEl, newIndex, oldIndex })) {
+    if (
+      !this.validateSortMenuItem({
+        type: "move",
+        fromEl,
+        toEl,
+        dragEl,
+        newIndex,
+        oldIndex,
+      })
+    ) {
       return;
     }
 
@@ -605,14 +684,19 @@ export class BlockGroup extends LitElement {
       <this.interactiveContainer disabled={this.disabled}>
         <div class={CSS.container}>
           {this.dragEnabled ? (
-            <span ariaLive="assertive" class={CSS.assistiveText}>
+            <span ariaLive="assertive" class={CSS_UTILITY.screenReaderText}>
               {this.assistiveText}
             </span>
           ) : null}
-          {loading ? <calcite-scrim class={CSS.scrim} loading={loading} /> : null}
-          <div ariaBusy={loading} ariaLabel={label || ""} class={CSS.groupContainer} role="group">
+          <div
+            ariaBusy={toAriaBoolean(loading, undefined)}
+            ariaLabel={label || ""}
+            class={CSS.groupContainer}
+            role="group"
+          >
             <slot onSlotChange={this.handleDefaultSlotChange} />
           </div>
+          {loading ? <calcite-scrim class={CSS.scrim} loading={loading} /> : null}
         </div>
       </this.interactiveContainer>
     );

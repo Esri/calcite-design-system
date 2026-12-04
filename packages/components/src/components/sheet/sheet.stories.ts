@@ -1,25 +1,29 @@
+import { expect, waitFor } from "storybook/test";
 import { boolean, modesDarkDefault } from "../../../.storybook/utils";
 import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Sheet } from "./sheet";
+import "../button/button"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import { Dropdown } from "../dropdown/dropdown";
+import "../dropdown-group/dropdown-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../dropdown-item/dropdown-item"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../panel/panel"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "./sheet"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
 const { logicalFlowPosition, displayMode, scale } = ATTRIBUTES;
 
-type SheetStoryArgs = Pick<
-  Sheet,
-  "displayMode" | "heightScale" | "modalDisabled" | "open" | "position" | "resizable" | "width"
->;
+type SheetStoryArgs = Pick<Sheet, "displayMode" | "height" | "modal" | "open" | "position" | "resizable" | "width">;
 
 export default {
   title: "Components/Sheet",
   args: {
-    modalDisabled: false,
+    modal: true,
     open: true,
     resizable: false,
     position: logicalFlowPosition.values[0],
     displayMode: displayMode.values[1],
     width: scale.defaultValue,
-    heightScale: scale.defaultValue,
+    height: scale.defaultValue,
   },
   argTypes: {
     position: {
@@ -34,7 +38,7 @@ export default {
       options: scale.values,
       control: { type: "select" },
     },
-    heightScale: {
+    height: {
       options: scale.values,
       control: { type: "select" },
     },
@@ -57,41 +61,16 @@ const panelHTML = html`<calcite-panel heading="Ultrices neque"
   <calcite-button slot="footer" width="half" appearance="outline">amet porttitor</calcite-button>
 </calcite-panel>`;
 
-const nonModalPageContent = html`
-  <style>
-    .non-modal-page-content {
-      box-sizing: border-box;
-      display: grid;
-      gap: var(--calcite-spacing-md);
-      min-block-size: 100vh;
-      padding: var(--calcite-spacing-xl);
-    }
-
-    .non-modal-page-content__actions {
-      display: flex;
-      gap: var(--calcite-spacing-sm);
-    }
-  </style>
-  <main class="non-modal-page-content">
-    <h1>Page content remains available</h1>
-    <p>The controls and content outside the Sheet remain visible and interactive.</p>
-    <div class="non-modal-page-content__actions">
-      <calcite-button>Primary action</calcite-button>
-      <calcite-button appearance="outline">Secondary action</calcite-button>
-    </div>
-  </main>
-`;
-
 export const simple = (args: SheetStoryArgs): string => html`
   <calcite-sheet
     label="libero nunc"
-    ${boolean("modal-disabled", args.modalDisabled)}
+    ${boolean("modal", args.modal)}
     ${boolean("open", args.open)}
     ${boolean("resizable", args.resizable)}
     position="${args.position}"
     display-mode="${args.displayMode}"
     width="${args.width}"
-    height-scale="${args.heightScale}"
+    height="${args.height}"
     >${panelHTML}</calcite-sheet
   >
 `;
@@ -99,6 +78,7 @@ export const simple = (args: SheetStoryArgs): string => html`
 export const simpleDarkMode = (args: SheetStoryArgs): string => html`
   <calcite-sheet
     label="libero nunc"
+    modal
     ${boolean("open", args.open)}
     position="${args.position}"
     display-mode="${args.displayMode}"
@@ -107,71 +87,80 @@ export const simpleDarkMode = (args: SheetStoryArgs): string => html`
 `;
 simpleDarkMode.parameters = { themes: modesDarkDefault };
 
-export const modalDisabledInlineEnd = (): string => html`
-  ${nonModalPageContent}
-  <calcite-sheet label="Non-modal inline sheet" modal-disabled open position="inline-end">${panelHTML}</calcite-sheet>
+export const nonModalInlineEnd = (): string => html`
+  <calcite-sheet label="Non-modal inline sheet" open position="inline-end">${panelHTML}</calcite-sheet>
 `;
 
-export const modalDisabledBlockEnd = (): string => html`
-  ${nonModalPageContent}
-  <calcite-sheet label="Non-modal block sheet" modal-disabled open position="block-end">${panelHTML}</calcite-sheet>
+export const nonModalBlockEnd = (): string => html`
+  <calcite-sheet label="Non-modal block sheet" open position="block-end">${panelHTML}</calcite-sheet>
 `;
 
 export const resizable = (): string =>
-  html`<calcite-sheet resizable label="libero nunc" open position="inline-start">${panelHTML}</calcite-sheet>`;
+  html`<calcite-sheet modal resizable label="libero nunc" open position="inline-start">${panelHTML}</calcite-sheet>`;
 
 export const resizableRTL = (): string =>
-  html`<calcite-sheet dir="rtl" resizable label="libero nunc" open position="inline-start"
+  html`<calcite-sheet dir="rtl" modal resizable label="libero nunc" open position="inline-start"
     >${panelHTML}</calcite-sheet
   >`;
 
 export const resizableWithDropdown = (): string =>
-  html`<calcite-sheet width="s" resizable label="libero nunc" open position="inline-start">
-      <calcite-panel heading="Map" id="panel-start">
-        <calcite-dropdown width="m" overlay-positioning="fixed">
-          <calcite-button slot="trigger">Select landform</calcite-button>
-          <calcite-dropdown-group group-title="Natural places">
-            <calcite-dropdown-item>Mountain</calcite-dropdown-item>
-            <calcite-dropdown-item>River</calcite-dropdown-item>
-            <calcite-dropdown-item>Waterfall</calcite-dropdown-item>
-            <calcite-dropdown-item>Rainforest</calcite-dropdown-item>
-            <calcite-dropdown-item>Tundra</calcite-dropdown-item>
-            <calcite-dropdown-item>Desert</calcite-dropdown-item>
-          </calcite-dropdown-group>
-        </calcite-dropdown>
-      </calcite-panel></calcite-sheet
-    >
-    <script>
-      document.addEventListener("calciteSheetOpen", (event) => {
-        document.querySelector("calcite-dropdown").open = true;
-      });
-    </script>`;
+  html`<calcite-sheet width="s" modal resizable label="libero nunc" open position="inline-start" focus-trap-disabled>
+    <calcite-panel heading="Map" id="panel-start" focus-trap-disabled>
+      <calcite-dropdown width="m" overlay-positioning="fixed">
+        <calcite-button slot="trigger">Select landform</calcite-button>
+        <calcite-dropdown-group group-title="Natural places">
+          <calcite-dropdown-item>Mountain</calcite-dropdown-item>
+          <calcite-dropdown-item>River</calcite-dropdown-item>
+          <calcite-dropdown-item>Waterfall</calcite-dropdown-item>
+          <calcite-dropdown-item>Rainforest</calcite-dropdown-item>
+          <calcite-dropdown-item>Tundra</calcite-dropdown-item>
+          <calcite-dropdown-item>Desert</calcite-dropdown-item>
+        </calcite-dropdown-group>
+      </calcite-dropdown>
+    </calcite-panel></calcite-sheet
+  >`;
+
+resizableWithDropdown.play = async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
+  const sheet = canvasElement.querySelector("calcite-sheet")!;
+  const dropdown = canvasElement.querySelector<Dropdown["el"]>("calcite-dropdown")!;
+  const firstItem = canvasElement.querySelector("calcite-dropdown-item");
+
+  await new Promise<void>((resolve) => {
+    sheet.addEventListener("calciteSheetOpen", () => resolve(), { once: true });
+  });
+  dropdown.open = true;
+
+  await waitFor(async () => {
+    await expect(firstItem).toHaveFocus();
+  });
+};
+resizableWithDropdown.parameters = { chromatic: { delay: 0 } };
 
 export const resizableBlockStart = (): string =>
-  html`<calcite-sheet resizable label="libero nunc" open position="block-start">${panelHTML}</calcite-sheet>`;
+  html`<calcite-sheet modal resizable label="libero nunc" open position="block-start">${panelHTML}</calcite-sheet>`;
 
 export const resizableFloatInlineStart = (): string =>
-  html`<calcite-sheet display-mode="float" resizable label="libero nunc" open position="inline-start"
+  html`<calcite-sheet display-mode="float" modal resizable label="libero nunc" open position="inline-start"
     >${panelHTML}</calcite-sheet
   >`;
 
 export const resizableFloatInlineEnd = (): string =>
-  html`<calcite-sheet display-mode="float" resizable label="libero nunc" open position="inline-end"
+  html`<calcite-sheet display-mode="float" modal resizable label="libero nunc" open position="inline-end"
     >${panelHTML}</calcite-sheet
   >`;
 
 export const resizableFloatBlockStart = (): string =>
-  html`<calcite-sheet display-mode="float" resizable label="libero nunc" open position="block-start"
+  html`<calcite-sheet display-mode="float" modal resizable label="libero nunc" open position="block-start"
     >${panelHTML}</calcite-sheet
   >`;
 
 export const resizableFloatBlockEnd = (): string =>
-  html`<calcite-sheet display-mode="float" resizable label="libero nunc" open position="block-end"
+  html`<calcite-sheet display-mode="float" modal resizable label="libero nunc" open position="block-end"
     >${panelHTML}</calcite-sheet
   >`;
 
 export const resizableLoremIpsum = (): string =>
-  html`<calcite-sheet resizable label="libero nunc" open position="inline-end"
+  html`<calcite-sheet modal resizable label="libero nunc" open position="inline-end"
     >Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed vel viverra purus. Vestibulum fringilla fringilla orci
     ac elementum. Sed viverra risus eu nibh facilisis imperdiet. Maecenas sed semper lacus, imperdiet placerat risus.
     Sed at urna sit amet tellus egestas condimentum a non nisi. Integer vehicula urna eros. Nunc ante quam, porttitor
@@ -190,30 +179,32 @@ export const resizableLoremIpsum = (): string =>
   </calcite-sheet>`;
 
 export const inlineStartFloat = (): string =>
-  html`<calcite-sheet label="libero nunc" open position="inline-start" display-mode="float"
+  html`<calcite-sheet label="libero nunc" modal open position="inline-start" display-mode="float"
     >${panelHTML}</calcite-sheet
   >`;
 
 export const blockStartFloat = (): string =>
-  html`<calcite-sheet label="libero nunc" open position="block-start" display-mode="float"
+  html`<calcite-sheet label="libero nunc" modal open position="block-start" display-mode="float"
     >${panelHTML}</calcite-sheet
   >`;
 
 export const inlineStart = (): string =>
-  html`<calcite-sheet label="libero nunc" open position="inline-start">${panelHTML}</calcite-sheet>`;
+  html`<calcite-sheet label="libero nunc" modal open position="inline-start">${panelHTML}</calcite-sheet>`;
 
 export const inlineEnd = (): string =>
-  html`<calcite-sheet label="libero nunc" open position="inline-end">${panelHTML}</calcite-sheet>`;
+  html`<calcite-sheet label="libero nunc" modal open position="inline-end">${panelHTML}</calcite-sheet>`;
 
 export const blockStart = (): string =>
-  html`<calcite-sheet label="libero nunc" open position="block-start">${panelHTML}</calcite-sheet>`;
+  html`<calcite-sheet label="libero nunc" modal open position="block-start">${panelHTML}</calcite-sheet>`;
 
 export const blockEnd = (): string =>
-  html`<calcite-sheet label="libero nunc" open position="block-end">${panelHTML}</calcite-sheet>`;
+  html`<calcite-sheet label="libero nunc" modal open position="block-end">${panelHTML}</calcite-sheet>`;
 
 export const darkModeFloatRTL = (): string =>
   html`<div dir="rtl">
-    <calcite-sheet label="libero nunc" open position="inline-start" display-mode="float">${panelHTML}</calcite-sheet>
+    <calcite-sheet label="libero nunc" modal open position="inline-start" display-mode="float"
+      >${panelHTML}</calcite-sheet
+    >
   </div>`;
 
 darkModeFloatRTL.parameters = { themes: modesDarkDefault };
@@ -225,8 +216,10 @@ export const shadowAcrossModesAndPositions = (): string => html`
       --calcite-sheet-shadow: 0 8px 24px blue;
     }
   </style>
-  <calcite-sheet label="overlay + block" open position="block-start">${panelHTML}</calcite-sheet>
-  <calcite-sheet display-mode="float" label="float + block" open position="block-end">${panelHTML}</calcite-sheet>
-  <calcite-sheet label="overlay + inline" open position="inline-start">${panelHTML}</calcite-sheet>
-  <calcite-sheet display-mode="float" label="float + inline" open position="inline-end">${panelHTML}</calcite-sheet>
+  <calcite-sheet label="overlay + block" modal open position="block-start">${panelHTML}</calcite-sheet>
+  <calcite-sheet display-mode="float" label="float + block" modal open position="block-end">${panelHTML}</calcite-sheet>
+  <calcite-sheet label="overlay + inline" modal open position="inline-start">${panelHTML}</calcite-sheet>
+  <calcite-sheet display-mode="float" label="float + inline" modal open position="inline-end"
+    >${panelHTML}</calcite-sheet
+  >
 `;

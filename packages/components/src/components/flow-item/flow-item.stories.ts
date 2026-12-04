@@ -3,6 +3,17 @@ import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { FlowItem } from "./flow-item";
 import { SLOTS } from "./resources";
+import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../action-bar/action-bar"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../action-group/action-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../alert/alert"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../button/button"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../fab/fab"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../flow/flow"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "./flow-item"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../link/link"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../list/list"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../list-item/list-item"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
 const { collapseDirection, overlayPositioning, scale } = ATTRIBUTES;
 
@@ -276,7 +287,7 @@ export const withActionBarAndContentTop = (): string =>
 
 export const footerPaddingAndContentBottom = (): string =>
   html` <div style="width: 300px;">
-    <calcite-flow-item selected height-scale="s" style="--calcite-flow-item-footer-padding: 20px;">
+    <calcite-flow-item selected height-scale="s" style="--calcite-flow-footer-space: 20px;">
       <div slot="header-content">Header!</div>
       <p>Slotted content!</p>
       <div slot="content-bottom">Content bottom!</div>
@@ -287,7 +298,7 @@ export const footerPaddingAndContentBottom = (): string =>
 
 export const footerStartEndAndContentBottom = (): string =>
   html`<div style="width: 300px; height: 300px;">
-    <calcite-flow-item selected height-scale="s" style="--calcite-flow-item-footer-padding: 20px;">
+    <calcite-flow-item selected height-scale="s" style="--calcite-flow-footer-space: 20px;">
       <div slot="header-content">Header!</div>
       <p>Slotted content!</p>
       <div slot="content-bottom">Content bottom!</div>
@@ -297,7 +308,7 @@ export const footerStartEndAndContentBottom = (): string =>
 
 export const footerSlot = (): string =>
   html`<div style="width: 300px;">
-    <calcite-flow-item selected height-scale="s" style="--calcite-flow-item-footer-padding: 20px;">
+    <calcite-flow-item selected height-scale="s" style="--calcite-flow-footer-space: 20px;">
       <div slot="header-content">Header!</div>
       <p>Slotted content!</p>
       <div slot="content-bottom">Content bottom!</div>
@@ -308,11 +319,7 @@ export const footerSlot = (): string =>
   </div>`;
 
 export const withNoHeaderBorderBlockEnd = (): string =>
-  html`<calcite-flow-item
-    selected
-    style="--calcite-flow-item-header-border-block-end:none;"
-    height-scale="s"
-    heading="My Panel"
+  html`<calcite-flow-item selected style="--calcite-flow-border-color:transparent;" height-scale="s" heading="My Panel"
     >Slotted content!</calcite-flow-item
   >`;
 

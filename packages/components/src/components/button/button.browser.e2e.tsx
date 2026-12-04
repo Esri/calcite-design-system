@@ -1,17 +1,25 @@
 import { h } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
-import { describe } from "vitest";
+import { describe, expect, it } from "vitest";
 import { CSS } from "./resources";
 import {
   defaults,
   focusable,
+  globalProps,
   hidden,
+  labelable,
   t9n,
   disabled,
   renders,
   accessible,
   themed,
-} from "../../tests/commonTests/browser";
+} from "../../tests/common";
+import { page } from "vitest/browser";
+import type { Button } from "./button";
+
+describe("labelable", () => {
+  labelable((mountOptions) => mount("calcite-button", mountOptions));
+});
 
 describe("accessible", () => {
   describe("default", () => {
@@ -57,6 +65,16 @@ describe("renders", () => {
   renders(() => mount("calcite-button"), { display: "inline-block" });
 });
 
+describe("global props", () => {
+  globalProps(
+    () => mount<"calcite-button">(<calcite-button>Continue</calcite-button>),
+    () => page.getBySelector("button"),
+    {
+      ariaExpanded: "true",
+    },
+  );
+});
+
 describe("defaults", () => {
   defaults(
     () => mount("calcite-button"),
@@ -64,6 +82,10 @@ describe("defaults", () => {
       {
         propertyName: "alignment",
         defaultValue: "center",
+      },
+      {
+        propertyName: "aria",
+        defaultValue: undefined,
       },
       {
         propertyName: "appearance",
@@ -159,6 +181,62 @@ describe("translation support", () => {
 
 describe("disabled", () => {
   disabled(() => mount("calcite-button"));
+});
+
+describe("a11y attributes", () => {
+  it("should omit aria-busy when not loading and set it when loading", async () => {
+    const { reRender, el } = await mount<Button>(<calcite-button>Continue</calcite-button>);
+    const button = page.getByRole("button");
+
+    await expect.element(button).not.toHaveAttribute("aria-busy");
+
+    el.loading = true;
+    await reRender();
+
+    await expect.element(button).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("should omit aria-busy on links when not loading and set it when loading", async () => {
+    const { reRender, el } = await mount<Button>(
+      <calcite-button href="/">Continue</calcite-button>,
+    );
+    const link = page.getByRole("link");
+
+    await expect.element(link).not.toHaveAttribute("aria-busy");
+
+    el.loading = true;
+    await reRender();
+
+    await expect.element(link).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("should omit aria-label when no label is provided", async () => {
+    await mount(<calcite-button>Continue</calcite-button>);
+
+    await expect.element(page.getByRole("button")).not.toHaveAttribute("aria-label");
+  });
+
+  it.each([undefined, "/"])(
+    "configures internal live announcements independently of the host with href %s",
+    async (href) => {
+      const { el } = await mount<Button>(<calcite-button href={href}>Continue</calcite-button>);
+      const control = page.getByTestId("button-control");
+
+      await expect.element(control).not.toHaveAttribute("aria-live");
+
+      el.aria = { live: "polite" };
+      await expect.element(control).toHaveAttribute("aria-live", "polite");
+
+      expect(el).not.toHaveAttribute("aria-live");
+
+      el.aria = { live: "off" };
+      await expect.element(control).toHaveAttribute("aria-live", "off");
+
+      el.aria = undefined;
+      el.ariaLive = "assertive";
+      await expect.element(control).not.toHaveAttribute("aria-live");
+    },
+  );
 });
 
 describe("theme", () => {

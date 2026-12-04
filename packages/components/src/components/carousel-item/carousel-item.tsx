@@ -9,34 +9,60 @@ declare global {
   }
 }
 
-/** @slot - A slot for adding content. */
+/** @public */
+interface CarouselItemSlots {
+  /**
+   * A slot for adding content.
+   *
+   * @public
+   */
+  "": Node[];
+}
+
+/**
+ * @public
+ * @docGroup Carousel
+ * @parent calcite-carousel
+ */
 export class CarouselItem extends LitElement {
-  // #region Static Members
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: CarouselItemSlots;
+
+  //#endregion
+
+  //#region Static Members
 
   static override styles = styles;
 
-  // #endregion
+  //#endregion
 
-  // #region Private Properties
+  //#region Private Properties
 
   private guid = IDS.host(guid());
 
-  // #endregion
+  //#endregion
 
-  // #region Public Properties
+  //#region Public Properties
 
   /**
+   * @public
    * @copyDoc
    * @required
    */
   @property() label!: string;
 
-  /** When `true`, the component is selected. */
+  /**
+   * When `true`, the component is selected.
+   *
+   * @public
+   */
   @property({ reflect: true }) selected = false;
 
-  // #endregion
+  //#endregion
 
-  // #region Rendering
+  //#region Rendering
 
   override render(): JsxNode {
     const id = this.el.id || this.guid;
@@ -53,5 +79,5 @@ export class CarouselItem extends LitElement {
     );
   }
 
-  // #endregion
+  //#endregion
 }

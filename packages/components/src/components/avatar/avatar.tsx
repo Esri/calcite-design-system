@@ -1,5 +1,4 @@
 import { LitElement, property, h, state, JsxNode } from "@arcgis/lumina";
-import { getModeName } from "../../utils/dom";
 import { isValidHex } from "../color-picker/utils";
 import { Scale } from "../types";
 import { CSS } from "./resources";
@@ -12,6 +11,30 @@ declare global {
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's corner radius.
+     *
+     * @public
+     */
+    "--calcite-avatar-corner-radius": "*";
+    /**
+     * Specifies the component's icon or initial color.
+     *
+     * @public
+     */
+    "--calcite-avatar-color": "*";
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-avatar-background-color": "*";
+  }
+}
+
+/** @public */
 export class Avatar extends LitElement {
   // #region Static Members
 
@@ -27,22 +50,44 @@ export class Avatar extends LitElement {
 
   // #region Public Properties
 
-  /** Specifies the full name of the user. When `label` and `thumbnail` are not defined, specifies the accessible name for the component. */
+  /**
+   * Specifies the full name of the user. When `label` and `thumbnail` are not defined, specifies the accessible name for the component.
+   *
+   * @public
+   */
   @property({ reflect: true }) fullName?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() label?: string;
 
-  /** Specifies the size of the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) scale: Scale = "m";
 
-  /** Specifies the `src` to an image. If the image is private, include an access token in the URL. */
+  /**
+   * Specifies the `src` to an image. If the image is private, include an access token in the URL.
+   *
+   * @public
+   */
   @property({ reflect: true }) thumbnail?: string;
 
-  /** Specifies the unique id of the user. */
+  /**
+   * Specifies the unique id of the user.
+   *
+   * @public
+   */
   @property({ reflect: true }) userId?: string;
 
-  /** Specifies the username of the user. */
+  /**
+   * Specifies the username of the user.
+   *
+   * @public
+   */
   @property({ reflect: true }) username?: string;
 
   // #endregion
@@ -82,18 +127,16 @@ export class Avatar extends LitElement {
 
   /** Generate a valid background color that is consistent and unique to this user */
   private generateFillColor() {
-    const { userId, username, fullName, el } = this;
-    const theme = getModeName(el);
+    const { userId, username, fullName } = this;
     const id = userId && `#${userId.substr(userId.length - 6)}`;
     const name = username || fullName || "";
     const hex = id && isValidHex(id) ? id : stringToHex(name);
     // if there is not unique information, or an invalid hex is produced, return a default
     if ((!userId && !name) || !isValidHex(hex)) {
-      return `var(--calcite-avatar-background-color, var(--calcite-color-foreground-2))`;
+      return `var(--calcite-avatar-background-color, var(--calcite-theme-color-surface-3, var(--calcite-color-foreground-2)))`;
     }
     const hue = hexToHue(hex);
-    const l = theme === "dark" ? 20 : 90;
-    return `var(--calcite-avatar-background-color, hsl(${hue}, 60%, ${l}%))`;
+    return `var(--calcite-avatar-background-color, light-dark(hsl(${hue}, 60%, 90%), hsl(${hue}, 60%, 20%)))`;
   }
 
   /** Use fullName or username to generate initials */

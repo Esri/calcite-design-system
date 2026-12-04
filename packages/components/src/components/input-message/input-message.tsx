@@ -21,11 +21,52 @@ declare global {
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the margin spacing at the top of the component.
+     *
+     * @deprecated in v3.2.0, removal target v6.0.0 - Use `--calcite-input-message-spacing` instead.
+     * @public
+     */
+    "--calcite-input-message-spacing-value": "*";
+    /**
+     * Specifies the component's top margin spacing.
+     *
+     * @public
+     */
+    "--calcite-input-message-spacing": "*";
+    /**
+     * Specifies the component's icon color.
+     *
+     * @public
+     */
+    "--calcite-input-message-icon-color": "*";
+  }
+}
+
+/** @public */
+interface InputMessageSlots {
+  /**
+   * A slot for adding text.
+   *
+   * @public
+   */
+  "": Node[];
+}
+
 /**
- * @deprecated in v5.0.0, removal target v6.0.0 - Use the `calcite-notice` component with `appearance="transparent"` instead.
- * @slot - A slot for adding text.
+ * @public
+ * @docGroup Inputs
  */
 export class InputMessage extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: InputMessageSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = styles;
@@ -41,16 +82,30 @@ export class InputMessage extends LitElement {
 
   //#region Public Properties
 
-  /** Specifies an icon to display. */
+  /**
+   * Specifies an icon to display.
+   *
+   * @public
+   */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
-  /** When `true` and the element direction is right-to-left (`"rtl"`), flips the component`s `icon`. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) iconFlipRtl = false;
 
-  /** Specifies the size of the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) scale: Scale = "m";
 
-  /** Specifies the input field's status, which determines message and icons. */
+  /**
+   * Specifies the input field's status, which determines message and icons.
+   *
+   * @public
+   */
   @property({ reflect: true }) status: Status = "idle";
 
   //#endregion

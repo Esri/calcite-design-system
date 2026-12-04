@@ -13,7 +13,7 @@ import {
 } from "../types";
 import { IconName } from "../icon/types";
 import { useT9n } from "../../controllers/useT9n";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { useFormTrigger } from "../../controllers/useFormTrigger";
 import T9nStrings from "./assets/t9n/messages.en.json";
@@ -21,6 +21,7 @@ import { CSS, IDS } from "./resources";
 import { styles } from "./action.scss";
 import { styles as screenReaderStyles } from "../../styles/component/screen-reader.scss";
 import { CSS_UTILITY } from "../../utils/resources";
+import { toAriaBoolean } from "../../utils/aria";
 
 declare global {
   interface DeclareElements {
@@ -28,10 +29,81 @@ declare global {
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's background color when hovered.
+     *
+     * @public
+     */
+    "--calcite-action-background-color-hover": "*";
+    /**
+     * Specifies the component's background color when active.
+     *
+     * @public
+     */
+    "--calcite-action-background-color-press": "*";
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-action-background-color": "*";
+    /**
+     * Specifies the component's corner radius.
+     *
+     * @public
+     */
+    "--calcite-action-corner-radius": "*";
+    /**
+     * Specifies the component's indicator color.
+     *
+     * @public
+     */
+    "--calcite-action-indicator-color": "*";
+    /**
+     * Specifies the component's text color when pressed or hovered.
+     *
+     * @public
+     */
+    "--calcite-action-text-color-press": "*";
+    /**
+     * Specifies the component's text color.
+     *
+     * @public
+     */
+    "--calcite-action-text-color": "*";
+    /**
+     * Specifies the component's loader color.
+     *
+     * @public
+     */
+    "--calcite-action-loader-color": "*";
+  }
+}
+
+/** @public */
+interface ActionSlots {
+  /**
+   * A slot for adding non-interactive content, such as a `calcite-icon`.
+   *
+   * @public
+   */
+  "": Node[];
+}
+
 /**
- * @slot - A slot for adding non-interactive content, such as a `calcite-icon`.
+ * @public
+ * @docGroup Actions
  */
 export class Action extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: ActionSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static formAssociated = true;
@@ -52,18 +124,14 @@ export class Action extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private indicatorRef = createRef<HTMLDivElement>();
 
   private interactiveContainer = useInteractive(this);
-
-  formTrigger = useFormTrigger()(this);
 
   private labelElRef = createRef<HTMLSpanElement>();
 
@@ -73,6 +141,8 @@ export class Action extends LitElement {
 
   /**
    * When specified, overrides or extends ARIA properties and attributes on the component's button. Refer to the component's accessibility section for configuration considerations.
+   *
+   * @public
    */
   @property() aria?: Partial<
     Pick<
@@ -81,6 +151,7 @@ export class Action extends LitElement {
       | "describedByElements"
       | "expanded"
       | "hasPopup"
+      | "label"
       | "labelledByElements"
       | "ownsElements"
       | "pressed"
@@ -89,80 +160,107 @@ export class Action extends LitElement {
       Pick<LuminaJsx.HTMLAttributes, "role">
   >;
 
-  /** When `true`, the component is highlighted. */
+  /**
+   * When `true`, the component is highlighted.
+   *
+   * @public
+   */
   @property({ reflect: true }) active = false;
 
   /**
-   * When `true`, the component appears as if it is focused.
-   * @private
+   * Specifies the horizontal alignment of button elements with text content.
+   *
+   * @public
    */
-  @property({ reflect: true }) activeDescendant = false;
-
-  /** Specifies the horizontal alignment of button elements with text content. */
   @property({ reflect: true }) alignment?: Alignment;
 
   /**
    * Specifies the appearance of the component.
    *
-   * @deprecated in v5.0.0, removal target v6.0.0 - No longer necessary.
+   * @public
    */
   @property({ reflect: true }) appearance: Extract<"solid" | "transparent", Appearance> =
     "transparent";
 
   /**
-   * When `true`, the side padding of the component is reduced.
-   *
-   * @deprecated in v2.11.0, removal target v5.0.0 - No longer necessary.
+   * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) compact = false;
-
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
   @property({ reflect: true }) disabled = false;
 
   /**
    * When `true`, the component is draggable.
-   *
-   * @private
    */
   @property({ reflect: true }) dragHandle = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) form?: string;
 
-  /** Specifies an icon to display. */
+  /**
+   * Specifies an icon to display.
+   *
+   * @public
+   */
   @property({ reflect: true }) icon?: IconName;
 
-  /** When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`). */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) iconFlipRtl = false;
 
-  /** When `true`, displays a visual indicator. */
+  /**
+   * When `true`, displays a visual indicator.
+   *
+   * @public
+   */
   @property({ reflect: true }) indicator = false;
 
-  /** Specifies an accessible label for the component. If no label is provided, the label inherits what's provided for the `text` prop. */
+  /**
+   * Specifies an accessible label for the component. If no label is provided, the label inherits what's provided for the `text` prop.
+   *
+   * @public
+   */
   @property() label?: string;
 
-  /** When `true`, a busy indicator is displayed. */
+  /**
+   * When `true`, a busy indicator is displayed.
+   *
+   * @public
+   */
   @property({ reflect: true }) loading = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
-  /** When `true`, the component is not automatically overflowed into a menu by a parent `calcite-action-bar`. */
+  /**
+   * When `true`, the component is not automatically overflowed into a menu by a parent `calcite-action-bar`.
+   *
+   * @public
+   */
   @property({ reflect: true }) overflowDisabled = false;
 
-  /** Specifies the size of the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
    * When `full`, the component's width spans all its parent's available space
-   *
-   * @private
    */
   @property({ reflect: true }) width: Extract<"auto" | "full", Width> = "auto";
 
   /**
    * Specifies text that accompanies the icon.
    *
+   * @public
    * @required
    */
   @property() text!: string;
@@ -171,20 +269,23 @@ export class Action extends LitElement {
    * When `true`, displays `text` adjacent to the `icon`.
    *
    * When `true` and the component is used as a child of `calcite-action-bar`, the text will be shown initially regardless of the parent components `expanded` state.
+   *
+   * @public
    */
   @property({ reflect: true }) textEnabled = false;
 
   /**
    * Specifies the default behavior of the component.
    *
+   * @public
    * @see [MDN - type](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button#attr-type)
    */
   @property({ reflect: true }) type: HTMLButtonElement["type"] = "button";
 
   /**
-   * Specifies the selection appearance of the component. Inherited from `calcite-action-bar`.
+   * Specifies the component's selection appearance.
    *
-   * @private
+   * Inherited from `calcite-action-bar`.
    */
   @property({ reflect: true }) selectionAppearance?: Extract<
     "neutral" | "highlight",
@@ -198,8 +299,8 @@ export class Action extends LitElement {
   /**
    * Sets focus on the component.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -210,6 +311,11 @@ export class Action extends LitElement {
   //#endregion
 
   //#region Lifecycle
+
+  constructor() {
+    super();
+    useFormTrigger()(this);
+  }
 
   override connectedCallback(): void {
     this.mutationObserver?.observe(this.el, { childList: true, subtree: true });
@@ -321,14 +427,12 @@ export class Action extends LitElement {
   }
 
   private renderButton(): JsxNode {
-    const { compact, disabled, icon, loading, textEnabled, indicator, indicatorRef, buttonId } =
-      this;
+    const { disabled, icon, loading, textEnabled, indicator, indicatorRef, buttonId } = this;
     const ariaLabelledByElements = this.getLabelledByElements();
 
     const buttonClasses = {
       [CSS.button]: true,
       [CSS.buttonTextVisible]: textEnabled,
-      [CSS.buttonCompact]: compact,
     };
 
     const buttonContent = (
@@ -351,11 +455,12 @@ export class Action extends LitElement {
       return (
         // Needs to be a span because of https://github.com/SortableJS/Sortable/issues/1486 & https://bugzilla.mozilla.org/show_bug.cgi?id=568313
         <span
-          ariaBusy={loading}
+          ariaBusy={toAriaBoolean(loading, undefined)}
           ariaControlsElements={ariaControlsElements}
           ariaDescribedByElements={this.aria?.describedByElements}
           ariaExpanded={this.aria?.expanded}
           ariaHasPopup={this.aria?.hasPopup}
+          ariaLabel={this.aria?.label}
           ariaLabelledByElements={ariaLabelledByElements}
           ariaOwnsElements={this.aria?.ownsElements}
           ariaPressed={this.aria?.pressed}
@@ -363,7 +468,7 @@ export class Action extends LitElement {
           id={buttonId}
           ref={this.buttonRef}
           role="button"
-          tabIndex={this.disabled ? undefined : 0}
+          tabIndex={disabled ? undefined : 0}
         >
           {buttonContent}
         </span>
@@ -372,12 +477,13 @@ export class Action extends LitElement {
 
     return (
       <button
-        ariaBusy={loading}
+        ariaBusy={toAriaBoolean(loading, undefined)}
         ariaChecked={this.aria?.checked}
         ariaControlsElements={ariaControlsElements}
         ariaDescribedByElements={this.aria?.describedByElements}
         ariaExpanded={this.aria?.expanded}
         ariaHasPopup={this.aria?.hasPopup}
+        ariaLabel={this.aria?.label}
         ariaLabelledByElements={ariaLabelledByElements}
         ariaOwnsElements={this.aria?.ownsElements}
         ariaPressed={this.aria?.pressed}

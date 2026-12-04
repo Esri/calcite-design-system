@@ -11,8 +11,46 @@ declare global {
     "calcite-list-item-group": ListItemGroup;
   }
 }
-/** @slot - A slot for adding `calcite-list-item` and `calcite-list-item-group` elements. */
+
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-list-background-color": "*";
+    /**
+     * Specifies the component's color.
+     *
+     * @public
+     */
+    "--calcite-list-color": "*";
+  }
+}
+
+/** @public */
+interface ListItemGroupSlots {
+  /**
+   * A slot for adding `calcite-list-item` and `calcite-list-item-group` elements.
+   *
+   * @public
+   */
+  "": Node[];
+}
+/**
+ * @public
+ * @docGroup List
+ * @parent calcite-list
+ */
 export class ListItemGroup extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: ListItemGroupSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = styles;
@@ -27,24 +65,27 @@ export class ListItemGroup extends LitElement {
 
   //#region Public Properties
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) disabled = false;
 
   /**
    * Hides the component when filtered.
-   *
-   * @private
    */
   @property({ reflect: true }) filterHidden = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) heading?: string;
 
   /**
-   * Specifies the size of the component.
-   *
    * @internal
-   * */
+   * @copyDoc
+   */
   @property({ reflect: true }) scale: Scale = "m";
 
   //#endregion
@@ -52,18 +93,16 @@ export class ListItemGroup extends LitElement {
   //#region Events
 
   /**
-   * Fires when changes occur in the default slot, notifying parent lists of the changes.
-   *
-   * @private
-   */
-  calciteInternalListItemGroupDefaultSlotChange = createEvent({ cancelable: false });
-
-  /**
    * Fires when group property changes should notify parent lists.
-   *
-   * @private
    */
   calciteInternalListItemGroupChange = createEvent({ cancelable: false });
+
+  /**
+   * Fires when changes occur in the default slot, notifying parent lists of the changes.
+   */
+  calciteInternalListItemGroupDefaultSlotChange = createEvent({
+    cancelable: false,
+  });
 
   //#endregion
 

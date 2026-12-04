@@ -13,7 +13,7 @@ import {
 import { type Locator, page, userEvent } from "vitest/browser";
 import { mount, type RenderResult } from "@arcgis/lumina-compiler/testing";
 import * as esToolkit from "es-toolkit";
-import { commands } from "../../tests/browser/commands";
+import { commands } from "../../tests/utils/commands";
 import {
   accessible,
   cancelable,
@@ -25,7 +25,7 @@ import {
   renders,
   t9n,
   themed,
-} from "../../tests/commonTests/browser";
+} from "../../tests/common";
 import { toBeInteger, toBeNumber } from "../../tests/utils/matchers";
 import { mockConsole } from "../../tests/utils/logging";
 import type { ColorValue, HSV } from "./types";
@@ -765,17 +765,15 @@ describe("color format", () => {
   it("allows specifying the color value format", async () => {
     const { el, reRender } = await mount("calcite-color-picker");
 
-    for (const format in supportedFormatToSampleValue) {
-      const expectedValue = supportedFormatToSampleValue[format];
-
+    for (const [format, expectedValue] of Object.entries(supportedFormatToSampleValue)) {
       // set base format and value to test setting different format values
       el.format = format as ColorPicker["format"];
       await reRender();
       el.value = expectedValue;
       await reRender();
 
-      for (const format in supportedFormatToSampleValue) {
-        el.value = supportedFormatToSampleValue[format];
+      for (const value of Object.values(supportedFormatToSampleValue)) {
+        el.value = value;
         await reRender();
 
         // non-matching formats are ignored
@@ -789,11 +787,11 @@ describe("color format", () => {
       <calcite-color-picker value={supportedFormatToSampleValue["hex"]} />,
     );
 
-    for (const format in supportedFormatToSampleValue) {
+    for (const [format, value] of Object.entries(supportedFormatToSampleValue)) {
       el.format = format as ColorPicker["format"];
       await reRender();
 
-      expect(el.value).toEqual(supportedFormatToSampleValue[format]);
+      expect(el.value).toEqual(value);
     }
   });
 });
@@ -2518,7 +2516,7 @@ it("allows hiding sections", async () => {
 
     hiddenSections.forEach((section) => (sectionVisibility[section] = false));
 
-    const sections = Object.keys(sectionVisibility);
+    const sections: HiddenSection[] = ["hex", "channels", "saved", "field"];
 
     for (let i = 0; i < sections.length; i++) {
       const section = sections[i];
@@ -2584,10 +2582,26 @@ describe("themed", () => {
         shadowSelector: `.${CSS.container}`,
         targetProp: "borderColor",
       },
-      "--calcite-color-picker-corner-radius": {
-        shadowSelector: `.${CSS.container}`,
-        targetProp: "borderRadius",
-      },
+      "--calcite-color-picker-corner-radius": [
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderTopLeftRadius",
+          expectedValue: "0px",
+        },
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderTopRightRadius",
+          expectedValue: "0px",
+        },
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderBottomLeftRadius",
+        },
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderBottomRightRadius",
+        },
+      ],
       "--calcite-color-picker-shadow": {
         shadowSelector: `.${CSS.container}`,
         targetProp: "boxShadow",
@@ -2632,6 +2646,29 @@ describe("themed", () => {
         shadowSelector: `.${CSS.container} >>> calcite-button`,
         targetProp: "--calcite-button-text-color",
       },
+    });
+  });
+
+  describe("field disabled", () => {
+    themed(() => mount(<calcite-color-picker alpha-channel fieldDisabled />), {
+      "--calcite-color-picker-corner-radius": [
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderTopLeftRadius",
+        },
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderTopRightRadius",
+        },
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderBottomLeftRadius",
+        },
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderBottomRightRadius",
+        },
+      ],
     });
   });
 });

@@ -1,3 +1,4 @@
+import "../components/accordion-item/accordion-item";
 import { placeholderImage } from "../../.storybook/placeholder-image";
 import { html } from "../../support/formatting";
 
@@ -6,8 +7,8 @@ export const accordionItemTokens = {
   calciteAccordionItemExpandIconColor: "",
   calciteAccordionItemHeaderBackgroundColor: "",
   calciteAccordionItemHeadingTextColor: "",
-  calciteAccordionItemIconColorEnd: "",
-  calciteAccordionItemIconColorStart: "",
+  calciteAccordionItemEndIconColor: "",
+  calciteAccordionItemStartIconColor: "",
 };
 
 export const accordionItem = (idx: number): string =>

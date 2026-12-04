@@ -12,7 +12,7 @@ import {
   accessible,
   scalePropagates,
   themed,
-} from "../../tests/commonTests/browser";
+} from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
 import { CSS, SLOTS } from "./resources";
 import type { Notice } from "./notice";
@@ -209,26 +209,6 @@ describe("theme", () => {
           },
         ],
       });
-    });
-  });
-  describe("deprecated", () => {
-    themed(() => mount(noticeHTML("brand")), {
-      "--calcite-notice-width": {
-        shadowSelector: `.${CSS.container}`,
-        targetProp: "width",
-      },
-      "--calcite-notice-close-background-color-focus": [
-        {
-          shadowSelector: `.${CSS.close}`,
-          targetProp: "--calcite-action-background-color-hover",
-          state: "focus",
-        },
-        {
-          shadowSelector: `.${CSS.close}`,
-          targetProp: "--calcite-action-background-color-hover",
-          state: "hover",
-        },
-      ],
     });
   });
 });

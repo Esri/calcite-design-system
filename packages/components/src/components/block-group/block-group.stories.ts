@@ -3,6 +3,8 @@ import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import type { BlockGroup } from "./block-group";
 import { Decorator } from "@storybook/web-components-vite";
+import "./block-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../block/block"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
 const { scale } = ATTRIBUTES;
 
@@ -89,6 +91,25 @@ export const sortHandleOpen = (): string => html`
 
 export const loading = (): string => html`
   <calcite-block-group loading label="My Group"> ${blockHTML} </calcite-block-group>
+`;
+
+export const loadingNestedContent = (): string => html`
+  <style>
+    .loading-block-group {
+      inline-size: 400px;
+    }
+    .loading-block-content {
+      block-size: 120px;
+    }
+  </style>
+  <calcite-block-group class="loading-block-group" loading label="Loading parent group">
+    <calcite-block heading="Loading child" expandable expanded loading>
+      <div class="loading-block-content">Nested loading content</div>
+    </calcite-block>
+    <calcite-block heading="Sibling block" expandable expanded>
+      <div class="loading-block-content">Sibling content</div>
+    </calcite-block>
+  </calcite-block-group>
 `;
 
 export const disabled = (): string => html`

@@ -1,7 +1,8 @@
 import { h } from "@arcgis/lumina";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import { commands } from "../../tests/utils/commands";
 import {
   defaults,
   disabled,
@@ -10,7 +11,7 @@ import {
   renders,
   accessible,
   themed,
-} from "../../tests/commonTests/browser";
+} from "../../tests/common";
 import type { Link } from "./link";
 
 describe("accessible", () => {
@@ -20,6 +21,28 @@ describe("accessible", () => {
 
   describe("with href", () => {
     accessible(() => mount(<calcite-link href="/">link</calcite-link>));
+  });
+
+  describe("with label", () => {
+    accessible(() =>
+      mount(
+        <calcite-link href="/" label="Read about maps">
+          link
+        </calcite-link>,
+      ),
+    );
+  });
+
+  it("uses label as the accessible name when provided", async () => {
+    await mount(
+      <calcite-link href="/" label="Read about maps">
+        link
+      </calcite-link>,
+    );
+
+    await expect
+      .element(page.getByRole("link", { name: "Read about maps" }))
+      .toHaveAttribute("aria-label", "Read about maps");
   });
 
   describe("with icons", () => {
@@ -40,6 +63,10 @@ describe("defaults", () => {
       {
         propertyName: "download",
         defaultValue: false,
+      },
+      {
+        propertyName: "label",
+        defaultValue: undefined,
       },
     ],
   );
@@ -169,5 +196,24 @@ describe("theme", () => {
         },
       },
     );
+  });
+});
+
+describe("underline", () => {
+  it("preserves underline thickness while active", async () => {
+    const { el } = await mount<Link>(<calcite-link>link</calcite-link>);
+    const anchor = el.shadowRoot.querySelector("a")!;
+    const text = el.shadowRoot.querySelector<HTMLElement>(".link--text")!;
+    const { x, y, width, height } = anchor.getBoundingClientRect();
+    const initialThickness = Number.parseFloat(getComputedStyle(text).textDecorationThickness);
+
+    await commands.mouseMove(x + width / 2, y + height / 2);
+    await commands.mouseDown();
+
+    const activeThickness = Number.parseFloat(getComputedStyle(text).textDecorationThickness);
+
+    expect(activeThickness).toBe(initialThickness);
+
+    await commands.mouseUp();
   });
 });

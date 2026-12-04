@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { html } from "../../../support/formatting";
 
 import { CSS as DropdownCSS } from "../dropdown/resources";
+import type { Scale } from "../types";
 import { findAll } from "../../tests/utils/puppeteer";
 import { mockConsole } from "../../tests/utils/logging";
 
@@ -43,7 +44,7 @@ it("renders requested props when valid props are provided", async () => {
           dropdown-icon-type="caret"
           loading
           disabled
-          width="half"
+          width="full"
           dropdown-label="more actions"
           primary-label="primary action">
       </calcite-split-button>`);
@@ -57,7 +58,7 @@ it("renders requested props when valid props are provided", async () => {
   expect(element).toHaveAttribute("disabled");
   expect(await primaryButton.getProperty("label")).toBe("primary action");
   expect(await dropdownButton.getProperty("label")).toBe("more actions");
-  expect(element).toEqualAttribute("width", "half");
+  expect(element).toEqualAttribute("width", "full");
 });
 
 it("renders primaryText without icons as inner content of primary button", async () => {
@@ -110,12 +111,12 @@ it("changes the size and width of the dropdown + primary button based on scale",
     s: "s",
     m: "m",
     l: "l",
-  };
+  } as const;
   const elementScaleToButtonScale = {
     s: "s",
     m: "m",
     l: "l",
-  };
+  } as const;
   const page = await newE2EPage();
   await page.setContent(`
       <calcite-split-button>
@@ -123,11 +124,11 @@ it("changes the size and width of the dropdown + primary button based on scale",
   const element = await page.find("calcite-split-button");
   const primaryButton = await page.find("calcite-split-button >>> calcite-button");
   const dropdown = await page.find("calcite-split-button >>> calcite-dropdown");
-  for (const elementScale of Object.keys(elementScaleToDropdownScale)) {
+  for (const elementScale of Object.keys(elementScaleToDropdownScale) as Scale[]) {
     element.setProperty("scale", elementScale);
     await page.waitForChanges();
     const dropdownScale = elementScaleToDropdownScale[elementScale];
-    expect(dropdown).toEqualAttribute("width-scale", dropdownScale);
+    expect(dropdown).toEqualAttribute("width", dropdownScale);
     expect(dropdown).toEqualAttribute("scale", dropdownScale);
     expect(primaryButton).toEqualAttribute("scale", elementScaleToButtonScale[elementScale]);
   }

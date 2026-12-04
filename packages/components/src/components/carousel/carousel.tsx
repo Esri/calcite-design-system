@@ -12,14 +12,16 @@ import { createObserver } from "../../utils/observers";
 import { breakpoints } from "../../utils/responsive";
 import { numberStringFormatter } from "../../utils/locale";
 import { getRoundRobinIndex } from "../../utils/array";
+import { CSS_UTILITY } from "../../utils/resources";
 import { useT9n } from "../../controllers/useT9n";
 import type { CarouselItem } from "../carousel-item/carousel-item";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { centerItemsByBreakpoint, CSS, DURATION, ICONS, IDS } from "./resources";
 import T9nStrings from "./assets/t9n/messages.en.json";
 import { ArrowType, AutoplayType, PaginationPosition } from "./types";
 import { styles } from "./carousel.scss";
+import { styles as screenReaderStyles } from "../../styles/component/screen-reader.scss";
 
 declare global {
   interface DeclareElements {
@@ -27,11 +29,102 @@ declare global {
   }
 }
 
-/** @slot - A slot for adding `calcite-carousel-item`s. */
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the background color of the component's pagination items, navigation arrows, and autoplay controls.
+     *
+     * @public
+     */
+    "--calcite-carousel-pagination-background-color": "*";
+    /**
+     * Specifies the background color of the component's pagination items, navigation arrows, and autoplay controls when hovered.
+     *
+     * @public
+     */
+    "--calcite-carousel-pagination-background-color-hover": "*";
+    /**
+     * Specifies the background color of the component's pagination items, navigation arrows, and autoplay controls when pressed.
+     *
+     * @public
+     */
+    "--calcite-carousel-pagination-background-color-press": "*";
+    /**
+     * Specifies the background color of the component's pagination items, navigation arrows, and autoplay controls when selected.
+     *
+     * @public
+     */
+    "--calcite-carousel-pagination-background-color-selected": "*";
+    /**
+     * Specifies the icon color of the component's pagination items and autoplay controls.
+     *
+     * @public
+     */
+    "--calcite-carousel-pagination-icon-color": "*";
+    /**
+     * Specifies the icon color of the component's pagination items when hovered or pressed.
+     *
+     * @public
+     */
+    "--calcite-carousel-pagination-icon-color-hover": "*";
+    /**
+     * Specifies the icon color of the component's pagination items when selected.
+     *
+     * @public
+     */
+    "--calcite-carousel-pagination-icon-color-selected": "*";
+    /**
+     * Specifies the icon color of the component's navigation arrow controls.
+     *
+     * @public
+     */
+    "--calcite-carousel-control-icon-color": "*";
+    /**
+     * Specifies the icon color of the component's navigation arrow controls when hovered or pressed.
+     *
+     * @public
+     */
+    "--calcite-carousel-control-icon-color-hover": "*";
+    /**
+     * Specifies the background color of the component's autoplay progress when `autoplay` is specified.
+     *
+     * @public
+     */
+    "--calcite-carousel-autoplay-progress-background-color": "*";
+    /**
+     * Specifies the fill color of the component's autoplay progress when `autoplay` is specified.
+     *
+     * @public
+     */
+    "--calcite-carousel-autoplay-progress-fill-color": "*";
+  }
+}
+
+/** @public */
+interface CarouselSlots {
+  /**
+   * A slot for adding `calcite-carousel-item`s.
+   *
+   * @public
+   */
+  "": Node[];
+}
+
+/**
+ * @public
+ * @docGroup Carousel
+ */
 export class Carousel extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: CarouselSlots;
+
+  //#endregion
+
   //#region Static Members
 
-  static override styles = styles;
+  static override styles = [styles, screenReaderStyles];
 
   //#endregion
 
@@ -58,9 +151,9 @@ export class Carousel extends LitElement {
     entries.forEach(this.resizeHandler),
   );
 
-  private slideDurationInterval?;
+  private slideDurationInterval?: ReturnType<typeof setInterval>;
 
-  private slideInterval?;
+  private slideInterval?: ReturnType<typeof setInterval>;
 
   private tabListRef = createRef<HTMLDivElement>();
 
@@ -84,12 +177,10 @@ export class Carousel extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
 
@@ -123,49 +214,76 @@ export class Carousel extends LitElement {
 
   //#region Public Properties
 
-  /** Specifies how and if the "previous" and "next" arrows are displayed. */
+  /**
+   * Specifies how and if the "previous" and "next" arrows are displayed.
+   *
+   * @public
+   */
   @property({ reflect: true }) arrowType: ArrowType = "inline";
 
-  /** When `true`, the carousel will autoplay and controls will be displayed. When "paused" at time of initialization, the carousel will not autoplay, but controls will be displayed. */
+  /**
+   * When `true`, the carousel will autoplay and controls will be displayed. When "paused" at time of initialization, the carousel will not autoplay, but controls will be displayed.
+   *
+   * @public
+   */
   @property({ reflect: true }) autoplay: AutoplayType = false;
 
-  /** When `autoplay` is `true`, specifies in milliseconds the length of time to display each Carousel Item. */
+  /**
+   * When `autoplay` is `true`, specifies in milliseconds the length of time to display each Carousel Item.
+   *
+   * @public
+   */
   @property({ type: Number, reflect: true }) autoplayDuration = DURATION;
 
-  /** Specifies if the component's controls are positioned absolutely on top of slotted Carousel Items. */
+  /**
+   * Specifies if the component's controls are positioned absolutely on top of slotted Carousel Items.
+   *
+   * @public
+   */
   @property({ reflect: true }) controlOverlay = false;
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) disabled = false;
 
   /**
+   * @public
    * @copyDoc
    * @required
    */
   @property() label!: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
    * When `true`, the component's pagination controls are hidden.
+   *
+   * @public
    */
   @property() paginationDisabled: boolean = false;
 
-  /** Specifies the position of the component's pagination controls. */
+  /**
+   * Specifies the position of the component's pagination controls.
+   *
+   * @public
+   */
   @property({ reflect: true }) paginationPosition: PaginationPosition = "bottom";
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   @property() paused!: boolean;
 
   /**
-   * The component's selected `calcite-carousel-item`.
-   *
+   * @public
    * @readonly
+   * @copyDoc
    */
   @property() selectedItem!: CarouselItem["el"];
 
@@ -173,7 +291,11 @@ export class Carousel extends LitElement {
 
   //#region Public Methods
 
-  /** Plays the carousel. If `autoplay` is not enabled (initialized either to `true` or `"paused"`), these methods will have no effect. */
+  /**
+   * Plays the carousel. If `autoplay` is not enabled (initialized either to `true` or `"paused"`), these methods will have no effect.
+   *
+   * @public
+   */
   @method()
   async play(): Promise<void> {
     /* When the 'autoplay' property of type 'boolean | string' is set to true, the value is "". */
@@ -190,8 +312,8 @@ export class Carousel extends LitElement {
   /**
    * Sets focus on the component.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -199,7 +321,11 @@ export class Carousel extends LitElement {
     return this.focusSetter(() => this.containerRef.value, options);
   }
 
-  /** Stops the carousel. If `autoplay` is not enabled (initialized either to `true` or `"paused"`), these methods will have no effect. */
+  /**
+   * Stops the carousel. If `autoplay` is not enabled (initialized either to `true` or `"paused"`), these methods will have no effect.
+   *
+   * @public
+   */
   @method()
   async stop(): Promise<void> {
     if (!this.playing) {
@@ -212,19 +338,39 @@ export class Carousel extends LitElement {
 
   //#region Events
 
-  /** Fires when the selected `calcite-carousel-item` changes. */
+  /**
+   * Fires when the selected `calcite-carousel-item` changes.
+   *
+   * @public
+   */
   calciteCarouselChange = createEvent({ cancelable: false });
 
-  /** Fires when the carousel autoplay state pauses due to a user hovering over the component or focusing on the component or slotted content */
+  /**
+   * Fires when the carousel autoplay state pauses due to a user hovering over the component or focusing on the component or slotted content
+   *
+   * @public
+   */
   calciteCarouselPause = createEvent({ cancelable: false });
 
-  /** Fires when the carousel autoplay is invoked by the user. */
+  /**
+   * Fires when the carousel autoplay is invoked by the user.
+   *
+   * @public
+   */
   calciteCarouselPlay = createEvent({ cancelable: false });
 
-  /** Fires when the carousel autoplay state resumes due to a user no longer hovering over the component or focusing on the component or slotted content */
+  /**
+   * Fires when the carousel autoplay state resumes due to a user no longer hovering over the component or focusing on the component or slotted content
+   *
+   * @public
+   */
   calciteCarouselResume = createEvent({ cancelable: false });
 
-  /** Fires when the carousel autoplay state is stopped by a user. */
+  /**
+   * Fires when the carousel autoplay state is stopped by a user.
+   *
+   * @public
+   */
   calciteCarouselStop = createEvent({ cancelable: false });
 
   //#endregion
@@ -383,11 +529,6 @@ export class Carousel extends LitElement {
 
   private handleSlotChange(event: Event): void {
     const items = slotChangeGetAssignedElements<CarouselItem["el"]>(event);
-
-    if (items.length < 1) {
-      return;
-    }
-
     const activeItemIndex = items.findIndex((item) => item.selected);
     const requestedSelectedIndex = activeItemIndex > -1 ? activeItemIndex : 0;
 
@@ -611,25 +752,31 @@ export class Carousel extends LitElement {
     );
   }
 
-  private renderPaginationArea(): JsxNode {
+  private renderControlsArea(): JsxNode {
+    const showRotationControl =
+      (this.playing ||
+        this.autoplay === "" ||
+        this.autoplay === true ||
+        this.autoplay === "paused") &&
+      this.hasMultiple;
+    const showInlineArrows = this.arrowType === "inline" && this.hasMultiple;
+
+    if (this.paginationDisabled && !showRotationControl && !showInlineArrows) {
+      return;
+    }
+
     return (
       <div
         class={{
-          [CSS.pagination]: true,
-          [CSS.containerOverlaid]: this.controlOverlay,
+          [CSS.controlsArea]: true,
         }}
-        onKeyDown={this.tabListKeyDownHandler}
-        ref={this.tabListRef}
       >
-        {(this.playing ||
-          this.autoplay === "" ||
-          this.autoplay === true ||
-          this.autoplay === "paused") &&
-          this.hasMultiple &&
-          this.renderRotationControl()}
-        {this.arrowType === "inline" && this.hasMultiple && this.renderArrow("previous")}
-        {this.paginationDisabled ? this.renderPaginationAriaLive() : this.renderPaginationItems()}
-        {this.arrowType === "inline" && this.hasMultiple && this.renderArrow("next")}
+        {showRotationControl && this.renderRotationControl()}
+        {showInlineArrows && this.renderArrow("previous")}
+        {!this.paginationDisabled && (
+          <div class={CSS.pagination}>{this.renderPaginationItems()}</div>
+        )}
+        {showInlineArrows && this.renderArrow("next")}
       </div>
     );
   }
@@ -637,7 +784,13 @@ export class Carousel extends LitElement {
   private renderPaginationItems(): JsxNode {
     const { selectedIndex, maxItems, items, label, handleItemSelection } = this;
     return (
-      <div ariaLabel={label} class={CSS.paginationItems} role="tablist">
+      <div
+        ariaLabel={label}
+        class={CSS.paginationItems}
+        onKeyDown={this.tabListKeyDownHandler}
+        ref={this.tabListRef}
+        role="tablist"
+      >
         {items.map((item, index) => {
           const itemCount = items.length;
           const match = index === selectedIndex;
@@ -698,7 +851,7 @@ export class Carousel extends LitElement {
     };
 
     return (
-      <div ariaLive="off" class={CSS.paginationAriaLive} role="status">
+      <div ariaLive="off" class={CSS_UTILITY.screenReaderText} role="status">
         {messages.paginationStatus
           .replace("{current}", numberStringFormatter.localize(`${selectedIndex + 1}`))
           .replace("{total}", numberStringFormatter.localize(`${items.length}`))}
@@ -727,8 +880,11 @@ export class Carousel extends LitElement {
   }
 
   override render(): JsxNode {
-    const { itemDirection, paginationPosition } = this;
-    const paginationArea = this.renderPaginationArea();
+    const { arrowType, hasMultiple, itemDirection, items, paginationDisabled, paginationPosition } =
+      this;
+    const controlsArea = items.length > 0 ? this.renderControlsArea() : undefined;
+    const paginationStatus =
+      paginationDisabled && items.length > 0 ? this.renderPaginationAriaLive() : undefined;
     const itemContainer = (
       <section
         class={{
@@ -743,6 +899,16 @@ export class Carousel extends LitElement {
       </section>
     );
 
+    const content = [itemContainer, controlsArea, paginationStatus];
+
+    if (paginationPosition === "top") {
+      content.reverse();
+    }
+
+    if (arrowType === "edge" && hasMultiple) {
+      content.push(this.renderArrow("previous"), this.renderArrow("next"));
+    }
+
     return (
       <this.interactiveContainer disabled={this.disabled}>
         <div
@@ -752,7 +918,7 @@ export class Carousel extends LitElement {
           class={{
             [CSS.container]: true,
             [CSS.containerOverlaid]: this.controlOverlay,
-            [CSS.containerEdged]: this.arrowType === "edge",
+            [CSS.containerEdged]: arrowType === "edge",
           }}
           onFocusIn={this.handleFocusIn}
           onFocusOut={this.handleFocusOut}
@@ -763,10 +929,7 @@ export class Carousel extends LitElement {
           role="group"
           tabIndex={0}
         >
-          {paginationPosition === "top" ? paginationArea : itemContainer}
-          {paginationPosition === "top" ? itemContainer : paginationArea}
-          {this.arrowType === "edge" && this.hasMultiple && this.renderArrow("previous")}
-          {this.arrowType === "edge" && this.hasMultiple && this.renderArrow("next")}
+          {content}
         </div>
       </this.interactiveContainer>
     );

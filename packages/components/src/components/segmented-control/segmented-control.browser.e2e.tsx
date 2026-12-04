@@ -1,6 +1,7 @@
 import { h } from "@arcgis/lumina";
-import { describe } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
+import { page } from "vitest/browser";
 import {
   defaults,
   disabled,
@@ -8,22 +9,58 @@ import {
   formAssociated,
   hidden,
   internalLabel,
+  labelable,
   reflects,
   renders,
   scalePropagates,
   t9n,
   themed,
-} from "../../tests/commonTests/browser";
-import { defaultValidity } from "../../tests/commonTests/browser/defaults";
+} from "../../tests/common";
+import { defaultValidity } from "../../tests/common/defaults";
+import { CSS as ItemCSS } from "../segmented-control-item/resources";
 import { CSS } from "./resources";
+import type { SegmentedControl } from "./segmented-control";
+
+it("sets value to undefined when selectedItem is unset", async () => {
+  const { el } = await mount<SegmentedControl>(
+    <calcite-segmented-control>
+      <calcite-segmented-control-item checked value="1">
+        one
+      </calcite-segmented-control-item>
+    </calcite-segmented-control>,
+  );
+
+  await expect.element(el).toHaveProperty("value", "1");
+
+  el.selectedItem = undefined;
+
+  await expect.element(el).toHaveProperty("value", undefined);
+});
+
+describe("labelable", () => {
+  labelable(
+    (mountOptions) =>
+      mount(
+        <calcite-segmented-control>
+          <calcite-segmented-control-item value="1" />
+          <calcite-segmented-control-item value="2" />
+          <calcite-segmented-control-item value="3" />
+        </calcite-segmented-control>,
+        mountOptions,
+      ),
+    {
+      focusTarget: () => page.getBySelector("calcite-segmented-control-item").first(),
+    },
+  );
+});
 
 describe("defaults", () => {
   defaults(
     () => mount("calcite-segmented-control"),
     [
       {
-        propertyName: "appearance",
-        defaultValue: "solid",
+        propertyName: "selectionAppearance",
+        defaultValue: "neutral",
       },
       {
         propertyName: "layout",
@@ -53,6 +90,14 @@ describe("defaults", () => {
       {
         propertyName: "validity",
         defaultValue: defaultValidity,
+      },
+      {
+        propertyName: "value",
+        defaultValue: undefined,
+      },
+      {
+        propertyName: "selectedItem",
+        defaultValue: undefined,
       },
     ],
   );
@@ -159,8 +204,8 @@ describe("reflects", () => {
         value: "horizontal",
       },
       {
-        propertyName: "appearance",
-        value: "solid",
+        propertyName: "selectionAppearance",
+        value: "brand",
       },
       {
         propertyName: "width",
@@ -236,9 +281,35 @@ describe("theme", () => {
       shadowSelector: `.${CSS.itemWrapper}`,
       targetProp: "borderRadius",
     },
-    "--calcite-segmented-control-border-color": {
-      shadowSelector: `.${CSS.itemWrapper}`,
-      targetProp: "outlineColor",
-    },
+  });
+
+  describe(`selection-appearance="highlight"`, () => {
+    themed(
+      () =>
+        mount(
+          <calcite-segmented-control selection-appearance="highlight">
+            <calcite-segmented-control-item checked value="1">
+              One
+            </calcite-segmented-control-item>
+          </calcite-segmented-control>,
+        ),
+      {
+        "--calcite-color-brand": {
+          selector: "calcite-segmented-control-item",
+          shadowSelector: `.${ItemCSS.label}`,
+          targetProp: "borderColor",
+        },
+        "--calcite-color-surface-highlight": {
+          selector: "calcite-segmented-control-item",
+          shadowSelector: `.${ItemCSS.label}`,
+          targetProp: "backgroundColor",
+        },
+        "--calcite-color-text-highlight": {
+          selector: "calcite-segmented-control-item",
+          shadowSelector: `.${ItemCSS.label}`,
+          targetProp: "color",
+        },
+      },
+    );
   });
 });

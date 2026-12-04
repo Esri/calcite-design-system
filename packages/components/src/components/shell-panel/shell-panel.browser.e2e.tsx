@@ -2,7 +2,7 @@ import { h } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { commands } from "../../tests/browser/commands";
+import { commands } from "../../tests/utils/commands";
 import {
   defaults,
   hidden,
@@ -12,7 +12,7 @@ import {
   t9n,
   accessible,
   themed,
-} from "../../tests/commonTests/browser";
+} from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
 import { Dir } from "../types";
 import { CSS, SLOTS } from "./resources";
@@ -56,7 +56,7 @@ describe("defaults", () => {
         defaultValue: "dock",
       },
       {
-        propertyName: "widthScale",
+        propertyName: "width",
         defaultValue: "m",
       },
     ],
@@ -67,10 +67,6 @@ describe("reflects", () => {
   reflects(
     () => mount("calcite-shell-panel"),
     [
-      {
-        propertyName: "widthScale",
-        value: "m",
-      },
       {
         propertyName: "width",
         value: "m",
@@ -469,7 +465,7 @@ describe("shell-panel updateSize public method", () => {
         </calcite-shell-panel>
         <calcite-panel>Main content</calcite-panel>
         <calcite-shell-panel
-          display-mode="float"
+          display-mode="float-content"
           resizable
           slot="panel-end"
           style="--calcite-shell-panel-max-width: 100%;"
@@ -600,7 +596,7 @@ describe("shell-panel updateSize public method", () => {
         </calcite-shell-panel>
         <calcite-panel>Main content</calcite-panel>
         <calcite-shell-panel
-          display-mode="float"
+          display-mode="float-content"
           resizable
           slot="panel-bottom"
           style="--calcite-shell-panel-max-height: 100%;"

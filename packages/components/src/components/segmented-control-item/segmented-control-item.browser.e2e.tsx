@@ -1,7 +1,7 @@
 import { h } from "@arcgis/lumina";
 import { describe } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
-import { defaults, hidden, renders, themed } from "../../tests/commonTests/browser";
+import { defaults, hidden, renders, themed } from "../../tests/common";
 
 import { CSS } from "./resources";
 
@@ -33,7 +33,6 @@ describe("theme", () => {
     "--calcite-segmented-control-corner-radius": {
       shadowSelector: `.${CSS.label}`,
       targetProp: "borderRadius",
-      expectedValue: "40px",
     },
     "--calcite-segmented-control-shadow": {
       shadowSelector: `.${CSS.label}`,
@@ -52,4 +51,12 @@ describe("theme", () => {
       },
     },
   );
+  describe("checked", () => {
+    themed(() => mount(<calcite-segmented-control-item checked />), {
+      "--calcite-segmented-control-item-border-color": {
+        shadowSelector: `.${CSS.label}`,
+        targetProp: "borderColor",
+      },
+    });
+  });
 });

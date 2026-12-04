@@ -32,7 +32,7 @@ type PublicProps = {
    * The reference element, either as a string id or HTMLElement.
    * Note that this prop should use the `@Prop` decorator.
    */
-  referenceElement: string | ReferenceElement | undefined;
+  referenceElement?: string | ReferenceElement;
   /**
    * If true, disables the trigger interaction for the component.
    * Note that this prop should use the `@Prop` decorator.
@@ -41,6 +41,9 @@ type PublicProps = {
 };
 
 type InternalProps = {
+  /** When `true`, suppresses hover activation while focus is restored to the reference element. */
+  isRestoringFocus?: boolean;
+
   /**
    * The resolved reference element used to trigger the component.
    */
@@ -66,6 +69,12 @@ type InternalProps = {
    * ```
    */
   onReferenceElementKeyDown?: (event: KeyboardEvent) => void;
+
+  /** Called when focus enters the reference of an already-open hover component. */
+  onReferenceElementFocusIn?: (event: FocusEvent) => void;
+
+  /** Called when the reference element opens the component through pointer hover. */
+  onReferenceElementPointerOpen?: () => void;
 };
 
 /**
@@ -77,7 +86,7 @@ export type ReferenceElementComponent = LitElement & PublicProps & InternalProps
  * Creates a controller that resolves and tracks a component's reference element.
  *
  * It registers the component with the provided manager and keeps registration state
- * synchronized when `referenceElement`, `referenceEl`, or `open` changes.
+ * synchronized when `referenceElement`, `referenceEl`, `open`, or `triggerDisabled` changes.
  *
  * Note: reference elements are managed automatically when the component is disconnected.
  */
@@ -170,7 +179,7 @@ export const useReferenceElement = <T extends ReferenceElementComponent>(
       if (changes.has("referenceEl")) {
         unregisterReferenceElement(changes.get("referenceEl") as ReferenceElement | undefined);
         registerReferenceElement(component.referenceEl);
-      } else if (changes.has("open")) {
+      } else if (changes.has("open") || changes.has("triggerDisabled")) {
         manager.updateElement(component, component.referenceEl);
       }
     });

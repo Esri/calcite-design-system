@@ -6,17 +6,42 @@ declare global {
     "calcite-option-group": OptionGroup;
   }
 }
-/** @slot - A slot for adding `calcite-option`s. */
+
+/** @public */
+interface OptionGroupSlots {
+  /**
+   * A slot for adding `calcite-option`s.
+   *
+   * @public
+   */
+  "": Node[];
+}
+/**
+ * @public
+ * @docGroup Select
+ * @parent calcite-select
+ */
 export class OptionGroup extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: OptionGroupSlots;
+
+  //#endregion
+
   //#region Public Properties
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({
     reflect: true,
   })
   disabled = false;
 
   /**
+   * @public
    * @copyDoc
    * @required
    */
@@ -26,7 +51,6 @@ export class OptionGroup extends LitElement {
 
   //#region Events
 
-  /** @private */
   private calciteInternalOptionGroupChange = createEvent({ cancelable: false });
 
   //#endregion

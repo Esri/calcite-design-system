@@ -1,8 +1,9 @@
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
-import * as icons from "../../../../../node_modules/@esri/calcite-ui-icons";
+import * as icons from "@esri/calcite-ui-icons";
 import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Link } from "./link";
+import "./link"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
 // we can get all unique icon names from all size 16 non-filled icons.
 const iconNames = Object.keys(icons)
@@ -13,7 +14,7 @@ const { fontSize, fontWeight } = ATTRIBUTES;
 
 interface LinkStoryArgs extends Pick<
   Link,
-  "disabled" | "download" | "href" | "iconEnd" | "iconFlipRtl" | "iconStart" | "rel" | "target"
+  "disabled" | "download" | "href" | "iconEnd" | "iconFlipRtl" | "iconStart" | "label" | "rel" | "target"
 > {
   containingFontSize: string;
   containingFontWeight: string;
@@ -32,6 +33,7 @@ export default {
     iconEnd: "",
     iconFlipRtl: false,
     iconStart: "",
+    label: "",
     rel: "",
     target: "",
     text: "link text here",
@@ -67,6 +69,7 @@ export const simple = (args: LinkStoryArgs): string => html`
       ${optionalAttribute("icon-start", args.iconStart)}
       ${optionalAttribute("icon-end", args.iconEnd)}
       ${boolean("icon-flip-rtl", !!args.iconFlipRtl)}
+      ${optionalAttribute("label", args.label)}
       rel="${args.rel}"
       target="${args.target}"
       >${args.text}</calcite-link

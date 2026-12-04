@@ -26,8 +26,52 @@ declare global {
   }
 }
 
-/** @slot - A slot for adding `calcite-tab-title`s. */
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-tab-background-color": "*";
+    /**
+     * When `calcite-tabs` is `bordered`, specifies the component's border color.
+     *
+     * @public
+     */
+    "--calcite-tab-border-color": "*";
+    /**
+     * Specifies the component's `iconStart`, `iconEnd`, and text color.
+     *
+     * @public
+     */
+    "--calcite-tab-text-color": "*";
+  }
+}
+
+/** @public */
+interface TabNavSlots {
+  /**
+   * A slot for adding `calcite-tab-title`s.
+   *
+   * @public
+   */
+  "": Node[];
+}
+
+/**
+ * @public
+ * @docGroup Tabs
+ * @parent calcite-tabs
+ */
 export class TabNav extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: TabNavSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = styles;
@@ -56,10 +100,19 @@ export class TabNav extends LitElement {
 
   /**
    * Made into a prop for testing purposes only.
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>();
+
+  get enabledTabTitles(): TabTitle["el"][] {
+    return filterDirectChildren<TabTitle["el"]>(
+      this.el,
+      "calcite-tab-title:not([disabled])",
+    ).filter((tabTitle) => !tabTitle.closed);
+  }
+
+  get tabTitles(): TabTitle["el"][] {
+    return filterDirectChildren<TabTitle["el"]>(this.el, "calcite-tab-title");
+  }
 
   //#endregion
 
@@ -77,16 +130,16 @@ export class TabNav extends LitElement {
 
   //#region Public Properties
 
-  /** @private */
   @property({ reflect: true }) bordered = false;
 
-  /** @private */
   @property({ reflect: true }) layout: TabLayout = "inline";
 
-  /** @private */
   @property() lastTabClosable = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
@@ -97,36 +150,47 @@ export class TabNav extends LitElement {
   @property() position: TabPosition = "bottom";
 
   /**
-   * Specifies the size of the component inherited from the parent `calcite-tabs`, defaults to `m`.
-   *
-   * @private
+   * @copyDoc
    */
   @property() scale: Scale = "m";
 
   /**
    * Specifies the component's selected `calcite-tab-title`.
    *
+   * @public
    * @readonly
    */
   @property() selectedTitle: TabTitle["el"] | null = null;
 
-  /** Specifies the name when saving selected `calcite-tab` data to `localStorage`. */
+  /**
+   * Specifies the name when saving selected `calcite-tab` data to `localStorage`.
+   *
+   * @public
+   */
   @property({ reflect: true }) storageId?: string;
 
-  /** Specifies text to update multiple components to keep in sync if one changes. */
+  /**
+   * Specifies text to update multiple components to keep in sync if one changes.
+   *
+   * @public
+   */
   @property({ reflect: true }) syncId?: string;
 
   //#endregion
 
   //#region Events
 
-  /** @private */
-  calciteInternalTabChange = createEvent<TabChangeEventDetail>({ cancelable: false });
+  calciteInternalTabChange = createEvent<TabChangeEventDetail>({
+    cancelable: false,
+  });
 
-  /** @private */
   calciteInternalTabNavSlotChange = createEvent<Element[]>();
 
-  /** Emits when the selected `calcite-tab` changes. */
+  /**
+   * Emits when the selected `calcite-tab` changes.
+   *
+   * @public
+   */
   calciteTabChange = createEvent({ cancelable: false });
 
   //#endregion
@@ -230,17 +294,6 @@ export class TabNav extends LitElement {
   //#endregion
 
   //#region Private Methods
-
-  get enabledTabTitles(): TabTitle["el"][] {
-    return filterDirectChildren<TabTitle["el"]>(
-      this.el,
-      "calcite-tab-title:not([disabled])",
-    ).filter((tabTitle) => !tabTitle.closed);
-  }
-
-  get tabTitles(): TabTitle["el"][] {
-    return filterDirectChildren<TabTitle["el"]>(this.el, "calcite-tab-title");
-  }
 
   private focusPreviousTabHandler(event: CustomEvent): void {
     this.handleTabFocus(event, event.target as TabTitle["el"], "previous");
@@ -354,6 +407,12 @@ export class TabNav extends LitElement {
   }
 
   private onTabTitleWheel(event: WheelEvent): void {
+    const tabTitleContainer = event.currentTarget as HTMLDivElement;
+
+    if (tabTitleContainer.scrollWidth <= tabTitleContainer.clientWidth) {
+      return;
+    }
+
     event.preventDefault();
 
     const { deltaX, deltaY } = event;
@@ -373,7 +432,7 @@ export class TabNav extends LitElement {
     }
 
     const scrollByX = (this.effectiveDir === "rtl" ? -1 : 1) * scrollBy;
-    (event.currentTarget as HTMLDivElement).scrollBy(scrollByX, 0);
+    tabTitleContainer.scrollBy(scrollByX, 0);
   }
 
   private onSlotChange(): void {

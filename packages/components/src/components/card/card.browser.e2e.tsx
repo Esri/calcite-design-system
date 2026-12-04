@@ -1,6 +1,7 @@
 import { h } from "@arcgis/lumina";
-import { describe } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
+import { page } from "vitest/browser";
 import {
   defaults,
   hidden,
@@ -11,10 +12,9 @@ import {
   reflects,
   accessible,
   themed,
-} from "../../tests/commonTests/browser";
+} from "../../tests/common";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
 import { CSS, SLOTS } from "./resources";
-
 const placeholder = placeholderImage({
   width: 350,
   height: 150,
@@ -25,12 +25,14 @@ describe("accessible", () => {
     accessible(() => mount("calcite-card"));
   });
 
-  describe("when selectable (deprecated)", () => {
+  describe("when selection is enabled through a parent card group", () => {
     accessible(() =>
       mount(
-        <calcite-card label="example-label" selectable>
-          <img alt="Test image" slot="thumbnail" src={placeholder} />
-        </calcite-card>,
+        <calcite-card-group label="example-label-group" selection-mode="multiple">
+          <calcite-card label="example-label">
+            <img alt="Test image" slot="thumbnail" src={placeholder} />
+          </calcite-card>
+        </calcite-card-group>,
       ),
     );
   });
@@ -92,6 +94,20 @@ describe("translation support", () => {
   t9n(() => mount("calcite-card"));
 });
 
+describe("a11y attributes", () => {
+  it("should omit aria-busy when not loading and set it when loading", async () => {
+    const { reRender, el } = await mount("calcite-card");
+    const container = page.getBySelector(`calcite-card .${CSS.container}`);
+
+    await expect.element(container).not.toHaveAttribute("aria-busy");
+
+    el.loading = true;
+    await reRender();
+
+    await expect.element(container).toHaveAttribute("aria-busy", "true");
+  });
+});
+
 describe("theme", () => {
   describe("default", () => {
     themed(() => mount("calcite-card"), {
@@ -113,38 +129,45 @@ describe("theme", () => {
       },
     });
   });
-  describe("selectable", () => {
+
+  describe("selection", () => {
     describe("default", () => {
       themed(
         () =>
           mount(
-            <calcite-card label="example-label" selectable>
-              <h3 slot="heading">ArcGIS Online: Gallery and Organization pages</h3>
-              <span slot="description">
-                A great example of a study description that might wrap to a line or two, but isn't
-                overly verbose.
-              </span>
-            </calcite-card>,
+            <calcite-card-group label="example-label-group" selection-mode="multiple">
+              <calcite-card label="example-label">
+                <h3 slot="heading">ArcGIS Online: Gallery and Organization pages</h3>
+                <span slot="description">
+                  A great example of a study description that might wrap to a line or two, but isn't
+                  overly verbose.
+                </span>
+              </calcite-card>
+            </calcite-card-group>,
           ),
         {
+          "--calcite-card-selection-color": {
+            selector: "calcite-card",
+            shadowSelector: `.${CSS.checkboxWrapper}`,
+            targetProp: "color",
+          },
+          "--calcite-card-selection-color-hover": {
+            selector: "calcite-card",
+            shadowSelector: `.${CSS.checkboxWrapper}`,
+            targetProp: "color",
+            state: "hover",
+          },
           "--calcite-card-selection-background-color-hover": {
-            shadowSelector: `.${CSS.checkboxWrapperDeprecated}`,
+            selector: "calcite-card",
+            shadowSelector: `.${CSS.checkboxWrapper}`,
             targetProp: "backgroundColor",
             state: "hover",
           },
           "--calcite-card-selection-background-color-press": {
-            shadowSelector: `.${CSS.checkboxWrapperDeprecated}`,
+            selector: "calcite-card",
+            shadowSelector: `.${CSS.checkboxWrapper}`,
             targetProp: "backgroundColor",
-            state: { press: { attribute: "class", value: CSS.checkboxWrapperDeprecated } },
-          },
-          "--calcite-card-selection-color": {
-            shadowSelector: `.${CSS.checkboxWrapperDeprecated}`,
-            targetProp: "color",
-          },
-          "--calcite-card-selection-color-hover": {
-            shadowSelector: `.${CSS.checkboxWrapperDeprecated}`,
-            targetProp: "color",
-            state: "hover",
+            state: { press: { attribute: "class", value: CSS.checkboxWrapper } },
           },
         },
       );
@@ -153,17 +176,20 @@ describe("theme", () => {
       themed(
         () =>
           mount(
-            <calcite-card label="example-label" selectable selected>
-              <h3 slot="heading">ArcGIS Online: Gallery and Organization pages</h3>
-              <span slot="description">
-                A great example of a study description that might wrap to a line or two, but isn't
-                overly verbose.
-              </span>
-            </calcite-card>,
+            <calcite-card-group label="example-label-group" selection-mode="multiple">
+              <calcite-card label="example-label" selected>
+                <h3 slot="heading">ArcGIS Online: Gallery and Organization pages</h3>
+                <span slot="description">
+                  A great example of a study description that might wrap to a line or two, but isn't
+                  overly verbose.
+                </span>
+              </calcite-card>
+            </calcite-card-group>,
           ),
         {
           "--calcite-card-accent-color-selected": {
-            shadowSelector: `.${CSS.checkboxWrapperDeprecated}`,
+            selector: "calcite-card",
+            shadowSelector: `.${CSS.checkboxWrapper}`,
             targetProp: "color",
           },
         },

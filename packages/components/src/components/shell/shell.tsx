@@ -1,5 +1,6 @@
 import { type PropertyValues } from "lit";
 import { LitElement, property, Fragment, h, state, JsxNode, ToEvents } from "@arcgis/lumina";
+import { useDirection } from "@arcgis/lumina/controllers";
 import { createRef } from "lit/directives/ref.js";
 import {
   getStylePixelValue,
@@ -20,36 +21,120 @@ type ShellPanelWithSizingProvider = ShellPanel["el"] & {
 
 type Bounds = Pick<DOMRectReadOnly, "bottom" | "left" | "right" | "top">;
 
-const panelSlots = ["panel-start", "panel-end", "panel-top", "panel-bottom"] as const;
-
-type PanelSlot = (typeof panelSlots)[number];
-
 declare global {
   interface DeclareElements {
     "calcite-shell": Shell;
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's border color.
+     *
+     * @public
+     */
+    "--calcite-shell-border-color": "*";
+    /**
+     * Specifies the component's corner radius.
+     *
+     * @public
+     */
+    "--calcite-shell-corner-radius": "*";
+    /**
+     * Specifies the component's shadow.
+     *
+     * @public
+     */
+    "--calcite-shell-shadow": "*";
+  }
+}
+
+/** @public */
+interface ShellSlots {
+  /**
+   * A slot for adding custom content. This content will appear between any leading and trailing panels added to the component, such as a map.
+   *
+   * @public
+   */
+  "": Node[];
+  /**
+   * A slot for adding header content. This content will be positioned at the top of the component.
+   *
+   * @public
+   */
+  header: Node[];
+  /**
+   * A slot for adding footer content. This content will be positioned at the bottom of the component.
+   *
+   * @public
+   */
+  footer: Node[];
+  /**
+   * A slot for adding the starting `calcite-shell-panel`.
+   *
+   * @public
+   */
+  "panel-start": Node[];
+  /**
+   * A slot for adding the ending `calcite-shell-panel`.
+   *
+   * @public
+   */
+  "panel-end": Node[];
+  /**
+   * A slot for adding the top `calcite-shell-panel`.
+   *
+   * @public
+   */
+  "panel-top": Node[];
+  /**
+   * A slot for adding the bottom `calcite-shell-panel`.
+   *
+   * @public
+   */
+  "panel-bottom": Node[];
+  /**
+   * A slot for adding `calcite-dialog` components. When placed in this slot, the dialog position will be constrained to the extent of the `calcite-shell`.
+   *
+   * @public
+   */
+  dialogs: Node[];
+  /**
+   * A slot for adding `calcite-alert` components. When placed in this slot, the alert position will be constrained to the extent of the `calcite-shell`.
+   *
+   * @public
+   */
+  alerts: Node[];
+  /**
+   * A slot for adding `calcite-sheet` components. When placed in this slot, the sheet position will be constrained to the extent of the `calcite-shell`.
+   *
+   * @public
+   */
+  sheets: Node[];
+}
+
 /**
- * @slot - A slot for adding custom content. This content will appear between any leading and trailing panels added to the component, such as a map.
- * @slot header - A slot for adding header content. This content will be positioned at the top of the component.
- * @slot footer - A slot for adding footer content. This content will be positioned at the bottom of the component.
- * @slot panel-start - A slot for adding the starting `calcite-shell-panel`.
- * @slot panel-end - A slot for adding the ending `calcite-shell-panel`.
- * @slot panel-top - A slot for adding the top `calcite-shell-panel`.
- * @slot panel-bottom - A slot for adding the bottom `calcite-shell-panel`.
- * @slot dialogs - A slot for adding `calcite-dialog` components. When placed in this slot, the dialog position will be constrained to the extent of the `calcite-shell`.
- * @slot alerts - A slot for adding `calcite-alert` components. When placed in this slot, the alert position will be constrained to the extent of the `calcite-shell`.
- * @slot sheets - A slot for adding `calcite-sheet` components. When placed in this slot, the sheet position will be constrained to the extent of the `calcite-shell`.
+ * @public
+ * @docGroup Shell
  */
 export class Shell extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: ShellSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = styles;
 
-  //#endregion
+  // #endregion
 
   //#region Private Properties
+
+  direction = useDirection();
 
   private defaultSlotRef = createRef<HTMLSlotElement>();
 
@@ -61,17 +146,7 @@ export class Shell extends LitElement {
 
   private panelTopSlotRef = createRef<HTMLSlotElement>();
 
-  private panelSlotState: Record<PanelSlot, { elements: ShellPanel["el"][]; resizable: boolean }> =
-    {
-      "panel-start": { elements: [], resizable: false },
-      "panel-end": { elements: [], resizable: false },
-      "panel-top": { elements: [], resizable: false },
-      "panel-bottom": { elements: [], resizable: false },
-    };
-
-  //#endregion
-
-  //#region State Properties
+  // #region State Properties
 
   @state() hasAlerts = false;
 
@@ -81,32 +156,30 @@ export class Shell extends LitElement {
 
   @state() hasHeader = false;
 
-  @state() hasActionBarPositionPanel = false;
-
   @state() hasOnlyPanelBottom = false;
 
   @state() hasPanelBottom = false;
 
   @state() hasPanelTop = false;
 
-  @state() hasResizablePanelBottom = false;
-
-  @state() hasResizablePanelTop = false;
-
   @state() hasSheets = false;
 
   @state() panelIsResizing = false;
 
-  //#endregion
+  // #endregion
 
-  //#region Public Properties
+  // #region Public Properties
 
-  /** When `true`, positions the center content behind any `calcite-shell-panel`s. */
+  /**
+   * When `true`, positions the center content behind any `calcite-shell-panel`s.
+   *
+   * @public
+   */
   @property({ reflect: true }) contentBehind = false;
 
-  //#endregion
+  // #endregion
 
-  //#region Lifecycle
+  // #region Lifecycle
 
   constructor() {
     super();
@@ -117,14 +190,6 @@ export class Shell extends LitElement {
     this.listen<ToEvents<ShellPanel>["calciteInternalShellPanelResizeEnd"]>(
       "calciteInternalShellPanelResizeEnd",
       this.handleCalciteInternalShellPanelResizeEnd,
-    );
-    this.listen<ToEvents<ShellPanel>["calciteInternalShellPanelResizableChange"]>(
-      "calciteInternalShellPanelResizableChange",
-      this.handleCalciteInternalShellPanelResizableChange,
-    );
-    this.listen<ToEvents<ShellPanel>["calciteInternalShellPanelActionBarPositionChange"]>(
-      "calciteInternalShellPanelActionBarPositionChange",
-      this.handleCalciteInternalShellPanelActionBarPositionChange,
     );
   }
 
@@ -141,29 +206,9 @@ export class Shell extends LitElement {
     }
   }
 
-  //#endregion
+  // #endregion
 
-  //#region Private Methods
-
-  private handleCalciteInternalShellPanelResizableChange(event: CustomEvent<void>): void {
-    const panel = event.composedPath().find(isShellPanel);
-
-    if (panel?.slot && panelSlots.includes(panel.slot as PanelSlot)) {
-      this.updateResizableSlotState(panel.slot as PanelSlot);
-    }
-
-    event.stopPropagation();
-  }
-
-  private handleCalciteInternalShellPanelActionBarPositionChange(event: CustomEvent<void>): void {
-    const panel = event.composedPath().find(isShellPanel);
-
-    if (panel?.slot && panelSlots.includes(panel.slot as PanelSlot)) {
-      this.updateResizableSlotState(panel.slot as PanelSlot);
-    }
-
-    event.stopPropagation();
-  }
+  // #region Private Methods
 
   private handleCalciteInternalShellPanelResizeStart(event: CustomEvent<void>): void {
     this.panelIsResizing = true;
@@ -278,7 +323,7 @@ export class Shell extends LitElement {
     }
 
     const defaultSlotMinSize = this.getDefaultSlotMinSize(axis);
-    const isRTL = window.getComputedStyle(this).direction === "rtl";
+    const isRTL = this.direction === "rtl";
     let availableOccupiedSize: number;
 
     if (axis === "inline") {
@@ -315,7 +360,6 @@ export class Shell extends LitElement {
       el.layout = "horizontal";
       el.position = "start";
     });
-    this.updateResizableSlotState("panel-top", panelElements);
   }
 
   private handlePanelBottomChange(event: Event): void {
@@ -327,7 +371,6 @@ export class Shell extends LitElement {
       el.layout = "horizontal";
       el.position = "end";
     });
-    this.updateResizableSlotState("panel-bottom", panelElements);
   }
 
   private handlePanelStartChange(event: Event): void {
@@ -338,7 +381,6 @@ export class Shell extends LitElement {
       el.layout = "vertical";
       el.position = "start";
     });
-    this.updateResizableSlotState("panel-start", panelElements);
   }
 
   private handlePanelEndChange(event: Event): void {
@@ -349,7 +391,6 @@ export class Shell extends LitElement {
       el.layout = "vertical";
       el.position = "end";
     });
-    this.updateResizableSlotState("panel-end", panelElements);
   }
 
   private handleDialogsSlotChange(event: Event): void {
@@ -361,32 +402,9 @@ export class Shell extends LitElement {
       });
   }
 
-  private updateResizableSlotState(
-    slot: PanelSlot,
-    panelElements = this.panelSlotState[slot].elements,
-  ): void {
-    this.panelSlotState[slot] = {
-      elements: panelElements,
-      resizable: panelElements.some((panel) => panel.resizable),
-    };
-    this.syncResizableState();
-    this.syncActionBarPositionPanelState();
-  }
+  // #endregion
 
-  private syncActionBarPositionPanelState(): void {
-    this.hasActionBarPositionPanel = panelSlots.some((slot) =>
-      this.panelSlotState[slot].elements.some((panel) => !!panel.actionBarPosition),
-    );
-  }
-
-  private syncResizableState(): void {
-    this.hasResizablePanelBottom = this.panelSlotState["panel-bottom"].resizable;
-    this.hasResizablePanelTop = this.panelSlotState["panel-top"].resizable;
-  }
-
-  //#endregion
-
-  //#region Rendering
+  // #region Rendering
 
   private renderHeader(): JsxNode {
     return (
@@ -478,7 +496,10 @@ export class Shell extends LitElement {
         ]
       : [
           <div
-            class={{ [CSS.content]: true, [CSS.contentBottom]: this.hasOnlyPanelBottom }}
+            class={{
+              [CSS.content]: true,
+              [CSS.contentBottom]: this.hasOnlyPanelBottom,
+            }}
             key={contentContainerKey}
           >
             {panelTopSlotNode}
@@ -492,14 +513,7 @@ export class Shell extends LitElement {
 
   private renderMain(): JsxNode {
     return (
-      <div
-        class={{
-          [CSS.main]: true,
-          [CSS.hasActionBarPositionPanel]: this.hasActionBarPositionPanel,
-          [CSS.hasResizablePanelBottom]: this.hasResizablePanelBottom,
-          [CSS.hasResizablePanelTop]: this.hasResizablePanelTop,
-        }}
-      >
+      <div class={CSS.main}>
         <slot
           name={SLOTS.panelStart}
           onSlotChange={this.handlePanelStartChange}
@@ -536,5 +550,5 @@ export class Shell extends LitElement {
     );
   }
 
-  // #endregion
+  //#endregion
 }
