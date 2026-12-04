@@ -5,5 +5,6 @@
   "enableInlineEditing": "עריכה",
   "invalidNumber": "Please enter a number.",
   "loading": "טוען",
-  "required": "נדרש"
+  "required": "נדרש",
+  "invalidNumber": "Please enter a number."
 }

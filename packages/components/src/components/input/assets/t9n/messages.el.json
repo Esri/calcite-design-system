@@ -5,5 +5,6 @@
   "enableInlineEditing": "Επεξεργασία",
   "invalidNumber": "Please enter a number.",
   "loading": "Φόρτωση",
-  "required": "Απαιτείται"
+  "required": "Απαιτείται",
+  "invalidNumber": "Please enter a number."
 }

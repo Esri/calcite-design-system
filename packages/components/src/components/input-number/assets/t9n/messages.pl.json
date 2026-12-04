@@ -5,5 +5,6 @@
   "enableInlineEditing": "Edycja",
   "invalidNumber": "Please enter a number.",
   "loading": "Wczytywanie",
-  "required": "Wymagane"
+  "required": "Wymagane",
+  "invalidNumber": "Please enter a number."
 }

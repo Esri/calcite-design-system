@@ -5,5 +5,6 @@
   "enableInlineEditing": "Redigera",
   "invalidNumber": "Please enter a number.",
   "loading": "Läser in",
-  "required": "Obligatoriskt"
+  "required": "Obligatoriskt",
+  "invalidNumber": "Please enter a number."
 }
