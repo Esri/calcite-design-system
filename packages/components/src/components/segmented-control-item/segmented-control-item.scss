@@ -9,7 +9,6 @@
 
 :host {
   display: flex;
-  border-radius: var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius));
   cursor: pointer;
   align-self: stretch;
   font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-normal));
