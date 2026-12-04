@@ -148,6 +148,8 @@ export class List extends LitElement {
 
   private parentListEl?: List["el"];
 
+  private propagatedMessages?: typeof this.messages;
+
   private cancelable = useCancelable<this>()(this);
 
   private sortable = useSortable<this>()(this);
@@ -598,6 +600,20 @@ export class List extends LitElement {
     }
   }
 
+  override updated(): void {
+    // The t9n controller applies overrides after willUpdate.
+    if (this.messages._loading || this.messages === this.propagatedMessages) {
+      return;
+    }
+
+    this.propagatedMessages = this.messages;
+    for (const item of this.el.querySelectorAll(listItemSelector)) {
+      if (item.closest(listSelector) === this.el) {
+        item.internalMessages = this.messages;
+      }
+    }
+  }
+
   override disconnectedCallback(): void {
     this.disconnectObserver();
     this.unobserveFilterRow();
@@ -630,6 +646,9 @@ export class List extends LitElement {
 
     items.forEach((item) => {
       if (item.closest(listSelector) === el) {
+        if (!this.messages._loading) {
+          item.internalMessages = this.messages;
+        }
         item.scale = scale;
         item.selectionAppearance = selectionAppearance;
         item.selectionMode = selectionMode;
