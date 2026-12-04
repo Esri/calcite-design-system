@@ -4,7 +4,7 @@ import { h, JsxNode, LitElement, method, property } from "@arcgis/lumina";
 import { useForm, type ValidationProps } from "./useForm";
 import { html, PropertyValues } from "lit";
 import { createRef } from "lit/directives/ref.js";
-import { createValidity, validValidity } from "../tests/utils/validity";
+import { badInputOptionalValidity, validValidity } from "../tests/utils/validity";
 import { page, userEvent } from "vitest/browser";
 
 describe(useForm, () => {
@@ -314,14 +314,11 @@ await expect.element(el).toHaveProperty(
       component.formSupport.setValidity({ badInput: true }, "Enter a number.");
       await expect
         .element(el)
-        .toHaveProperty(
-          "validity",
-          expect.toEqualValidity(createValidity({ badInput: true, valid: false })),
-        );
+        .toHaveProperty("validity", expect.toEqualValidity(badInputOptionalValidity));
       expect(form.checkValidity()).toBe(false);
 
       component.formSupport.setValidity({});
-      await expect.element(el).toHaveProperty("validity", expect.toEqualValidity(createValidity()));
+      await expect.element(el).toHaveProperty("validity", expect.toEqualValidity(validValidity));
       expect(form.checkValidity()).toBe(true);
     });
   });
