@@ -355,10 +355,10 @@ input[readonly]:focus {
   );
   align-items: center;
   padding-inline-start: var(--calcite-internal-input-number-icon-padding-inline);
-}
 
-.icon > calcite-icon {
-  color: var(--calcite-input-number-icon-color, var(--calcite-icon-color, var(--calcite-color-text-3)));
+  calcite-icon {
+    color: var(--calcite-input-number-icon-color, var(--calcite-icon-color, var(--calcite-color-text-3)));
+  }
 }
 
 .element-wrapper:has(.number-button-item--horizontal[data-adjustment="down"]),

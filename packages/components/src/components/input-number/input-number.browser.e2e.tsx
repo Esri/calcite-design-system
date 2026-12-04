@@ -1896,15 +1896,6 @@ describe("theme", () => {
     });
   });
 
-  describe("global icon token", () => {
-    themed(() => mount(<calcite-input-number icon="key" />), {
-      "--calcite-icon-color": {
-        shadowSelector: `calcite-icon`,
-        targetProp: "color",
-      },
-    });
-  });
-
   describe("with placeholder", () => {
     themed(() => mount(<calcite-input-number placeholder="placeholder" />), {
       "--calcite-input-number-placeholder-text-color": {

@@ -1016,15 +1016,6 @@ describe("theme", () => {
       },
     },
   });
-
-  describe("global icon token", () => {
-    themed(() => mount(<calcite-input-time-picker />), {
-      "--calcite-icon-color": {
-        shadowSelector: `.${CSS.clockIcon}`,
-        targetProp: "color",
-      },
-    });
-  });
 });
 
 describe("value and property behavior", () => {

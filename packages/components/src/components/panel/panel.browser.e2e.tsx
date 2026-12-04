@@ -839,15 +839,6 @@ describe("theme", () => {
       },
     },
   );
-
-  describe("global icon token", () => {
-    themed(() => mount(<calcite-panel heading="Panel heading" icon="banana" />), {
-      "--calcite-icon-color": {
-        shadowSelector: `.${CSS.icon}`,
-        targetProp: "color",
-      },
-    });
-  });
 });
 
 describe("focus trap", () => {

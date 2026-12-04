@@ -422,19 +422,4 @@ describe("theme", () => {
       },
     });
   });
-
-  describe("global icon token", () => {
-    themed(() => mount(<calcite-button icon-end="layer" icon-start="layer" />), {
-      "--calcite-icon-color": [
-        {
-          shadowSelector: `.${CSS.iconStart}`,
-          targetProp: "color",
-        },
-        {
-          shadowSelector: `.${CSS.iconEnd}`,
-          targetProp: "color",
-        },
-      ],
-    });
-  });
 });

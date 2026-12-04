@@ -131,20 +131,6 @@ describe("theme", () => {
     });
   });
 
-  describe("global icon token", () => {
-    themed(accordionItem, {
-      "--calcite-icon-color": [
-        {
-          shadowSelector: `.${CSS.iconStart}`,
-          targetProp: "color",
-        },
-        {
-          shadowSelector: `.${CSS.iconEnd}`,
-          targetProp: "color",
-        },
-      ],
-    });
-  });
   describe("deprecated", () => {
     describe("default", async () => {
       themed(

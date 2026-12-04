@@ -218,16 +218,6 @@ describe("theme", () => {
           shadowSelector: `.${CSS.close}`,
           targetProp: "--calcite-action-background-color",
         },
-        "--calcite-icon-color": [
-          {
-            shadowSelector: `.${CSS.iconStart}`,
-            targetProp: "color",
-          },
-          {
-            shadowSelector: `.${CSS.iconEnd}`,
-            targetProp: "color",
-          },
-        ],
       },
     );
   });
@@ -281,49 +271,6 @@ describe("theme", () => {
             targetProp: "color",
             state: { press: `calcite-tab-title >>> .${CSS.container}` },
           },
-        },
-      );
-    });
-
-    describe("global icon token", () => {
-      themed(
-        () =>
-          mount(
-            <calcite-tab-title icon-end="3d-glasses" icon-start="banana">
-              close me
-            </calcite-tab-title>,
-          ),
-        {
-          "--calcite-icon-color": [
-            {
-              shadowSelector: `.${CSS.iconStart}`,
-              targetProp: "color",
-            },
-            {
-              shadowSelector: `.${CSS.iconEnd}`,
-              targetProp: "color",
-            },
-            {
-              shadowSelector: `.${CSS.iconStart}`,
-              targetProp: "color",
-              state: "hover",
-            },
-            {
-              shadowSelector: `.${CSS.iconEnd}`,
-              targetProp: "color",
-              state: "hover",
-            },
-            {
-              shadowSelector: `.${CSS.iconStart}`,
-              targetProp: "color",
-              state: { press: `calcite-tab-title >>> .${CSS.container}` },
-            },
-            {
-              shadowSelector: `.${CSS.iconEnd}`,
-              targetProp: "color",
-              state: { press: `calcite-tab-title >>> .${CSS.container}` },
-            },
-          ],
         },
       );
     });

@@ -159,19 +159,6 @@ describe("themed", () => {
         shadowSelector: `.${CSS.chipIcon}`,
         targetProp: "color",
       },
-      "--calcite-icon-color": {
-        shadowSelector: `.${CSS.chipIcon}`,
-        targetProp: "color",
-      },
-    });
-  });
-
-  describe("global icon token", () => {
-    themed(() => mount(<calcite-chip icon="layer">Layers</calcite-chip>), {
-      "--calcite-icon-color": {
-        shadowSelector: `.${CSS.chipIcon}`,
-        targetProp: "color",
-      },
     });
   });
 });

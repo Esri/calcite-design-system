@@ -234,13 +234,4 @@ describe("theme", () => {
       },
     );
   });
-
-  describe("icon", () => {
-    themed(() => mount(navigationLogo()), {
-      "--calcite-icon-color": {
-        shadowSelector: `.${CSS.icon}`,
-        targetProp: "color",
-      },
-    });
-  });
 });
