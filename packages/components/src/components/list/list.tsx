@@ -381,9 +381,8 @@ export class List extends LitElement {
   @property({ reflect: true }) displayMode: ListDisplayMode = "flat";
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 

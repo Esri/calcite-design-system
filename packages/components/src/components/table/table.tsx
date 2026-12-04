@@ -430,9 +430,8 @@ export class Table extends LitElement {
   @property({ reflect: true }) numbered = false;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 
