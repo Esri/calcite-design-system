@@ -135,6 +135,7 @@
 .header,
 .toggle {
   grid-area: header;
+  min-inline-size: 0;
 }
 
 .header-container {
@@ -207,6 +208,8 @@ calcite-sort-handle {
 .title {
   display: flex;
   flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
 }
 
 .header .title .heading {
