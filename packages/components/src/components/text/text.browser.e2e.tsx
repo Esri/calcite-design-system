@@ -195,28 +195,56 @@ describe("tooltip", () => {
   });
 });
 
-it("should continue observing resizes for middle truncation after reconnecting", async () => {
-  const { el, container } = await mount<Text>(
-    <calcite-text style="width: 100px;" truncatePosition="middle">
-      {text}
-    </calcite-text>,
-  );
-  const textContainer = page.getBySelector(`.${CSS.textContainer}`);
-  const middleTruncatedTextEl = page.getBySelector(`.${CSS.middleTruncatedText}`);
-  await expect.element(middleTruncatedTextEl).toHaveTextContent("This i\u2026cated");
-  await expect.element(textContainer).toHaveProperty("title", text);
+describe("truncate-position='middle'", () => {
+  it("should continue observing resizes for middle truncation after reconnecting", async () => {
+    const { el, container } = await mount<Text>(
+      <calcite-text style="width: 100px;" truncatePosition="middle">
+        {text}
+      </calcite-text>,
+    );
+    const textContainer = page.getBySelector(`.${CSS.textContainer}`);
+    const middleTruncatedTextEl = page.getBySelector(`.${CSS.middleTruncatedText}`);
+    await expect.element(middleTruncatedTextEl).toHaveTextContent("This i\u2026cated");
+    await expect.element(textContainer).toHaveProperty("title", text);
 
-  const nextSibling = el.nextSibling;
-  el.remove();
-  container.insertBefore(el, nextSibling);
+    const nextSibling = el.nextSibling;
+    el.remove();
+    container.insertBefore(el, nextSibling);
 
-  el.style.width = "1000px";
-  await expect.element(middleTruncatedTextEl).toHaveTextContent(text);
-  await expect.element(textContainer).toHaveProperty("title", "");
+    el.style.width = "1000px";
+    await expect.element(middleTruncatedTextEl).toHaveTextContent(text);
+    await expect.element(textContainer).toHaveProperty("title", "");
 
-  el.style.width = "100px";
-  await expect.element(middleTruncatedTextEl).toHaveTextContent("This i\u2026cated");
-  await expect.element(textContainer).toHaveProperty("title", text);
+    el.style.width = "100px";
+    await expect.element(middleTruncatedTextEl).toHaveTextContent("This i\u2026cated");
+    await expect.element(textContainer).toHaveProperty("title", text);
+  });
+
+  it("truncates to the available width in a flex container", async () => {
+    await mount(
+      <div data-testid="flex-row" style="display: flex; inline-size: 160px;">
+        <div style="flex-shrink: 0; inline-size: 20px" />
+        <calcite-text truncate-position="middle">{text}</calcite-text>
+      </div>,
+    );
+
+    const row = page.getByTestId("flex-row").element() as HTMLDivElement;
+    const truncatedTextContainer = page.getBySelector(`.${CSS.middleTruncatedText}`);
+    const ellipsis = /^.+\u2026.+$/;
+
+    await expect.element(truncatedTextContainer).toHaveTextContent(ellipsis);
+    await expect.element(truncatedTextContainer).not.toHaveTextContent(text);
+    let renderedText = truncatedTextContainer.element().textContent;
+
+    row.style.inlineSize = "100px";
+    await expect.element(truncatedTextContainer).not.toHaveProperty("textContent", renderedText);
+    await expect.element(truncatedTextContainer).toHaveTextContent(ellipsis);
+    renderedText = truncatedTextContainer.element().textContent;
+
+    row.style.inlineSize = "160px";
+    await expect.element(truncatedTextContainer).not.toHaveTextContent(renderedText);
+    await expect.element(truncatedTextContainer).toHaveTextContent(ellipsis);
+  });
 });
 
 function getAssignedTextNode(el: HTMLElement): CharacterData | undefined {
