@@ -2572,6 +2572,46 @@ it("does not throw when initialized with different format value (format='auto')"
 });
 
 describe("themed", () => {
+  it.each([
+    { child: "", parent: "", radius: "8px" },
+    { child: "12px", parent: "", radius: "12px" },
+    { child: "", parent: "16px", radius: "16px" },
+    { child: "12px", parent: "16px", radius: "16px" },
+  ])("preserves nested input radius tokens: $child, $parent", async ({ child, parent, radius }) => {
+    const style = [
+      "--calcite-corner-radius: 8px",
+      child && `--calcite-input-text-corner-radius: ${child}`,
+      child && `--calcite-input-number-corner-radius: ${child}`,
+      parent && `--calcite-color-picker-corner-radius: ${parent}`,
+    ]
+      .filter(Boolean)
+      .join(";");
+    const { el } = await mount(<calcite-color-picker alpha-channel style={style} />);
+    const picker = page.elementLocator(el);
+    const hex = picker.getBySelector("calcite-color-picker-hex-input");
+    const inputs = [
+      {
+        locator: hex.getBySelector("calcite-input-text"),
+        token: "--calcite-input-text-corner-radius",
+      },
+      {
+        locator: hex.getBySelector("calcite-input-number"),
+        token: "--calcite-input-number-corner-radius",
+      },
+      {
+        locator: picker.getBySelector(`.${CSS.channel}`).first(),
+        token: "--calcite-input-number-corner-radius",
+      },
+    ];
+
+    for (const { locator, token } of inputs) {
+      await expect
+        .element(locator.getBySelector(".wrapper"))
+        .toHaveStyle(`border-radius: ${radius};`);
+      expect(getComputedStyle(locator.element()).getPropertyValue(token).trim()).toBe(child);
+    }
+  });
+
   it("preserves the outer shorthand when the color field is toggled", async () => {
     const { el, reRender } = await mount<ColorPicker>(
       <calcite-color-picker style="--calcite-corner-radius: 12px / 4px" />,

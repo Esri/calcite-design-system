@@ -483,6 +483,35 @@ describe("clearable", () => {
 });
 
 describe("theme", () => {
+  it.each([
+    { child: "", parent: "", radius: "8px" },
+    { child: "12px", parent: "", radius: "12px" },
+    { child: "", parent: "16px", radius: "16px" },
+    { child: "12px", parent: "16px", radius: "16px" },
+  ])(
+    "preserves the nested input radius token: $child, $parent",
+    async ({ child, parent, radius }) => {
+      const style = [
+        "--calcite-corner-radius: 8px",
+        child && `--calcite-input-text-corner-radius: ${child}`,
+        parent && `--calcite-input-date-picker-corner-radius: ${parent}`,
+      ]
+        .filter(Boolean)
+        .join(";");
+      const { el } = await mount(<calcite-input-date-picker style={style} />);
+      const input = page.elementLocator(el).getBySelector("calcite-input-text");
+
+      await expect
+        .element(input.getBySelector(".wrapper"))
+        .toHaveStyle(`border-radius: ${radius};`);
+      expect(
+        getComputedStyle(input.element())
+          .getPropertyValue("--calcite-input-text-corner-radius")
+          .trim(),
+      ).toBe(child);
+    },
+  );
+
   describe("default", () => {
     themed(() => mount("calcite-input-date-picker"), {
       "--calcite-input-date-picker-actions-icon-color": {
@@ -507,8 +536,8 @@ describe("theme", () => {
         targetProp: "--calcite-input-text-border-color",
       },
       "--calcite-input-date-picker-corner-radius": {
-        shadowSelector: `.${CSS.input}`,
-        targetProp: "--calcite-input-text-corner-radius",
+        shadowSelector: `.${CSS.input} >>> .wrapper`,
+        targetProp: "borderRadius",
       },
       "--calcite-input-date-picker-icon-color": {
         shadowSelector: `.${CSS.input}`,
