@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
+import { expectValidityEqual } from "./validity";
 
 type DefaultProps<E extends HTMLElement> = Array<{
   propertyName: Extract<keyof E, string>;
@@ -62,13 +63,6 @@ export function defaults<
       expect(propValue).toEqual(defaultValue);
     },
   );
-}
-
-function expectValidityEqual(actual: ValidityState, expected: ValidityState) {
-  const validityKeys = Object.keys(ValidityState.prototype) as (keyof ValidityState)[];
-  const validitySnapshot = Object.fromEntries(validityKeys.map((key) => [key, actual[key]]));
-
-  expect(validitySnapshot).toEqual(expected);
 }
 
 export const defaultValidity: ValidityState = {

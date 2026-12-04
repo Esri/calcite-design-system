@@ -3,6 +3,7 @@
   "clear": "Effacer la valeur",
   "confirmInlineEditingChanges": "Enregistrer",
   "enableInlineEditing": "Modifier",
+  "invalidNumber": "Please enter a number.",
   "loading": "Chargement",
   "required": "Obligatoire"
 }
