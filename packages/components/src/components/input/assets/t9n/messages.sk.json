@@ -3,6 +3,7 @@
   "clear": "Vymazať hodnotu",
   "confirmInlineEditingChanges": "Uložiť",
   "enableInlineEditing": "Editovať",
+  "invalidNumber": "Please enter a number.",
   "loading": "Načítava sa",
   "required": "Vyžadované"
 }
