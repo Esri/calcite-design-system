@@ -206,7 +206,7 @@ export const placementTopStart = (): string => html`
 `;
 
 export const darkModeRTL = (): string => html`
-  <div style="width:70vw;">
+  <div dir="rtl" style="width:70vw; --calcite-split-button-corner-radius: 20px;">
     <calcite-split-button
       appearance="solid"
       kind="brand"
