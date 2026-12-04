@@ -206,7 +206,7 @@ export const placementTopStart = (): string => html`
 `;
 
 export const darkModeRTL = (): string => html`
-  <div dir="rtl" style="width:70vw; --calcite-split-button-corner-radius: 20px;">
+  <div style="width:70vw;">
     <calcite-split-button
       appearance="solid"
       kind="brand"
@@ -228,6 +228,21 @@ export const darkModeRTL = (): string => html`
 `;
 
 darkModeRTL.parameters = { themes: modesDarkDefault };
+
+export const roundedCornersLTRAndRTL = (): string => html`
+  <div style="--calcite-split-button-corner-radius: 20px;">
+    <calcite-split-button dir="ltr" primary-text="LTR" dropdown-label="Additional options">
+      <calcite-dropdown-group selection-mode="none">
+        <calcite-dropdown-item>Option 2</calcite-dropdown-item>
+      </calcite-dropdown-group>
+    </calcite-split-button>
+    <calcite-split-button dir="rtl" primary-text="RTL" dropdown-label="Additional options">
+      <calcite-dropdown-group selection-mode="none">
+        <calcite-dropdown-item>Option 2</calcite-dropdown-item>
+      </calcite-dropdown-group>
+    </calcite-split-button>
+  </div>
+`;
 
 export const disabled = (): string => html`
   <calcite-split-button disabled>
