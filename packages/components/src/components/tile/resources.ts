@@ -5,7 +5,7 @@ export const CSS = {
   container: "container",
   contentContainer: "content-container",
   contentContainerHasContent: "content-container--has-content",
-  contentContainerHasOnlyContentTopAndBottom: "content-container--has-only-content-top-and-bottom",
+  contentContainerHasOnlyContentStartAndEnd: "content-container--has-only-content-start-and-end",
   textContentContainer: "text-content-container",
   description: "description",
   heading: "heading",
@@ -26,6 +26,8 @@ export const ICONS: Record<string, IconName> = {
 
 export const SLOTS = {
   contentBottom: "content-bottom",
+  contentEnd: "content-end",
+  contentStart: "content-start",
   contentTop: "content-top",
 };
 

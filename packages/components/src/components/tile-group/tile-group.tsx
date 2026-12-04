@@ -238,7 +238,6 @@ export class TileGroup extends LitElement implements SelectableGroupComponent {
     this.items?.forEach((el) => {
       el.alignment = this.alignment;
       el.interactive = true;
-      el.layout = this.layout;
       el.scale = this.scale;
       el.selectionAppearance = this.selectionAppearance;
       el.selectionMode = this.selectionMode;
