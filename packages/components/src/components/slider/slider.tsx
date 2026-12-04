@@ -43,7 +43,11 @@ import { styles } from "./slider.scss";
 import T9nStrings from "./assets/t9n/messages.en.json";
 import { isEqual } from "es-toolkit";
 import { createObserver } from "../../utils/observers";
-import { getHandleLabelOffsets, getVisibleTickLabels, type HorizontalBounds } from "./utils";
+import {
+  getHandleLabelOffsets,
+  getVisibleTickLabels,
+  type HorizontalBounds,
+} from "./utils";
 
 declare global {
   interface DeclareElements {
