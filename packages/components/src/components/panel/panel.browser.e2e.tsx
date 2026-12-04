@@ -741,7 +741,7 @@ describe("theme", () => {
       },
       "--calcite-panel-icon-color": {
         shadowSelector: `.${CSS.icon}`,
-        targetProp: "--calcite-icon-color",
+        targetProp: "color",
       },
       "--calcite-panel-background-color": {
         shadowSelector: `.${CSS.contentWrapper}`,
@@ -847,15 +847,6 @@ describe("theme", () => {
       },
     },
   );
-});
-
-describe("deprecated", () => {
-  themed(() => mount(<calcite-panel heading="Hello World" icon="smile" />), {
-    "--calcite-ui-icon-color": {
-      shadowSelector: `.${CSS.icon}`,
-      targetProp: "--calcite-icon-color",
-    },
-  });
 });
 
 describe("focus trap", () => {

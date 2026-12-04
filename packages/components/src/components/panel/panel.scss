@@ -342,8 +342,8 @@ calcite-action-menu {
   inline-size: fit-content;
 }
 
-calcite-icon {
-  --calcite-icon-color: var(--calcite-panel-icon-color, var(--calcite-ui-icon-color, var(--calcite-color-text-1)));
+.icon {
+  color: var(--calcite-panel-icon-color, var(--calcite-icon-color, var(--calcite-color-text-1)));
 }
 
 @include shared.base-component();

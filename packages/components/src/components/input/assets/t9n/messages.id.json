@@ -3,6 +3,7 @@
   "clear": "Hapus nilai",
   "confirmInlineEditingChanges": "Simpan",
   "enableInlineEditing": "Edit",
+  "invalidNumber": "Please enter a number.",
   "loading": "Memuat",
   "required": "Wajib"
 }

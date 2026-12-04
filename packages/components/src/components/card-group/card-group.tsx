@@ -20,11 +20,14 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the gap between slotted elements.
+     *
+     * @public
      */
     "--calcite-card-group-gap": "*";
     /**
      * Specifies the space between slotted elements.
      *
+     * @deprecated in v6.0.0, removal target v8.0.0 - Use `--calcite-card-group-gap` instead.
      * @public
      */
     "--calcite-card-group-space": "*";
@@ -176,7 +179,7 @@ export class CardGroup extends LitElement {
 
     const card = this.items.find((item) => item === event.target);
 
-    if (!card || card.disabled || card.selectable) {
+    if (!card || card.disabled) {
       return;
     }
 
@@ -202,7 +205,7 @@ export class CardGroup extends LitElement {
   }
 
   private calciteCardSelectListener(event: CustomEvent): void {
-    if (event.composedPath().includes(this.el) && !(event.target as Card["el"]).selectable) {
+    if (event.composedPath().includes(this.el)) {
       this.setSelectedItems(true, event.target as Card["el"]);
     }
   }

@@ -3,6 +3,91 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.68](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.67...@esri/calcite-components@6.0.0-next.68) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+- **icon:** Removes deprecated `--calcite-ui-icon-color` token.
+
+- Use `--calcite-icon-color` token instead.
+
+### Code Refactoring
+
+- **icon:** remove deprecated token ([#15559](https://github.com/Esri/calcite-design-system/issues/15559)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+
+## [6.0.0-next.67](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.66...@esri/calcite-components@6.0.0-next.67) (2026-12-04)
+
+### Bug Fixes
+
+- **split-button:** round the outer corners in RTL layouts ([#15806](https://github.com/Esri/calcite-design-system/issues/15806)), closes [#15486](https://github.com/Esri/calcite-design-system/issues/15486)
+
+## [6.0.0-next.66](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.65...@esri/calcite-components@6.0.0-next.66) (2026-12-04)
+
+### Bug Fixes
+
+- **text:** truncate overflowed text when wrapped inside a flex container ([#15784](https://github.com/Esri/calcite-design-system/issues/15784)), closes [#15776](https://github.com/Esri/calcite-design-system/issues/15776)
+
+## [6.0.0-next.65](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.64...@esri/calcite-components@6.0.0-next.65) (2026-12-03)
+
+### ⚠ BREAKING CHANGES
+
+- **input-number, input:** `calcite-input-number` and `calcite-input` with
+  `type="number"` now expose normalized numeric values through `value`
+  while preserving user-entered text. Invalid numeric expressions result
+  in `""`, and trailing decimals are removed from `value` (e.g. `1` when
+  `"1."` is displayed in the input).
+
+Migration: Consumers relying on `value === ""` to detect cleared inputs
+should check `validity.valid` and `valueMissing` (sets to `true` when
+`required` and the value is empty) to distinguish invalid numeric
+expressions from cleared inputs.
+
+### Bug Fixes
+
+- **input-number, input:** trigger invalid status for invalid entries and valid for leading negative and trailing decimal values ([#14923](https://github.com/Esri/calcite-design-system/issues/14923)), closes [#10406](https://github.com/Esri/calcite-design-system/issues/10406)
+
+## [6.0.0-next.64](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.63...@esri/calcite-components@6.0.0-next.64) (2026-12-03)
+
+### ⚠ BREAKING CHANGES
+
+- **block:** The deprecated `dragHandle`, `open`, and `status`
+  properties are removed from `block`.
+
+To migrate:
+
+- Replace `open` with `expanded`.
+- Replace `status` with `iconStart`.
+- Replace `dragHandle` on individual Blocks by wrapping them in a parent
+  `block-group` and configuring the group's `dragEnabled` property.
+
+### Code Refactoring
+
+- **block:** remove deprecated properties ([#15723](https://github.com/Esri/calcite-design-system/issues/15723)), closes [#15209](https://github.com/Esri/calcite-design-system/issues/15209)
+
+## [6.0.0-next.63](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.62...@esri/calcite-components@6.0.0-next.63) (2026-12-02)
+
+### ⚠ BREAKING CHANGES
+
+- **card:** The deprecated `selectable` property is removed from
+  `card` because card selection is now managed by a parent `card-group`.
+
+To migrate, wrap selectable `card` components in a `card-group` and
+configure the group's `selectionMode` property.
+
+### Code Refactoring
+
+- **card:** remove deprecated selectable property ([#15697](https://github.com/Esri/calcite-design-system/issues/15697)), closes [#15209](https://github.com/Esri/calcite-design-system/issues/15209)
+
+## [6.0.0-next.62](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.61...@esri/calcite-components@6.0.0-next.62) (2026-12-02)
+
+**Note:** Version bump only for package @esri/calcite-components
+
+## [6.0.0-next.61](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.60...@esri/calcite-components@6.0.0-next.61) (2026-12-02)
+
+### Bug Fixes
+
+- **input, input-text, input-number:** align inline edit spacing with suffix ([#15743](https://github.com/Esri/calcite-design-system/issues/15743)), closes [#15530](https://github.com/Esri/calcite-design-system/issues/15530)
+
 ## [6.0.0-next.60](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.59...@esri/calcite-components@6.0.0-next.60) (2026-11-30)
 
 ### Bug Fixes
