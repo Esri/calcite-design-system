@@ -218,9 +218,8 @@ export class Card extends LitElement {
   @property({ reflect: true }) selectable = false;
 
   /**
-   * When `true`, the component is selected.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) selected = false;
 
