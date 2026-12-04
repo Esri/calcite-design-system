@@ -234,7 +234,7 @@ describe(useForm, () => {
       await expect.element(el).toHaveProperty("validity", expect.objectContaining(validValidity));
 
       component.disabled = false;
-      await expect.element(el).toHaveProperty(
+await expect.element(el).toHaveProperty(
         "validity",
         expect.objectContaining({
           ...validValidity,
@@ -243,6 +243,9 @@ describe(useForm, () => {
           valid: false,
         }),
       );
+      await expect
+        .element(el)
+        .toHaveProperty("elementInternals.validationMessage", "Application error.");
 
       el.remove();
       form.append(el);
