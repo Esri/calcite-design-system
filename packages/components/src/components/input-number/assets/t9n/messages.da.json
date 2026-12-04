@@ -3,6 +3,7 @@
   "clear": "Ryd værdi",
   "confirmInlineEditingChanges": "Gem",
   "enableInlineEditing": "Redigér",
+  "invalidNumber": "Please enter a number.",
   "loading": "Indlæser",
   "required": "Obligatorisk"
 }
