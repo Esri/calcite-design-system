@@ -1905,8 +1905,8 @@ describe("theme", () => {
   describe("with icon", () => {
     themed(() => mount(<calcite-input-number icon="layers" />), {
       "--calcite-input-number-icon-color": {
-        shadowSelector: `.${CSS.inputIcon}`,
-        targetProp: "--calcite-icon-color",
+        shadowSelector: `calcite-icon`,
+        targetProp: "color",
       },
     });
   });
@@ -1930,15 +1930,6 @@ describe("theme", () => {
         shadowSelector: `input`,
         targetProp: "color",
         state: "focus",
-      },
-    });
-  });
-
-  describe("deprecated", () => {
-    themed(() => mount(<calcite-input-number icon="layers" value="42" />), {
-      "--calcite-ui-icon-color": {
-        shadowSelector: `.${CSS.inputIcon}`,
-        targetProp: "--calcite-icon-color",
       },
     });
   });
