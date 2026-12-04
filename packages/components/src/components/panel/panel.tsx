@@ -460,9 +460,8 @@ export class Panel extends LitElement {
   @property({ reflect: true }) iconFlipRtl = false;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
