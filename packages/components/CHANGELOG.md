@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.66](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.65...@esri/calcite-components@6.0.0-next.66) (2026-12-04)
+
+### Bug Fixes
+
+- **text:** truncate overflowed text when wrapped inside a flex container ([#15784](https://github.com/Esri/calcite-design-system/issues/15784)), closes [#15776](https://github.com/Esri/calcite-design-system/issues/15776)
+
 ## [6.0.0-next.65](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.64...@esri/calcite-components@6.0.0-next.65) (2026-12-03)
 
 ### ⚠ BREAKING CHANGES
