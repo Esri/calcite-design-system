@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.0.0-next.5](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-design-tokens@5.0.0-next.4...@esri/calcite-design-tokens@5.0.0-next.5) (2026-12-03)
+
+**Note:** Version bump only for package @esri/calcite-design-tokens
+
 ## [5.0.0-next.4](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-design-tokens@5.0.0-next.3...@esri/calcite-design-tokens@5.0.0-next.4) (2026-12-02)
 
 ### ⚠ BREAKING CHANGES

@@ -3,6 +3,37 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.67](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.66...@esri/calcite-components@6.0.0-next.67) (2026-12-04)
+
+### Bug Fixes
+
+- **split-button:** round the outer corners in RTL layouts ([#15806](https://github.com/Esri/calcite-design-system/issues/15806)), closes [#15486](https://github.com/Esri/calcite-design-system/issues/15486)
+
+## [6.0.0-next.66](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.65...@esri/calcite-components@6.0.0-next.66) (2026-12-04)
+
+### Bug Fixes
+
+- **text:** truncate overflowed text when wrapped inside a flex container ([#15784](https://github.com/Esri/calcite-design-system/issues/15784)), closes [#15776](https://github.com/Esri/calcite-design-system/issues/15776)
+
+## [6.0.0-next.65](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.64...@esri/calcite-components@6.0.0-next.65) (2026-12-03)
+
+### ⚠ BREAKING CHANGES
+
+- **input-number, input:** `calcite-input-number` and `calcite-input` with
+  `type="number"` now expose normalized numeric values through `value`
+  while preserving user-entered text. Invalid numeric expressions result
+  in `""`, and trailing decimals are removed from `value` (e.g. `1` when
+  `"1."` is displayed in the input).
+
+Migration: Consumers relying on `value === ""` to detect cleared inputs
+should check `validity.valid` and `valueMissing` (sets to `true` when
+`required` and the value is empty) to distinguish invalid numeric
+expressions from cleared inputs.
+
+### Bug Fixes
+
+- **input-number, input:** trigger invalid status for invalid entries and valid for leading negative and trailing decimal values ([#14923](https://github.com/Esri/calcite-design-system/issues/14923)), closes [#10406](https://github.com/Esri/calcite-design-system/issues/10406)
+
 ## [6.0.0-next.64](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.63...@esri/calcite-components@6.0.0-next.64) (2026-12-03)
 
 ### ⚠ BREAKING CHANGES
