@@ -5,6 +5,7 @@ declare module "vitest" {
     toBeInteger: () => void;
     toBeNumber: () => void;
     toEqualValidity: (expected: ValidityState) => void;
+    toHaveValidity: (expected: ValidityState) => void;
   }
 }
 
@@ -38,13 +39,24 @@ export const toBeNumber: Matcher<MatcherState, []> = function (actual) {
 };
 
 /**
+ * Compares an element's validity with a complete validity expectation.
+ *
+ * Reads inherited flags explicitly so native ValidityState objects produce useful diffs.
+ *
+ * @example
+ * await expect.element(el).toHaveValidity(validValidity);
+ */
+export const toHaveValidity: Matcher<MatcherState, [expected: ValidityState]> = function (element, expected) {
+  return toEqualValidity.call(this, element.validity, expected);
+};
+
+/**
  * Compares every native validity flag with a complete validity expectation.
  *
  * Reads inherited flags explicitly so native ValidityState objects produce useful diffs.
  *
  * @example
  * expect(el.validity).toEqualValidity(validValidity);
- * await expect.element(el).toHaveProperty("validity", expect.toEqualValidity(validValidity));
  */
 export const toEqualValidity: Matcher<MatcherState, [expected: ValidityState]> = function (actual, expected) {
   const validityKeys = Object.keys(ValidityState.prototype) as (keyof ValidityState)[];
