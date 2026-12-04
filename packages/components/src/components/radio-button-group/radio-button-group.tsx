@@ -106,9 +106,8 @@ export class RadioButtonGroup extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true })
   get disabled(): boolean {
@@ -154,17 +153,15 @@ export class RadioButtonGroup extends LitElement {
   @property({ reflect: true }) required = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * Specifies the component's selected item.
-   *
    * @public
    * @readonly
+   * @copyDoc
    */
   @property() selectedItem: RadioButton["el"] | null = null;
 

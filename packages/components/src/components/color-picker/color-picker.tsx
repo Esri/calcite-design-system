@@ -426,9 +426,8 @@ export class ColorPicker extends LitElement {
   }
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -476,9 +475,8 @@ export class ColorPicker extends LitElement {
   @property({ reflect: true }) savedDisabled = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 

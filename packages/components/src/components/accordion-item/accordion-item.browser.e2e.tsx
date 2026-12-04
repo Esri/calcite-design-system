@@ -114,6 +114,7 @@ describe("theme", () => {
       },
     });
   });
+
   describe("icons", () => {
     themed(accordionItem, {
       "--calcite-accordion-item-start-icon-color": {
@@ -128,97 +129,6 @@ describe("theme", () => {
         shadowSelector: `.${CSS.expandIcon}`,
         targetProp: "color",
       },
-    });
-  });
-
-  describe("deprecated", () => {
-    describe("default", async () => {
-      themed(
-        () =>
-          mount(
-            <calcite-accordion-item
-              description="Description"
-              heading="Heading"
-              icon-end="home"
-              icon-start="home"
-            >
-              content
-            </calcite-accordion-item>,
-          ),
-        {
-          "--calcite-accordion-item-text-color": [
-            {
-              targetProp: "color",
-            },
-            {
-              targetProp: "color",
-              shadowSelector: `.${CSS.expandIcon}`,
-            },
-          ],
-          "--calcite-accordion-item-text-color-hover": [
-            {
-              targetProp: "color",
-              shadowSelector: `.${CSS.heading}`,
-            },
-          ],
-          "--calcite-accordion-item-background-color": {
-            targetProp: "backgroundColor",
-          },
-          "--calcite-accordion-border-color": [
-            {
-              shadowSelector: `.${CSS.header}`,
-              targetProp: "borderColor",
-            },
-            {
-              shadowSelector: `.${CSS.content}`,
-              targetProp: "borderColor",
-            },
-          ],
-          "--calcite-accordion-item-icon-color": [
-            {
-              shadowSelector: `.${CSS.iconStart}`,
-              targetProp: "color",
-            },
-            {
-              shadowSelector: `.${CSS.iconEnd}`,
-              targetProp: "color",
-            },
-          ],
-        },
-      );
-    });
-    describe("expanded", async () => {
-      themed(
-        () =>
-          mount(
-            <calcite-accordion-item
-              description="Description"
-              expanded
-              heading="Heading"
-              icon-end="home"
-              icon-start="home"
-            >
-              content
-            </calcite-accordion-item>,
-          ),
-        {
-          "--calcite-accordion-item-text-color-hover": [
-            {
-              targetProp: "color",
-              shadowSelector: `.${CSS.expandIcon}`,
-            },
-            {
-              targetProp: "color",
-              shadowSelector: `.${CSS.description}`,
-            },
-          ],
-          "--calcite-accordion-item-heading-text-color": {
-            selector: "calcite-accordion-item",
-            shadowSelector: `.${CSS.heading}`,
-            targetProp: "color",
-          },
-        },
-      );
     });
   });
 });

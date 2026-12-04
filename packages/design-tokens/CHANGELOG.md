@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.0.0-next.5](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-design-tokens@5.0.0-next.4...@esri/calcite-design-tokens@5.0.0-next.5) (2026-12-03)
+
+**Note:** Version bump only for package @esri/calcite-design-tokens
+
+## [5.0.0-next.4](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-design-tokens@5.0.0-next.3...@esri/calcite-design-tokens@5.0.0-next.4) (2026-12-02)
+
+### ⚠ BREAKING CHANGES
+
+- **design-tokens:** Removes the remaining deprecated `spacing.fixed`
+  tokens. The removed tokens are no longer referenced by components.
+
+### Code Refactoring
+
+- **design-tokens:** remove deprecated semantic `spacing.fixed` tokens ([#15764](https://github.com/Esri/calcite-design-system/issues/15764)), closes [#15278](https://github.com/Esri/calcite-design-system/issues/15278)
+
+## [5.0.0-next.3](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-design-tokens@5.0.0-next.2...@esri/calcite-design-tokens@5.0.0-next.3) (2026-12-02)
+
+**Note:** Version bump only for package @esri/calcite-design-tokens
+
+## [5.0.0-next.2](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-design-tokens@5.0.0-next.1...@esri/calcite-design-tokens@5.0.0-next.2) (2026-11-30)
+
+### Bug Fixes
+
+- **design-tokens:** update `font.weight.bold`'s value ([#15561](https://github.com/Esri/calcite-design-system/issues/15561)), closes [#15560](https://github.com/Esri/calcite-design-system/issues/15560)
+
 ## [5.0.0-next.1](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-design-tokens@5.0.0-next.0...@esri/calcite-design-tokens@5.0.0-next.1) (2026-11-16)
 
 ### ⚠ BREAKING CHANGES

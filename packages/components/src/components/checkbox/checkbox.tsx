@@ -109,9 +109,8 @@ export class Checkbox extends LitElement implements LabelableComponent {
   @property({ reflect: true }) checked = false;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -169,9 +168,8 @@ export class Checkbox extends LitElement implements LabelableComponent {
   @property({ reflect: true }) required = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -190,7 +188,7 @@ export class Checkbox extends LitElement implements LabelableComponent {
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

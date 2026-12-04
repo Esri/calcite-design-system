@@ -1,4 +1,7 @@
 {
+  "close": "Close",
+  "collapse": "Collapse",
+  "expand": "Expand",
   "filterEnabled": "تم تمكين التصفية.",
   "total": "إجمالي العناصر: {count}."
 }

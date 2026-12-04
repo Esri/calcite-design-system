@@ -24,6 +24,7 @@ import {
   BigDecimal,
   isValidNumber,
   parseNumberString,
+  sanitizeNumberCharacters,
   sanitizeNumberString,
 } from "../../utils/number";
 import { CSS_UTILITY } from "../../utils/resources";
@@ -424,11 +425,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) alignment: Alignment = "start";
 
   /**
-   * Specifies the type of content to autocomplete, for use in forms.
-   * Read the native attribute's documentation on MDN for more info.
-   *
    * @public
-   * @see [MDN - autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete)
+   * @copyDoc
    */
   @property() autocomplete?: AutoFill;
 
@@ -440,10 +438,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) clearable = false;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
-   * @see [MDN - disabled](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/disabled)
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -489,9 +485,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
   /**
-   * When `true` and the element direction is right-to-left (`"rtl"`), flips the component`s `icon`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -539,7 +534,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Omit<typeof this.messages._overrides, "invalidNumber">;
 
   /**
    * When the component resides in a form,
@@ -580,9 +575,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property() placeholder?: string;
 
   /**
-   * Specifies text to display at the start of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() prefixText?: string;
 
@@ -603,9 +597,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) required = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -617,7 +610,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) status: Status = "idle";
 
   /**
-   * Specifies the granularity that the component's `value` must adhere to.
+   * Specifies the granularity the component's `value` must adhere to.
    *
    * @public
    * @see [MDN - step](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/step)
@@ -625,9 +618,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ reflect: true }) step?: number | "any";
 
   /**
-   * Specifies text to display at the end of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() suffixText?: string;
 
@@ -653,7 +645,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */
@@ -755,6 +747,11 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     useLabel(this);
     this.listen("click", this.clickHandler);
     this.listen("keydown", this.keyDownHandler);
+    this.listen("luminaFormResetCallback", () => {
+      if (this.defaultValue === "") {
+        this.setNumberValue({ origin: "direct", value: "" });
+      }
+    });
   }
 
   override connectedCallback(): void {
@@ -1190,10 +1187,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     }
 
     if (event.key === "-") {
-      if (!value && !inputValue?.value) {
-        return;
-      }
-      if (value && inputValue && inputValue.value.split("-").length <= 2) {
+      if (inputValue && inputValue.value.split("-").length <= 2) {
         return;
       }
     }
@@ -1294,6 +1288,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       useGrouping: this.groupSeparator,
     };
 
+    value = sanitizeNumberCharacters(value);
+
     const previousDraftValue = this.valueForEditing;
     const shouldStageValue = origin === "user" && this.isStagingInlineEditingValue;
 
@@ -1311,10 +1307,12 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
         ? isValidNumber(this.previousValue)
           ? this.previousValue
           : ""
-        : sanitizedValue;
+        : isValidNumber(value)
+          ? sanitizedValue
+          : "";
 
     let newLocalizedValue =
-      value === "." ? numberStringFormatter.decimal : numberStringFormatter.localize(newValue);
+      value === "." ? numberStringFormatter.decimal : numberStringFormatter.localize(value);
 
     if (origin !== "connected" && !hasTrailingDecimalSeparator) {
       newLocalizedValue = addLocalizedTrailingDecimalZeros(
@@ -1351,6 +1349,10 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       this.userChangedValue = origin === "user" && this.value !== validNewValue;
       this.value = validNewValue;
     }
+
+    const valid = isValidNumber(value);
+    const message = value && !valid && origin !== "connected" ? this.messages.invalidNumber : "";
+    this.formSupport.setCustomValidity(message);
 
     const localizedCharAllowlist = new Set([
       "e",

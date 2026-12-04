@@ -23,6 +23,7 @@ import {
   BigDecimal,
   isValidNumber,
   parseNumberString,
+  sanitizeNumberCharacters,
   sanitizeNumberString,
 } from "../../utils/number";
 import { CSS_UTILITY } from "../../utils/resources";
@@ -461,11 +462,8 @@ export class Input
   >;
 
   /**
-   * Specifies the type of content to autocomplete, for use in forms.
-   * Read the native attribute's documentation on MDN for more info.
-   *
    * @public
-   * @see [MDN - autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete)
+   * @copyDoc
    */
   @property() autocomplete?: AutoFill;
 
@@ -482,10 +480,8 @@ export class Input
   @property({ reflect: true }) clearable = false;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
-   * @see [MDN - disabled](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/disabled)
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -538,9 +534,8 @@ export class Input
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
   /**
-   * When `true` and the element direction is right-to-left (`"rtl"`), flips the component`s `icon`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl = false;
 
@@ -590,7 +585,7 @@ export class Input
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Omit<typeof this.messages._overrides, "invalidNumber">;
 
   /**
    * When the component resides in a form,
@@ -602,11 +597,8 @@ export class Input
   @property({ reflect: true }) min?: number;
 
   /**
-   * When the component resides in a form,
-   * specifies the minimum length of text for the component's `value`.
-   *
    * @public
-   * @see [MDN - minlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#minlength)
+   * @copyDoc
    */
   @property({ reflect: true }) minLength?: number;
 
@@ -659,9 +651,8 @@ export class Input
   @property() placeholder?: string;
 
   /**
-   * Specifies text to display at the start of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() prefixText?: string;
 
@@ -682,9 +673,8 @@ export class Input
   @property({ reflect: true }) required = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) scale: Scale = "m";
 
@@ -704,9 +694,8 @@ export class Input
   @property({ reflect: true }) step?: number | "any";
 
   /**
-   * Specifies text to display at the end of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() suffixText?: string;
 
@@ -756,7 +745,7 @@ export class Input
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */
@@ -867,6 +856,11 @@ export class Input
     useLabel(this);
     this.listen("click", this.clickHandler);
     this.listen("keydown", this.keyDownHandler);
+    this.listen("luminaFormResetCallback", () => {
+      if (this.defaultValue === "") {
+        this.setValue({ origin: "direct", value: "" });
+      }
+    });
   }
 
   override connectedCallback(): void {
@@ -1326,14 +1320,7 @@ export class Input
     }
 
     if (event.key === "-") {
-      if (!value && !this.childNumberRef.value?.value) {
-        return;
-      }
-      if (
-        value &&
-        this.childNumberRef.value &&
-        this.childNumberRef.value.value.split("-").length <= 2
-      ) {
+      if (this.childNumberRef.value && this.childNumberRef.value.value.split("-").length <= 2) {
         return;
       }
     }
@@ -1435,20 +1422,21 @@ export class Input
         signDisplay: "never",
       };
 
-      const isValueDeleted =
-        this.previousValue?.length > value.length || previousDraftValue?.length > value.length;
-      const hasTrailingDecimalSeparator = value.charAt(value.length - 1) === ".";
-      const sanitizedValue =
-        hasTrailingDecimalSeparator && isValueDeleted ? value : sanitizeNumberString(value);
+      value = sanitizeNumberCharacters(value);
+
+      const hasTrailingDecimalSeparator = value.length > 1 && value.endsWith(".");
+      const sanitizedValue = sanitizeNumberString(value);
 
       const newValue =
         value && !sanitizedValue
           ? isValidNumber(this.previousValue)
             ? this.previousValue
             : ""
-          : sanitizedValue;
+          : isValidNumber(value)
+            ? sanitizedValue
+            : "";
 
-      let newLocalizedValue = numberStringFormatter.localize(newValue);
+      let newLocalizedValue = numberStringFormatter.localize(value);
 
       if (origin !== "connected" && !hasTrailingDecimalSeparator) {
         newLocalizedValue = addLocalizedTrailingDecimalZeros(
@@ -1458,12 +1446,12 @@ export class Input
         );
       }
 
-      // adds localized trailing decimal separator
-      this.displayedValue =
-        hasTrailingDecimalSeparator && isValueDeleted
-          ? `${newLocalizedValue}${numberStringFormatter.decimal}`
-          : newLocalizedValue;
+      // adds back localized trailing decimal separator removed by numberStringFormatter.localize()
+      if (hasTrailingDecimalSeparator) {
+        newLocalizedValue = `${newLocalizedValue}${numberStringFormatter.decimal}`;
+      }
 
+      this.displayedValue = newLocalizedValue;
       // don't sanitize the start of negative/decimal numbers, but
       // don't set value to an invalid number
       const validNewValue = ["-", "."].includes(newValue) ? "" : newValue;
@@ -1474,6 +1462,10 @@ export class Input
         this.userChangedValue = origin === "user" && this.value !== validNewValue;
         this.value = validNewValue;
       }
+
+      const valid = isValidNumber(value);
+      const message = value && !valid && origin !== "connected" ? this.messages.invalidNumber : "";
+      this.formSupport.setCustomValidity(message);
     } else {
       if (shouldStageValue) {
         this.draftValue = value;

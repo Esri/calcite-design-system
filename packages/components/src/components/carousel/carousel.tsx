@@ -243,9 +243,8 @@ export class Carousel extends LitElement {
   @property({ reflect: true }) controlOverlay = false;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) disabled = false;
 
@@ -282,10 +281,9 @@ export class Carousel extends LitElement {
   @property() paused!: boolean;
 
   /**
-   * The component's selected `calcite-carousel-item`.
-   *
    * @public
    * @readonly
+   * @copyDoc
    */
   @property() selectedItem!: CarouselItem["el"];
 
