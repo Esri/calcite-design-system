@@ -497,9 +497,8 @@ export class Panel extends LitElement {
   @property({ reflect: true }) menuOpen = false;
 
   /**
-   * Determines where the action menu will be positioned.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
 
