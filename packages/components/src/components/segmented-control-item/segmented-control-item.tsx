@@ -16,35 +16,17 @@ declare global {
 declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
-     * Specifies the component's color.
-     *
-     * @public
-     */
-    "--calcite-segmented-control-color": "*";
-    /**
-     * Specifies the component's background color.
-     *
-     * @public
-     */
-    "--calcite-segmented-control-background-color": "*";
-    /**
-     * Specifies the component's shadow.
-     *
-     * @public
-     */
-    "--calcite-segmented-control-shadow": "*";
-    /**
-     * Specifies the icons's color.
-     *
-     * @public
-     */
-    "--calcite-segmented-control-icon-color": "*";
-    /**
      * Specifies the component's border color.
      *
      * @public
      */
     "--calcite-segmented-control-item-border-color": "*";
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-segmented-control-item-background-color": "*";
   }
 }
 
