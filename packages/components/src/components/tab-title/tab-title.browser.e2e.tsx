@@ -20,12 +20,17 @@ describe("defaults", () => {
 describe("beforeClose", () => {
   async function mountClosableTabs(onClose?: (event: CustomEvent) => void) {
     const { el: tabs, reRender } = await mount(
-      <calcite-tabs last-tab-closable oncalciteTabsClose={onClose}>
+      <calcite-tabs last-tab-closable>
         <calcite-tab-nav slot="title-group">
-          <calcite-tab-title closable id="before-close-title-1" selected>
+          <calcite-tab-title
+            closable
+            id="before-close-title-1"
+            oncalciteTabsClose={onClose}
+            selected
+          >
             First tab
           </calcite-tab-title>
-          <calcite-tab-title closable id="before-close-title-2">
+          <calcite-tab-title closable id="before-close-title-2" oncalciteTabsClose={onClose}>
             Second tab
           </calcite-tab-title>
         </calcite-tab-nav>
