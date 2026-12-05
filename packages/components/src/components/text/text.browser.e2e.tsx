@@ -232,7 +232,7 @@ describe("truncate-position='middle'", () => {
     const truncatedTextContainer = page.getBySelector(`.${CSS.middleTruncatedText}`);
     const ellipsis = /^.+\u2026.+$/;
 
-    await expect.element(truncatedTextContainer).toHaveTextContent(ellipsis);
+    await expect.element(truncatedTextContainer).toMatchTextContent(ellipsis);
     await expect.element(truncatedTextContainer).not.toHaveTextContent(text);
     await expect.element(truncatedTextContainer).toBeVisible();
     let renderedText = truncatedTextContainer.element().textContent;
@@ -240,13 +240,13 @@ describe("truncate-position='middle'", () => {
     row.style.inlineSize = "100px";
     await expect.element(truncatedTextContainer).toBeVisible();
     await expect.element(truncatedTextContainer).not.toHaveProperty("textContent", renderedText);
-    await expect.element(truncatedTextContainer).toHaveTextContent(ellipsis);
+    await expect.element(truncatedTextContainer).toMatchTextContent(ellipsis);
     renderedText = truncatedTextContainer.element().textContent;
 
     row.style.inlineSize = "160px";
     await expect.element(truncatedTextContainer).toBeVisible();
     await expect.element(truncatedTextContainer).not.toHaveTextContent(renderedText);
-    await expect.element(truncatedTextContainer).toHaveTextContent(ellipsis);
+    await expect.element(truncatedTextContainer).toMatchTextContent(ellipsis);
   });
 });
 
