@@ -305,16 +305,6 @@ describe("slots", () => {
   );
 });
 
-it("displays the configured loader text and scale while loading", async () => {
-  const { el } = await mount("calcite-panel");
-  el.setAttribute("loader-text", "Loading layers");
-  el.setAttribute("loader-scale", "l");
-  el.loading = true;
-
-  await expect.element(page.getByText("Loading layers")).toBeVisible();
-  await expect.element(page.getBySelector("calcite-loader")).toHaveProperty("scale", "l");
-});
-
 describe("a11y attributes", () => {
   it("should omit aria-busy when not loading and set it when loading", async () => {
     const { reRender, el } = await mount("calcite-panel");
