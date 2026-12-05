@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.69](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.68...@esri/calcite-components@6.0.0-next.69) (2026-12-05)
+
+### Bug Fixes
+
+- **input, input-number:** ensure component-owned validation flags to indicate invalid numerical input ([#15779](https://github.com/Esri/calcite-design-system/issues/15779)), closes [#13214](https://github.com/Esri/calcite-design-system/issues/13214)
+
 ## [6.0.0-next.68](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.67...@esri/calcite-components@6.0.0-next.68) (2026-12-04)
 
 ### ⚠ BREAKING CHANGES
