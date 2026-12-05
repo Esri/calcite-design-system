@@ -467,6 +467,20 @@ export class Panel extends LitElement {
   @property({ reflect: true }) loading = false;
 
   /**
+   * Specifies the size of the loader. When omitted, the size adapts to the component's dimensions.
+   *
+   * @public
+   */
+  @property() loaderScale?: Scale;
+
+  /**
+   * Specifies the text displayed by the loader.
+   *
+   * @public
+   */
+  @property() loaderText?: string;
+
+  /**
    * When `true`, enables focus trapping and dialog semantics on behalf of a parent component.
    *
    * @internal
@@ -1176,7 +1190,13 @@ export class Panel extends LitElement {
     return (
       <this.interactiveContainer disabled={disabled}>
         {panelNode}
-        {loading ? <calcite-scrim loading={loading} /> : null}
+        {loading ? (
+          <calcite-scrim
+            loaderScale={this.loaderScale}
+            loaderText={this.loaderText}
+            loading={loading}
+          />
+        ) : null}
       </this.interactiveContainer>
     );
   }
