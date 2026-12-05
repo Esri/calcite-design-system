@@ -33,8 +33,8 @@ export const valueMissingValidity: ValidityState = {
   valueMissing: true,
 };
 export const badInputRequiredValidity: ValidityState = {
-  badInput: false,
-  customError: true,
+  badInput: true,
+  customError: false,
   patternMismatch: false,
   rangeOverflow: false,
   rangeUnderflow: false,
@@ -46,8 +46,8 @@ export const badInputRequiredValidity: ValidityState = {
   valueMissing: true,
 };
 export const badInputOptionalValidity: ValidityState = {
-  badInput: false,
-  customError: true,
+  badInput: true,
+  customError: false,
   patternMismatch: false,
   rangeOverflow: false,
   rangeUnderflow: false,

@@ -1668,6 +1668,54 @@ describe("number type", () => {
     await expect.element(input).toHaveDisplayValue("1--23");
   });
 
+  it("releases numeric errors when switching to a textual type", async () => {
+    const { el } = await mount<Input>(<calcite-input type="number" />);
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}1e");
+    await expect.element(el).toHaveProperty("validity.badInput", true);
+
+    el.type = "text";
+    await expect.element(el).toHaveProperty("validity.valid", true);
+    await input.fill("not a number");
+    await expect.element(el).toHaveProperty("value", "not a number");
+    await expect.element(el).toHaveProperty("validity.valid", true);
+  });
+
+  it("clears numeric errors when built-in inline editing is cancelled", async () => {
+    const { el } = await mount(<calcite-input inline-edit type="number" value="4" />);
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}");
+    await input.click();
+    await input.fill("1e");
+    await expect.element(el).toHaveProperty("validity.badInput", true);
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(input).toHaveDisplayValue("4");
+    await expect.element(el).toHaveProperty("value", "4");
+    await expect.element(el).toHaveProperty("validity.valid", true);
+  });
+
+  it("preserves custom and range errors when correcting invalid numeric text", async () => {
+    const { component, el } = await mount<Input>(<calcite-input min={5} type="number" />);
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}1e");
+    await expect.element(el).toHaveProperty("validity.badInput", true);
+    component.formSupport.setCustomValidity("Application error.");
+
+    await input.fill("2");
+    await expect.element(el).toHaveProperty("value", "2");
+    await expect.element(el).toHaveProperty("validity.badInput", false);
+    await expect.element(el).toHaveProperty("validity.rangeUnderflow", true);
+    await expect.element(el).toHaveProperty("validity.customError", true);
+
+    component.formSupport.setCustomValidity("");
+    await expect.element(el).toHaveProperty("validity.rangeUnderflow", true);
+    await expect.element(el).toHaveProperty("validity.customError", false);
+  });
+
   it("exposes correct validity in the input handler", async () => {
     const inputSpy = vi.fn(({ target }: Event) => {
       const el = target as Input["el"];
@@ -1676,6 +1724,7 @@ describe("number type", () => {
         valid: el.validity.valid,
         valueMissing: el.validity.valueMissing,
         customError: el.validity.customError,
+        badInput: el.validity.badInput,
       };
     });
     const { el } = await mount(
@@ -1692,6 +1741,7 @@ describe("number type", () => {
       valid: true,
       valueMissing: false,
       customError: false,
+      badInput: false,
     });
 
     await userEvent.keyboard("-");
@@ -1701,7 +1751,8 @@ describe("number type", () => {
       value: "",
       valid: false,
       valueMissing: true,
-      customError: true,
+      customError: false,
+      badInput: true,
     });
 
     inputSpy.mockClear();
@@ -1713,6 +1764,7 @@ describe("number type", () => {
       valid: true,
       valueMissing: false,
       customError: false,
+      badInput: false,
     });
   });
 
@@ -1724,6 +1776,7 @@ describe("number type", () => {
         valid: el.validity.valid,
         valueMissing: el.validity.valueMissing,
         customError: el.validity.customError,
+        badInput: el.validity.badInput,
       };
     });
     const { el } = await mount(
@@ -1740,6 +1793,7 @@ describe("number type", () => {
       valid: true,
       valueMissing: false,
       customError: false,
+      badInput: false,
     });
 
     await userEvent.keyboard("-{Enter}");
@@ -1749,7 +1803,8 @@ describe("number type", () => {
       value: "",
       valid: false,
       valueMissing: true,
-      customError: true,
+      customError: false,
+      badInput: true,
     });
 
     changeSpy.mockClear();
@@ -1762,31 +1817,34 @@ describe("number type", () => {
       valid: true,
       valueMissing: false,
       customError: false,
+      badInput: false,
     });
   });
 
-  it("clears invalid text on form reset", async () => {
+  it.each(["", "4"])("clears invalid text on form reset to %j", async (defaultValue) => {
     await mount(
       <form>
-        <calcite-input type="number" />
+        <calcite-input type="number" value={defaultValue} />
         <button type="reset">Reset</button>
       </form>,
     );
     const el = page.getBySelector("calcite-input");
-    const component = el.element() as FormComponent;
     const input = page.getByRole("textbox");
 
-    await userEvent.keyboard("{Tab}1e");
+    await userEvent.keyboard("{Tab}");
+    await input.fill("1e");
 
     await expect.element(input).toHaveDisplayValue("1e");
     await expect.element(el).toHaveProperty("value", "");
-    expectValidityEqual(component.validity as ValidityState, badInputOptionalValidity);
+    await expect
+      .element(el)
+      .toHaveProperty("validity", expect.objectContaining(badInputOptionalValidity));
 
     await page.getByRole("button").click();
 
-    await expect.element(input).toHaveDisplayValue("");
-    await expect.element(el).toHaveProperty("value", "");
-    expectValidityEqual(component.validity as ValidityState, defaultValidity);
+    await expect.element(input).toHaveDisplayValue(defaultValue);
+    await expect.element(el).toHaveProperty("value", defaultValue);
+    await expect.element(el).toHaveProperty("validity", expect.objectContaining(defaultValidity));
   });
 
   it("filters unsupported characters but preserves invalid numeric expressions", async () => {
