@@ -234,7 +234,7 @@ describe(useForm, () => {
       await expect.element(el).toHaveProperty("validity", expect.objectContaining(validValidity));
 
       component.disabled = false;
-await expect.element(el).toHaveProperty(
+      await expect.element(el).toHaveProperty(
         "validity",
         expect.objectContaining({
           ...validValidity,
@@ -312,13 +312,11 @@ await expect.element(el).toHaveProperty(
 
       const { component, el } = await mount(ComponentWithoutDelegate, { parent: form });
       component.formSupport.setValidity({ badInput: true }, "Enter a number.");
-      await expect
-        .element(el)
-        .toHaveProperty("validity", expect.toEqualValidity(badInputOptionalValidity));
+      await expect.element(el).toHaveValidity(badInputOptionalValidity);
       expect(form.checkValidity()).toBe(false);
 
       component.formSupport.setValidity({});
-      await expect.element(el).toHaveProperty("validity", expect.toEqualValidity(validValidity));
+      await expect.element(el).toHaveValidity(validValidity);
       expect(form.checkValidity()).toBe(true);
     });
   });
