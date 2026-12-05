@@ -184,7 +184,7 @@ it("is focusable after making a selection across trees with slotted items", asyn
       </calcite-tree-item>
     </calcite-tree>,
   );
-  const item = page.getByText("should be focused first");
+  const item = page.getByRole("treeitem");
   const action = page.getByTestId("action");
 
   await userEvent.keyboard("{Tab}");

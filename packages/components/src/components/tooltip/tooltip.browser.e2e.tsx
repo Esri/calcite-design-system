@@ -869,7 +869,7 @@ describe("interactions", () => {
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
     expect(el.open).toBe(true);
 
-    await userEvent.hover(document.body, { position: { x: -1, y: -1 } });
+    document.dispatchEvent(new PointerEvent("pointerleave"));
     vi.advanceTimersByTime(HOVER_CLOSE_DELAY_MS);
 
     expect(el.open).toBe(false);
