@@ -82,14 +82,15 @@ export const toEqualValidity: Matcher<MatcherState, [expected: ValidityState]> =
  *
  * @see https://vitest.dev/api/browser/assertions#tohavefocus
  */
-export const toHaveFocus: Matcher = function (element: Element) {
-  const root = element.getRootNode() as Document | ShadowRoot;
+export const toHaveFocus: Matcher = function (element: Element | import("vitest/browser").Locator) {
+  const target = "getRootNode" in element ? element : element.element();
+  const root = target.getRootNode() as Document | ShadowRoot;
   const activeElement = root.activeElement;
 
   return {
-    pass: activeElement === element,
+    pass: activeElement === target,
     message: () => `Expected element ${this.isNot ? "not " : ""}to have focus`,
     actual: activeElement,
-    expected: element,
+    expected: target,
   };
 };
