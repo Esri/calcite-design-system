@@ -42,7 +42,7 @@
     }
   }
 
-  :host([scale="m"]) {
+  :host(:is([scale="m"], :not([scale]))) {
     .internal-label-spacing--bottom {
       margin-block-end: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
     }
@@ -82,7 +82,7 @@
     align-self: stretch;
   }
 
-  :host([scale="m"]) .validation-container,
+  :host(:is([scale="m"], :not([scale]))) .validation-container,
   :host([scale="l"]) .validation-container {
     padding-block-start: 0.5rem;
   }

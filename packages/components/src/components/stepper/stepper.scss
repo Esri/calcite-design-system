@@ -17,7 +17,7 @@
   --calcite-internal-step-bar-gap: var(--calcite-space-2xs);
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-stepper-item-spacing-unit-s: var(--calcite-space-sm);
   --calcite-internal-stepper-action-block-size: 3.25rem;
   --calcite-internal-stepper-action-inline-size: 2.5rem;
@@ -50,7 +50,7 @@
   flex-direction: column;
 }
 
-:host([layout="horizontal"]),
+:host(:is([layout="horizontal"], :not([layout]))),
 :host([layout="horizontal-single"]) {
   .container {
     display: grid;
@@ -64,21 +64,21 @@
   }
 }
 
-:host([layout="horizontal"][scale="s"]),
+:host(:is([layout="horizontal"], :not([layout]))[scale="s"]),
 :host([layout="horizontal-single"][scale="s"]) {
   .container {
     gap: var(--calcite-space-2xs) var(--calcite-stepper-bar-gap, var(--calcite-internal-stepper-item-spacing-unit-s));
   }
 }
 
-:host([layout="horizontal"][scale="l"]),
+:host(:is([layout="horizontal"], :not([layout]))[scale="l"]),
 :host([layout="horizontal-single"][scale="l"]) {
   .container {
     gap: var(--calcite-space-md) var(--calcite-stepper-bar-gap, var(--calcite-internal-stepper-item-spacing-unit-s));
   }
 }
 
-:host([layout="horizontal"]) .container.single-view {
+:host(:is([layout="horizontal"], :not([layout]))) .container.single-view {
   display: flex;
   grid-template-columns: none;
 }

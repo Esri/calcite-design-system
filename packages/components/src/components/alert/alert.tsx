@@ -169,27 +169,27 @@ export class Alert extends LitElement {
    * This internal property, managed by the AlertManager, is used
    * to inform the component if it is the active open Alert.
    */
-  @property() active = false;
+  @property({ useDefault: true }) active = false;
 
   /**
    * When `true`, the component closes automatically. Recommended for passive, non-blocking alerts.
    *
    * @public
    */
-  @property({ reflect: true }) autoClose = false;
+  @property({ reflect: true, useDefault: true }) autoClose = false;
 
   /**
    * Specifies the duration before the component automatically closes - only use with `autoClose`.
    *
    * @public
    */
-  @property({ reflect: true }) autoCloseDuration: AlertDuration = "medium";
+  @property({ reflect: true, useDefault: true }) autoCloseDuration: AlertDuration = "medium";
 
   /**
    * This internal property, managed by a containing calcite-shell, is used
    * to inform the component if special configuration or styles are needed
    */
-  @property({ reflect: true }) embedded = false;
+  @property({ reflect: true, useDefault: true }) embedded = false;
 
   /**
    * When `true`, shows a default recommended icon. Alternatively,
@@ -203,14 +203,14 @@ export class Alert extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * Specifies the kind of the component, which will apply to top border and icon.
    *
    * @public
    */
-  @property({ reflect: true }) kind: Extract<
+  @property({ reflect: true, useDefault: true }) kind: Extract<
     "brand" | "danger" | "info" | "success" | "warning",
     Kind
   > = "brand";
@@ -240,40 +240,40 @@ export class Alert extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * This internal property, managed by the AlertManager, is used
    * to inform the component of how many alerts are currently open.
    */
-  @property() openAlertCount = 0;
+  @property({ useDefault: true }) openAlertCount = 0;
 
   /**
    * Specifies the placement of the component.
    *
    * @public
    */
-  @property({ reflect: true }) placement: MenuPlacement = "bottom";
+  @property({ reflect: true, useDefault: true }) placement: MenuPlacement = "bottom";
 
   /**
    * Specifies the ordering priority of the component when opened.
    *
    * @public
    */
-  @property({ reflect: true }) queue: AlertQueue = "last";
+  @property({ reflect: true, useDefault: true }) queue: AlertQueue = "last";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   //#endregion
 

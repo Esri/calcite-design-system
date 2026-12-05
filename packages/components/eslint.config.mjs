@@ -9,6 +9,14 @@ import { luminaPlugin } from "@arcgis/eslint-config/plugins/lumina";
 import unicornPlugin from "eslint-plugin-unicorn";
 import storybookPlugin from "eslint-plugin-storybook";
 
+const restrictedSyntax = [
+  {
+    selector:
+      ":matches(PropertyDefinition, ClassProperty)[accessibility='private'][value.type='CallExpression'][value.callee.name='createRef']:not([key.name=/Ref$|^ref$/])",
+    message: "Private properties initialized with createRef must end with Ref",
+  },
+];
+
 export default tseslint.config(
   {
     ignores: ["**/dist", "**/docs", "**/*.d.ts"],
@@ -68,14 +76,7 @@ export default tseslint.config(
           message: "Use the useCancelable controller to manage cancelable resources.",
         },
       ],
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector:
-            ":matches(PropertyDefinition, ClassProperty)[accessibility='private'][value.type='CallExpression'][value.callee.name='createRef']:not([key.name=/Ref$|^ref$/])",
-          message: "Private properties initialized with createRef must end with Ref",
-        },
-      ],
+      "no-restricted-syntax": ["error", ...restrictedSyntax],
 
       "unused-imports/no-unused-imports": "error",
 
@@ -93,6 +94,22 @@ export default tseslint.config(
         {
           event: "keypress",
           message: "Use keydown instead for consistent interaction behavior (e.g., closing, moving focus, etc.).",
+        },
+      ],
+    },
+  },
+
+  {
+    files: ["src/components/**/*.tsx"],
+    ignores: ["**/*.{e2e,spec,stories}.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...restrictedSyntax,
+        {
+          selector:
+            "Decorator > CallExpression[callee.name='property']:not(:has(CallExpression[parent.type='Decorator'] > ObjectExpression.arguments > Property[key.name='useDefault'][value.type='Literal'][value.value=true]))",
+          message: "Add useDefault: true to @property metadata.",
         },
       ],
     },

@@ -64,7 +64,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-input-text-icon-padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-md));
 
   & input {
@@ -412,7 +412,7 @@ input[type="text"]::-ms-reveal {
 }
 
 // alignment type
-:host([alignment="start"]) {
+:host(:is([alignment="start"], :not([alignment]))) {
   --calcite-internal-input-text-alignment: start;
 }
 

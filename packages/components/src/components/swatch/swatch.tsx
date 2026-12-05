@@ -98,13 +98,13 @@ export class Swatch extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, enables the swatch to be focused, and allows the `calciteSwatchSelect` event to emit.
    * This is set to `true` by a parent Swatch Group component.
    */
-  @property() interactive = false;
+  @property({ useDefault: true }) interactive = false;
 
   /**
    * @public
@@ -119,20 +119,20 @@ export class Swatch extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true`, the component is selected.
    *
    * @public
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * This internal property, managed by a containing `calcite-swatch-group`, is
    * conditionally set based on the `selectionMode` of the parent
    */
-  @property() selectionMode: Extract<
+  @property({ useDefault: true }) selectionMode: Extract<
     "multiple" | "single" | "single-persist" | "none",
     SelectionMode
   > = "none";

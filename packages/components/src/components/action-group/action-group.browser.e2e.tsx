@@ -355,8 +355,8 @@ it("reapplies selection ARIA state and selectedActions when slotted actions chan
 
   const { component, el } = await mount<ActionGroup>(
     <calcite-action-group
-      oncalciteInternalActionGroupActionsChange={() => {
-        actionFromEvent.current = el.actions[0];
+      oncalciteInternalActionGroupActionsChange={(event) => {
+        actionFromEvent.current = (event.currentTarget as ActionGroup["el"]).actions[0];
       }}
       selection-mode="single"
     />,

@@ -254,27 +254,27 @@ export class Sheet extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) displayMode: DisplayMode = "overlay";
+  @property({ reflect: true, useDefault: true }) displayMode: DisplayMode = "overlay";
 
   /**
    * This internal property, managed by a containing calcite-shell, is used
    * to inform the component if special configuration or styles are needed
    */
-  @property({ reflect: true }) embedded = false;
+  @property({ reflect: true, useDefault: true }) embedded = false;
 
   /**
    * When `true`, disables the default close on escape behavior.
    *
    * @public
    */
-  @property({ reflect: true }) escapeDisabled = false;
+  @property({ reflect: true, useDefault: true }) escapeDisabled = false;
 
   /**
    * When `true` and `modal` is `false`, prevents focus trapping.
    *
    * @public
    */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
   /**
    * @public
@@ -286,7 +286,7 @@ export class Sheet extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) height: Height = "m";
+  @property({ reflect: true, useDefault: true }) height: Height = "m";
 
   /**
    * @public
@@ -306,14 +306,14 @@ export class Sheet extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) modal = false;
+  @property({ reflect: true, useDefault: true }) modal = false;
 
   /**
    * When `true`, displays and positions the component.
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get open(): boolean {
     return this._open;
   }
@@ -327,42 +327,42 @@ export class Sheet extends LitElement {
   /**
    * We use an internal property to handle styles for when a modal is actually opened, not just when the open attribute is applied. This is a property because we need to apply styles to the host element and to keep the styles present while beforeClose is .
    */
-  @property({ reflect: true }) opened = false;
+  @property({ reflect: true, useDefault: true }) opened = false;
 
   /**
    * When `true` and `modal` is `true`, disables the closing of the component when clicked outside.
    *
    * @public
    */
-  @property({ reflect: true }) outsideCloseDisabled = false;
+  @property({ reflect: true, useDefault: true }) outsideCloseDisabled = false;
 
   /**
    * Determines where the component will be positioned.
    *
    * @public
    */
-  @property({ reflect: true }) position: LogicalFlowPosition = "inline-start";
+  @property({ reflect: true, useDefault: true }) position: LogicalFlowPosition = "inline-start";
 
   /**
    * When `true`, the component is resizable.
    *
    * @public
    */
-  @property({ reflect: true }) resizable = false;
+  @property({ reflect: true, useDefault: true }) resizable = false;
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the component's width.
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<Width, Scale> = "m";
+  @property({ reflect: true, useDefault: true }) width: Extract<Width, Scale> = "m";
 
   //#endregion
 

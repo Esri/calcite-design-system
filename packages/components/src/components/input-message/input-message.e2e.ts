@@ -10,7 +10,7 @@ it("renders default props when none are provided", async () => {
     `);
 
   const element = await page.find("calcite-input-message");
-  expect(element).toEqualAttribute("status", "idle");
+  expect(await element.getProperty("status")).toBe("idle");
 });
 
 it("renders requested props when valid props are provided", async () => {

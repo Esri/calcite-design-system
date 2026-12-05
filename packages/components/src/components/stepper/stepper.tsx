@@ -122,14 +122,14 @@ export class Stepper extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) icon = false;
+  @property({ reflect: true, useDefault: true }) icon = false;
 
   /**
    * Defines the component's layout.
    *
    * @public
    */
-  @property({ reflect: true }) layout: StepperLayout = "horizontal";
+  @property({ reflect: true, useDefault: true }) layout: StepperLayout = "horizontal";
 
   /**
    * @public
@@ -142,7 +142,7 @@ export class Stepper extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) numbered = false;
+  @property({ reflect: true, useDefault: true }) numbered = false;
 
   /**
    * Specifies the Unicode numeral system used by the component for localization.
@@ -155,7 +155,7 @@ export class Stepper extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public

@@ -246,28 +246,28 @@ export class Block extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, and a parent `calcite-block-group` is `dragEnabled`, the component is not draggable.
    *
    * @public
    */
-  @property({ reflect: true }) dragDisabled = false;
+  @property({ reflect: true, useDefault: true }) dragDisabled = false;
 
   /**
    * When `true`, expands the component and its contents.
    *
    * @public
    */
-  @property({ reflect: true }) expanded = false;
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
   /**
    * When `true`, the component can be expanded and collapsed.
    *
    * @public
    */
-  @property({ reflect: true }) expandable = false;
+  @property({ reflect: true, useDefault: true }) expandable = false;
 
   /**
    * When `true`, the component can be expanded and collapsed.
@@ -275,7 +275,7 @@ export class Block extends LitElement {
    * @public
    * @deprecated in v5.2.0, removal target v7.0.0 - Use the `expandable` property instead.
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get collapsible(): boolean {
     return this.expandable;
   }
@@ -324,7 +324,7 @@ export class Block extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -343,7 +343,8 @@ export class Block extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
+  @property({ reflect: true, useDefault: true }) menuPlacement: LogicalPlacement =
+    defaultEndMenuPlacement;
 
   /**
    * @public
@@ -354,34 +355,35 @@ export class Block extends LitElement {
   /**
    * Defines the "Add to" items.
    */
-  @property() addToItems: SortMenuItem[] = [];
+  @property({ useDefault: true }) addToItems: SortMenuItem[] = [];
 
   /**
    * When `true`, the component displays a draggable button.
    */
-  @property() dragHandle = false;
+  @property({ useDefault: true }) dragHandle = false;
 
   /**
    * Defines the "Move to" items.
    */
-  @property() moveToItems: SortMenuItem[] = [];
+  @property({ useDefault: true }) moveToItems: SortMenuItem[] = [];
 
   /**
    * Prevents reordering the component.
    */
-  @property() sortDisabled = false;
+  @property({ useDefault: true }) sortDisabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Used to determine what menu options are available in the sort-handle
@@ -398,7 +400,7 @@ export class Block extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) sortHandleOpen = false;
+  @property({ reflect: true, useDefault: true }) sortHandleOpen = false;
 
   /**
    * Specifies how the component's toggle is displayed, where:
@@ -409,14 +411,14 @@ export class Block extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) toggleDisplay: BlockToggleDisplay = "button";
+  @property({ reflect: true, useDefault: true }) toggleDisplay: BlockToggleDisplay = "button";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   //#endregion
 

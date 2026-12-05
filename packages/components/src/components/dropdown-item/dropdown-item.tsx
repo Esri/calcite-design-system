@@ -114,7 +114,7 @@ export class DropdownItem extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * Specifies the URL of the linked resource, which can be set as an absolute or relative path.
@@ -160,14 +160,14 @@ export class DropdownItem extends LitElement {
   /**
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true`, the component is selected.
    *
    * @public
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * Specifies the selection mode inherited from `calcite-dropdown-group`, defaults to `single`:
@@ -175,7 +175,10 @@ export class DropdownItem extends LitElement {
    * - `single` allows only one selection (default),
    * - `none` doesn't allow for any selection.
    */
-  @property() selectionMode: Extract<"none" | "single" | "multiple", SelectionMode> = "single";
+  @property({ useDefault: true }) selectionMode: Extract<
+    "none" | "single" | "multiple",
+    SelectionMode
+  > = "single";
 
   /**
    * Specifies the frame or window to open the linked resource.

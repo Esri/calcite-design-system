@@ -150,7 +150,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   button,
   a {
     --calcite-internal-button-content-margin: var(--calcite-space-md);
@@ -164,7 +164,7 @@
 }
 
 // button width
-:host([width="auto"]) {
+:host(:is([width="auto"], :not([width]))) {
   inline-size: auto;
 }
 
@@ -177,31 +177,31 @@
 }
 
 // alignment
-:host([alignment="center"]:not([width="auto"])) {
+:host(:is([alignment="center"], :not([alignment])):not(:is([width="auto"], :not([width])))) {
   a,
   button {
     justify-content: center;
   }
 }
-:host([alignment="start"]:not([width="auto"])) {
+:host([alignment="start"]:not(:is([width="auto"], :not([width])))) {
   a,
   button {
     justify-content: flex-start;
   }
 }
-:host([alignment="end"]:not([width="auto"])) {
+:host([alignment="end"]:not(:is([width="auto"], :not([width])))) {
   a,
   button {
     justify-content: flex-end;
   }
 }
-:host([alignment*="space-between"]:not([width="auto"])) {
+:host([alignment*="space-between"]:not(:is([width="auto"], :not([width])))) {
   a,
   button {
     justify-content: space-between;
   }
 }
-:host([alignment="icon-start-space-between"]:not([width="auto"])) {
+:host([alignment="icon-start-space-between"]:not(:is([width="auto"], :not([width])))) {
   .icon--start {
     margin-inline-end: auto;
   }
@@ -210,7 +210,7 @@
     text-align: unset;
   }
 }
-:host([alignment="icon-end-space-between"]:not([width="auto"])) {
+:host([alignment="icon-end-space-between"]:not(:is([width="auto"], :not([width])))) {
   .icon--end {
     margin-inline-start: auto;
   }
@@ -221,7 +221,7 @@
 }
 
 // only two icons
-:host([alignment="center"]) {
+:host(:is([alignment="center"], :not([alignment]))) {
   a:not(.content--slotted),
   button:not(.content--slotted) {
     .icon--start + .icon--end {
@@ -287,7 +287,7 @@
 }
 
 // button styles
-:host([appearance]) {
+:host {
   button,
   a {
     --calcite-internal-button-border-color: var(--calcite-color-transparent);
@@ -297,7 +297,7 @@
   }
 }
 
-:host([kind="brand"]) {
+:host(:is([kind="brand"], :not([kind]))) {
   --calcite-internal-button-background-color: var(--calcite-color-brand);
   --calcite-internal-button-background-color-hover: var(--calcite-color-brand-hover);
   --calcite-internal-button-background-color-press: var(--calcite-color-brand-press);
@@ -348,7 +348,7 @@
     border-width: var(--calcite-button-border-size, 1px);
   }
 }
-:host([appearance="outline-fill"][kind="brand"]) {
+:host([appearance="outline-fill"]:is([kind="brand"], :not([kind]))) {
   button,
   a {
     --calcite-internal-button-border-color: var(--calcite-color-brand);
@@ -403,7 +403,7 @@
     }
   }
 }
-:host([appearance="solid"][kind="neutral"]) {
+:host(:is([appearance="solid"], :not([appearance]))[kind="neutral"]) {
   --calcite-internal-button-background-color-hover: var(--calcite-color-border-2);
   --calcite-internal-button-background-color-press: var(--calcite-color-border-1);
 }
@@ -432,7 +432,7 @@
     border-width: var(--calcite-button-border-size, 1px);
   }
 }
-:host([appearance="outline"][kind="brand"]) {
+:host([appearance="outline"]:is([kind="brand"], :not([kind]))) {
   button,
   a {
     --calcite-internal-button-border-color: var(--calcite-color-brand);
@@ -528,7 +528,7 @@
   --calcite-internal-button-background-color-hover: var(--calcite-color-transparent-hover);
   --calcite-internal-button-background-color-press: var(--calcite-color-transparent-press);
 }
-:host([appearance="transparent"][kind="brand"]) {
+:host([appearance="transparent"]:is([kind="brand"], :not([kind]))) {
   button,
   a {
     --calcite-internal-button-text-color: var(--calcite-color-brand);
@@ -619,20 +619,20 @@
   --calcite-internal-button-padding-y: 3px;
 }
 
-:host([scale="m"]) button.content--slotted,
-:host([scale="m"]) a.content--slotted {
+:host(:is([scale="m"], :not([scale]))) button.content--slotted,
+:host(:is([scale="m"], :not([scale]))) a.content--slotted {
   --calcite-internal-button-padding-x: 11px;
 
   @include shared.text-n1h();
 }
 
-:host([scale="m"]) button,
-:host([scale="m"]) a {
+:host(:is([scale="m"], :not([scale]))) button,
+:host(:is([scale="m"], :not([scale]))) a {
   --calcite-internal-button-padding-y: 7px;
 }
 // accommodate for transparent buttons not having borders
-:host([scale="m"][appearance="transparent"]) button.content--slotted,
-:host([scale="m"][appearance="transparent"]) a.content--slotted {
+:host(:is([scale="m"], :not([scale]))[appearance="transparent"]) button.content--slotted,
+:host(:is([scale="m"], :not([scale]))[appearance="transparent"]) a.content--slotted {
   --calcite-internal-button-padding-x: var(--calcite-space-md);
 }
 
@@ -666,8 +666,8 @@
   min-block-size: var(--calcite-size-sm);
 }
 
-:host([scale="m"]) button:not(.content--slotted),
-:host([scale="m"]) a:not(.content--slotted) {
+:host(:is([scale="m"], :not([scale]))) button:not(.content--slotted),
+:host(:is([scale="m"], :not([scale]))) a:not(.content--slotted) {
   --calcite-internal-button-padding-x: 0.125rem;
   --calcite-internal-button-padding-y: 7px;
 
@@ -687,7 +687,7 @@
   min-block-size: var(--calcite-size-lg);
 }
 
-:host(:is([scale="s"], [scale="m"], [scale="l"])[width="full"]) {
+:host(:is([scale="s"], :is([scale="m"], :not([scale])), [scale="l"])[width="full"]) {
   a,
   button {
     &:not(.content--slotted) {
@@ -716,8 +716,8 @@
 :host([scale="s"][icon-start][icon-end][appearance="transparent"]) a:not(.content--slotted) {
   --calcite-internal-button-padding-x: var(--calcite-space-2xl);
 }
-:host([scale="m"][icon-start][icon-end]) button:not(.content--slotted),
-:host([scale="m"][icon-start][icon-end]) a:not(.content--slotted) {
+:host(:is([scale="m"], :not([scale]))[icon-start][icon-end]) button:not(.content--slotted),
+:host(:is([scale="m"], :not([scale]))[icon-start][icon-end]) a:not(.content--slotted) {
   --calcite-internal-button-padding-x: var(--calcite-space-3xl);
 
   @include shared.text-0h();
@@ -725,8 +725,8 @@
   block-size: var(--calcite-space-3xl);
 }
 // accommodate for transparent buttons not having borders
-:host([scale="m"][icon-start][icon-end][appearance="transparent"]) button:not(.content--slotted),
-:host([scale="m"][icon-start][icon-end][appearance="transparent"]) a:not(.content--slotted) {
+:host(:is([scale="m"], :not([scale]))[icon-start][icon-end][appearance="transparent"]) button:not(.content--slotted),
+:host(:is([scale="m"], :not([scale]))[icon-start][icon-end][appearance="transparent"]) a:not(.content--slotted) {
   --calcite-internal-button-padding-x: 33px;
 }
 :host([scale="l"][icon-start][icon-end]) button:not(.content--slotted),

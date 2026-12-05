@@ -73,7 +73,7 @@ export class Tab extends LitElement {
   /**
    * @copyDoc
    */
-  @property() scale: Scale = "m";
+  @property({ useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true`, the component is selected.
@@ -82,7 +82,7 @@ export class Tab extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * Specifies a unique name for the component.

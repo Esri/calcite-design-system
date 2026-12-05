@@ -126,14 +126,14 @@ export class MenuItem extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) active = false;
+  @property({ reflect: true, useDefault: true }) active = false;
 
   /**
    * When `true`, the component displays a breadcrumb trail for use as a navigational aid.
    *
    * @public
    */
-  @property({ reflect: true }) breadcrumb = false;
+  @property({ reflect: true, useDefault: true }) breadcrumb = false;
 
   /**
    * Specifies the URL destination of the component, which can be set as an absolute or relative path.
@@ -160,7 +160,7 @@ export class MenuItem extends LitElement {
    */
   @property({ reflect: true }) iconStart?: IconName;
 
-  @property() isTopLevelItem = false;
+  @property({ useDefault: true }) isTopLevelItem = false;
 
   /**
    * @public
@@ -182,13 +182,13 @@ export class MenuItem extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Defines the relationship between the `href` value and the current document.

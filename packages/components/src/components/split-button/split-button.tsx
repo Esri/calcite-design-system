@@ -167,14 +167,14 @@ export class SplitButton extends LitElement {
   /**
    * When `true`, the component is active.
    */
-  @property({ reflect: true }) active = false;
+  @property({ reflect: true, useDefault: true }) active = false;
 
   /**
    * Specifies the appearance style of the component.
    *
    * @public
    */
-  @property({ reflect: true }) appearance: Extract<
+  @property({ reflect: true, useDefault: true }) appearance: Extract<
     "outline" | "outline-fill" | "solid" | "transparent",
     Appearance
   > = "solid";
@@ -183,7 +183,7 @@ export class SplitButton extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * Prompts the user to save the linked URL instead of navigating to it. Can be used with or without a value:
@@ -192,14 +192,16 @@ export class SplitButton extends LitElement {
    * @public
    * @see [MDN - Global download attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#download).
    */
-  @property({ reflect: true, converter: stringOrBoolean }) download: string | boolean = false;
+  @property({ reflect: true, converter: stringOrBoolean, useDefault: true }) download:
+    | string
+    | boolean = false;
 
   /**
    * Specifies the icon used for the dropdown menu.
    *
    * @public
    */
-  @property({ reflect: true }) dropdownIconType: DropdownIconType = "chevron";
+  @property({ reflect: true, useDefault: true }) dropdownIconType: DropdownIconType = "chevron";
 
   /**
    * Accessible name for the dropdown menu.
@@ -226,21 +228,24 @@ export class SplitButton extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) kind: Extract<"brand" | "danger" | "inverse" | "neutral", Kind> =
-    "brand";
+  @property({ reflect: true, useDefault: true }) kind: Extract<
+    "brand" | "danger" | "inverse" | "neutral",
+    Kind
+  > = "brand";
 
   /**
    * When `true`, a busy indicator is displayed on the primary button.
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Defines the relationship between the `href` value and the current document.
@@ -255,7 +260,7 @@ export class SplitButton extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) placement: LogicalPlacement = "bottom-end";
+  @property({ reflect: true, useDefault: true }) placement: LogicalPlacement = "bottom-end";
 
   /**
    * Specifies an icon to display at the end of the primary button.
@@ -296,7 +301,7 @@ export class SplitButton extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies where to open the linked document defined in the `href` property.
@@ -311,14 +316,14 @@ export class SplitButton extends LitElement {
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the width of the component.
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<Width, "auto" | "full"> = "auto";
+  @property({ reflect: true, useDefault: true }) width: Extract<Width, "auto" | "full"> = "auto";
 
   //#endregion
 

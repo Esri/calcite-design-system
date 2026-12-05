@@ -60,7 +60,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .toggle {
     padding-block: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
     gap: var(--calcite-theme-space-md, var(--calcite-spacing-md));

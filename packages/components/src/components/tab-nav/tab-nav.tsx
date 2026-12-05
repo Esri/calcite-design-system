@@ -130,11 +130,11 @@ export class TabNav extends LitElement {
 
   //#region Public Properties
 
-  @property({ reflect: true }) bordered = false;
+  @property({ reflect: true, useDefault: true }) bordered = false;
 
-  @property({ reflect: true }) layout: TabLayout = "inline";
+  @property({ reflect: true, useDefault: true }) layout: TabLayout = "inline";
 
-  @property() lastTabClosable = false;
+  @property({ useDefault: true }) lastTabClosable = false;
 
   /**
    * @public
@@ -147,12 +147,12 @@ export class TabNav extends LitElement {
    *
    * @internal
    */
-  @property() position: TabPosition = "bottom";
+  @property({ useDefault: true }) position: TabPosition = "bottom";
 
   /**
    * @copyDoc
    */
-  @property() scale: Scale = "m";
+  @property({ useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the component's selected `calcite-tab-title`.

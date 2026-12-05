@@ -71,7 +71,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .container {
     @include shared.text-n1h();
 

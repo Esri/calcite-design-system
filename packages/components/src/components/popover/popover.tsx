@@ -170,20 +170,20 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
    *
    * @public
    */
-  @property({ reflect: true }) autoClose = false;
+  @property({ reflect: true, useDefault: true }) autoClose = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property({ reflect: true, useDefault: true }) closable = false;
 
   /**
    * When `true`, prevents flipping the component's placement when overlapping its `referenceElement`.
    *
    * @public
    */
-  @property({ reflect: true }) flipDisabled = false;
+  @property({ reflect: true, useDefault: true }) flipDisabled = false;
 
   /**
    * @public
@@ -196,7 +196,7 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
    *
    * @public
    */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
   /**
    * @public
@@ -234,41 +234,44 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
    *
    * @public
    */
-  @property({ type: Number, reflect: true }) offsetDistance = defaultOffsetDistance;
+  @property({ reflect: true, type: Number, useDefault: true }) offsetDistance =
+    defaultOffsetDistance;
 
   /**
    * Specifies the distance to position the component along the `referenceElement`.
    *
    * @public
    */
-  @property({ reflect: true }) offsetSkidding = 0;
+  @property({ reflect: true, useDefault: true }) offsetSkidding = 0;
 
   /**
    * When `true`, displays and positions the component.
    *
    * @public
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Determines where the component will be positioned relative to the `referenceElement`.
    *
    * @public
    */
-  @property({ reflect: true }) placement: LogicalPlacement = defaultPopoverPlacement;
+  @property({ reflect: true, useDefault: true }) placement: LogicalPlacement =
+    defaultPopoverPlacement;
 
   /**
    * When `true`, removes the caret pointer.
    *
    * @public
    */
-  @property({ reflect: true }) pointerDisabled = false;
+  @property({ reflect: true, useDefault: true }) pointerDisabled = false;
 
   /**
    * @public
@@ -281,14 +284,14 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * When `true`, disables automatically toggling the component when its `referenceElement` has been triggered.
@@ -297,7 +300,7 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
    *
    * @public
    */
-  @property({ reflect: true }) triggerDisabled = false;
+  @property({ reflect: true, useDefault: true }) triggerDisabled = false;
 
   //#endregion
 
