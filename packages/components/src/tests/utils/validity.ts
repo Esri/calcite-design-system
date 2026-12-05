@@ -6,6 +6,12 @@ export function expectValidityEqual(actual: ValidityState, expected: ValiditySta
 
   expect(validitySnapshot).toEqual(expected);
 }
+
+/** Creates a complete validity expectation, applying overrides without inferring other flags. */
+export function createValidity(overrides: Partial<ValidityState> = {}): ValidityState {
+  return { ...validValidity, ...overrides };
+}
+
 export const validValidity: ValidityState = {
   badInput: false,
   customError: false,
@@ -19,42 +25,19 @@ export const validValidity: ValidityState = {
   valid: true,
   valueMissing: false,
 };
-export const valueMissingValidity: ValidityState = {
-  badInput: false,
-  customError: false,
-  patternMismatch: false,
-  rangeOverflow: false,
-  rangeUnderflow: false,
-  stepMismatch: false,
-  tooLong: false,
-  tooShort: false,
-  typeMismatch: false,
+
+export const valueMissingValidity: ValidityState = createValidity({
   valid: false,
   valueMissing: true,
-};
-export const badInputRequiredValidity: ValidityState = {
+});
+
+export const badInputRequiredValidity: ValidityState = createValidity({
   badInput: true,
-  customError: false,
-  patternMismatch: false,
-  rangeOverflow: false,
-  rangeUnderflow: false,
-  stepMismatch: false,
-  tooLong: false,
-  tooShort: false,
-  typeMismatch: false,
   valid: false,
   valueMissing: true,
-};
-export const badInputOptionalValidity: ValidityState = {
+});
+
+export const badInputOptionalValidity: ValidityState = createValidity({
   badInput: true,
-  customError: false,
-  patternMismatch: false,
-  rangeOverflow: false,
-  rangeUnderflow: false,
-  stepMismatch: false,
-  tooLong: false,
-  tooShort: false,
-  typeMismatch: false,
   valid: false,
-  valueMissing: false,
-};
+});
