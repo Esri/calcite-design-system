@@ -360,21 +360,24 @@ it("clicking a radio updates its checked status", async () => {
 
 it("clicking outside of radio button or label text won't update checked status", async () => {
   await mount(
-    <calcite-radio-button-group layout="vertical" name="radio">
-      <calcite-label>
-        1
-        <calcite-radio-button data-testid="first" value="one" />
-      </calcite-label>
-      <calcite-label>
-        2
-        <calcite-radio-button checked data-testid="second" value="two" />
-      </calcite-label>
-    </calcite-radio-button-group>,
+    <>
+      <calcite-radio-button-group layout="vertical" name="radio">
+        <calcite-label>
+          1
+          <calcite-radio-button data-testid="first" value="one" />
+        </calcite-label>
+        <calcite-label>
+          2
+          <calcite-radio-button checked data-testid="second" value="two" />
+        </calcite-label>
+      </calcite-radio-button-group>
+      <div data-testid="outside">Outside</div>
+    </>,
   );
   const first = page.getByTestId("first");
   const second = page.getByTestId("second");
 
-  await userEvent.click(document.body, { position: { x: -1, y: -1 } });
+  await userEvent.click(page.getByTestId("outside"));
 
   await expect.element(first).toHaveProperty("checked", false);
   await expect.element(second).toHaveProperty("checked", true);

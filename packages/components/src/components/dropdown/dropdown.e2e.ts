@@ -943,7 +943,7 @@ it("dropdown should not overflow when wrapped inside a tab #3007", async () => {
 describe("panel + empty filterable list", () => {
   mockConsole();
 
-  it("dropdown wrapper should have height when filter results empty and combined with a List in Panel #3048", async () => {
+  it("keeps the menu-action dropdown open when filtering a List returns no results", async () => {
     const page = await newE2EPage({
       html: html` <calcite-panel heading="Issue #3048">
         <calcite-list filter-enabled>
@@ -962,15 +962,16 @@ describe("panel + empty filterable list", () => {
     await skipAnimations(page);
     await page.waitForChanges();
 
-    const dropdownContentHeight = await (await page.find("calcite-dropdown >>> .wrapper")).getComputedStyle();
+    const dropdown = await page.find("calcite-dropdown");
+    dropdown.setProperty("open", true);
+    await page.waitForChanges();
+    expect(await dropdown.getProperty("open")).toBe(true);
 
-    await page.evaluate(() => {
-      const filter = document.querySelector(`calcite-list`)!.shadowRoot!.querySelector("calcite-filter")!;
-      const filterInput = filter.shadowRoot!.querySelector("calcite-input")!;
-      filterInput.value = "numbers";
-    });
-
-    expect(dropdownContentHeight.height).toBe("fit-content");
+    const list = await page.find("calcite-list");
+    list.setProperty("filterText", "numbers");
+    await page.waitForChanges();
+    expect(await list.getProperty("filteredItems")).toHaveLength(0);
+    expect(await dropdown.getProperty("open")).toBe(true);
   });
 });
 

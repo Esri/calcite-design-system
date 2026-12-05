@@ -770,8 +770,7 @@ describe("keyboard selection", () => {
 
     await expect.element(secondOption).toHaveAttribute("aria-disabled", "true");
     await expect.element(secondOption).toHaveAttribute("aria-label", "Updated label");
-    await expect.element(secondOption).toHaveTextContent("Updated heading");
-    await expect.element(secondOption).toHaveTextContent("Updated description");
+    await expect.element(secondOption).toHaveTextContent("Updated headingUpdated description");
   });
 
   it("supports keyboard navigation for shadow-projected items", async () => {
