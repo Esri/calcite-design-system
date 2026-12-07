@@ -135,13 +135,14 @@
 .header,
 .toggle {
   grid-area: header;
+  min-inline-size: 0;
 }
 
 .header-container {
   anchor-name: --calcite-internal-block-header;
   display: grid;
   align-items: stretch;
-  grid-template: auto / auto minmax(0, 1fr) auto auto auto auto;
+  grid-template: auto / auto 1fr auto auto auto auto;
   grid-template-areas: "handle header icon-end menu actions-end";
 }
 
