@@ -247,7 +247,7 @@ describe("focus trapping", () => {
       const heading = page.getBySelector('calcite-shell-panel > span[slot="heading"]').element();
 
       await expect.element(page.getByRole("dialog")).toBeVisible();
-      expect(dialog.ariaLabelledByElements).toContain(heading);
+      await expect.element(dialog).toHaveProperty("ariaLabelledByElements", [heading]);
     });
 
     it("does not expose an unnamed dialog when no heading is provided", async () => {
@@ -278,7 +278,9 @@ describe("focus trapping", () => {
       await vi.waitFor(() => {
         expect(container.getAttribute("role")).toBe(updated ? "dialog" : null);
       });
-      expect(container.ariaLabelledByElements).toEqual(updated ? [heading] : null);
+      await expect
+        .element(container)
+        .toHaveProperty("ariaLabelledByElements", updated ? [heading] : null);
     });
 
     it("uses the heading property after clearing slotted heading text", async () => {
@@ -296,7 +298,7 @@ describe("focus trapping", () => {
       await userEvent.click(page.getByRole("button", { name: "Clear heading" }));
 
       await expect.element(page.getByRole("dialog", { name: "Fallback tools" })).toBeVisible();
-      expect(container.ariaLabelledByElements).toBeNull();
+      await expect.element(container).toHaveProperty("ariaLabelledByElements", null);
     });
 
     it("refreshes heading content observation after reconnecting", async () => {
@@ -439,19 +441,40 @@ describe("internal panel", () => {
     await expect.element(page.getByRole("button", { name: "Custom content" })).toHaveFocus();
   });
 
-  it("scrolls internal panel content via scrollContentTo", async () => {
-    const { el } = await mount<ShellPanel>(
-      <calcite-shell-panel style="block-size: 200px; inline-size: 300px">
-        <div style="block-size: 1000px; flex-shrink: 0">Scrollable content</div>
-      </calcite-shell-panel>,
-    );
-    const content = page.getByText("Scrollable content", { exact: true }).element();
-    const initialTop = content.getBoundingClientRect().top;
+  it.each(["host", "nested Panel"] as const)(
+    "scrolls %s content via scrollContentTo and preserves event boundaries",
+    async (target) => {
+      const { el } = await mount<ShellPanel>(
+        <calcite-shell-panel style="block-size: 200px; inline-size: 300px">
+          <div style="block-size: 1000px; flex-shrink: 0">Scrollable content</div>
+          <calcite-panel style="block-size: 100px; flex-shrink: 0">
+            <div style="block-size: 500px; flex-shrink: 0">Nested scrollable content</div>
+          </calcite-panel>
+        </calcite-shell-panel>,
+      );
+      const hostScroll = vi.fn();
+      const panelScroll = vi.fn();
+      el.addEventListener("calciteShellPanelScroll", hostScroll);
+      el.addEventListener("calcitePanelScroll", panelScroll);
+      const isHost = target === "host";
+      const scrollTarget = isHost ? el : el.querySelector("calcite-panel")!;
+      const expectedScroll = isHost ? hostScroll : panelScroll;
+      const unexpectedScroll = isHost ? panelScroll : hostScroll;
+      const content = page
+        .getByText(isHost ? "Scrollable content" : "Nested scrollable content", { exact: true })
+        .element();
+      const initialTop = content.getBoundingClientRect().top;
 
-    await el.scrollContentTo({ behavior: "instant", top: 100 });
+      await scrollTarget.scrollContentTo({ behavior: "instant", top: 100 });
 
-    await expect.poll(() => content.getBoundingClientRect().top).toBe(initialTop - 100);
-  });
+      await expect.poll(() => content.getBoundingClientRect().top).toBe(initialTop - 100);
+      await vi.waitFor(() => expect(expectedScroll).toHaveBeenCalledTimes(1));
+      expect(expectedScroll).toHaveBeenCalledWith(
+        expect.objectContaining({ target: scrollTarget }),
+      );
+      expect(unexpectedScroll).not.toHaveBeenCalled();
+    },
+  );
 
   it("accepts omitted scrollContentTo options", async () => {
     const { el } = await mount<ShellPanel>(<calcite-shell-panel />);
@@ -669,7 +692,7 @@ describe("internal panel", () => {
     const { component } = await mount(ShellPanelShadowRoot);
     const componentShadowRoot = component.shadowRoot;
     assert.isNotNull(componentShadowRoot);
-    const shellPanel = componentShadowRoot.querySelector<ShellPanel["el"]>("calcite-shell-panel");
+    const shellPanel = componentShadowRoot.querySelector("calcite-shell-panel");
     assert.isNotNull(shellPanel);
     const separator = page.getByRole("separator");
     const container = page
@@ -705,7 +728,7 @@ describe("internal panel", () => {
         <button type="button">Panel content</button>
       </calcite-shell-panel>,
     );
-    const panel = el.shadowRoot.querySelector<Panel["el"]>("calcite-panel")!;
+    const panel = el.shadowRoot.querySelector("calcite-panel")!;
 
     panel.addEventListener("calcitePanelClose", (event) => event.preventDefault(), {
       capture: true,
@@ -2183,9 +2206,18 @@ describe("default slot Panel token inheritance", () => {
     expect(getComputedStyle(content.element()).color).toBe("rgb(1, 2, 3)");
   });
 
-  it("preserves inherited Panel background and heading colors", async () => {
+  it("preserves inherited Panel tokens even when private values are set on the host", async () => {
     const { component } = await mount(
-      <calcite-shell-panel style="--calcite-panel-background-color: rgb(4, 5, 6); --calcite-panel-heading-text-color: rgb(1, 2, 3); --calcite-panel-space: 19px">
+      <calcite-shell-panel
+        style={`
+          --calcite-panel-background-color: rgb(4, 5, 6);
+          --calcite-panel-heading-text-color: rgb(1, 2, 3);
+          --calcite-panel-space: 19px;
+          --calcite-internal-shell-panel-background-color: red;
+          --calcite-internal-shell-panel-heading-text-color: blue;
+          --calcite-internal-shell-panel-space: 40px;
+        `}
+      >
         <calcite-panel heading="Nested panel">Panel content</calcite-panel>
       </calcite-shell-panel>,
     );

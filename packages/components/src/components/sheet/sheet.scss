@@ -10,12 +10,6 @@
 @use "../../styles/shared";
 @use "@esri/calcite-design-tokens/dist/scss/core";
 
-:host {
-  --calcite-internal-sheet-panel-background-color: var(--calcite-panel-background-color);
-  --calcite-internal-sheet-panel-heading-text-color: var(--calcite-panel-heading-text-color);
-  --calcite-internal-sheet-panel-space: var(--calcite-panel-space);
-}
-
 calcite-panel {
   --calcite-panel-corner-radius: var(--calcite-sheet-corner-radius);
   --calcite-panel-heading-text-color: var(--calcite-sheet-heading-text-color);
@@ -81,6 +75,11 @@ slot:not([name]) {
 }
 
 .container {
+  // Capture inherited Panel tokens before the built-in Panel overrides them.
+  --calcite-internal-sheet-panel-background-color: var(--calcite-panel-background-color);
+  --calcite-internal-sheet-panel-heading-text-color: var(--calcite-panel-heading-text-color);
+  --calcite-internal-sheet-panel-space: var(--calcite-panel-space);
+
   box-sizing: border-box;
   position: fixed;
   display: flex;
