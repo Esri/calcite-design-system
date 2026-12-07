@@ -943,31 +943,52 @@ it("dropdown should not overflow when wrapped inside a tab #3007", async () => {
 describe("panel + empty filterable list", () => {
   mockConsole();
 
-  it("keeps the menu-action dropdown open when filtering a List returns no results", async () => {
+  async function mountPanelWithFilterableList() {
     const page = await newE2EPage({
-      html: html` <calcite-panel heading="Issue #3048">
-        <calcite-list filter-enabled>
-          <calcite-dropdown slot="menu-actions" placement="bottom-end" type="click">
-            <calcite-action slot="trigger" title="Sort" icon="sort-descending"></calcite-action>
-            <calcite-dropdown-group selection-mode="single">
-              <calcite-dropdown-item>Display name</calcite-dropdown-item>
-              <calcite-dropdown-item>Type</calcite-dropdown-item>
-            </calcite-dropdown-group>
-          </calcite-dropdown>
-          <calcite-list-item label="calcite" description="calcite!"></calcite-list-item>
-          <calcite-list-item label="calcite" description="calcite"></calcite-list-item>
-        </calcite-list>
-      </calcite-panel>`,
+      html: html` <div id="container" style="height: 200px; overflow: auto; width: 320px;">
+        <calcite-panel heading="Issue #3048" style="height: 100%; width: 100%;">
+          <calcite-list filter-enabled>
+            <calcite-dropdown slot="menu-actions" placement="bottom-end" type="click">
+              <calcite-action slot="trigger" title="Sort" icon="sort-descending"></calcite-action>
+              <calcite-dropdown-group selection-mode="single">
+                <calcite-dropdown-item>Display name</calcite-dropdown-item>
+                <calcite-dropdown-item>Type</calcite-dropdown-item>
+              </calcite-dropdown-group>
+            </calcite-dropdown>
+            <calcite-list-item label="calcite" description="calcite!"></calcite-list-item>
+            <calcite-list-item label="calcite" description="calcite"></calcite-list-item>
+          </calcite-list>
+        </calcite-panel>
+      </div>`,
     });
     await skipAnimations(page);
     await page.waitForChanges();
 
-    const dropdown = await page.find("calcite-dropdown");
+    return {
+      dropdown: await page.find("calcite-dropdown"),
+      list: await page.find("calcite-list"),
+      page,
+    };
+  }
+
+  it("does not overflow its container when filtering a List to no results #3048", async () => {
+    const { dropdown, list, page } = await mountPanelWithFilterableList();
+
+    list.setProperty("filterText", "numbers");
+    await page.waitForChanges();
+    expect(await list.getProperty("filteredItems")).toHaveLength(0);
+    expect(await dropdown.getProperty("open")).toBe(false);
+
+    expect(await page.$eval("#container", (container) => container.scrollHeight > container.clientHeight)).toBe(false);
+  });
+
+  it("keeps the menu-action dropdown open when filtering a List returns no results", async () => {
+    const { dropdown, list, page } = await mountPanelWithFilterableList();
+
     dropdown.setProperty("open", true);
     await page.waitForChanges();
     expect(await dropdown.getProperty("open")).toBe(true);
 
-    const list = await page.find("calcite-list");
     list.setProperty("filterText", "numbers");
     await page.waitForChanges();
     expect(await list.getProperty("filteredItems")).toHaveLength(0);

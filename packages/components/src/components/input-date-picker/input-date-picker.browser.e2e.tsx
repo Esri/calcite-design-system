@@ -1270,9 +1270,9 @@ describe("range hover", () => {
     await mount(<calcite-input-date-picker range value={["2024-01-10", "2024-02-10"]} />);
 
     await userEvent.click(getDateInput("start"));
-    pointerOverDay("20240201");
+    await pointerOverDay("20240201");
     await expect.element(getDayById("20240131")).toHaveAttribute("range-hover");
-    pointerOverDay("20240105");
+    await pointerOverDay("20240105");
     await expect.element(getDayById("20240106")).toHaveAttribute("range-hover");
   });
 
@@ -1280,12 +1280,12 @@ describe("range hover", () => {
     await mount(<calcite-input-date-picker range value={["2024-01-10", "2024-02-10"]} />);
 
     await userEvent.keyboard("{Tab>2/}{ArrowDown}");
-    pointerOverDay("20240201");
+    await pointerOverDay("20240201");
     await expect.element(getDayById("20240209")).toHaveAttribute("range-hover");
-    pointerOverDay("20240215");
+    await pointerOverDay("20240215");
     await expect.element(getDayById("20240212")).toHaveAttribute("range-hover");
     await navigateMonth("next", true);
-    pointerOverDay("20240315");
+    await pointerOverDay("20240315");
     await expect.element(getDayById("20240314")).toHaveAttribute("range-hover");
   });
 });
@@ -1688,10 +1688,8 @@ function getDayById(id: string): Locator {
   );
 }
 
-function pointerOverDay(id: string): void {
-  getDayById(id)
-    .element()
-    .dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+async function pointerOverDay(id: string): Promise<void> {
+  await userEvent.pointer({ target: getDayById(id) });
 }
 
 async function navigateMonth(

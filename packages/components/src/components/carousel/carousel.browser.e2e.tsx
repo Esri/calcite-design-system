@@ -483,7 +483,6 @@ describe("autoplay", () => {
 
     await userEvent.click(control);
     expect(el.paused).toBe(true);
-    vi.useFakeTimers();
     await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
 
@@ -893,7 +892,6 @@ describe("public methods", () => {
     await el.stop();
     expect(el.paused).toBe(true);
     expect(stopSpy).toHaveBeenCalledTimes(1);
-    vi.useFakeTimers();
     await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
 
@@ -928,7 +926,6 @@ describe("public methods", () => {
     await expect.element(selectedItem()).toHaveProperty("id", "three");
 
     await el.stop();
-    vi.useFakeTimers();
     await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
     expect(stopSpy).toHaveBeenCalledTimes(1);

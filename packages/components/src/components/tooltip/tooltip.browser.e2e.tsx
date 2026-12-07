@@ -868,7 +868,9 @@ describe("interactions", () => {
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
     await expect.element(el).toHaveProperty("open", true);
 
-    document.dispatchEvent(new PointerEvent("pointerleave"));
+    await userEvent.pointer({
+      coords: { x: window.innerWidth + 1, y: window.innerHeight + 1 },
+    });
     vi.advanceTimersByTime(HOVER_CLOSE_DELAY_MS);
 
     await expect.element(el).toHaveProperty("open", false);
