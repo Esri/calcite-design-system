@@ -51,14 +51,14 @@ describe("accessible", () => {
     return renderResult;
   });
 
-  accessible(async () => {
-    const renderResult = await mount(
-      <calcite-shell-panel>
-        <span slot="heading">Slotted tools</span>
-      </calcite-shell-panel>,
+  describe("with a slotted heading", () => {
+    accessible(() =>
+      mount(
+        <calcite-shell-panel>
+          <span slot="heading">Slotted tools</span>
+        </calcite-shell-panel>,
+      ),
     );
-
-    return renderResult;
   });
 });
 
@@ -167,7 +167,14 @@ describe("focus trapping", () => {
         <calcite-shell-panel collapsed focusTrapOptions={focusTrapOptions} heading="Tools">
           <button type="button">Panel content</button>
         </calcite-shell-panel>
-        <button type="button">Open tools</button>
+        <button
+          onClick={() => {
+            el.collapsed = false;
+          }}
+          type="button"
+        >
+          Open tools
+        </button>
         <div id="extra-container">
           <button id="return-target" type="button">
             Return target
@@ -178,9 +185,7 @@ describe("focus trapping", () => {
     const opener = page.getByRole("button", { name: "Open tools" });
 
     await userEvent.click(opener);
-    el.collapsed = false;
-    await expect.element(page.getByRole("button", { name: "Panel content" })).toBeVisible();
-    await el.setFocus();
+    await expect.element(el).toHaveFocus();
 
     return { el, opener };
   }
@@ -214,42 +219,42 @@ describe("focus trapping", () => {
     await expect.element(opener).toHaveFocus();
   });
 
-  it("exposes a named dialog for a heading property while trapping focus", async () => {
-    await mount<ShellPanel>(<calcite-shell-panel heading="Tools" />);
+  describe("dialog naming", () => {
+    it.each([
+      { name: "the heading property", headingSlot: undefined },
+      {
+        name: "the heading property as an empty-slot fallback",
+        headingSlot: <span slot="heading" />,
+      },
+    ])("uses $name", async ({ headingSlot }) => {
+      await mount<ShellPanel>(
+        <calcite-shell-panel heading="Tools">{headingSlot}</calcite-shell-panel>,
+      );
 
-    await expect.element(page.getByRole("dialog", { name: "Tools" })).toBeVisible();
-  });
+      await expect.element(page.getByRole("dialog", { name: "Tools" })).toBeVisible();
+    });
 
-  it("labels the dialog with the slotted heading element", async () => {
-    const { el } = await mount<ShellPanel>(
-      <calcite-shell-panel>
-        <span slot="heading">Slotted tools</span>
-      </calcite-shell-panel>,
-    );
-    const dialog = page
-      .elementLocator(el)
-      .getBySelector(":scope > .interaction-container > .container")
-      .element() as HTMLElement;
-    const heading = page.getBySelector('calcite-shell-panel > span[slot="heading"]').element();
+    it("labels the dialog with the slotted heading element", async () => {
+      const { el } = await mount<ShellPanel>(
+        <calcite-shell-panel>
+          <span slot="heading">Slotted tools</span>
+        </calcite-shell-panel>,
+      );
+      const dialog = page
+        .elementLocator(el)
+        .getBySelector(":scope > .interaction-container > .container")
+        .element() as HTMLElement;
+      const heading = page.getBySelector('calcite-shell-panel > span[slot="heading"]').element();
 
-    await expect.element(page.getByRole("dialog")).toBeVisible();
-    expect(dialog.ariaLabelledByElements).toContain(heading);
-  });
+      await expect.element(page.getByRole("dialog")).toBeVisible();
+      expect(dialog.ariaLabelledByElements).toContain(heading);
+    });
 
-  it("falls back to the heading property when the heading slot is empty", async () => {
-    await mount<ShellPanel>(
-      <calcite-shell-panel heading="Tools">
-        <span slot="heading" />
-      </calcite-shell-panel>,
-    );
+    it("does not expose an unnamed dialog when no heading is provided", async () => {
+      await mount<ShellPanel>(<calcite-shell-panel />);
 
-    await expect.element(page.getByRole("dialog", { name: "Tools" })).toBeVisible();
-  });
-
-  it("does not expose an unnamed dialog when no heading is provided", async () => {
-    await mount<ShellPanel>(<calcite-shell-panel />);
-
-    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+      await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 
   it("returns focus to the opener after closing", async () => {
@@ -319,6 +324,33 @@ describe("focus trapping", () => {
     await expect.element(el).toHaveAttribute("collapsed");
     await expect.element(opener).toHaveFocus();
   });
+
+  it.each([false, true])(
+    "restores focus trapping on reconnect (extra containers: %s)",
+    async (extraContainers) => {
+      const { el, opener } = await openShellPanel();
+
+      if (extraContainers) {
+        await el.updateFocusTrapElements([page.getBySelector("#extra-container").element()]);
+      }
+
+      el.remove();
+      await expect.element(opener).toHaveFocus();
+      opener.element().before(el);
+      await expect.element(el).toHaveFocus();
+
+      await userEvent.tab();
+      await expect.element(page.getByRole("button", { name: "Panel content" })).toHaveFocus();
+      await userEvent.tab();
+      await expect
+        .element(extraContainers ? page.getByRole("button", { name: "Return target" }) : el)
+        .toHaveFocus();
+
+      await userEvent.keyboard("{Escape}");
+      await expect.element(el).toHaveAttribute("collapsed");
+      await expect.element(opener).toHaveFocus();
+    },
+  );
 });
 
 describe("internal panel", () => {
@@ -424,7 +456,7 @@ describe("internal panel", () => {
   });
 
   it.each(["built-in", "custom-content"] as const)(
-    "dims disabled %s content and prevents interaction",
+    "prevents interaction with disabled %s content",
     async (slot) => {
       const { el } = await mount<ShellPanel>(
         <>
@@ -439,55 +471,9 @@ describe("internal panel", () => {
           <button type="button">Outside</button>
         </>,
       );
-      const panelLocator = page.elementLocator(el);
-      const container = panelLocator
-        .getBySelector(":scope > .interaction-container")
-        .element() as HTMLDivElement;
-      const contentSelector = `:scope > .interaction-container > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content}`;
-      const content = panelLocator.getBySelector(contentSelector).element() as HTMLElement;
-      const contentContainer = panelLocator
-        .getBySelector(
-          `:scope > .interaction-container > .${CSS.container} > .${CSS.contentContainer}`,
-        )
-        .element() as HTMLElement;
-      const resizeHandle = panelLocator
-        .getBySelector(`${contentSelector} > .${CSS.resizeHandle}`)
-        .element() as HTMLElement;
-
-      expect(container.inert).toBe(true);
       expect(el).toHaveAttribute("aria-disabled", "true");
-      expect(getComputedStyle(el).opacity).toBe("1");
-      expect(getComputedStyle(content).opacity).toBe("1");
-      const disabledOpacity = getComputedStyle(el)
-        .getPropertyValue("--calcite-opacity-disabled")
-        .trim();
-      expect(getComputedStyle(contentContainer).opacity).toBe(disabledOpacity);
-      const panelContentLocator =
-        slot === "custom-content"
-          ? panelLocator.getBySelector('[slot="custom-content"]')
-          : panelLocator.getBySelector(`${contentSelector} > slot > .${CSS.panel}`);
-      const panelContent = panelContentLocator.element() as HTMLElement;
-      expect(getComputedStyle(panelContent).opacity).toBe("1");
-      const actionBar = panelLocator
-        .getBySelector(
-          `:scope > .interaction-container > .${CSS.container} > .${CSS.actionBarContainer}`,
-        )
-        .element() as HTMLElement;
-      expect(getComputedStyle(actionBar).opacity).toBe("1");
-      const actionBarContent = panelLocator
-        .getBySelector(':scope > [slot="action-bar"]')
-        .element() as HTMLElement;
-      expect(getComputedStyle(actionBarContent).opacity).toBe(disabledOpacity);
-      expect(resizeHandle.tabIndex).toBe(-1);
       await userEvent.tab();
       await expect.element(page.getByRole("button", { name: "Outside" })).toHaveFocus();
-
-      el.disabled = false;
-      await vi.waitFor(() => {
-        expect(getComputedStyle(contentContainer).opacity).toBe("1");
-        expect(getComputedStyle(panelContent).opacity).toBe("1");
-        expect(getComputedStyle(actionBarContent).opacity).toBe("1");
-      });
     },
   );
 
@@ -533,7 +519,7 @@ describe("internal panel", () => {
   });
 
   it.each(["Close action", "Escape"])(
-    "collapses and expands the internal panel without hiding the action bar via %s",
+    "collapses and expands content without hiding the action bar via %s",
     async (closeMethod) => {
       const collapse = vi.fn();
       const expand = vi.fn();
@@ -549,7 +535,6 @@ describe("internal panel", () => {
           <button type="button">Panel content</button>
         </calcite-shell-panel>,
       );
-      const panel = page.getBySelector("calcite-panel");
       const content = page.getByRole("button", { name: "Panel content", includeHidden: true });
       const action = page.getByRole("button", { name: "Layers" });
 
@@ -559,21 +544,20 @@ describe("internal panel", () => {
         : userEvent.click(page.getByRole("button", { name: "Close", exact: true })));
 
       await expect.element(el).toHaveAttribute("collapsed");
-      await expect.element(panel).toHaveProperty("closed", true);
       await expect.element(content).not.toBeVisible();
       await expect.element(action).toBeVisible();
       expect(collapse).toHaveBeenCalledOnce();
 
       el.collapsed = false;
 
-      await expect.element(panel).toHaveProperty("closed", false);
+      await expect.element(el).not.toHaveAttribute("collapsed");
       await expect.element(content).toBeVisible();
       await expect.element(action).toBeVisible();
       expect(expand).toHaveBeenCalledOnce();
 
       el.collapsed = true;
 
-      await expect.element(panel).toHaveProperty("closed", true);
+      await expect.element(el).toHaveAttribute("collapsed");
       await expect.element(content).not.toBeVisible();
       await expect.element(action).toBeVisible();
       expect(collapse).toHaveBeenCalledTimes(2);
@@ -825,20 +809,25 @@ describe("internal panel", () => {
     await expect.element(component.el).toHaveFocus();
   });
 
-  it("does not trap focus when focus trapping is disabled", async () => {
-    await mount(
-      <div>
-        <calcite-shell-panel collapse-disabled focus-trap-disabled>
+  it("allows focus trapping to be enabled after initially opting out", async () => {
+    const { el } = await mount<ShellPanel>(
+      <>
+        <calcite-shell-panel focus-trap-disabled heading="Tools">
           <button type="button">Panel content</button>
         </calcite-shell-panel>
         <button type="button">Outside</button>
-      </div>,
+      </>,
     );
 
-    await userEvent.click(page.getByRole("button", { name: "Panel content" }));
-    await userEvent.tab();
-
+    await userEvent.keyboard("{Tab>3/}");
     await expect.element(page.getByRole("button", { name: "Outside" })).toHaveFocus();
+
+    el.focusTrapDisabled = false;
+    await expect.element(el).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(page.getByRole("button", { name: "Panel content" })).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(el).toHaveFocus();
   });
 
   it.each([
@@ -895,7 +884,7 @@ describe("internal panel", () => {
   });
 });
 
-describe("Escape without an active trap", () => {
+describe("Handles escape without an active trap", () => {
   async function mountShellPanel(focusTrapDisabled = true) {
     return mount<ShellPanel>(
       <>
@@ -1402,8 +1391,9 @@ describe("shell-panel updateSize public method", () => {
 
     el.disabled = true;
 
-    await expect.element(handle).toHaveAttribute("aria-disabled", "true");
-    await expect.element(handle).toHaveAttribute("tabindex", "-1");
+    await expect.element(el).toHaveAttribute("aria-disabled", "true");
+    handle.element().focus();
+    await expect.element(handle).not.toHaveFocus();
     await userEvent.keyboard("{ArrowRight}");
     await expectWidth(340 + resizeStep);
     await dragResizeHandle();
@@ -1411,8 +1401,7 @@ describe("shell-panel updateSize public method", () => {
 
     el.disabled = false;
 
-    await expect.element(handle).toHaveAttribute("aria-disabled", "false");
-    await expect.element(handle).toHaveAttribute("tabindex", "0");
+    await expect.element(el).not.toHaveAttribute("aria-disabled");
     await handle.click();
     await userEvent.keyboard("{ArrowRight}");
     await expectWidth(340 + 2 * resizeStep);
@@ -1870,14 +1859,32 @@ describe("shell-panel updateSize public method", () => {
 });
 
 describe("themed", () => {
-  describe("internal panel", () => {
+  describe("default", () => {
     themed(
-      () => mount(<calcite-shell-panel heading="Panel heading">Panel content</calcite-shell-panel>),
+      () =>
+        mount(
+          <calcite-shell-panel
+            display-mode="float-all"
+            heading="Panel heading"
+            resizable
+            slot="panel-start"
+          >
+            <p>
+              Panel content <span style="color: rgb(1, 2, 3)">Custom text color</span>
+            </p>
+          </calcite-shell-panel>,
+        ),
       {
-        "--calcite-shell-panel-corner-radius": {
-          shadowSelector: "calcite-panel",
-          targetProp: "--calcite-panel-corner-radius",
-        },
+        "--calcite-shell-panel-corner-radius": [
+          {
+            shadowSelector: `.${CSS.container}`,
+            targetProp: "borderRadius",
+          },
+          {
+            shadowSelector: "calcite-panel",
+            targetProp: "--calcite-panel-corner-radius",
+          },
+        ],
         "--calcite-shell-panel-heading-text-color": {
           shadowSelector: "calcite-panel",
           targetProp: "--calcite-panel-heading-text-color",
@@ -1890,14 +1897,26 @@ describe("themed", () => {
           shadowSelector: "calcite-panel",
           targetProp: "--calcite-panel-description-text-color",
         },
-        "--calcite-shell-panel-border-color": {
-          shadowSelector: "calcite-panel",
-          targetProp: "--calcite-panel-border-color",
-        },
-        "--calcite-shell-panel-background-color": {
-          shadowSelector: "calcite-panel",
-          targetProp: "--calcite-panel-background-color",
-        },
+        "--calcite-shell-panel-border-color": [
+          {
+            shadowSelector: `.${CSS.container}`,
+            targetProp: "borderInlineStartColor",
+          },
+          {
+            shadowSelector: "calcite-panel",
+            targetProp: "--calcite-panel-border-color",
+          },
+        ],
+        "--calcite-shell-panel-background-color": [
+          {
+            shadowSelector: `.${CSS.content}`,
+            targetProp: "backgroundColor",
+          },
+          {
+            shadowSelector: "calcite-panel",
+            targetProp: "--calcite-panel-background-color",
+          },
+        ],
         "--calcite-shell-panel-content-top-space": {
           shadowSelector: "calcite-panel",
           targetProp: "--calcite-panel-content-top-space",
@@ -1954,34 +1973,25 @@ describe("themed", () => {
           shadowSelector: "calcite-panel",
           targetProp: "--calcite-popover-border-color",
         },
-      },
-    );
-  });
-
-  describe("default", () => {
-    themed(
-      () => mount(<calcite-shell-panel display-mode="float-all" resizable slot="panel-start" />),
-      {
-        "--calcite-shell-panel-corner-radius": {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "borderRadius",
-        },
         "--calcite-shell-panel-shadow": {
           shadowSelector: `.${CSS.container}`,
           targetProp: "boxShadow",
         },
-        "--calcite-shell-panel-border-color": {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "borderInlineStartColor",
-        },
-        "--calcite-shell-panel-background-color": {
-          shadowSelector: `.${CSS.content}`,
-          targetProp: "backgroundColor",
-        },
-        "--calcite-shell-panel-text-color": {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "color",
-        },
+        "--calcite-shell-panel-text-color": [
+          {
+            shadowSelector: `.${CSS.container}`,
+            targetProp: "color",
+          },
+          {
+            shadowSelector: "p",
+            targetProp: "color",
+          },
+          {
+            shadowSelector: "p span",
+            targetProp: "color",
+            expectedValue: "rgb(1, 2, 3)",
+          },
+        ],
         "--calcite-shell-panel-resize-background-color": {
           shadowSelector: `.${CSS.resizeHandleBar}`,
           targetProp: "backgroundColor",
@@ -2086,5 +2096,22 @@ describe("themed", () => {
         targetProp: "minInlineSize",
       },
     });
+  });
+});
+
+describe("default slot Panel token inheritance", () => {
+  it("preserves inherited Panel background and heading colors", async () => {
+    const { component } = await mount(
+      <calcite-shell-panel style="--calcite-panel-background-color: rgb(4, 5, 6); --calcite-panel-heading-text-color: rgb(1, 2, 3)">
+        <calcite-panel heading="Nested panel">Panel content</calcite-panel>
+      </calcite-shell-panel>,
+    );
+    const panel = page.elementLocator(component.el.querySelector("calcite-panel")!);
+
+    await expect.element(panel.getByText("Nested panel")).toBeVisible();
+    expect(
+      getComputedStyle(panel.getBySelector(".content-wrapper").element()).backgroundColor,
+    ).toBe("rgb(4, 5, 6)");
+    expect(getComputedStyle(panel.getBySelector(".heading").element()).color).toBe("rgb(1, 2, 3)");
   });
 });

@@ -327,39 +327,10 @@ export const collapsedShellPanels = (): string => html`
   </calcite-shell>
 `;
 
-export const shellPanelBorders = (): string => html`
-  <style>
-    .shell-panel-borders {
-      --calcite-shell-border-color: var(--calcite-color-brand);
-    }
-  </style>
-  <calcite-shell class="shell-panel-borders">
-    <calcite-shell-panel collapse-disabled heading="Layers" slot="panel-start">
-      ${actionBarStartHTML}
-      <p>Population density</p>
-    </calcite-shell-panel>
-    <calcite-shell-panel collapse-disabled heading="Legend" resizable slot="panel-end">
-      ${actionBarEndHTML}
-      <p>People per square kilometer</p>
-    </calcite-shell-panel>
-    <calcite-shell-panel collapse-disabled display-mode="float-content" heading="Map tools" slot="panel-top">
-      <calcite-action-bar slot="action-bar">
-        <calcite-action icon="measure" text="Measure"></calcite-action>
-      </calcite-action-bar>
-      <p>Distance and area</p>
-    </calcite-shell-panel>
-    <calcite-shell-panel collapse-disabled heading="Results" resizable slot="panel-bottom">
-      <p>Selected features</p>
-    </calcite-shell-panel>
-    <calcite-panel heading="Map">
-      <p>Map content</p>
-    </calcite-panel>
-  </calcite-shell>
-`;
-
 export const shellPanelHeaderSlots = (): string => html`
   <style>
     .shell-panel-header-slots {
+      --calcite-shell-panel-text-color: var(--calcite-color-brand);
       --calcite-shell-panel-background-color: var(--calcite-color-foreground-2);
       --calcite-shell-panel-header-background-color: var(--calcite-color-background);
       --calcite-shell-panel-heading-text-color: var(--calcite-color-brand);
@@ -393,6 +364,30 @@ export const shellPanelHeaderSlots = (): string => html`
     </calcite-shell-panel>
     ${contentHTML}
   </calcite-shell>
+`;
+
+export const shellPanelCustomContentFullHeight = (): string => html`
+  <style>
+    .shell-panel-custom-content-full-height {
+      position: relative;
+      inline-size: 100%;
+      block-size: 100vh;
+    }
+
+    .shell-panel-custom-content-full-height calcite-panel[slot="custom-content"] {
+      --calcite-panel-background-color: var(--calcite-color-foreground-2);
+    }
+  </style>
+  <div class="shell-panel-custom-content-full-height">
+    <calcite-shell>
+      <calcite-shell-panel collapse-disabled slot="panel-start" width="s">
+        <calcite-panel heading="Full-height custom content" slot="custom-content">
+          <p>This custom panel should fill the Shell Panel's full content height.</p>
+        </calcite-panel>
+      </calcite-shell-panel>
+      <calcite-panel heading="Map">Map content</calcite-panel>
+    </calcite-shell>
+  </div>
 `;
 
 export const disabledShellPanel = (): string => html`
@@ -722,10 +717,9 @@ export const darkModeRTL = (): string => html`
 
 darkModeRTL.parameters = { themes: modesDarkDefault };
 
-const closedPanelsHtml: string[] = [];
-["float-content"].forEach((d, i) => {
-  closedPanelsHtml[i] = html`<calcite-shell content-behind>
-    <calcite-shell-panel slot="panel-start" display-mode="${d}">
+export const closedPanelsFloatContent = (): string =>
+  html`<calcite-shell content-behind>
+    <calcite-shell-panel slot="panel-start" display-mode="float-content">
       <calcite-action-bar slot="action-bar">
         <calcite-action data-action-id="layers" icon="layers" text="Layers"></calcite-action>
         <calcite-action data-action-id="basemaps" icon="basemap" text="Basemaps"></calcite-action>
@@ -752,12 +746,9 @@ const closedPanelsHtml: string[] = [];
       </div>
     </calcite-shell-panel>
   </calcite-shell>`;
-});
-export const closedPanelsFloatContent = (): string => closedPanelsHtml[0];
 
-const endPanelHtml: string[] = [];
-["float-content"].forEach((d, i) => {
-  endPanelHtml[i] = html`<calcite-shell content-behind>
+export const endPanelFloatContent = (): string =>
+  html`<calcite-shell content-behind>
     <header slot="header">
       <h2>My Shell Header</h2>
     </header>
@@ -773,7 +764,7 @@ background-size: 20px 20px;
 background-position: 0 0, 0 10px, 10px -10px, -10px 0;
 "
     ></div>
-    <calcite-shell-panel slot="panel-end" display-mode="${d}">
+    <calcite-shell-panel slot="panel-end" display-mode="float-content">
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Idea" label="Add Item" icon="lightbulb" appearance="solid" scale="m"></calcite-action>
@@ -894,8 +885,6 @@ background-position: 0 0, 0 10px, 10px -10px, -10px 0;
     </calcite-shell-panel>
     <footer slot="footer">My Shell Footer</footer>
   </calcite-shell>`;
-});
-export const endPanelFloatContent = (): string => endPanelHtml[0];
 
 export const slottedDialogAndAlert = (): string =>
   html` <main>
@@ -1065,99 +1054,94 @@ export const slottedSheetOverlay = (): string => html`
   </p>
 `;
 
-const slottedSheetHtml: string[] = [];
-["float"].forEach((d, i) => {
-  slottedSheetHtml[i] = html`
-    <p class="padded-content">
-      <calcite-notice width="full" open><span slot="title">Other page content outside of shell</span></calcite-notice>
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
-      magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-      consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-      Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.
-    </p>
-    <calcite-shell
-      style="
+export const slottedSheetFloat = (): string => html`
+  <p class="padded-content">
+    <calcite-notice width="full" open><span slot="title">Other page content outside of shell</span></calcite-notice>
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna
+    aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+    Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur
+    sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum
+    dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.
+  </p>
+  <calcite-shell
+    style="
     width:100%;
     height:500px;
     max-height:80%;
     position:relative;
     "
+  >
+    <div class="global-nav" slot="header">Header Example</div>
+    <calcite-sheet
+      modal
+      open
+      slot="sheets"
+      label="libero nunc"
+      position="inline-start"
+      display-mode="float"
+      heading="Ultrices neque"
     >
-      <div class="global-nav" slot="header">Header Example</div>
-      <calcite-sheet
-        modal
-        open
-        slot="sheets"
-        label="libero nunc"
-        position="inline-start"
-        display-mode="${d}"
-        heading="Ultrices neque"
-      >
-        <p>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
-          magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-          consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
-          pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id
-          est laborum.
-        </p>
-        <calcite-button slot="footer" width="half" appearance="outline">tincidunt lobortis</calcite-button>
-        <calcite-button slot="footer" width="half" appearance="outline">amet porttitor</calcite-button>
-      </calcite-sheet>
-      <calcite-shell-panel heading="Panel" collapse-disabled id="primary-panel" slot="panel-start">
-        <calcite-action-bar slot="action-bar">
-          <calcite-action-group>
-            <calcite-action text="Save" icon="save" indicator> </calcite-action>
-            <calcite-action text-enabled icon="map" text="New" slot="menu-actions"> </calcite-action>
-            <calcite-action text-enabled icon="collection" text="Open" slot="menu-actions"> </calcite-action>
-          </calcite-action-group>
-          <calcite-action-group>
-            <calcite-action icon="layers" text="Layers" active> </calcite-action>
-            <calcite-action icon="basemap" text="Basemaps"> </calcite-action>
-            <calcite-action icon="legend" text="Legend"> </calcite-action>
-            <calcite-action icon="bookmark" text="Bookmarks"> </calcite-action>
-          </calcite-action-group>
-        </calcite-action-bar>
-        <div class="padded-content">Panel content<br />Padding is fake.</div>
-      </calcite-shell-panel>
-      <calcite-shell-panel slot="panel-end">
-        <calcite-action-bar slot="action-bar">
-          <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
-          <calcite-action-group>
-            <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
-            <calcite-action text="Styles" icon="shapes"> </calcite-action>
-            <calcite-action text="Filter" icon="layer-filter"> </calcite-action>
-            <calcite-action text="Configure pop-ups" icon="popup" active> </calcite-action>
-            <calcite-action text-enabled text="Configure attributes" icon="feature-details" slot="menu-actions">
-            </calcite-action>
-            <calcite-action text-enabled text="Labels" icon="label" slot="menu-actions"> </calcite-action>
-            <calcite-action text-enabled text="Table" icon="table" slot="menu-actions"> </calcite-action>
-          </calcite-action-group>
-        </calcite-action-bar>
-        <calcite-flow slot="custom-content">
-          <calcite-flow-item heading="Flow 01">
-            <div class="padded-content">Flow 01 content<br />Padding is fake.</div>
-          </calcite-flow-item>
-          <calcite-flow-item heading="Flow 02">
-            <div class="padded-content">Flow 02 content<br />Padding is fake.</div>
-          </calcite-flow-item>
-        </calcite-flow>
-      </calcite-shell-panel>
-      <calcite-panel heading="Main content">
-        <div class="padded-content">The borders are only applied to "known" components.<br />Padding is fake.</div>
-      </calcite-panel>
-      <footer slot="footer">Footer Example</footer>
-    </calcite-shell>
-    <p class="padded-content">
-      <calcite-notice width="full" open><span slot="title">Notice outside of shell</span></calcite-notice>
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
-      magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-      consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-      Excepteur.
-    </p>
-  `;
-});
-export const slottedSheetFloat = (): string => slottedSheetHtml[0];
+      <p>
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
+        magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+        consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+        pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est
+        laborum.
+      </p>
+      <calcite-button slot="footer" width="half" appearance="outline">tincidunt lobortis</calcite-button>
+      <calcite-button slot="footer" width="half" appearance="outline">amet porttitor</calcite-button>
+    </calcite-sheet>
+    <calcite-shell-panel heading="Panel" collapse-disabled id="primary-panel" slot="panel-start">
+      <calcite-action-bar slot="action-bar">
+        <calcite-action-group>
+          <calcite-action text="Save" icon="save" indicator> </calcite-action>
+          <calcite-action text-enabled icon="map" text="New" slot="menu-actions"> </calcite-action>
+          <calcite-action text-enabled icon="collection" text="Open" slot="menu-actions"> </calcite-action>
+        </calcite-action-group>
+        <calcite-action-group>
+          <calcite-action icon="layers" text="Layers" active> </calcite-action>
+          <calcite-action icon="basemap" text="Basemaps"> </calcite-action>
+          <calcite-action icon="legend" text="Legend"> </calcite-action>
+          <calcite-action icon="bookmark" text="Bookmarks"> </calcite-action>
+        </calcite-action-group>
+      </calcite-action-bar>
+      <div class="padded-content">Panel content<br />Padding is fake.</div>
+    </calcite-shell-panel>
+    <calcite-shell-panel slot="panel-end">
+      <calcite-action-bar slot="action-bar">
+        <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
+        <calcite-action-group>
+          <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
+          <calcite-action text="Styles" icon="shapes"> </calcite-action>
+          <calcite-action text="Filter" icon="layer-filter"> </calcite-action>
+          <calcite-action text="Configure pop-ups" icon="popup" active> </calcite-action>
+          <calcite-action text-enabled text="Configure attributes" icon="feature-details" slot="menu-actions">
+          </calcite-action>
+          <calcite-action text-enabled text="Labels" icon="label" slot="menu-actions"> </calcite-action>
+          <calcite-action text-enabled text="Table" icon="table" slot="menu-actions"> </calcite-action>
+        </calcite-action-group>
+      </calcite-action-bar>
+      <calcite-flow slot="custom-content">
+        <calcite-flow-item heading="Flow 01">
+          <div class="padded-content">Flow 01 content<br />Padding is fake.</div>
+        </calcite-flow-item>
+        <calcite-flow-item heading="Flow 02">
+          <div class="padded-content">Flow 02 content<br />Padding is fake.</div>
+        </calcite-flow-item>
+      </calcite-flow>
+    </calcite-shell-panel>
+    <calcite-panel heading="Main content">
+      <div class="padded-content">The borders are only applied to "known" components.<br />Padding is fake.</div>
+    </calcite-panel>
+    <footer slot="footer">Footer Example</footer>
+  </calcite-shell>
+  <p class="padded-content">
+    <calcite-notice width="full" open><span slot="title">Notice outside of shell</span></calcite-notice>
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna
+    aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+    Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur.
+  </p>
+`;
 
 export const contentBehind = (): string =>
   html`<calcite-shell content-behind>
@@ -1202,19 +1186,17 @@ export const slottedPanelTop = (): string =>
     <footer slot="footer">Footer Example</footer>
   </calcite-shell> `;
 
-const contentBehindPanelBottomHtml: string[] = [];
-["float-content"].forEach((d, i) => {
-  contentBehindPanelBottomHtml[i] = html`
-    <calcite-shell
-      content-behind
-      style="
+export const contentBehindPanelBottomFloatContent = (): string => html`
+  <calcite-shell
+    content-behind
+    style="
       width:700px;
       height:700px;
       position:relative;
       "
-    >
-      <div
-        style="
+  >
+    <div
+      style="
         width:100%;
         height:100%;
         background-image: linear-gradient(45deg, #ccc 25%, transparent 25%),
@@ -1223,14 +1205,16 @@ const contentBehindPanelBottomHtml: string[] = [];
         linear-gradient(-45deg, transparent 75%, #ccc 75%);
         background-size: 20px 20px;
         background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
-      ></div>
-      <calcite-shell-panel heading="Panel bottom content" collapse-disabled slot="panel-bottom" display-mode="${d}"
-        >${bottomPanelHTML}</calcite-shell-panel
-      >
-    </calcite-shell>
-  `;
-});
-export const contentBehindPanelBottomFloatContent = (): string => contentBehindPanelBottomHtml[0];
+    ></div>
+    <calcite-shell-panel
+      heading="Panel bottom content"
+      collapse-disabled
+      slot="panel-bottom"
+      display-mode="float-content"
+      >${bottomPanelHTML}</calcite-shell-panel
+    >
+  </calcite-shell>
+`;
 
 export const slottedPanelBottom = (): string => html`
   <calcite-shell
@@ -3348,6 +3332,9 @@ export const cornerRadiusAndBoxShadow = (): string => html`
       inline-size: auto;
       block-size: auto;
     }
+    .shell-panel-borders {
+      --calcite-shell-border-color: var(--calcite-color-brand);
+    }
   </style>
   <div class="corner-radius-and-box-shadow">
     <calcite-shell style="--calcite-shell-corner-radius: var(--calcite-size-xs);">
@@ -3431,6 +3418,28 @@ export const cornerRadiusAndBoxShadow = (): string => html`
       <calcite-shell-panel heading="Trailing panel content" collapse-disabled slot="panel-end"
         >${trailingPanelHTML}</calcite-shell-panel
       >
+    </calcite-shell>
+    <calcite-shell class="shell-panel-borders">
+      <calcite-shell-panel collapse-disabled heading="Layers" slot="panel-start">
+        ${actionBarStartHTML}
+        <p>Population density</p>
+      </calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled heading="Legend" resizable slot="panel-end">
+        ${actionBarEndHTML}
+        <p>People per square kilometer</p>
+      </calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled display-mode="float-content" heading="Map tools" slot="panel-top">
+        <calcite-action-bar slot="action-bar">
+          <calcite-action icon="measure" text="Measure"></calcite-action>
+        </calcite-action-bar>
+        <p>Distance and area</p>
+      </calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled heading="Results" resizable slot="panel-bottom">
+        <p>Selected features</p>
+      </calcite-shell-panel>
+      <calcite-panel heading="Map">
+        <p>Map content</p>
+      </calcite-panel>
     </calcite-shell>
   </div>
 `;

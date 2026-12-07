@@ -3,7 +3,7 @@ import { boolean, modesDarkDefault } from "../../../.storybook/utils";
 import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Sheet } from "./sheet";
-import "../action/action";
+import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 import "../button/button"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 import { Dropdown } from "../dropdown/dropdown";
 import "../dropdown-group/dropdown-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
@@ -81,6 +81,7 @@ export const simple = (args: SheetStoryArgs): string => html`
 export const headerSlots = (): string => html`
   <style>
     .sheet-header-slots {
+      --calcite-sheet-text-color: var(--calcite-color-brand);
       --calcite-sheet-background-color: var(--calcite-color-foreground-2);
       --calcite-sheet-header-background-color: var(--calcite-color-background);
       --calcite-sheet-heading-text-color: var(--calcite-color-brand);
@@ -115,20 +116,10 @@ export const headerSlots = (): string => html`
   </calcite-sheet>
 `;
 
-export const panelBackground = (): string => html`
-  <style>
-    .sheet-panel-background {
-      --calcite-sheet-background-color: var(--calcite-color-foreground-2);
-    }
-  </style>
-  <calcite-sheet close-disabled class="sheet-panel-background" heading="Layer details" label="Map layers" modal open>
-    <p>Population density</p>
-  </calcite-sheet>
-`;
-
 export const customPanelBackground = (): string => html`
   <style>
     .sheet-custom-panel-background {
+      --calcite-panel-background-color: var(--calcite-color-foreground-2);
       --calcite-sheet-background-color: var(--calcite-color-foreground-3);
     }
   </style>

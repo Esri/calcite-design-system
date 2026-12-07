@@ -49,25 +49,6 @@ declare global {
   }
 }
 
-/**
- * @slot - A slot for adding content.
- * @slot custom-content - A slot for displaying custom content in place of the built-in panel.
- * @slot action-bar - A slot for adding a `calcite-action-bar` to the component.
- * @slot alerts - A slot for adding `calcite-alert`s to the component.
- * @slot content-bottom - A slot for adding content below the unnamed (default) slot and - if populated - the `footer` slot.
- * @slot content-top - A slot for adding content above the unnamed (default) slot.
- * @slot header-actions-start - A slot for adding actions or content to the starting side of the component's header.
- * @slot header-actions-end - A slot for adding actions or content to the ending side of the component's header.
- * @slot header-top - A slot for adding custom content above the header actions and content.
- * @slot heading - A slot for adding content to the heading area of the default header. Takes precedence over the `heading` property.
- * @slot description - A slot for adding content to the description area of the default header. Takes precedence over the `description` property.
- * @slot header-content - A slot for adding custom content to the component's header.
- * @slot header-menu-actions - A slot for adding an overflow menu with actions inside a `calcite-dropdown`.
- * @slot fab - A slot for adding a `calcite-fab` (floating action button) to perform an action.
- * @slot footer - A slot for adding custom content to the component's footer. Should not be used with the `"footer-start"` or `"footer-end"` slots.
- * @slot footer-end - A slot for adding a trailing footer custom content. Should not be used with the `"footer"` slot.
- * @slot footer-start - A slot for adding a leading footer custom content. Should not be used with the `"footer"` slot.
- */
 declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
@@ -720,7 +701,6 @@ export class ShellPanel extends LitElement {
   override connectedCallback(): void {
     if (this.hasUpdated) {
       this.refreshResize();
-      this.updateFocusTrap();
     }
   }
 
@@ -774,12 +754,7 @@ export class ShellPanel extends LitElement {
   }
 
   override updated(changes: PropertyValues<this>): void {
-    if (
-      changes.has("collapsed") ||
-      changes.has("collapseDisabled") ||
-      changes.has("disabled") ||
-      changes.has("focusTrapDisabled")
-    ) {
+    if (changes.has("collapsed") || changes.has("collapseDisabled") || changes.has("disabled")) {
       this.updateFocusTrap();
     }
   }
@@ -797,7 +772,8 @@ export class ShellPanel extends LitElement {
   }
 
   private updateFocusTrap(): void {
-    if (this.focusTrapDisabledOverride()) {
+    // Leave focusTrapDisabled to the controller so it can resume a requested trap.
+    if (this.collapsed || this.collapseDisabled || this.disabled) {
       this.focusTrap.deactivate();
     } else {
       this.focusTrap.activate();
@@ -1167,7 +1143,7 @@ export class ShellPanel extends LitElement {
     const { collapsed, position, resizable, layout, displayMode, resizeValues } = this;
     const focusTrapEnabled = !this.focusTrapDisabledOverride();
     const hasSlottedHeading = this.headingSlotElements.length > 0;
-    const heading = this.heading?.trim() ?? "";
+    const heading = this.heading ?? "";
     const hasDialogName = hasSlottedHeading || heading.length > 0;
 
     const dir = this.direction;
@@ -1176,7 +1152,6 @@ export class ShellPanel extends LitElement {
     const separatorNode =
       !collapsed && resizable ? (
         <div
-          ariaDisabled={this.disabled}
           ariaLabel={this.messages.resize}
           ariaOrientation={isBlockPosition ? "vertical" : "horizontal"}
           ariaValueMax={ariaValueFromSize(
@@ -1199,7 +1174,7 @@ export class ShellPanel extends LitElement {
           onKeyDown={this.handleKeyDown}
           ref={this.resizeHandleRef}
           role="separator"
-          tabIndex={this.disabled ? -1 : 0}
+          tabIndex={0}
         >
           <div class={CSS.resizeHandleBar}>
             <calcite-icon icon={this.getResizeIcon()} scale="s" />

@@ -2,6 +2,8 @@
 //
 // Internal CSS custom properties for component use only. Overwriting is not recommended.
 //
+// --calcite-internal-shell-panel-background-color
+// --calcite-internal-shell-panel-heading-text-color
 // --calcite-internal-shell-panel-height
 // --calcite-internal-shell-panel-max-height
 // --calcite-internal-shell-panel-max-width
@@ -15,6 +17,11 @@
 // --calcite-internal-shell-panel-width
 
 @use "../../styles/shared";
+
+:host {
+  --calcite-internal-shell-panel-background-color: var(--calcite-panel-background-color);
+  --calcite-internal-shell-panel-heading-text-color: var(--calcite-panel-heading-text-color);
+}
 
 calcite-panel {
   --calcite-panel-corner-radius: var(--calcite-shell-panel-corner-radius);
@@ -37,6 +44,15 @@ calcite-panel {
   --calcite-panel-header-content-space: var(--calcite-shell-panel-header-content-space);
   --calcite-panel-footer-space: var(--calcite-shell-panel-footer-space);
   --calcite-popover-border-color: var(--calcite-shell-panel-action-menu-border-color, var(--calcite-color-border-1));
+}
+
+slot:not([name]) {
+  color: var(--calcite-shell-panel-text-color, var(--calcite-color-text-2));
+
+  &::slotted(*) {
+    --calcite-panel-background-color: var(--calcite-internal-shell-panel-background-color);
+    --calcite-panel-heading-text-color: var(--calcite-internal-shell-panel-heading-text-color);
+  }
 }
 
 :host {

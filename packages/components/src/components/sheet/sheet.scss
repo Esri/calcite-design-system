@@ -2,10 +2,17 @@
 //
 // Internal CSS custom properties for component use only. Overwriting is not recommended.
 //
+// --calcite-internal-sheet-panel-background-color
+// --calcite-internal-sheet-panel-heading-text-color
 // --calcite-internal-sheet-resize-handle-offset
 
 @use "../../styles/shared";
 @use "@esri/calcite-design-tokens/dist/scss/core";
+
+:host {
+  --calcite-internal-sheet-panel-background-color: var(--calcite-panel-background-color);
+  --calcite-internal-sheet-panel-heading-text-color: var(--calcite-panel-heading-text-color);
+}
 
 calcite-panel {
   --calcite-panel-corner-radius: var(--calcite-sheet-corner-radius);
@@ -33,8 +40,13 @@ calcite-panel {
   --calcite-popover-border-color: var(--calcite-sheet-action-menu-border-color, var(--calcite-color-border-1));
 }
 
-slot:not([name])::slotted(calcite-panel) {
-  --calcite-panel-background-color: initial;
+slot:not([name]) {
+  color: var(--calcite-sheet-text-color, var(--calcite-color-text-2));
+
+  &::slotted(*) {
+    --calcite-panel-background-color: var(--calcite-internal-sheet-panel-background-color);
+    --calcite-panel-heading-text-color: var(--calcite-internal-sheet-panel-heading-text-color);
+  }
 }
 
 :host {

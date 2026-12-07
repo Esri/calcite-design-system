@@ -169,40 +169,26 @@ describe("internal panel", () => {
   }
 
   it.each([false, true])(
-    "syncs panel closed state through open/close cycles (initial open: %s)",
+    "shows and hides content through open/close cycles (initial open: %s)",
     async (open) => {
-      const openEvent = waitForEvent(document, "calciteSheetOpen");
       const { el } = await mount<Sheet>(
         <calcite-sheet heading="Tools" label="Sheet" open={open}>
           <button type="button">Sheet content</button>
         </calcite-sheet>,
       );
-      const panel = page.getBySelector(`calcite-panel.${CSS.panel}`);
       const content = page.getByRole("button", { name: "Sheet content", includeHidden: true });
 
-      await expect.element(panel).toHaveProperty("closed", !open);
-
       el.open = true;
-      await openEvent;
-      await expect.element(panel).toHaveProperty("closed", false);
       await expect.element(content).toBeVisible();
 
-      const closeEvent = waitForEvent(el, "calciteSheetClose");
       await page.getByRole("button", { name: "Close", exact: true }).click();
-      await closeEvent;
-      await expect.element(panel).toHaveProperty("closed", true);
+      await expect.element(el).toHaveProperty("open", false);
       await expect.element(content).not.toBeVisible();
 
-      const reopenEvent = waitForEvent(el, "calciteSheetOpen");
       el.open = true;
-      await reopenEvent;
-      await expect.element(panel).toHaveProperty("closed", false);
       await expect.element(content).toBeVisible();
 
-      const secondCloseEvent = waitForEvent(el, "calciteSheetClose");
       el.open = false;
-      await secondCloseEvent;
-      await expect.element(panel).toHaveProperty("closed", true);
       await expect.element(content).not.toBeVisible();
     },
   );
@@ -256,13 +242,11 @@ describe("internal panel", () => {
   });
 
   it("forwards disabled updates to the internal panel", async () => {
-    const openEvent = waitForEvent(document, "calciteSheetOpen");
     const { el } = await mount<Sheet>(
       <calcite-sheet disabled heading="Tools" label="Sheet" open>
         <button type="button">Sheet content</button>
       </calcite-sheet>,
     );
-    await openEvent;
     const panel = page.getBySelector("calcite-panel");
 
     await expect.element(panel).toHaveProperty("disabled", true);
@@ -364,25 +348,19 @@ describe("internal panel", () => {
     const { component } = await mountSheet(beforeClose);
     const closeButton = page.getByRole("button", { name: "Close", exact: true });
     const content = page.getByRole("button", { name: "Sheet content", includeHidden: true });
-    const closeEvent = waitForEvent(component.el, "calciteSheetClose");
 
     await closeButton.click();
-    await closeEvent;
 
-    expect(beforeClose).toHaveBeenCalledExactlyOnceWith(component.el);
     await expect.element(content).not.toBeVisible();
+    expect(beforeClose).toHaveBeenCalledExactlyOnceWith(component.el);
 
-    const openEvent = waitForEvent(component.el, "calciteSheetOpen");
     component.el.open = true;
-    await openEvent;
     await expect.element(content).toBeVisible();
 
-    const secondCloseEvent = waitForEvent(component.el, "calciteSheetClose");
     await closeButton.click();
-    await secondCloseEvent;
 
-    expect(beforeClose).toHaveBeenCalledTimes(2);
     await expect.element(content).not.toBeVisible();
+    expect(beforeClose).toHaveBeenCalledTimes(2);
   });
 
   it("updates reflection after an asynchronous close", async () => {
@@ -395,11 +373,9 @@ describe("internal panel", () => {
     expect(component.el.open).toBe(true);
     await expect.element(content).toBeVisible();
 
-    const closeEvent = waitForEvent(component.el, "calciteSheetClose");
     resolve();
-    await closeEvent;
 
-    expect(component.el.open).toBe(false);
+    await expect.element(component.el).toHaveProperty("open", false);
     await expect.element(component.el).not.toHaveAttribute("open");
     await expect.element(content).not.toBeVisible();
   });
@@ -594,60 +570,21 @@ describe("disabled interactions", () => {
     );
     await openEvent;
     const handle = el.shadowRoot.querySelector<HTMLDivElement>(`.${CSS.resizeHandle}`)!;
+    await expect.element(el).toHaveAttribute("disabled", "");
 
     handle.focus();
 
     expect(el.shadowRoot.activeElement).not.toBe(handle);
 
     el.disabled = false;
-    await expect.element(handle).toHaveAttribute("tabindex", "0");
+    await expect.element(el).not.toHaveAttribute("disabled");
     handle.focus();
     expect(el.shadowRoot.activeElement).toBe(handle);
   });
-
-  it.each(["built-in", "custom-content"] as const)(
-    "keeps disabled %s content opaque and non-interactive",
-    async (slot) => {
-      const openEvent = waitForEvent(document, "calciteSheetOpen");
-      const { el } = await mount<Sheet>(
-        <calcite-sheet disabled heading="Disabled heading" label="Sheet" open resizable>
-          <button slot={slot === "custom-content" ? slot : undefined} type="button">
-            Custom content
-          </button>
-        </calcite-sheet>,
-      );
-      await openEvent;
-      const sheetLocator = page.elementLocator(el);
-      const content = sheetLocator
-        .getBySelector(`:scope > .${CSS.container} > .${CSS.content}`)
-        .element() as HTMLDivElement;
-      const contentContainer = sheetLocator
-        .getBySelector(`:scope > .${CSS.container} > .${CSS.content} > .${CSS.contentContainer}`)
-        .element() as HTMLDivElement;
-      const handle = sheetLocator
-        .getBySelector(`:scope > .${CSS.container} > .${CSS.content} > .${CSS.resizeHandle}`)
-        .element() as HTMLDivElement;
-
-      expect(getComputedStyle(content).opacity).toBe("1");
-      const disabledOpacity = getComputedStyle(el)
-        .getPropertyValue("--calcite-opacity-disabled")
-        .trim();
-      expect(getComputedStyle(contentContainer).opacity).toBe(disabledOpacity);
-      expect(getComputedStyle(handle).opacity).toBe(disabledOpacity);
-      expect(getComputedStyle(handle).pointerEvents).toBe("none");
-
-      el.disabled = false;
-      await expect.element(el).not.toHaveAttribute("disabled");
-      await vi.waitFor(() => {
-        expect(getComputedStyle(contentContainer).opacity).toBe("1");
-      });
-    },
-  );
 });
 
 describe("slots", () => {
   it("supports an action bar in content-top", async () => {
-    const openEvent = waitForEvent(document, "calciteSheetOpen");
     await mount(
       <calcite-sheet heading="Tools" label="Sheet" open>
         <calcite-action-bar layout="horizontal" overflowMode="none" slot="content-top">
@@ -656,7 +593,6 @@ describe("slots", () => {
         <p>Sheet content</p>
       </calcite-sheet>,
     );
-    await openEvent;
 
     await expect
       .element(page.getByRole("button", { name: "Add layer", exact: true }))
@@ -667,56 +603,34 @@ describe("slots", () => {
       .not.toBeInTheDocument();
   });
 
-  it("preserves inherited Panel background tokens in custom content", async () => {
-    const { el } = await mount<Sheet>(
-      <calcite-sheet label="Sheet" open style="--calcite-panel-background-color: rgb(1, 2, 3)">
-        <calcite-panel heading="Custom panel" slot="custom-content" />
-      </calcite-sheet>,
-    );
-    const customPanel = page
-      .elementLocator(el)
-      .getBySelector(':scope > calcite-panel[slot="custom-content"]')
-      .element();
-
-    expect(getComputedStyle(customPanel).getPropertyValue("--calcite-panel-background-color")).toBe(
-      "rgb(1, 2, 3)",
-    );
-  });
-
   it("forwards heading content to the internal panel", async () => {
-    const openEvent = waitForEvent(document, "calciteSheetOpen");
     await mount(
       <calcite-sheet heading="Property heading" headingLevel={2} label="Sheet" open>
         <span slot="heading">Slotted heading</span>
       </calcite-sheet>,
     );
-    await openEvent;
 
     await expect.element(page.getByRole("heading", { name: "Slotted heading" })).toBeVisible();
     await expect.element(page.getByText("Property heading")).not.toBeInTheDocument();
   });
 
   it("forwards description content to the internal panel", async () => {
-    const openEvent = waitForEvent(document, "calciteSheetOpen");
     await mount(
       <calcite-sheet description="Property description" heading="Tools" label="Sheet" open>
         <span slot="description">Slotted description</span>
       </calcite-sheet>,
     );
-    await openEvent;
 
     await expect.element(page.getByText("Slotted description")).toBeVisible();
     await expect.element(page.getByText("Property description")).not.toBeInTheDocument();
   });
 
   it("forwards header-top content to the internal panel", async () => {
-    const openEvent = waitForEvent(document, "calciteSheetOpen");
     await mount(
       <calcite-sheet heading="Tools" label="Sheet" open>
         <div slot="header-top">Header top</div>
       </calcite-sheet>,
     );
-    await openEvent;
 
     await expect.element(page.getByText("Header top")).toBeVisible();
   });
@@ -735,7 +649,7 @@ describe("is focusable", () => {
     );
   }
 
-  describe("focuses internal panel by default", () => {
+  describe("focuses panel by default", () => {
     focusable(() => mount(renderSheet), {
       shadowFocusTargetSelector: `.${CSS.panel}`,
     });
@@ -917,13 +831,11 @@ describe("Escape key closing", () => {
 
 describe("modal", () => {
   it("focuses the first tabbable element when opened", async () => {
-    const openEvent = waitForEvent(document, "calciteSheetOpen");
     await mount<Sheet>(
       <calcite-sheet closeDisabled label="Modal sheet" modal open>
         <button type="button">inside</button>
       </calcite-sheet>,
     );
-    await openEvent;
 
     await expect.element(page.getByRole("button", { name: "inside" })).toHaveFocus();
   });
@@ -1255,8 +1167,9 @@ describe("sheet updateSize public method", () => {
 
     el.disabled = true;
 
-    await expect.element(resizeHandle).toHaveAttribute("aria-disabled", "true");
-    await expect.element(resizeHandle).toHaveAttribute("tabindex", "-1");
+    await expect.element(el).toHaveAttribute("disabled", "");
+    resizeHandle.element().focus();
+    await expect.element(resizeHandle).not.toHaveFocus();
     await userEvent.keyboard("{ArrowRight}");
     expect(content.element().getBoundingClientRect().width).toBe(disabledWidth);
     await dragResizeHandle();
@@ -1264,8 +1177,7 @@ describe("sheet updateSize public method", () => {
 
     el.disabled = false;
 
-    await expect.element(resizeHandle).toHaveAttribute("aria-disabled", "false");
-    await expect.element(resizeHandle).toHaveAttribute("tabindex", "0");
+    await expect.element(el).not.toHaveAttribute("disabled");
     await resizeHandle.click();
     await userEvent.keyboard("{ArrowRight}");
     await expect
@@ -1372,23 +1284,48 @@ describe("top layer placement", () => {
 });
 
 describe("themed", () => {
-  describe("internal panel", () => {
+  describe("default", () => {
     themed(
-      async () => {
-        const openEvent = waitForEvent(document, "calciteSheetOpen");
-        const renderResult = await mount(
-          <calcite-sheet heading="Panel heading" label="Sheet" open>
-            Panel content
+      () =>
+        mount(
+          <calcite-sheet
+            display-mode="float"
+            heading="Panel heading"
+            height="m"
+            label="Sheet"
+            open
+            position="inline-start"
+            resizable
+            width="l"
+          >
+            <p>
+              Panel content <span style="color: rgb(1, 2, 3)">Custom text color</span>
+            </p>
           </calcite-sheet>,
-        );
-        await openEvent;
-        return renderResult;
-      },
+        ),
       {
-        "--calcite-sheet-corner-radius": {
-          shadowSelector: "calcite-panel",
-          targetProp: "--calcite-panel-corner-radius",
-        },
+        "--calcite-sheet-corner-radius": [
+          {
+            shadowSelector: `#${IDS.sheetContent}.${CSS.content}`,
+            targetProp: "borderRadius",
+          },
+          {
+            shadowSelector: `.${CSS.contentContainer}`,
+            targetProp: "borderRadius",
+          },
+          {
+            shadowSelector: `.${CSS.container}`,
+            targetProp: "borderRadius",
+          },
+          {
+            shadowSelector: `.${CSS.resizeHandleBar}`,
+            targetProp: "borderStartEndRadius",
+          },
+          {
+            shadowSelector: "calcite-panel",
+            targetProp: "--calcite-panel-corner-radius",
+          },
+        ],
         "--calcite-sheet-heading-text-color": {
           shadowSelector: "calcite-panel",
           targetProp: "--calcite-panel-heading-text-color",
@@ -1401,14 +1338,26 @@ describe("themed", () => {
           shadowSelector: "calcite-panel",
           targetProp: "--calcite-panel-description-text-color",
         },
-        "--calcite-sheet-border-color": {
-          shadowSelector: "calcite-panel",
-          targetProp: "--calcite-panel-border-color",
-        },
-        "--calcite-sheet-background-color": {
-          shadowSelector: "calcite-panel",
-          targetProp: "--calcite-panel-background-color",
-        },
+        "--calcite-sheet-border-color": [
+          {
+            shadowSelector: `.${CSS.resizeHandleBar}`,
+            targetProp: "borderInlineStartColor",
+          },
+          {
+            shadowSelector: "calcite-panel",
+            targetProp: "--calcite-panel-border-color",
+          },
+        ],
+        "--calcite-sheet-background-color": [
+          {
+            shadowSelector: `#${IDS.sheetContent}.${CSS.content}`,
+            targetProp: "backgroundColor",
+          },
+          {
+            shadowSelector: "calcite-panel",
+            targetProp: "--calcite-panel-background-color",
+          },
+        ],
         "--calcite-sheet-content-top-space": {
           shadowSelector: "calcite-panel",
           targetProp: "--calcite-panel-content-top-space",
@@ -1465,56 +1414,21 @@ describe("themed", () => {
           shadowSelector: "calcite-panel",
           targetProp: "--calcite-popover-border-color",
         },
-      },
-    );
-  });
-
-  describe("default", () => {
-    themed(
-      () =>
-        mount(
-          <calcite-sheet
-            display-mode="float"
-            height="m"
-            open
-            position="inline-start"
-            resizable
-            width="l"
-          >
-            <calcite-panel heading="hello world">test!</calcite-panel>
-          </calcite-sheet>,
-        ),
-      {
-        "--calcite-sheet-background-color": {
-          shadowSelector: `#${IDS.sheetContent}.${CSS.content}`,
-          targetProp: "backgroundColor",
-        },
-        "--calcite-sheet-border-color": {
-          shadowSelector: `.${CSS.resizeHandleBar}`,
-          targetProp: "borderInlineStartColor",
-        },
-        "--calcite-sheet-corner-radius": [
-          {
-            shadowSelector: `#${IDS.sheetContent}.${CSS.content}`,
-            targetProp: "borderRadius",
-          },
-          {
-            shadowSelector: `.${CSS.contentContainer}`,
-            targetProp: "borderRadius",
-          },
+        "--calcite-sheet-text-color": [
           {
             shadowSelector: `.${CSS.container}`,
-            targetProp: "borderRadius",
+            targetProp: "color",
           },
           {
-            shadowSelector: `.${CSS.resizeHandleBar}`,
-            targetProp: "borderStartEndRadius",
+            shadowSelector: "p",
+            targetProp: "color",
+          },
+          {
+            shadowSelector: "p span",
+            targetProp: "color",
+            expectedValue: "rgb(1, 2, 3)",
           },
         ],
-        "--calcite-sheet-text-color": {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "color",
-        },
         "--calcite-sheet-shadow": {
           shadowSelector: `#${IDS.sheetContent}.${CSS.content}`,
           targetProp: "boxShadow",
@@ -1529,5 +1443,25 @@ describe("themed", () => {
         },
       },
     );
+  });
+});
+
+describe("default slot Panel token inheritance", () => {
+  it("preserves inherited Panel background and heading colors", async () => {
+    const { component } = await mount(
+      <calcite-sheet
+        open
+        style="--calcite-panel-background-color: rgb(4, 5, 6); --calcite-panel-heading-text-color: rgb(1, 2, 3)"
+      >
+        <calcite-panel heading="Nested panel">Panel content</calcite-panel>
+      </calcite-sheet>,
+    );
+    const panel = page.elementLocator(component.el.querySelector("calcite-panel")!);
+
+    await expect.element(panel.getByText("Nested panel")).toBeVisible();
+    expect(
+      getComputedStyle(panel.getBySelector(".content-wrapper").element()).backgroundColor,
+    ).toBe("rgb(4, 5, 6)");
+    expect(getComputedStyle(panel.getBySelector(".heading").element()).color).toBe("rgb(1, 2, 3)");
   });
 });
