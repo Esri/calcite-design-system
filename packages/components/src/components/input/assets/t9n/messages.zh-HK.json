@@ -3,6 +3,7 @@
   "clear": "清除值",
   "confirmInlineEditingChanges": "儲存",
   "enableInlineEditing": "編輯",
+  "invalidNumber": "Please enter a number.",
   "loading": "正在載入",
   "required": "必填資訊"
 }

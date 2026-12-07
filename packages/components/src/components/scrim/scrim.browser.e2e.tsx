@@ -1,5 +1,6 @@
 import { h } from "@arcgis/lumina";
-import { describe } from "vitest";
+import { describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { defaults, hidden, renders, t9n, accessible } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
@@ -26,6 +27,20 @@ describe("defaults", () => {
       },
     ],
   );
+});
+
+it("resumes automatic loader sizing when the scale override is removed", async () => {
+  const { el } = await mount("calcite-scrim");
+  el.style.width = "64px";
+  el.style.height = "64px";
+  el.loading = true;
+
+  const loader = page.getBySelector("calcite-loader");
+  await expect.element(loader).toHaveProperty("scale", "s");
+  el.loaderScale = "l";
+  await expect.element(loader).toHaveProperty("scale", "l");
+  el.loaderScale = undefined;
+  await expect.element(loader).toHaveProperty("scale", "s");
 });
 
 describe("honors hidden attribute", () => {

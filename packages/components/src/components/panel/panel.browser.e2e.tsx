@@ -305,6 +305,30 @@ describe("slots", () => {
   );
 });
 
+it("updates the nested loader scale and visible text while loading", async () => {
+  const { el } = await mount("calcite-panel");
+  el.style.width = "240px";
+  el.style.height = "240px";
+  el.loading = true;
+  el.loaderScale = "l";
+  el.loaderText = "Loading layers";
+
+  const loader = page.getBySelector("calcite-panel calcite-loader");
+  await expect.element(loader).toHaveProperty("scale", "l");
+  await expect.element(loader.getByText("Loading layers")).toBeVisible();
+
+  el.loaderScale = "s";
+  el.loaderText = "Loading features";
+  await expect.element(loader).toHaveProperty("scale", "s");
+  await expect.element(loader.getByText("Loading features")).toBeVisible();
+  await expect.element(loader.getByText("Loading layers")).not.toBeInTheDocument();
+
+  el.loaderScale = undefined;
+  el.loaderText = undefined;
+  await expect.element(loader).toHaveProperty("scale", "m");
+  await expect.element(loader.getByText("Loading features")).not.toBeInTheDocument();
+});
+
 describe("a11y attributes", () => {
   it("should omit aria-busy when not loading and set it when loading", async () => {
     const { reRender, el } = await mount("calcite-panel");
@@ -746,7 +770,7 @@ describe("theme", () => {
       },
       "--calcite-panel-icon-color": {
         shadowSelector: `.${CSS.icon}`,
-        targetProp: "--calcite-icon-color",
+        targetProp: "color",
       },
       "--calcite-panel-background-color": {
         shadowSelector: `.${CSS.contentWrapper}`,
@@ -852,15 +876,6 @@ describe("theme", () => {
       },
     },
   );
-});
-
-describe("deprecated", () => {
-  themed(() => mount(<calcite-panel heading="Hello World" icon="smile" />), {
-    "--calcite-ui-icon-color": {
-      shadowSelector: `.${CSS.icon}`,
-      targetProp: "--calcite-icon-color",
-    },
-  });
 });
 
 describe("focus trap", () => {

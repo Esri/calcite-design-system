@@ -24,6 +24,7 @@ import {
   BigDecimal,
   isValidNumber,
   parseNumberString,
+  sanitizeNumberCharacters,
   sanitizeNumberString,
 } from "../../utils/number";
 import { CSS_UTILITY } from "../../utils/resources";
@@ -533,7 +534,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Omit<typeof this.messages._overrides, "invalidNumber">;
 
   /**
    * When the component resides in a form,
@@ -746,6 +747,11 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     useLabel(this);
     this.listen("click", this.clickHandler);
     this.listen("keydown", this.keyDownHandler);
+    this.listen("luminaFormResetCallback", () => {
+      if (this.defaultValue === "") {
+        this.setNumberValue({ origin: "direct", value: "" });
+      }
+    });
   }
 
   override connectedCallback(): void {
@@ -1181,10 +1187,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     }
 
     if (event.key === "-") {
-      if (!value && !inputValue?.value) {
-        return;
-      }
-      if (value && inputValue && inputValue.value.split("-").length <= 2) {
+      if (inputValue && inputValue.value.split("-").length <= 2) {
         return;
       }
     }
@@ -1285,6 +1288,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       useGrouping: this.groupSeparator,
     };
 
+    value = sanitizeNumberCharacters(value);
+
     const previousDraftValue = this.valueForEditing;
     const shouldStageValue = origin === "user" && this.isStagingInlineEditingValue;
 
@@ -1302,10 +1307,12 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
         ? isValidNumber(this.previousValue)
           ? this.previousValue
           : ""
-        : sanitizedValue;
+        : isValidNumber(value)
+          ? sanitizedValue
+          : "";
 
     let newLocalizedValue =
-      value === "." ? numberStringFormatter.decimal : numberStringFormatter.localize(newValue);
+      value === "." ? numberStringFormatter.decimal : numberStringFormatter.localize(value);
 
     if (origin !== "connected" && !hasTrailingDecimalSeparator) {
       newLocalizedValue = addLocalizedTrailingDecimalZeros(
@@ -1342,6 +1349,10 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       this.userChangedValue = origin === "user" && this.value !== validNewValue;
       this.value = validNewValue;
     }
+
+    const badInput = !!value && !isValidNumber(value) && origin !== "connected";
+    const message = badInput ? this.messages.invalidNumber : undefined;
+    this.formSupport.setValidity({ badInput }, message);
 
     const localizedCharAllowlist = new Set([
       "e",
