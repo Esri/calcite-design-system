@@ -375,6 +375,13 @@ export class ShellPanel extends LitElement {
 
   private containerRef = createRef<HTMLDivElement>();
 
+  private focusTrapVisible = false;
+
+  // shortcut: ResizeObserver misses visibility-only changes; observe ancestors if that case needs support.
+  private visibilityResizeObserver = createObserver("resize", () =>
+    this.updateFocusTrapVisibility(),
+  );
+
   private headingSlotRef = createRef<HTMLSlotElement>();
 
   private headingObserver = createObserver("mutation", () => this.requestUpdate());
@@ -708,7 +715,12 @@ export class ShellPanel extends LitElement {
     if (this.hasUpdated) {
       this.refreshResize();
       this.handleHeadingSlotChange();
+      this.observeFocusTrapVisibility();
     }
+  }
+
+  override firstUpdated(): void {
+    this.observeFocusTrapVisibility();
   }
 
   load(): void {
@@ -769,6 +781,8 @@ export class ShellPanel extends LitElement {
   override disconnectedCallback(): void {
     this.cleanUpInteractions();
     this.headingObserver?.disconnect();
+    this.visibilityResizeObserver?.disconnect();
+    this.focusTrapVisible = false;
   }
 
   //#endregion
@@ -776,12 +790,30 @@ export class ShellPanel extends LitElement {
   //#region Private Methods
 
   focusTrapDisabledOverride(): boolean {
+    return this.focusTrapDisabledByProps || !this.focusTrapVisible;
+  }
+
+  private get focusTrapDisabledByProps(): boolean {
     return this.collapsed || this.collapseDisabled || this.disabled || this.focusTrapDisabled;
+  }
+
+  private observeFocusTrapVisibility(): void {
+    this.visibilityResizeObserver?.observe(this.containerRef.value!);
+    this.updateFocusTrapVisibility();
+  }
+
+  private updateFocusTrapVisibility(): void {
+    const visible = this.containerRef.value!.checkVisibility({ visibilityProperty: true });
+
+    if (visible !== this.focusTrapVisible) {
+      this.focusTrapVisible = visible;
+      this.updateFocusTrap();
+    }
   }
 
   private updateFocusTrap(): void {
     // Leave focusTrapDisabled to the controller so it can resume a requested trap.
-    if (this.collapsed || this.collapseDisabled || this.disabled) {
+    if (this.collapsed || this.collapseDisabled || this.disabled || !this.focusTrapVisible) {
       this.focusTrap.deactivate();
     } else {
       this.focusTrap.activate();
@@ -1166,7 +1198,7 @@ export class ShellPanel extends LitElement {
 
   override render(): JsxNode {
     const { collapsed, position, resizable, layout, displayMode, resizeValues } = this;
-    const focusTrapEnabled = !this.focusTrapDisabledOverride();
+    const focusTrapEnabled = !this.focusTrapDisabledByProps;
     const headingSlotElements = this.headingSlotElements.filter(hasVisibleContent);
     const hasSlottedHeading = headingSlotElements.length > 0;
     const heading = this.heading ?? "";

@@ -161,6 +161,87 @@ describe("renders", () => {
 });
 
 describe("focus trapping", () => {
+  describe("visibility", () => {
+    it("allows Tab navigation between outside controls when initially hidden", async () => {
+      await mount(
+        <>
+          <button type="button">Before panel</button>
+          <div hidden>
+            <calcite-shell-panel heading="Tools">
+              <button type="button">Panel content</button>
+            </calcite-shell-panel>
+          </div>
+          <button type="button">After panel</button>
+        </>,
+      );
+
+      const before = page.getByRole("button", { name: "Before panel" });
+      const after = page.getByRole("button", { name: "After panel" });
+
+      await userEvent.tab();
+      await expect.element(before).toHaveFocus();
+      await userEvent.tab();
+      await expect.element(after).toHaveFocus();
+      await userEvent.tab({ shift: true });
+      await expect.element(before).toHaveFocus();
+    });
+
+    it("allows Tab navigation between outside controls when inside a closed Dialog", async () => {
+      await mount(
+        <>
+          <button type="button">Before dialog</button>
+          <calcite-dialog heading="Dialog">
+            <calcite-shell-panel heading="Tools">
+              <button type="button">Panel content</button>
+            </calcite-shell-panel>
+          </calcite-dialog>
+          <button type="button">After dialog</button>
+        </>,
+      );
+
+      const before = page.getByRole("button", { name: "Before dialog" });
+      const after = page.getByRole("button", { name: "After dialog" });
+
+      await userEvent.tab();
+      await expect.element(before).toHaveFocus();
+      await userEvent.tab();
+      await expect.element(after).toHaveFocus();
+      await userEvent.tab({ shift: true });
+      await expect.element(before).toHaveFocus();
+    });
+
+    it("activates and deactivates trapping as an ancestor is shown and hidden", async () => {
+      await mount(
+        <>
+          <button type="button">Before panel</button>
+          <div hidden id="panel-wrapper">
+            <calcite-shell-panel heading="Tools">
+              <button type="button">Panel content</button>
+            </calcite-shell-panel>
+          </div>
+          <button type="button">After panel</button>
+        </>,
+      );
+
+      const before = page.getByRole("button", { name: "Before panel" });
+      const after = page.getByRole("button", { name: "After panel" });
+      const shellPanel = page.getBySelector("calcite-shell-panel");
+      const wrapper = page.getBySelector("#panel-wrapper").element() as HTMLElement;
+
+      await userEvent.tab();
+      await expect.element(before).toHaveFocus();
+      wrapper.hidden = false;
+      await expect.element(shellPanel).toHaveFocus();
+
+      wrapper.hidden = true;
+      await expect.element(before).toHaveFocus();
+      await userEvent.tab();
+      await expect.element(after).toHaveFocus();
+      await userEvent.tab({ shift: true });
+      await expect.element(before).toHaveFocus();
+    });
+  });
+
   async function openShellPanel(focusTrapOptions?: ShellPanel["focusTrapOptions"]) {
     const { el } = await mount<ShellPanel>(
       <>
@@ -270,6 +351,10 @@ describe("focus trapping", () => {
       );
       const heading = el.querySelector("span")!;
       const container = el.shadowRoot.querySelector<HTMLElement>(".container")!;
+      const internalPanel = el.shadowRoot.querySelector("calcite-panel")!;
+      const internalPanelShadowRoot = internalPanel.shadowRoot;
+      assert.isNotNull(internalPanelShadowRoot);
+      const panelHeading = internalPanelShadowRoot.querySelector(".heading")!;
 
       expect(container.getAttribute("role")).toBe(initial ? "dialog" : null);
 
@@ -281,6 +366,7 @@ describe("focus trapping", () => {
       await expect
         .element(container)
         .toHaveProperty("ariaLabelledByElements", updated ? [heading] : null);
+      await expect.element(page.elementLocator(panelHeading)).toHaveProperty("hidden", !updated);
     });
 
     it("uses the heading property after clearing slotted heading text", async () => {
@@ -295,10 +381,12 @@ describe("focus trapping", () => {
       const heading = el.querySelector("span")!;
       const container = el.shadowRoot.querySelector<HTMLElement>(".container")!;
 
+      await expect.element(page.getByText("Slotted tools", { exact: true })).toBeVisible();
       await userEvent.click(page.getByRole("button", { name: "Clear heading" }));
 
       await expect.element(page.getByRole("dialog", { name: "Fallback tools" })).toBeVisible();
       await expect.element(container).toHaveProperty("ariaLabelledByElements", null);
+      await expect.element(page.getByText("Fallback tools", { exact: true })).toBeVisible();
     });
 
     it("refreshes heading content observation after reconnecting", async () => {
@@ -327,6 +415,7 @@ describe("focus trapping", () => {
       await vi.waitFor(() => {
         expect(container.getAttribute("role")).toBe("dialog");
       });
+      await expect.element(page.getByText("Loaded tools", { exact: true })).toBeVisible();
     });
   });
 
