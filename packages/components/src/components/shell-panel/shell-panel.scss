@@ -1196,6 +1196,12 @@ slot[name="action-bar"]::slotted(calcite-action-bar) {
   --calcite-shell-panel-z-index: var(--calcite-z-index-sticky);
 }
 
+:host([action-bar-position][slot="panel-start"][display-mode="float-all"]),
+:host([action-bar-position][slot="panel-end"][display-mode="float-all"]) {
+  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: var(--calcite-internal-shell-panel-border);
+  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: var(--calcite-internal-shell-panel-border);
+}
+
 :host([action-bar-position="start"][slot="panel-start"]) {
   --calcite-internal-shell-panel-resize-handle-inset-inline-end: calc(
     var(--calcite-internal-shell-panel-resize-handle-side-thickness) * -1
