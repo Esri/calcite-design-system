@@ -68,19 +68,19 @@ declare module "@arcgis/lumina" {
      */
     "--calcite-sheet-corner-radius": "*";
     /**
-     * Specifies the border color of the component's action menu and slotted popovers.
+     * Specifies the border color of the component's action menu and slotted `calcite-popover`s.
      *
      * @public
      */
     "--calcite-sheet-action-menu-border-color": "*";
     /**
-     * Specifies the padding of the component's `content-top` slot.
+     * Specifies the padding of the component's `"content-top"` slot.
      *
      * @public
      */
     "--calcite-sheet-content-top-space": "*";
     /**
-     * Specifies the padding of the component's `content-bottom` slot.
+     * Specifies the padding of the component's `"content-bottom"` slot.
      *
      * @public
      */
@@ -140,13 +140,13 @@ declare module "@arcgis/lumina" {
      */
     "--calcite-sheet-header-background-color": "*";
     /**
-     * Specifies the padding of the component's `header-content` slot.
+     * Specifies the padding of the component's `"header-content"` slot.
      *
      * @public
      */
     "--calcite-sheet-header-content-space": "*";
     /**
-     * Specifies the padding of the component's `header-top` slot.
+     * Specifies the padding of the component's `"header-top"` slot.
      *
      * @public
      */
@@ -158,7 +158,7 @@ declare module "@arcgis/lumina" {
      */
     "--calcite-sheet-heading-text-color": "*";
     /**
-     * Specifies the color of the component's icon.
+     * Specifies the component's icon color.
      *
      * @public
      */
@@ -259,7 +259,7 @@ interface SheetSlots {
    */
   alerts: Node[];
   /**
-   * A slot for adding content below the unnamed (default) slot and - if populated - the `footer` slot.
+   * A slot for adding content below the unnamed (default) slot and, if populated, the `"footer"` slot.
    *
    * @public
    */
@@ -271,13 +271,13 @@ interface SheetSlots {
    */
   "content-top": Node[];
   /**
-   * A slot for adding actions or content to the starting side of the component's header.
+   * A slot for adding `calcite-action`s or content to the starting side of the component's header.
    *
    * @public
    */
   "header-actions-start": Node[];
   /**
-   * A slot for adding actions or content to the ending side of the component's header.
+   * A slot for adding `calcite-action`s or content to the ending side of the component's header.
    *
    * @public
    */
@@ -295,7 +295,7 @@ interface SheetSlots {
    */
   "header-top": Node[];
   /**
-   * A slot for adding an overflow menu with actions inside a `calcite-dropdown`.
+   * A slot for adding an overflow menu of `calcite-action`s within a `calcite-dropdown`.
    *
    * @public
    */
@@ -748,7 +748,7 @@ export class Sheet extends LitElement {
   calciteSheetOpen = createEvent({ cancelable: false });
 
   /**
-   * Fires when the content is scrolled.
+   * Fires when the component's content is scrolled.
    *
    * @public
    */

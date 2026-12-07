@@ -72,19 +72,19 @@ declare module "@arcgis/lumina" {
      */
     "--calcite-shell-panel-corner-radius": "*";
     /**
-     * Specifies the border color of the component's action menu and slotted popovers.
+     * Specifies the border color of the component's action menu and slotted `calcite-popover`s.
      *
      * @public
      */
     "--calcite-shell-panel-action-menu-border-color": "*";
     /**
-     * Specifies the padding of the component's `content-top` slot.
+     * Specifies the padding of the component's `"content-top"` slot.
      *
      * @public
      */
     "--calcite-shell-panel-content-top-space": "*";
     /**
-     * Specifies the padding of the component's `content-bottom` slot.
+     * Specifies the padding of the component's `"content-bottom"` slot.
      *
      * @public
      */
@@ -144,13 +144,13 @@ declare module "@arcgis/lumina" {
      */
     "--calcite-shell-panel-header-background-color": "*";
     /**
-     * Specifies the padding of the component's `header-content` slot.
+     * Specifies the padding of the component's `"header-content"` slot.
      *
      * @public
      */
     "--calcite-shell-panel-header-content-space": "*";
     /**
-     * Specifies the padding of the component's `header-top` slot.
+     * Specifies the padding of the component's `"header-top"` slot.
      *
      * @public
      */
@@ -162,7 +162,7 @@ declare module "@arcgis/lumina" {
      */
     "--calcite-shell-panel-heading-text-color": "*";
     /**
-     * Specifies the color of the component's icon.
+     * Specifies the component's icon color.
      *
      * @public
      */
@@ -174,7 +174,7 @@ declare module "@arcgis/lumina" {
      */
     "--calcite-shell-panel-space": "*";
     /**
-     * When `layout` is `horizontal`, or `layout` is `vertical` and `displayMode` is `float-content` or `float-all`, specifies the component's height.
+     * When `layout` is `"horizontal"`, or `layout` is `"vertical"` and `displayMode` is `"float-content"` or `"float-all"`, specifies the component's height.
      *
      * @public
      */
@@ -257,7 +257,7 @@ interface ShellPanelSlots {
    */
   alerts: Node[];
   /**
-   * A slot for adding content below the unnamed (default) slot and - if populated - the `footer` slot.
+   * A slot for adding content below the unnamed (default) slot and, if populated, the `"footer"` slot.
    *
    * @public
    */
@@ -293,7 +293,7 @@ interface ShellPanelSlots {
    */
   "header-top": Node[];
   /**
-   * A slot for adding an overflow menu with actions inside a `calcite-dropdown`.
+   * A slot for adding an overflow menu with `calcite-action`s within a `calcite-dropdown`.
    *
    * @public
    */
