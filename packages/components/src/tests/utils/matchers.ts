@@ -1,33 +1,72 @@
-/**
- * Custom integer matcher to use with object matchers.
- *
- * @see [Custom Asymmetric Equality Testers](https://jasmine.github.io/tutorials/custom_asymmetric_equality_testers).
- */
-export function toBeInteger(): any {
-  return {
-    asymmetricMatch(abc: string): boolean {
-      return Number.isInteger(abc);
-    },
+import type { Matcher, MatcherState } from "vitest";
 
-    jasmineToString(): string {
-      return `Expected value to be an integer.`;
-    },
-  };
+declare module "vitest" {
+  interface Matchers {
+    toBeInteger: () => void;
+    toBeNumber: () => void;
+    toEqualValidity: (expected: ValidityState) => void;
+    toHaveValidity: (expected: ValidityState) => void;
+  }
 }
 
 /**
- * Custom number matcher to use with object matchers.
+ * Matches integer numbers without coercing strings or other values.
  *
- * @see [Custom Asymmetric Equality Testers](https://jasmine.github.io/tutorials/custom_asymmetric_equality_testers).
+ * @example
+ * expect(42).toBeInteger();
+ * expect({ count: 42 }).toEqual({ count: expect.toBeInteger() });
  */
-export function toBeNumber(): any {
+export const toBeInteger: Matcher<MatcherState, []> = function (actual) {
   return {
-    asymmetricMatch(expected: string): boolean {
-      return !isNaN(parseFloat(expected)) && isFinite(Number(expected));
-    },
-
-    jasmineToString(): string {
-      return `Expected value to be an number.`;
-    },
+    pass: Number.isInteger(actual),
+    message: () => `expected ${this.utils.printReceived(actual)}${this.isNot ? " not" : ""} to be an integer`,
   };
-}
+};
+
+/**
+ * Matches finite numbers and numeric strings using numeric coercion.
+ *
+ * @example
+ * expect(0.5).toBeNumber();
+ * expect({ alpha: 0.5 }).toEqual({ alpha: expect.toBeNumber() });
+ */
+export const toBeNumber: Matcher<MatcherState, []> = function (actual) {
+  return {
+    pass: !isNaN(parseFloat(actual)) && isFinite(Number(actual)),
+    message: () =>
+      `expected ${this.utils.printReceived(actual)}${this.isNot ? " not" : ""} to be a finite number or numeric string`,
+  };
+};
+
+/**
+ * Compares an element's validity with a complete validity expectation.
+ *
+ * Reads inherited flags explicitly so native ValidityState objects produce useful diffs.
+ *
+ * @example
+ * await expect.element(el).toHaveValidity(validValidity);
+ */
+export const toHaveValidity: Matcher<MatcherState, [expected: ValidityState]> = function (element, expected) {
+  return toEqualValidity.call(this, element.validity, expected);
+};
+
+/**
+ * Compares every native validity flag with a complete validity expectation.
+ *
+ * Reads inherited flags explicitly so native ValidityState objects produce useful diffs.
+ *
+ * @example
+ * expect(el.validity).toEqualValidity(validValidity);
+ */
+export const toEqualValidity: Matcher<MatcherState, [expected: ValidityState]> = function (actual, expected) {
+  const validityKeys = Object.keys(ValidityState.prototype) as (keyof ValidityState)[];
+  const validitySnapshot = Object.fromEntries(validityKeys.map((key) => [key, actual[key]]));
+
+  return {
+    pass: this.equals(validitySnapshot, expected, this.customTesters),
+    message: () =>
+      `expected ${this.utils.printReceived(validitySnapshot)}${this.isNot ? " not" : ""} to equal ${this.utils.printExpected(expected)}`,
+    actual: validitySnapshot,
+    expected,
+  };
+};
