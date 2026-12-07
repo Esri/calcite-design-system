@@ -190,7 +190,7 @@ export class RadioButtonGroup extends LitElement {
   //#region Public Methods
 
   /**
-   * Sets focus on the first focusable `calcite-radio-button` element in the component.
+   * Sets focus on the fist focusable `calcite-radio-button` element in the component.
    *
    * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
