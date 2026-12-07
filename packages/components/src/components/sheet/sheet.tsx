@@ -364,6 +364,9 @@ export class Sheet extends LitElement {
   focusTrap = useFocusTrap<this>({
     triggerProp: "open",
     focusTrapOptions: {
+      checkCanFocusTrap: async () => {
+        await this.updateComplete;
+      },
       // scrim closes on click, so we let it take over
       clickOutsideDeactivates: () => !this.modal || this.embedded,
       escapeDeactivates: (event) => {
@@ -568,6 +571,8 @@ export class Sheet extends LitElement {
 
   /**
    * When `true` and `modal` is `false`, prevents focus trapping.
+   *
+   * Non-modal sheets also do not trap focus while `disabled` is `true`.
    *
    * @public
    */
@@ -802,7 +807,9 @@ export class Sheet extends LitElement {
   override updated(changes: PropertyValues<this>): void {
     if (
       !changes.has("open") &&
-      (changes.has("focusTrapDisabled") || changes.has("modal")) &&
+      (changes.has("focusTrapDisabled") ||
+        changes.has("modal") ||
+        (changes.has("disabled") && !this.modal)) &&
       this.open
     ) {
       if (this.focusTrapDisabledOverride()) {
@@ -1089,7 +1096,7 @@ export class Sheet extends LitElement {
 
   /** When `true`, prevents focus trapping for non-modal sheets. */
   focusTrapDisabledOverride(): boolean {
-    return !this.modal && this.focusTrapDisabled;
+    return !this.modal && (this.focusTrapDisabled || this.disabled);
   }
 
   //#endregion

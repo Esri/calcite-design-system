@@ -517,6 +517,49 @@ describe("internal panel", () => {
 });
 
 describe("disabled interactions", () => {
+  it.each([true, false])(
+    "allows outside tabbing while disabled and restores trapping when enabled (initially disabled: %s)",
+    async (initiallyDisabled) => {
+      const { el } = await mount<Sheet>(
+        <>
+          <button onClick={() => (el.open = true)} type="button">
+            Open sheet
+          </button>
+          <calcite-sheet disabled={initiallyDisabled} label="Sheet">
+            <button type="button">Inside</button>
+          </calcite-sheet>
+          <button type="button">After sheet</button>
+        </>,
+      );
+      const opener = page.getByRole("button", { name: "Open sheet" });
+      const after = page.getByRole("button", { name: "After sheet" });
+      const inside = page.getByRole("button", { name: "Inside" });
+
+      await userEvent.tab();
+      await expect.element(opener).toHaveFocus();
+      const opened = waitForEvent(el, "calciteSheetOpen");
+      await userEvent.keyboard("{Enter}");
+      await opened;
+      await expect.element(initiallyDisabled ? opener : el).toHaveFocus();
+
+      el.disabled = true;
+      await expect.element(opener).toHaveFocus();
+      await userEvent.tab();
+      await expect.element(after).toHaveFocus();
+      await userEvent.tab({ shift: true });
+      await expect.element(opener).toHaveFocus();
+
+      el.disabled = false;
+      await expect.element(el).toHaveFocus();
+      await userEvent.tab();
+      await expect.element(inside).toHaveFocus();
+      await userEvent.tab();
+      await expect.element(el).toHaveFocus();
+      await userEvent.tab({ shift: true });
+      await expect.element(inside).toHaveFocus();
+    },
+  );
+
   it("ignores scrim clicks while disabled", async () => {
     const beforeClose = vi.fn<NonNullable<Sheet["beforeClose"]>>().mockResolvedValue(undefined);
     const openEvent = waitForEvent(document, "calciteSheetOpen");

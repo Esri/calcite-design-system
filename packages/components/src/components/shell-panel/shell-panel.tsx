@@ -15,6 +15,7 @@ import {
 } from "../../utils/floating-ui";
 import { SLOTS as PANEL_SLOTS } from "../panel/resources";
 import {
+  getHost,
   getRootNode,
   getSlotAssignedElements,
   getStylePixelValue,
@@ -377,10 +378,11 @@ export class ShellPanel extends LitElement {
 
   private focusTrapVisible = false;
 
-  // shortcut: ResizeObserver misses visibility-only changes; observe ancestors if that case needs support.
   private visibilityResizeObserver = createObserver("resize", () =>
     this.updateFocusTrapVisibility(),
   );
+
+  private visibilityMutationObserver?: MutationObserver;
 
   private headingSlotRef = createRef<HTMLSlotElement>();
 
@@ -782,6 +784,8 @@ export class ShellPanel extends LitElement {
     this.cleanUpInteractions();
     this.headingObserver?.disconnect();
     this.visibilityResizeObserver?.disconnect();
+    this.visibilityMutationObserver?.disconnect();
+    this.visibilityMutationObserver = undefined;
     this.focusTrapVisible = false;
   }
 
@@ -798,6 +802,21 @@ export class ShellPanel extends LitElement {
   }
 
   private observeFocusTrapVisibility(): void {
+    this.visibilityMutationObserver = createObserver("mutation", () =>
+      this.updateFocusTrapVisibility(),
+    );
+
+    for (
+      let element: Element | null = this.containerRef.value!;
+      element;
+      element =
+        (element instanceof HTMLElement ? element.assignedSlot : null) ||
+        element.parentElement ||
+        getHost(getRootNode(element))
+    ) {
+      this.visibilityMutationObserver?.observe(element, { attributes: true });
+    }
+
     this.visibilityResizeObserver?.observe(this.containerRef.value!);
     this.updateFocusTrapVisibility();
   }

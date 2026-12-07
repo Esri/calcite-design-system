@@ -210,35 +210,84 @@ describe("focus trapping", () => {
       await expect.element(before).toHaveFocus();
     });
 
-    it("activates and deactivates trapping as an ancestor is shown and hidden", async () => {
-      await mount(
+    it.each(["hidden", "visibility"] as const)(
+      "activates and deactivates trapping as an ancestor changes %s",
+      async (mode) => {
+        await mount(
+          <>
+            <button type="button">Before panel</button>
+            <div
+              hidden={mode === "hidden"}
+              id="panel-wrapper"
+              style={mode === "visibility" ? "visibility: hidden" : ""}
+            >
+              <calcite-shell-panel heading="Tools">
+                <button type="button">Panel content</button>
+              </calcite-shell-panel>
+            </div>
+            <button type="button">After panel</button>
+          </>,
+        );
+
+        const before = page.getByRole("button", { name: "Before panel" });
+        const after = page.getByRole("button", { name: "After panel" });
+        const shellPanel = page.getBySelector("calcite-shell-panel");
+        const wrapper = page.getBySelector("#panel-wrapper").element() as HTMLElement;
+
+        await userEvent.tab();
+        await expect.element(before).toHaveFocus();
+        wrapper.hidden = false;
+        wrapper.style.visibility = "visible";
+        await expect.element(shellPanel).toHaveFocus();
+
+        wrapper.hidden = mode === "hidden";
+        wrapper.style.visibility = mode === "visibility" ? "hidden" : "visible";
+        await expect.element(before).toHaveFocus();
+        await userEvent.tab();
+        await expect.element(after).toHaveFocus();
+        await userEvent.tab({ shift: true });
+        await expect.element(before).toHaveFocus();
+      },
+    );
+
+    it("releases an active trap when an ancestor becomes visibility hidden", async () => {
+      const { el } = await mount<ShellPanel>(
         <>
-          <button type="button">Before panel</button>
-          <div hidden id="panel-wrapper">
-            <calcite-shell-panel heading="Tools">
+          <button onClick={() => (el.collapsed = false)} type="button">
+            Open panel
+          </button>
+          <div id="panel-wrapper">
+            <calcite-shell-panel collapsed heading="Tools">
               <button type="button">Panel content</button>
             </calcite-shell-panel>
           </div>
           <button type="button">After panel</button>
         </>,
       );
-
-      const before = page.getByRole("button", { name: "Before panel" });
+      const opener = page.getByRole("button", { name: "Open panel" });
       const after = page.getByRole("button", { name: "After panel" });
-      const shellPanel = page.getBySelector("calcite-shell-panel");
       const wrapper = page.getBySelector("#panel-wrapper").element() as HTMLElement;
 
       await userEvent.tab();
-      await expect.element(before).toHaveFocus();
-      wrapper.hidden = false;
-      await expect.element(shellPanel).toHaveFocus();
+      await expect.element(opener).toHaveFocus();
+      await userEvent.keyboard("{Enter}");
+      await expect.element(el).toHaveFocus();
 
-      wrapper.hidden = true;
-      await expect.element(before).toHaveFocus();
+      wrapper.style.visibility = "hidden";
+      await expect.element(opener).toHaveFocus();
       await userEvent.tab();
       await expect.element(after).toHaveFocus();
       await userEvent.tab({ shift: true });
-      await expect.element(before).toHaveFocus();
+      await expect.element(opener).toHaveFocus();
+    });
+
+    it("does not reactivate a dismissed trap when ancestor visibility stays unchanged", async () => {
+      const { el, opener } = await openShellPanel();
+      await opener.click();
+
+      el.style.visibility = "visible";
+      await userEvent.tab();
+      await expect.element(page.getByRole("button", { name: "Return target" })).toHaveFocus();
     });
   });
 
