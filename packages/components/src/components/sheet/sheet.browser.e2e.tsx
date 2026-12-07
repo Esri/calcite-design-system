@@ -1447,6 +1447,18 @@ describe("themed", () => {
 });
 
 describe("default slot Panel token inheritance", () => {
+  it("preserves the Sheet text color token for default-slot content", async () => {
+    const { el } = await mount(
+      <calcite-sheet label="Tools" open style="--calcite-sheet-text-color: rgb(1, 2, 3)">
+        <p>Sheet text</p>
+      </calcite-sheet>,
+    );
+    const content = page.elementLocator(el).getByText("Sheet text");
+
+    await expect.element(content).toBeVisible();
+    expect(getComputedStyle(content.element()).color).toBe("rgb(1, 2, 3)");
+  });
+
   it("preserves inherited Panel background and heading colors", async () => {
     const { component } = await mount(
       <calcite-sheet

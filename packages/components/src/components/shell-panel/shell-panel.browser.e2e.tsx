@@ -2171,6 +2171,18 @@ describe("themed", () => {
 });
 
 describe("default slot Panel token inheritance", () => {
+  it("preserves the Shell Panel text color token for default-slot content", async () => {
+    const { el } = await mount(
+      <calcite-shell-panel collapse-disabled style="--calcite-shell-panel-text-color: rgb(1, 2, 3)">
+        <p>Shell Panel text</p>
+      </calcite-shell-panel>,
+    );
+    const content = page.elementLocator(el).getByText("Shell Panel text");
+
+    await expect.element(content).toBeVisible();
+    expect(getComputedStyle(content.element()).color).toBe("rgb(1, 2, 3)");
+  });
+
   it("preserves inherited Panel background and heading colors", async () => {
     const { component } = await mount(
       <calcite-shell-panel style="--calcite-panel-background-color: rgb(4, 5, 6); --calcite-panel-heading-text-color: rgb(1, 2, 3)">
