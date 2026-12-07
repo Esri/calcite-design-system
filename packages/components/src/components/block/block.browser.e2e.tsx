@@ -280,8 +280,10 @@ it("heading property precedes slotted heading", async () => {
   );
 
   const heading = page.getByText("heading", { exact: true });
+  const slottedHeading = page.getByText("slotted heading", { exact: true });
   expect(heading).toBeVisible();
   await expect.element(heading).toHaveTextContent("heading");
+  await expect.element(slottedHeading).not.toBeVisible();
 });
 
 it("description property precedes slotted description", async () => {
@@ -292,8 +294,10 @@ it("description property precedes slotted description", async () => {
   );
 
   const description = page.getByText("description", { exact: true });
+  const slottedDescription = page.getByText("slotted description", { exact: true });
   expect(description).toBeVisible();
   await expect.element(description).toHaveTextContent("description");
+  await expect.element(slottedDescription).not.toBeVisible();
 });
 
 describe("theme", () => {
