@@ -162,7 +162,7 @@ describe("panel + empty filterable list", () => {
 
     const dropdown = page.getBySelector("calcite-dropdown");
     const list = page.getBySelector("calcite-list").element() as List["el"];
-    await expect.poll(() => list.filteredItems.length).toBe(2);
+    await expect.element(list).toHaveProperty("filteredItems.length", 2);
     return { dropdown, list };
   }
 
@@ -171,7 +171,7 @@ describe("panel + empty filterable list", () => {
 
     await expect.element(dropdown.getBySelector('calcite-action[title="Sort"]')).toBeVisible();
     await userEvent.fill(page.getBySelector("calcite-list calcite-filter input"), "numbers");
-    await expect.poll(() => list.filteredItems.length).toBe(0);
+    await expect.element(list).toHaveProperty("filteredItems.length", 0);
     await expect.element(dropdown).toHaveProperty("open", false);
 
     const wrapper = dropdown.getBySelector(`.${CSS.wrapper}`);
@@ -185,7 +185,7 @@ describe("panel + empty filterable list", () => {
     await expect.element(dropdown).toHaveProperty("open", true);
 
     list.filterText = "numbers";
-    await expect.poll(() => list.filteredItems.length).toBe(0);
+    await expect.element(list).toHaveProperty("filteredItems.length", 0);
     await expect.element(dropdown).toHaveProperty("open", true);
   });
 });
