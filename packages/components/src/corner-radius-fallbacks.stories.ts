@@ -40,7 +40,7 @@ const outlineSplitButton = html`<calcite-split-button appearance="outline" prima
 </calcite-split-button>`;
 
 const kitchenSink = () =>
-  html`<div style="--calcite-corner-radius: 24px; padding: 1rem;">
+  html`<div style="--calcite-theme-corner-radius: 24px; padding: 1rem;">
     <style>
       .fallback-grid {
         display: grid;
@@ -65,11 +65,6 @@ const kitchenSink = () =>
       .fallback-input-numbers calcite-input-number {
         flex: 1 1 200px;
         min-inline-size: 0;
-      }
-
-      .fallback-range-picker {
-        inline-size: 340px;
-        max-inline-size: 100%;
       }
     </style>
 
@@ -136,47 +131,6 @@ const kitchenSink = () =>
         <h2>Input Date Picker</h2>
         <div class="fallback-row">
           <calcite-input-date-picker label-text="Input Date Picker"></calcite-input-date-picker>
-          <calcite-input-date-picker
-            class="fallback-range-picker"
-            label-text="Horizontal range"
-            layout="horizontal"
-            range
-          ></calcite-input-date-picker>
-          <calcite-input-date-picker
-            class="fallback-range-picker"
-            dir="rtl"
-            label-text="Horizontal range RTL"
-            layout="horizontal"
-            range
-          ></calcite-input-date-picker>
-          <calcite-input-date-picker
-            class="fallback-range-picker"
-            label-text="Vertical range"
-            layout="vertical"
-            range
-          ></calcite-input-date-picker>
-          <calcite-input-date-picker
-            class="fallback-range-picker"
-            dir="rtl"
-            label-text="Vertical range RTL"
-            layout="vertical"
-            range
-          ></calcite-input-date-picker>
-          <calcite-input-date-picker
-            class="fallback-range-picker"
-            label-text="Read-only vertical range"
-            layout="vertical"
-            range
-            read-only
-          ></calcite-input-date-picker>
-          <calcite-input-date-picker
-            class="fallback-range-picker"
-            dir="rtl"
-            label-text="Read-only vertical range RTL"
-            layout="vertical"
-            range
-            read-only
-          ></calcite-input-date-picker>
         </div>
       </section>
 
