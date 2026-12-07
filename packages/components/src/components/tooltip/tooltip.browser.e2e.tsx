@@ -757,17 +757,20 @@ describe("interactions", () => {
 
     pointerMove(document.querySelector("#ref2")!);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
-    await expect.element(tip1).toHaveProperty("open", false);
-    await expect.element(tip2).toHaveProperty("open", true);
+
+    // intentional sync assertions to verify synchronized tooltip behavior.
+
+    expect(tip1).toHaveProperty("open", false);
+    expect(tip2).toHaveProperty("open", true);
 
     document.querySelector<HTMLButtonElement>("#ref1")!.focus();
-    await expect.element(tip1).toHaveProperty("open", true);
-    await expect.element(tip2).toHaveProperty("open", false);
+    expect(tip1).toHaveProperty("open", true);
+    expect(tip2).toHaveProperty("open", false);
 
     pointerMove(document.querySelector("#ref2")!);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
-    await expect.element(tip1).toHaveProperty("open", false);
-    await expect.element(tip2).toHaveProperty("open", true);
+    expect(tip1).toHaveProperty("open", false);
+    expect(tip2).toHaveProperty("open", true);
   });
 
   it("opens the next tooltip with the quick delay", async () => {
@@ -788,12 +791,15 @@ describe("interactions", () => {
 
     pointerMove(document.querySelector("#ref1")!);
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
-    await expect.element(tip1).toHaveProperty("open", true);
+
+    // intentional sync assertions to verify synchronized tooltip behavior.
+
+    expect(tip1).toHaveProperty("open", true);
 
     pointerMove(document.querySelector("#ref2")!);
     vi.advanceTimersByTime(HOVER_QUICK_OPEN_DELAY_MS);
-    await expect.element(tip1).toHaveProperty("open", false);
-    await expect.element(tip2).toHaveProperty("open", true);
+    expect(tip1).toHaveProperty("open", false);
+    expect(tip2).toHaveProperty("open", true);
   });
 
   it("supports closeOnClick and stays closed until the pointer moves away", async () => {
