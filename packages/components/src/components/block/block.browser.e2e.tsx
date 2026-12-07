@@ -272,23 +272,28 @@ describe("a11y attributes", () => {
   });
 });
 
-it("renders a heading", async () => {
-  await mount(<calcite-block heading="test-heading" />);
+it("heading property precedes slotted heading", async () => {
+  await mount(
+    <calcite-block heading="heading">
+      <div slot="heading">slotted heading</div>
+    </calcite-block>,
+  );
 
-  const heading = page.getByText("test-heading");
+  const heading = page.getByText("heading", { exact: true });
   expect(heading).toBeVisible();
-  await expect.element(heading).toHaveTextContent("test-heading");
+  await expect.element(heading).toHaveTextContent("heading");
 });
 
-it("renders a heading with optional description", async () => {
-  await mount(<calcite-block description="test-description" heading="test-heading" />);
+it("description property precedes slotted description", async () => {
+  await mount(
+    <calcite-block description="description" heading="heading">
+      <div slot="description">slotted description</div>
+    </calcite-block>,
+  );
 
-  const heading = page.getByText("test-heading");
-  expect(heading).toBeVisible();
-  await expect.element(heading).toHaveTextContent("test-heading");
-  const description = page.getByText("test-description");
+  const description = page.getByText("description", { exact: true });
   expect(description).toBeVisible();
-  await expect.element(description).toHaveTextContent("test-description");
+  await expect.element(description).toHaveTextContent("description");
 });
 
 describe("theme", () => {

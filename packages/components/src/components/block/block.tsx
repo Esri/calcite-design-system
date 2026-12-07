@@ -683,7 +683,7 @@ export class Block extends LitElement {
     const hasDescription = hasSlottedDescription || description;
     return (
       <div class={CSS.title} hidden={!(hasHeading || hasDescription)}>
-        <Heading class={CSS.heading} hidden={!hasHeading} level={headingLevel}>
+        <Heading class={CSS.heading} level={headingLevel}>
           {heading || <slot name={SLOTS.heading} onSlotChange={this.handleHeadingSlotChange} />}
         </Heading>
         <div class={CSS.description} hidden={!hasDescription}>
