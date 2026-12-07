@@ -182,10 +182,13 @@ const isNegativeDecimalOnlyZeros = /^-\b0\b\.?0*$/;
 const hasTrailingDecimalZeros = /0*$/;
 const charAllowlist = new Set(["e", "E", "-", ",", ".", ...numberKeys]);
 
-export const sanitizeNumberString = (numberString: string): string => {
-  const strippedInvalidCharsValue = Array.from(numberString)
+export const sanitizeNumberCharacters = (numberString: string): string =>
+  Array.from(numberString)
     .filter((char) => charAllowlist.has(char))
     .join("");
+
+export const sanitizeNumberString = (numberString: string): string => {
+  const strippedInvalidCharsValue = sanitizeNumberCharacters(numberString);
 
   return sanitizeExponentialNumberString(strippedInvalidCharsValue, (nonExpoNumString) => {
     const sanitizedValue = nonExpoNumString
@@ -222,13 +225,11 @@ export function sanitizeExponentialNumberString(numberString: string, func: (s: 
   }
 
   return numberString
-    .replace(/[eE]*$/g, "")
     .substring(0, firstE)
     .concat(numberString.slice(firstE).replace(/[eE]/g, ""))
     .split(/[eE]/)
     .map((section, i) => (i === 1 ? func(section.replace(/\./g, "")) : func(section)))
-    .join("e")
-    .replace(/^e/, "1e");
+    .join("e");
 }
 
 /**

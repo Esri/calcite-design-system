@@ -8,7 +8,7 @@ import { expandTypesMap as sdTypes } from "@tokens-studio/sd-transforms";
 import type { Config } from "../types.ts";
 import { preprocessors, transformers, filters, headers, formats } from "../build/registry/index.ts";
 import { isBreakpointExpand } from "../build/utils/token-types.ts";
-import { stylesheetOutputReferences } from "../build/utils/output-references.ts";
+import { primitiveValueOutputReferences } from "../build/utils/output-references.ts";
 
 const commonExpand = {
   typesMap: {
@@ -74,7 +74,7 @@ const config: Config = {
         platform: "scss",
         fileExtension: ".scss",
         fileHeader: headers.HeaderDefault,
-        outputReferences: stylesheetOutputReferences,
+        outputReferences: primitiveValueOutputReferences,
       },
     },
     css: {
@@ -126,7 +126,7 @@ const config: Config = {
         platform: "css",
         fileExtension: ".css",
         fileHeader: headers.HeaderDefault,
-        outputReferences: stylesheetOutputReferences,
+        outputReferences: primitiveValueOutputReferences,
       },
     },
     es6: {

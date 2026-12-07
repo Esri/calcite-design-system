@@ -1,6 +1,6 @@
 import { html } from "../support/formatting";
 import { allModes } from "../.storybook/modes";
-import { setCSSVariables } from "./tests/utils/cssTokenValues";
+import { setCSSVariables } from "./tests/utils/css-token-values";
 import {
   actionBar,
   floatingActionBar,
@@ -132,7 +132,7 @@ const globalTokens = {
   calciteColorBorder2: "#d4d4d4",
   calciteColorBorder3: "#dfdfdf",
   calciteColorBorderInput: "#949494",
-  calciteUiIconColor: "currentColor",
+  calciteIconColor: "currentColor",
 };
 
 function convertToParamCase(str: string): string {

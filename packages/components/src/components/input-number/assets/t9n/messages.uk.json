@@ -3,6 +3,7 @@
   "clear": "Очистити значення",
   "confirmInlineEditingChanges": "Зберегти",
   "enableInlineEditing": "Редагування",
+  "invalidNumber": "Please enter a number.",
   "loading": "Завантажується",
   "required": "Потрібні відомості"
 }
