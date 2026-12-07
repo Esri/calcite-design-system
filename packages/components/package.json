@@ -111,6 +111,8 @@
     "@types/cloudfour__simple-svg-placeholder": "catalog:",
     "@types/jest-axe": "catalog:",
     "@types/node": "catalog:",
+    "@typescript-eslint/rule-tester": "catalog:",
+    "@typescript-eslint/utils": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "@vitest/eslint-plugin": "catalog:",
