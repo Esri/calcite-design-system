@@ -176,7 +176,7 @@ describe("pointer movement toggling", () => {
       const { delay, selector } = pointerMove;
       vi.advanceTimersByTime(delay);
       await dispatchPointerEvent(selector);
-      expect(await tooltip[pointerMove.property]).toBe(pointerMove.value);
+      await expect.element(tooltip).toHaveProperty(pointerMove.property, pointerMove.value);
     }
   });
 
@@ -232,13 +232,13 @@ describe("pointer movement toggling", () => {
       const { delay, selector } = pointerMove;
       vi.advanceTimersByTime(delay);
       await dispatchPointerEvent(selector);
-      expect(await tooltip[pointerMove.property]).toBe(pointerMove.value);
+      await expect.element(tooltip).toHaveProperty(pointerMove.property, pointerMove.value);
     }
   });
 });
 
 it("should honor pointerDisabled", async () => {
-  const { el, reRender } = await mount<Tooltip>(
+  const { el } = await mount<Tooltip>(
     <div>
       <calcite-tooltip open reference-element="ref">
         Content
@@ -251,7 +251,6 @@ it("should honor pointerDisabled", async () => {
   await expect.element(arrow).toBeVisible();
 
   el.pointerDisabled = true;
-  await reRender();
 
   await expect.element(arrow).not.toBeInTheDocument();
 });
@@ -459,43 +458,35 @@ describe("close-on-click", () => {
 
 describe("reference element", () => {
   it("positions when referenceElement is set", async () => {
-    const { el, reRender } = await mount<Tooltip>(
+    const { el } = await mount<Tooltip>(
       <>
         <calcite-tooltip open />
         <div id="ref">referenceElement</div>
       </>,
     );
-    const positionContainer = el.shadowRoot.querySelector<HTMLElement>(
-      `.${CSS.positionContainer}`,
-    )!;
-
-    expect(getComputedStyle(positionContainer).transform).toBe("none");
+    const positionContainer = page.getBySelector(`.${CSS.positionContainer}`);
+    await expect.element(positionContainer).toHaveStyle({
+      transform: "none",
+    });
 
     el.referenceElement = document.querySelector("#ref")!;
-    await reRender();
 
-    await expect.poll(() => getComputedStyle(positionContainer).transform).not.toBe("none");
+    await expect.element(positionContainer).not.toHaveStyle({
+      transform: "none",
+    });
   });
 
   it("accepts a string id", async () => {
-    const { el } = await mount<Tooltip>(
-      <>
-        <calcite-tooltip open reference-element="ref">
-          content
-        </calcite-tooltip>
-        <div id="ref">referenceElement</div>
-      </>,
-    );
-    const positionContainer = el.shadowRoot.querySelector<HTMLElement>(
-      `.${CSS.positionContainer}`,
-    )!;
+    const positionContainer = page.getBySelector(`.${CSS.positionContainer}`);
 
     await expect.element(page.getByText("content")).toBeVisible();
-    expect(getComputedStyle(positionContainer).transform).not.toBe("matrix(0, 0, 0, 0, 0, 0)");
+    await expect.element(positionContainer).not.toHaveStyle({
+      transform: "matrix(0, 0, 0, 0, 0, 0)",
+    });
   });
 
   it("accepts a virtual element", async () => {
-    const { el, reRender } = await mount<Tooltip>(<calcite-tooltip open>content</calcite-tooltip>);
+    const { el } = await mount<Tooltip>(<calcite-tooltip open>content</calcite-tooltip>);
     el.referenceElement = {
       getBoundingClientRect: () =>
         ({
@@ -507,13 +498,12 @@ describe("reference element", () => {
           left: 600,
         }) as DOMRect,
     };
-    await reRender();
-    const positionContainer = el.shadowRoot.querySelector<HTMLElement>(
-      `.${CSS.positionContainer}`,
-    )!;
+    const positionContainer = page.getBySelector(`.${CSS.positionContainer}`);
 
     await expect.element(page.getByText("content")).toBeVisible();
-    expect(getComputedStyle(positionContainer).transform).not.toBe("matrix(0, 0, 0, 0, 0, 0)");
+    await expect.element(positionContainer).not.toHaveStyle({
+      transform: "matrix(0, 0, 0, 0, 0, 0)",
+    });
   });
 
   it("continues working when disconnected and reconnected", async () => {
@@ -711,7 +701,7 @@ describe("interactions", () => {
   });
 
   it("closes a hovered and focused tooltip with Escape and cancels the key event", async () => {
-    const { el, reRender } = await mount<Tooltip>(
+    const { el } = await mount<Tooltip>(
       <>
         <calcite-tooltip reference-element="ref">Content</calcite-tooltip>
         <button id="ref">Button</button>
@@ -723,7 +713,6 @@ describe("interactions", () => {
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
 
     const event = keydown(reference, "Escape");
-    await reRender();
 
     await expect.element(el).toHaveProperty("open", false);
     expect(event.defaultPrevented).toBe(true);
@@ -820,7 +809,6 @@ describe("interactions", () => {
     await expect.element(el).toHaveProperty("open", true);
 
     click(reference);
-    await reRender();
     await expect.element(el).toHaveProperty("open", true);
 
     el.closeOnClick = true;
@@ -1090,7 +1078,7 @@ describe("lifecycle events", () => {
 
 describe("interacting with open content", () => {
   it("stays open while clicking the tooltip and closes after an outside click", async () => {
-    const { el, reRender } = await mount<Tooltip>(
+    const { el } = await mount<Tooltip>(
       <>
         <calcite-tooltip reference-element="ref">
           content <button id="inside">inside</button>
@@ -1104,11 +1092,9 @@ describe("interacting with open content", () => {
     await expect.element(el).toHaveProperty("open", true);
 
     click(page.getBySelector(`calcite-tooltip .${CSS.positionContainer}`).element());
-    await reRender();
     await expect.element(el).toHaveProperty("open", true);
 
     click(page.getByRole("button", { name: "inside" }).element());
-    await reRender();
     await expect.element(el).toHaveProperty("open", true);
 
     click(page.getByRole("button", { name: "other" }).element());
@@ -1116,7 +1102,7 @@ describe("interacting with open content", () => {
   });
 
   it("stays open while focus moves into the tooltip", async () => {
-    const { el, reRender } = await mount<Tooltip>(
+    const { el } = await mount<Tooltip>(
       <>
         <calcite-tooltip reference-element="ref">
           content <button id="inside">inside</button>
@@ -1130,7 +1116,6 @@ describe("interacting with open content", () => {
     await expect.element(el).toHaveProperty("open", true);
 
     page.getByRole("button", { name: "inside" }).element().focus();
-    await reRender();
     await expect.element(el).toHaveProperty("open", true);
 
     page.getByRole("button", { name: "other" }).element().focus();
