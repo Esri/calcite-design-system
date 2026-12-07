@@ -60,7 +60,7 @@ export function createConfig({
   });
 
   return {
-    build: { minify: false, target: tsconfig.compilerOptions.target },
+    build: { minify: false, cssMinify: "esbuild", target: tsconfig.compilerOptions.target },
     cacheDir: runBrowserTests ? undefined : "node_modules/.pnpm/.vite/puppeteer",
 
     ssr: {
@@ -101,6 +101,9 @@ export function createConfig({
       passWithNoTests: true,
       setupFiles: runBrowserTests ? "./src/tests/setup.ts" : undefined,
     },
+
+    logLevel: "info",
+
     /*
      * While useLumina() pre-configures everything for you, you can still
      * provide any Vite, Vitest, ESBuild or Rollup configuration option.
