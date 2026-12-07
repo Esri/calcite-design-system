@@ -80,7 +80,7 @@ export class CardGroup extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -93,7 +93,7 @@ export class CardGroup extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the component's selected items.
@@ -101,14 +101,14 @@ export class CardGroup extends LitElement {
    * @public
    * @readonly
    */
-  @property() selectedItems: Card["el"][] = [];
+  @property({ useDefault: true }) selectedItems: Card["el"][] = [];
 
   /**
    * Specifies the selection mode of the component.
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "multiple" | "single" | "single-persist" | "none",
     SelectionMode
   > = "none";

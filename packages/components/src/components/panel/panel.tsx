@@ -386,13 +386,13 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property({ reflect: true, useDefault: true }) closable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get closed(): boolean {
     return this._closed;
   }
@@ -408,19 +408,19 @@ export class Panel extends LitElement {
    *
    * @public
    */
-  @property() collapseDirection: CollapseDirection = "down";
+  @property({ useDefault: true }) collapseDirection: CollapseDirection = "down";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) collapsed = false;
+  @property({ reflect: true, useDefault: true }) collapsed = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) collapsible = false;
+  @property({ reflect: true, useDefault: true }) collapsible = false;
 
   /**
    * @public
@@ -432,7 +432,7 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -457,13 +457,13 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * Specifies the size of the loader. When omitted, the size adapts to the component's dimensions.
@@ -484,7 +484,7 @@ export class Panel extends LitElement {
    *
    * @internal
    */
-  @property() focusTrapEnabledByParent = false;
+  @property({ useDefault: true }) focusTrapEnabledByParent = false;
 
   /**
    * When `true`, disables focus trapping and dialog semantics.
@@ -492,7 +492,7 @@ export class Panel extends LitElement {
    * @public
    * @since 6.0
    */
-  @property() focusTrapDisabled = false;
+  @property({ useDefault: true }) focusTrapDisabled = false;
 
   /**
    * @copyDoc
@@ -509,13 +509,14 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) menuOpen = false;
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
+  @property({ reflect: true, useDefault: true }) menuPlacement: LogicalPlacement =
+    defaultEndMenuPlacement;
 
   /**
    * @public
@@ -527,20 +528,21 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   //#endregion
 

@@ -59,22 +59,22 @@ export class Tree extends LitElement {
 
   //#region Public Properties
 
-  @property({ reflect: true }) child = false;
+  @property({ reflect: true, useDefault: true }) child = false;
 
   /**
    * When `true`, displays indentation guide lines.
    *
    * @public
    */
-  @property({ reflect: true }) lines = false;
+  @property({ reflect: true, useDefault: true }) lines = false;
 
-  @property() parentExpanded = false;
+  @property({ useDefault: true }) parentExpanded = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the component's selected items.
@@ -82,7 +82,7 @@ export class Tree extends LitElement {
    * @public
    * @readonly
    */
-  @property() selectedItems: TreeItem["el"][] = [];
+  @property({ useDefault: true }) selectedItems: TreeItem["el"][] = [];
 
   /**
    * Specifies the selection mode of the component.
@@ -97,7 +97,7 @@ export class Tree extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: SelectionMode = "single";
+  @property({ reflect: true, useDefault: true }) selectionMode: SelectionMode = "single";
 
   //#endregion
 

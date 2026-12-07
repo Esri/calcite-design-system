@@ -67,7 +67,7 @@
       var(--calcite-spacing-xxs)
     );
   }
-  &:host([number-button-type="vertical"]) {
+  &:host(:is([number-button-type="vertical"], :not([number-button-type]))) {
     --calcite-internal-input-number-button-item-height: 8px;
     --calcite-internal-input-number-button-item-horizontal-padding: var(
       --calcite-theme-space-2xs,
@@ -77,7 +77,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-input-icon-padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-md));
 
   & input,
@@ -101,7 +101,7 @@
   &:host([number-button-type="horizontal"]) {
     --calcite-internal-input-number-button-item-horizontal-padding: var(--calcite-space-sm);
   }
-  &:host([number-button-type="vertical"]) {
+  &:host(:is([number-button-type="vertical"], :not([number-button-type]))) {
     --calcite-internal-input-number-button-item-height: 11px;
     --calcite-internal-input-number-button-item-horizontal-padding: var(--calcite-space-sm);
     --calcite-internal-input-number-button-item-vertical-padding: var(--calcite-space-2xs);
@@ -135,7 +135,7 @@
       var(--calcite-spacing-sm-plus)
     );
   }
-  &:host([number-button-type="vertical"]) {
+  &:host(:is([number-button-type="vertical"], :not([number-button-type]))) {
     --calcite-internal-input-number-button-item-height: 16px;
     --calcite-internal-input-number-button-item-horizontal-padding: var(
       --calcite-theme-space-sm-plus,
@@ -220,10 +220,10 @@ input {
 
 .has-suffix input,
 .element-wrapper:has(.clear-button) input,
-:host([number-button-type="vertical"][type="number"]) input,
+:host(:is([number-button-type="vertical"], :not([number-button-type]))[type="number"]) input,
 :host([number-button-type="horizontal"]) .has-suffix .suffix,
-:host([number-button-type="vertical"][type="number"]) .has-suffix .suffix,
-:host([number-button-type="vertical"][type="number"]) .clear-button,
+:host(:is([number-button-type="vertical"], :not([number-button-type]))[type="number"]) .has-suffix .suffix,
+:host(:is([number-button-type="vertical"], :not([number-button-type]))[type="number"]) .clear-button,
 :host([number-button-type="horizontal"][type="number"]) .clear-button {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
@@ -250,7 +250,7 @@ input {
 }
 
 .has-suffix .suffix,
-:host([number-button-type="vertical"][type="number"][read-only]) .has-suffix .suffix,
+:host(:is([number-button-type="vertical"], :not([number-button-type]))[type="number"][read-only]) .has-suffix .suffix,
 :host([clearable]) .clear-button,
 :host([number-button-type="horizontal"]) .number-button-item[data-adjustment="up"] {
   border-end-end-radius: var(
@@ -468,7 +468,7 @@ input[type="time"]::-webkit-clear-button {
 }
 
 // alignment type
-:host([alignment="start"]) {
+:host(:is([alignment="start"], :not([alignment]))) {
   & input {
     text-align: start;
   }
@@ -502,12 +502,12 @@ input[type="number"] {
   order: 6;
 }
 
-:host([number-button-type="vertical"]) .wrapper {
+:host(:is([number-button-type="vertical"], :not([number-button-type]))) .wrapper {
   flex-direction: row;
   display: flex;
 }
 
-:host([number-button-type="vertical"]) {
+:host(:is([number-button-type="vertical"], :not([number-button-type]))) {
   & input {
     order: 2;
   }
@@ -550,11 +550,11 @@ input[type="number"] {
   padding-inline-end: var(--calcite-internal-input-number-button-item-horizontal-padding);
 }
 
-:host([number-button-type="vertical"]) .number-button-item {
+:host(:is([number-button-type="vertical"], :not([number-button-type]))) .number-button-item {
   padding-inline-end: var(--calcite-internal-input-number-button-item-horizontal-padding);
 }
 
-:host([number-button-type="vertical"]) .number-button-item[data-adjustment="up"] {
+:host(:is([number-button-type="vertical"], :not([number-button-type]))) .number-button-item[data-adjustment="up"] {
   border-start-end-radius: var(
     --calcite-input-corner-radius,
     var(--calcite-theme-corner-radius-none, var(--calcite-corner-radius-sharp))
@@ -563,7 +563,7 @@ input[type="number"] {
   padding-block-start: var(--calcite-internal-input-number-button-item-vertical-padding);
 }
 
-:host([number-button-type="vertical"]) .number-button-item[data-adjustment="down"] {
+:host(:is([number-button-type="vertical"], :not([number-button-type]))) .number-button-item[data-adjustment="down"] {
   border-block-start-width: var(--calcite-border-width-none);
   border-end-end-radius: var(
     --calcite-input-corner-radius,
@@ -662,7 +662,7 @@ input[type="date"]::-webkit-input-placeholder {
   padding-inline: var(--calcite-space-sm);
 }
 
-:host([type="file"][scale="m"]) input {
+:host([type="file"]:is([scale="m"], :not([scale]))) input {
   padding-block: var(--calcite-space-2xs);
   padding-inline: var(--calcite-space-md);
 }

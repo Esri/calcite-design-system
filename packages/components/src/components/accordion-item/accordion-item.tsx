@@ -199,7 +199,7 @@ export class AccordionItem extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) expanded = false;
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
   /**
    * @public
