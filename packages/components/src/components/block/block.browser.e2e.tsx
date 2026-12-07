@@ -272,7 +272,7 @@ describe("a11y attributes", () => {
   });
 });
 
-it("heading property precedes slotted heading", async () => {
+it("slotted heading precedes heading property", async () => {
   await mount(
     <calcite-block heading="heading">
       <div slot="heading">slotted heading</div>
@@ -281,23 +281,23 @@ it("heading property precedes slotted heading", async () => {
 
   const heading = page.getByText("heading", { exact: true });
   const slottedHeading = page.getByText("slotted heading", { exact: true });
-  expect(heading).toBeVisible();
-  await expect.element(heading).toHaveTextContent("heading");
-  await expect.element(slottedHeading).not.toBeVisible();
+  await expect.element(slottedHeading).toBeVisible();
+  await expect.element(slottedHeading).toHaveTextContent("slotted heading");
+  await expect.element(heading).not.toBeVisible();
 });
 
-it("description property precedes slotted description", async () => {
+it("slotted description precedes description property", async () => {
   await mount(
-    <calcite-block description="description" heading="heading">
+    <calcite-block description="description">
       <div slot="description">slotted description</div>
     </calcite-block>,
   );
 
   const description = page.getByText("description", { exact: true });
   const slottedDescription = page.getByText("slotted description", { exact: true });
-  expect(description).toBeVisible();
-  await expect.element(description).toHaveTextContent("description");
-  await expect.element(slottedDescription).not.toBeVisible();
+  await expect.element(slottedDescription).toBeVisible();
+  await expect.element(slottedDescription).toHaveTextContent("slotted description");
+  await expect.element(description).not.toBeVisible();
 });
 
 describe("theme", () => {
