@@ -4,6 +4,7 @@
 //
 // --calcite-internal-sheet-panel-background-color
 // --calcite-internal-sheet-panel-heading-text-color
+// --calcite-internal-sheet-panel-space
 // --calcite-internal-sheet-resize-handle-offset
 
 @use "../../styles/shared";
@@ -12,6 +13,7 @@
 :host {
   --calcite-internal-sheet-panel-background-color: var(--calcite-panel-background-color);
   --calcite-internal-sheet-panel-heading-text-color: var(--calcite-panel-heading-text-color);
+  --calcite-internal-sheet-panel-space: var(--calcite-panel-space);
 }
 
 calcite-panel {
@@ -46,6 +48,7 @@ slot:not([name]) {
   &::slotted(*) {
     --calcite-panel-background-color: var(--calcite-internal-sheet-panel-background-color);
     --calcite-panel-heading-text-color: var(--calcite-internal-sheet-panel-heading-text-color);
+    --calcite-panel-space: var(--calcite-internal-sheet-panel-space);
   }
 }
 

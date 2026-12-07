@@ -2185,7 +2185,7 @@ describe("default slot Panel token inheritance", () => {
 
   it("preserves inherited Panel background and heading colors", async () => {
     const { component } = await mount(
-      <calcite-shell-panel style="--calcite-panel-background-color: rgb(4, 5, 6); --calcite-panel-heading-text-color: rgb(1, 2, 3)">
+      <calcite-shell-panel style="--calcite-panel-background-color: rgb(4, 5, 6); --calcite-panel-heading-text-color: rgb(1, 2, 3); --calcite-panel-space: 19px">
         <calcite-panel heading="Nested panel">Panel content</calcite-panel>
       </calcite-shell-panel>,
     );
@@ -2196,5 +2196,8 @@ describe("default slot Panel token inheritance", () => {
       getComputedStyle(panel.getBySelector(".content-wrapper").element()).backgroundColor,
     ).toBe("rgb(4, 5, 6)");
     expect(getComputedStyle(panel.getBySelector(".heading").element()).color).toBe("rgb(1, 2, 3)");
+    expect(getComputedStyle(panel.getBySelector(".content-wrapper").element()).padding).toBe(
+      "19px",
+    );
   });
 });
