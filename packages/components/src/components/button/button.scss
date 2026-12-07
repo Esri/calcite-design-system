@@ -20,8 +20,8 @@
   inline-size: auto;
   vertical-align: middle;
   border-radius: var(
-    --calcite-internal-button-split-corner-radius,
-    var(--calcite-button-corner-radius, var(--calcite-internal-button-corner-radius, var(--calcite-corner-radius)))
+    --calcite-button-corner-radius,
+    var(--calcite-internal-button-corner-radius, var(--calcite-corner-radius))
   );
 
   a,
@@ -81,8 +81,8 @@
     border-style: solid;
     border-width: var(--calcite-border-width-sm);
     border-radius: var(
-      --calcite-internal-button-split-corner-radius,
-      var(--calcite-button-corner-radius, var(--calcite-internal-button-corner-radius, var(--calcite-corner-radius)))
+      --calcite-button-corner-radius,
+      var(--calcite-internal-button-corner-radius, var(--calcite-corner-radius))
     );
     color: var(--calcite-button-text-color, var(--calcite-internal-button-text-color, currentColor));
     padding-block: var(--calcite-internal-button-padding-y);
@@ -500,18 +500,6 @@
       --calcite-internal-button-border-color: var(--calcite-color-inverse-press);
     }
   }
-}
-
-:host([split-child="primary"]),
-:host([split-child="primary"]) :is(button, a) {
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-}
-
-:host([split-child="secondary"]),
-:host([split-child="secondary"]) :is(button, a) {
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
 }
 
 :host([appearance="outline-fill"][split-child="primary"]) button,

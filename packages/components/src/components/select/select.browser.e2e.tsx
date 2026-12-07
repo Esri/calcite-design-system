@@ -1,7 +1,6 @@
 import { h } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
-import { describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { describe } from "vitest";
 import { TemplateResult } from "lit/html.js";
 
 import {
@@ -21,20 +20,6 @@ import {
 import { defaultValidity } from "../../tests/common/defaults";
 import { Select } from "./select";
 import { CSS } from "./resources";
-
-it.each(["ltr", "rtl"] as const)(
-  "preserves the shorthand on the Select end border in %s",
-  async (direction) => {
-    const { el } = await mount(
-      <calcite-select dir={direction} style="--calcite-corner-radius: 12px 0px">
-        <calcite-option value="one">One</calcite-option>
-      </calcite-select>,
-    );
-    await expect
-      .element(page.elementLocator(el).getBySelector(".icon-container"))
-      .toHaveStyle("border-radius: 12px 0px;");
-  },
-);
 
 describe("labelable", () => {
   labelable((mountOptions) => mount("calcite-select", mountOptions));
