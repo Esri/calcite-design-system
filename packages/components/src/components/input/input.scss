@@ -609,7 +609,10 @@ input[type="number"] {
   display: flex;
   flex-direction: row;
   align-items: center;
-  border-radius: var(--calcite-input-corner-radius, var(--calcite-theme-corner-radius, var(--calcite-corner-radius)));
+  border-radius: var(
+    --calcite-input-corner-radius,
+    var(--calcite-theme-corner-radius, var(--calcite-theme-corner-radius-none, var(--calcite-corner-radius-sharp)))
+  );
   box-shadow: var(--calcite-input-shadow, var(--calcite-shadow-none));
 }
 

@@ -512,9 +512,9 @@ describe("messages", () => {
 });
 
 describe("theme", () => {
-  describe("global corner radius", () => {
+  describe("theme corner radius", () => {
     themed(() => mount("calcite-table"), {
-      "--calcite-corner-radius": {
+      "--calcite-theme-corner-radius": {
         shadowSelector: `.${CSS.tableContainer}`,
         targetProp: "borderRadius",
       },

@@ -1639,7 +1639,7 @@ describe("theme", () => {
         clearable
         dir={direction}
         numberButtonType="none"
-        style="--calcite-corner-radius: 12px"
+        style="--calcite-theme-corner-radius: 12px"
         value="1"
       />,
     );
@@ -1694,7 +1694,7 @@ describe("theme", () => {
     );
   });
 
-  describe.each(["--calcite-input-number-corner-radius", "--calcite-corner-radius"])(
+  describe.each(["--calcite-input-number-corner-radius", "--calcite-theme-corner-radius"])(
     "%s shorthand",
     (token) => {
       it.each(["12px 0px", "12px / 4px"])(
@@ -1716,9 +1716,9 @@ describe("theme", () => {
     },
   );
 
-  describe("global corner radius", () => {
+  describe("theme corner radius", () => {
     themed(() => mount("calcite-input-number"), {
-      "--calcite-corner-radius": [
+      "--calcite-theme-corner-radius": [
         {
           shadowSelector: "input",
           targetProp: "borderStartStartRadius",

@@ -168,7 +168,10 @@ input {
 .wrapper {
   border-radius: var(
     --calcite-internal-input-text-element-corner-radius,
-    var(--calcite-input-text-corner-radius, var(--calcite-theme-corner-radius, var(--calcite-corner-radius)))
+    var(
+      --calcite-input-text-corner-radius,
+      var(--calcite-theme-corner-radius, var(--calcite-theme-corner-radius-none, var(--calcite-corner-radius-sharp)))
+    )
   );
 }
 

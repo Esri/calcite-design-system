@@ -251,7 +251,7 @@
   block-size: 0.125rem;
   background-color: var(--calcite-slider-track-color, var(--calcite-color-border-2));
   transition: all var(--calcite-internal-animation-timing-medium) ease-in;
-  border-radius: var(--calcite-corner-radius);
+  border-radius: var(--calcite-theme-corner-radius, var(--calcite-corner-radius));
 }
 
 .track__range {
@@ -259,7 +259,7 @@
   inset-block-start: var(--calcite-space-none);
   block-size: 0.125rem;
   background-color: var(--calcite-slider-track-fill-color, var(--calcite-color-brand));
-  border-radius: var(--calcite-corner-radius);
+  border-radius: var(--calcite-theme-corner-radius, var(--calcite-corner-radius));
 }
 
 .container--range {

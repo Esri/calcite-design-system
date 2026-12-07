@@ -2111,7 +2111,7 @@ describe("theme", () => {
             dir={direction}
             numberButtonType={numberButtonType}
             prefixText="$"
-            style="--calcite-corner-radius: 12px 0px"
+            style="--calcite-theme-corner-radius: 12px 0px"
             suffixText="%"
             type="number"
             value="1"
@@ -2149,9 +2149,9 @@ describe("theme", () => {
     );
   });
 
-  describe("global corner radius", () => {
+  describe("theme corner radius", () => {
     themed(() => mount("calcite-input"), {
-      "--calcite-corner-radius": [
+      "--calcite-theme-corner-radius": [
         {
           shadowSelector: `.${CSS.wrapper}`,
           targetProp: "borderRadius",

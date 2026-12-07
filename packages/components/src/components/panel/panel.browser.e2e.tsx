@@ -665,9 +665,9 @@ describe("disabled", () => {
 });
 
 describe("theme", () => {
-  describe("global corner radius", () => {
+  describe("theme corner radius", () => {
     themed(() => mount("calcite-panel"), {
-      "--calcite-corner-radius": {
+      "--calcite-theme-corner-radius": {
         targetProp: "borderRadius",
       },
     });

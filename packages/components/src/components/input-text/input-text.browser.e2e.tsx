@@ -597,7 +597,7 @@ describe("prefix and suffix", () => {
 });
 
 describe("theme", () => {
-  describe.each(["--calcite-input-text-corner-radius", "--calcite-corner-radius"])(
+  describe.each(["--calcite-input-text-corner-radius", "--calcite-theme-corner-radius"])(
     "%s shorthand",
     (token) => {
       it.each(["12px 0px", "12px / 4px"])(
@@ -617,9 +617,9 @@ describe("theme", () => {
     },
   );
 
-  describe("global corner radius", () => {
+  describe("theme corner radius", () => {
     themed(() => mount("calcite-input-text"), {
-      "--calcite-corner-radius": {
+      "--calcite-theme-corner-radius": {
         shadowSelector: "input",
         targetProp: "borderRadius",
       },
