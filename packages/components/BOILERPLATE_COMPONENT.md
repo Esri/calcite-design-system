@@ -81,6 +81,10 @@ export class Example extends LitElement {
 }
 ```
 
+Use `useDefault: true` when a property has a defined construction-time default, including `false`, `0`, `""`, arrays, and defaults exposed through initialized backing fields or aliases. This applies to non-reflected properties too. Omit `useDefault` when no value is supplied by the component; `undefined` is not a meaningful default, and Lumina normalizes `null` assignments on decorated fields to `undefined`. Requiredness does not determine whether a default exists.
+
+The local `calcite-internal/consistent-use-default` lint rule checks both missing and unnecessary metadata. Keep defaults in explicit field or backing-field initializers. The rule follows constants, simple accessors, and aliases, and checks factory return types; unresolved cases, constructor assignments, and custom change detection require explicit review rather than silently being treated as defaults. Later lifecycle fallbacks and values derived from consumer input, content, or parent state remain ordinary updates; do not capture them as reset defaults.
+
 ## Styling
 
 The Associated Sass styling to go along with the component.
