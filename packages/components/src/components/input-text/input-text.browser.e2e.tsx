@@ -269,10 +269,11 @@ describe("inline edit", () => {
   });
 
   it("commits inline editing on Enter when controls are present", async () => {
-    const { el } = await mount<InputText>(<calcite-input-text inline-edit value="John Doe" />);
-    const input = page.getByRole("textbox");
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputTextChange", changeSpy);
+    const { el } = await mount<InputText>(
+      <calcite-input-text inline-edit oncalciteInputTextChange={changeSpy} value="John Doe" />,
+    );
+    const input = page.getByRole("textbox");
 
     await userEvent.click(input);
     await userEvent.keyboard("X");

@@ -327,10 +327,11 @@ describe("inline edit", () => {
   });
 
   it("commits inline editing on Enter when controls are present", async () => {
-    const { el } = await mount<Input>(<calcite-input inline-edit value="John Doe" />);
-    const input = page.getBySelector("calcite-input input");
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputChange", changeSpy);
+    const { el } = await mount<Input>(
+      <calcite-input inline-edit oncalciteInputChange={changeSpy} value="John Doe" />,
+    );
+    const input = page.getBySelector("calcite-input input");
 
     await userEvent.click(input);
     await userEvent.keyboard("X");
@@ -428,12 +429,18 @@ describe("inline edit", () => {
   });
 
   it("commits a number inline edit on Enter when controls are present", async () => {
-    const { el } = await mount<Input>(<calcite-input inline-edit type="number" value="0" />);
-    const input = page.getBySelector("calcite-input input");
     const changeSpy = vi.fn();
     const confirmSpy = vi.fn();
-    el.addEventListener("calciteInputChange", changeSpy);
-    el.addEventListener("calciteInputInlineEditingConfirm", confirmSpy);
+    const { el } = await mount<Input>(
+      <calcite-input
+        inline-edit
+        oncalciteInputChange={changeSpy}
+        oncalciteInputInlineEditingConfirm={confirmSpy}
+        type="number"
+        value="0"
+      />,
+    );
+    const input = page.getBySelector("calcite-input input");
 
     await userEvent.click(input);
     await userEvent.keyboard("1");

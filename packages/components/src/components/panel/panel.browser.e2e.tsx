@@ -881,14 +881,12 @@ describe("focus trap", () => {
   });
 
   it("does not close or emit close on Escape when not closable", async () => {
+    const closeSpy = vi.fn();
     const { component } = await mount<Panel>(
-      <calcite-panel heading="Panel heading">
+      <calcite-panel heading="Panel heading" oncalcitePanelClose={closeSpy}>
         <button type="button">inside one</button>
       </calcite-panel>,
     );
-
-    let closeEventCount = 0;
-    component.el.addEventListener("calcitePanelClose", () => closeEventCount++);
 
     await expect(component.el.setFocus()).resolves.toBeUndefined();
     await expect.element(page.getByRole("article")).toBeInTheDocument();
@@ -896,7 +894,7 @@ describe("focus trap", () => {
     await userEvent.keyboard("{Escape}");
 
     await expect.element(component.el).toHaveProperty("closed", false);
-    expect(closeEventCount).toBe(0);
+    expect(closeSpy).not.toHaveBeenCalled();
   });
 
   it("deactivates focus trap and dialog semantics when closable is set to false", async () => {

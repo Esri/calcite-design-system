@@ -313,10 +313,11 @@ describe("inline edit", () => {
   });
 
   it("commits inline editing on Enter when controls are present", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
-    const input = page.getBySelector("calcite-input-number input");
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputNumberChange", changeSpy);
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number inline-edit oncalciteInputNumberChange={changeSpy} value="123" />,
+    );
+    const input = page.getBySelector("calcite-input-number input");
 
     await userEvent.click(input);
     await userEvent.keyboard("4");
