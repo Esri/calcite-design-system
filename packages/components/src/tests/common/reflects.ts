@@ -18,11 +18,7 @@ type ShorthandReflectProps<E extends HTMLElement> = {
  *
  * @example
  * describe("reflects", () => {
- *   reflects("calcite-action-bar", [
- *     {
- *       propertyName: "expandToggleDisabled",
- *       value: true
- *     },
+ *   reflects(() => mount("calcite-action-bar"), [
  *     {
  *       propertyName: "expandToggleDisabled",
  *       value: true

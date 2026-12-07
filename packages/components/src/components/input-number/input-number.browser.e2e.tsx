@@ -1569,8 +1569,8 @@ it("integer property prevents decimals and exponential notation", async () => {
   await userEvent.fill(input, "");
   await userEvent.keyboard("3.4e-5");
 
-  expect(el).toHaveProperty("value", ""); // test user input
-  expect(input).toHaveDisplayValue("34-5"); // test user input
+  await expect.element(el).toHaveProperty("value", ""); // test user input
+  await expect.element(input).toHaveDisplayValue("34-5"); // test user input
 
   el.value = "-9.8e-7";
   await expect.element(el).toHaveProperty("value", "-987"); // test directly setting value
