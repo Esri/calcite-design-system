@@ -255,6 +255,77 @@ describe("focus trapping", () => {
 
       await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     });
+
+    it.each([
+      { initial: "", updated: "Loaded tools" },
+      { initial: "Tools", updated: "" },
+    ])("updates dialog naming when slotted heading text changes", async ({ initial, updated }) => {
+      const { el } = await mount<ShellPanel>(
+        <calcite-shell-panel>
+          <span slot="heading">{initial}</span>
+          <button onClick={() => (heading.textContent = updated)} type="button">
+            Update heading
+          </button>
+        </calcite-shell-panel>,
+      );
+      const heading = el.querySelector("span")!;
+      const container = el.shadowRoot.querySelector<HTMLElement>(".container")!;
+
+      expect(container.getAttribute("role")).toBe(initial ? "dialog" : null);
+
+      await userEvent.click(page.getByRole("button", { name: "Update heading" }));
+
+      await vi.waitFor(() => {
+        expect(container.getAttribute("role")).toBe(updated ? "dialog" : null);
+      });
+      expect(container.ariaLabelledByElements).toEqual(updated ? [heading] : null);
+    });
+
+    it("uses the heading property after clearing slotted heading text", async () => {
+      const { el } = await mount<ShellPanel>(
+        <calcite-shell-panel heading="Fallback tools">
+          <span slot="heading">Slotted tools</span>
+          <button onClick={() => (heading.firstChild!.nodeValue = "")} type="button">
+            Clear heading
+          </button>
+        </calcite-shell-panel>,
+      );
+      const heading = el.querySelector("span")!;
+      const container = el.shadowRoot.querySelector<HTMLElement>(".container")!;
+
+      await userEvent.click(page.getByRole("button", { name: "Clear heading" }));
+
+      await expect.element(page.getByRole("dialog", { name: "Fallback tools" })).toBeVisible();
+      expect(container.ariaLabelledByElements).toBeNull();
+    });
+
+    it("refreshes heading content observation after reconnecting", async () => {
+      const { el } = await mount<ShellPanel>(
+        <calcite-shell-panel>
+          <span slot="heading">Tools</span>
+          <button onClick={() => (heading.textContent = "Loaded tools")} type="button">
+            Load heading
+          </button>
+        </calcite-shell-panel>,
+      );
+      const heading = el.querySelector("span")!;
+      const container = el.shadowRoot.querySelector<HTMLElement>(".container")!;
+      const parent = el.parentElement!;
+
+      el.remove();
+      heading.textContent = "";
+      parent.append(el);
+
+      await vi.waitFor(() => {
+        expect(container.getAttribute("role")).toBeNull();
+      });
+
+      await userEvent.click(page.getByRole("button", { name: "Load heading" }));
+
+      await vi.waitFor(() => {
+        expect(container.getAttribute("role")).toBe("dialog");
+      });
+    });
   });
 
   it("returns focus to the opener after closing", async () => {

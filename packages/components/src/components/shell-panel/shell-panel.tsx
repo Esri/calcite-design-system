@@ -16,10 +16,12 @@ import {
 import { SLOTS as PANEL_SLOTS } from "../panel/resources";
 import {
   getRootNode,
+  getSlotAssignedElements,
   getStylePixelValue,
   hasVisibleContent,
   slotChangeGetAssignedElements,
 } from "../../utils/dom";
+import { createObserver } from "../../utils/observers";
 import { getDimensionClass } from "../../utils/dynamicClasses";
 import { useInteractive } from "../../controllers/useInteractive";
 import type { Height, Layout, Position, ResizeValues, Scale, Width } from "../types";
@@ -373,6 +375,10 @@ export class ShellPanel extends LitElement {
 
   private containerRef = createRef<HTMLDivElement>();
 
+  private headingSlotRef = createRef<HTMLSlotElement>();
+
+  private headingObserver = createObserver("mutation", () => this.requestUpdate());
+
   private focusTrap = useFocusTrap<this>({
     focusTrapOptions: {
       fallbackFocus: () => this.containerRef.value!,
@@ -436,7 +442,7 @@ export class ShellPanel extends LitElement {
     maxBlockSize: null,
   };
 
-  @state() headingSlotElements: Element[] = [];
+  @state() headingSlotElements: HTMLElement[] = [];
 
   //#endregion
 
@@ -701,6 +707,7 @@ export class ShellPanel extends LitElement {
   override connectedCallback(): void {
     if (this.hasUpdated) {
       this.refreshResize();
+      this.handleHeadingSlotChange();
     }
   }
 
@@ -761,6 +768,7 @@ export class ShellPanel extends LitElement {
 
   override disconnectedCallback(): void {
     this.cleanUpInteractions();
+    this.headingObserver?.disconnect();
   }
 
   //#endregion
@@ -780,9 +788,26 @@ export class ShellPanel extends LitElement {
     }
   }
 
-  private handleHeadingSlotChange(event: Event): void {
-    this.headingSlotElements =
-      slotChangeGetAssignedElements<HTMLElement>(event).filter(hasVisibleContent);
+  private handleHeadingSlotChange(): void {
+    this.headingObserver?.disconnect();
+    const headingSlot = this.headingSlotRef.value;
+
+    if (!headingSlot) {
+      this.headingSlotElements = [];
+      return;
+    }
+
+    this.headingSlotElements = getSlotAssignedElements<HTMLElement>(headingSlot);
+
+    if (this.el.isConnected) {
+      this.headingSlotElements.forEach((element) =>
+        this.headingObserver?.observe(element, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        }),
+      );
+    }
   }
 
   private async collapseContent(): Promise<void> {
@@ -1142,7 +1167,8 @@ export class ShellPanel extends LitElement {
   override render(): JsxNode {
     const { collapsed, position, resizable, layout, displayMode, resizeValues } = this;
     const focusTrapEnabled = !this.focusTrapDisabledOverride();
-    const hasSlottedHeading = this.headingSlotElements.length > 0;
+    const headingSlotElements = this.headingSlotElements.filter(hasVisibleContent);
+    const hasSlottedHeading = headingSlotElements.length > 0;
     const heading = this.heading ?? "";
     const hasDialogName = hasSlottedHeading || heading.length > 0;
 
@@ -1243,6 +1269,7 @@ export class ShellPanel extends LitElement {
               <slot
                 name={SLOTS.heading}
                 onSlotChange={this.handleHeadingSlotChange}
+                ref={this.headingSlotRef}
                 slot={PANEL_SLOTS.heading}
               />
               <slot name={SLOTS.headerContent} slot={PANEL_SLOTS.headerContent} />
@@ -1278,7 +1305,7 @@ export class ShellPanel extends LitElement {
         <div
           ariaLabel={focusTrapEnabled && !hasSlottedHeading && heading ? heading : undefined}
           ariaLabelledByElements={
-            focusTrapEnabled && hasSlottedHeading ? this.headingSlotElements : undefined
+            focusTrapEnabled && hasSlottedHeading ? headingSlotElements : undefined
           }
           class={{ [CSS.container]: true, [CSS.floatAll]: displayMode === "float-all" }}
           ref={this.containerRef}
