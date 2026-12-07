@@ -11,7 +11,6 @@ import {
 } from "@arcgis/lumina";
 import { createRef } from "lit/directives/ref.js";
 import {
-  getSlotAssignedElements,
   hasVisibleContent,
   slotChangeGetAssignedElements,
   slotChangeHasAssignedElement,
@@ -802,10 +801,7 @@ export class Panel extends LitElement {
 
     const assignedNodes = slot.assignedNodes({ flatten: true });
     const updateHeadingPresence = (): void => {
-      this.hasHeaderHeading =
-        assignedNodes.some(
-          (node) => node.nodeType === Node.TEXT_NODE && !!node.textContent?.trim(),
-        ) || getSlotAssignedElements<HTMLElement>(slot).some(hasVisibleContent);
+      this.hasHeaderHeading = assignedNodes.some((node) => !!node.textContent?.trim());
     };
 
     updateHeadingPresence();

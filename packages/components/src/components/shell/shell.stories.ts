@@ -362,6 +362,10 @@ export const shellPanelHeaderSlots = (): string => html`
       <p>Layer content</p>
       <calcite-button slot="footer">Add layer</calcite-button>
     </calcite-shell-panel>
+    <calcite-shell-panel focus-trap-disabled heading="Tools" slot="panel-end">
+      <span slot="heading"><strong></strong></span>
+      <p>An empty nested heading uses the heading property.</p>
+    </calcite-shell-panel>
     ${contentHTML}
   </calcite-shell>
 `;

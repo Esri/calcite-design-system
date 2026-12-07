@@ -356,12 +356,29 @@ describe("focus trapping", () => {
         name: "the heading property as an empty-slot fallback",
         headingSlot: <span slot="heading" />,
       },
+      {
+        name: "the heading property as an empty nested-slot fallback",
+        headingSlot: (
+          <span slot="heading">
+            <strong />
+          </span>
+        ),
+      },
+      {
+        name: "the heading property as a whitespace-only nested-slot fallback",
+        headingSlot: (
+          <span slot="heading">
+            <strong> </strong>
+          </span>
+        ),
+      },
     ])("uses $name", async ({ headingSlot }) => {
       await mount<ShellPanel>(
         <calcite-shell-panel heading="Tools">{headingSlot}</calcite-shell-panel>,
       );
 
       await expect.element(page.getByRole("dialog", { name: "Tools" })).toBeVisible();
+      await expect.element(page.getByText("Tools", { exact: true })).toBeVisible();
     });
 
     it("labels the dialog with the slotted heading element", async () => {
@@ -392,8 +409,13 @@ describe("focus trapping", () => {
     ])("updates dialog naming when slotted heading text changes", async ({ initial, updated }) => {
       const { el } = await mount<ShellPanel>(
         <calcite-shell-panel>
-          <span slot="heading">{initial}</span>
-          <button onClick={() => (heading.textContent = updated)} type="button">
+          <span slot="heading">
+            <strong>{initial}</strong>
+          </span>
+          <button
+            onClick={() => (heading.querySelector("strong")!.textContent = updated)}
+            type="button"
+          >
             Update heading
           </button>
         </calcite-shell-panel>,
@@ -421,8 +443,13 @@ describe("focus trapping", () => {
     it("uses the heading property after clearing slotted heading text", async () => {
       const { el } = await mount<ShellPanel>(
         <calcite-shell-panel heading="Fallback tools">
-          <span slot="heading">Slotted tools</span>
-          <button onClick={() => (heading.firstChild!.nodeValue = "")} type="button">
+          <span slot="heading">
+            <strong>Slotted tools</strong>
+          </span>
+          <button
+            onClick={() => (heading.querySelector("strong")!.firstChild!.nodeValue = "")}
+            type="button"
+          >
             Clear heading
           </button>
         </calcite-shell-panel>,

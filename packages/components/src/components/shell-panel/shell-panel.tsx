@@ -19,7 +19,6 @@ import {
   getRootNode,
   getSlotAssignedElements,
   getStylePixelValue,
-  hasVisibleContent,
   slotChangeGetAssignedElements,
 } from "../../utils/dom";
 import { createObserver } from "../../utils/observers";
@@ -1218,7 +1217,9 @@ export class ShellPanel extends LitElement {
   override render(): JsxNode {
     const { collapsed, position, resizable, layout, displayMode, resizeValues } = this;
     const focusTrapEnabled = !this.focusTrapDisabledByProps;
-    const headingSlotElements = this.headingSlotElements.filter(hasVisibleContent);
+    const headingSlotElements = this.headingSlotElements.filter((element) =>
+      element.textContent.trim(),
+    );
     const hasSlottedHeading = headingSlotElements.length > 0;
     const heading = this.heading ?? "";
     const hasDialogName = hasSlottedHeading || heading.length > 0;
