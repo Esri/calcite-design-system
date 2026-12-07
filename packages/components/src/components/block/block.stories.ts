@@ -546,7 +546,7 @@ export const slottedTextInDescription = (): string => html`
   </calcite-block>
   <br />
   <p>Slotted calcite-text in heading & description with truncate-position="middle"</p>
-  <calcite-block heading="Heading">
+  <calcite-block>
     <calcite-action icon="information" slot="content-start"></calcite-action>
     <calcite-text slot="heading" truncate-position="middle">
       Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
@@ -557,12 +557,14 @@ export const slottedTextInDescription = (): string => html`
   </calcite-block>
   <br />
   <p>Slotted calcite-text in heading & description with max-lines="2"</p>
-  <calcite-block heading="Heading">
+  <calcite-block>
     <calcite-action icon="information" slot="content-start"></calcite-action>
     <calcite-text slot="heading" max-lines="2">
       Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
     </calcite-text>
     <calcite-text slot="description" max-lines="2">
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
       Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
     </calcite-text>
   </calcite-block>
