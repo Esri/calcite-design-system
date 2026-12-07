@@ -225,29 +225,29 @@ export class ListItem extends LitElement implements SortableComponentItem {
   /**
    * Sets the item as focusable. Only one item should be focusable within a list.
    */
-  @property() active = false;
+  @property({ useDefault: true }) active = false;
 
   /**
    * Sets the item to display a border.
    */
-  @property() bordered = false;
+  @property({ useDefault: true }) bordered = false;
 
   /**
    * Prevents reordering the component.
    */
-  @property() sortDisabled = false;
+  @property({ useDefault: true }) sortDisabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property({ reflect: true, useDefault: true }) closable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closed = false;
+  @property({ reflect: true, useDefault: true }) closed = false;
 
   /**
    * @public
@@ -259,31 +259,31 @@ export class ListItem extends LitElement implements SortableComponentItem {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, the item is not draggable.
    *
    * @public
    */
-  @property({ reflect: true }) dragDisabled = false;
+  @property({ reflect: true, useDefault: true }) dragDisabled = false;
 
   /**
    * When `true`, the component displays a draggable button.
    */
-  @property({ reflect: true }) dragHandle = false;
+  @property({ reflect: true, useDefault: true }) dragHandle = false;
 
   /**
    * When `true`, expands the component and its contents.
    *
    * @public
    */
-  @property({ reflect: true }) expanded = false;
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
   /**
    * Hides the component when filtered.
    */
-  @property({ reflect: true }) filterHidden = false;
+  @property({ reflect: true, useDefault: true }) filterHidden = false;
 
   /**
    * Specifies the interaction mode of the component - `"interactive"` (allows interaction styling and pointer changes on hover), `"static"` (does not allow interaction styling and pointer changes on hover), The `"static"` value should only be used when `selectionMode` is `"none"`.
@@ -312,30 +312,30 @@ export class ListItem extends LitElement implements SortableComponentItem {
   /**
    * Specifies the nesting behavior of `calcite-list-item`s.
    */
-  @property({ reflect: true }) displayMode: ListDisplayMode = "flat";
+  @property({ reflect: true, useDefault: true }) displayMode: ListDisplayMode = "flat";
 
   /**
    * Defines the "Add to" items.
    */
-  @property() addToItems: SortMenuItem[] = [];
+  @property({ useDefault: true }) addToItems: SortMenuItem[] = [];
 
   /**
    * Defines the "Move to" items.
    */
-  @property() moveToItems: SortMenuItem[] = [];
+  @property({ useDefault: true }) moveToItems: SortMenuItem[] = [];
 
   /**
    * @internal
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true` and the parent `calcite-list`'s `selectionMode` is `"single"`, `"single-persist"', or `"multiple"`, the component is selected.
    *
    * @public
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * Specifies the component's selection appearance.
@@ -378,14 +378,14 @@ export class ListItem extends LitElement implements SortableComponentItem {
    *
    * @public
    */
-  @property({ reflect: true }) sortHandleOpen = false;
+  @property({ reflect: true, useDefault: true }) sortHandleOpen = false;
 
   /**
    * When `true`, the component's content displays as inactive.
    *
    * @public
    */
-  @property({ reflect: true }) unavailable = false;
+  @property({ reflect: true, useDefault: true }) unavailable = false;
 
   /**
    * Specifies the component's value.
@@ -417,7 +417,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   //#endregion
 

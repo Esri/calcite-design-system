@@ -15,7 +15,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .container {
     block-size: var(--calcite-space-lg);
   }

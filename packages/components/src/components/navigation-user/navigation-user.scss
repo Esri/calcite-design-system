@@ -19,7 +19,7 @@
   --calcite-internal-navigation-user-username-line-height: var(--calcite-space-lg);
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-navigation-user-padding-inline: var(--calcite-space-lg);
   --calcite-internal-navigation-user-full-name-font-size: var(--calcite-font-size-relative-md);
   --calcite-internal-navigation-user-username-font-size: var(--calcite-font-size-relative-base);

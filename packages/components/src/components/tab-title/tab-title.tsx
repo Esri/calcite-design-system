@@ -212,19 +212,19 @@ export class TabTitle extends LitElement {
    */
   @property() beforeClose?: () => Promise<void>;
 
-  @property({ reflect: true }) bordered = false;
+  @property({ reflect: true, useDefault: true }) bordered = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property({ reflect: true, useDefault: true }) closable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get closed(): boolean {
     return this._closed;
   }
@@ -238,7 +238,7 @@ export class TabTitle extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -271,12 +271,12 @@ export class TabTitle extends LitElement {
    *
    * @internal
    */
-  @property() position: TabPosition = "top";
+  @property({ useDefault: true }) position: TabPosition = "top";
 
   /**
    * @copyDoc
    */
-  @property() scale: Scale = "m";
+  @property({ useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true`, the component and its respective `calcite-tab` contents are selected.
@@ -285,7 +285,7 @@ export class TabTitle extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * Specifies a unique name for the component.

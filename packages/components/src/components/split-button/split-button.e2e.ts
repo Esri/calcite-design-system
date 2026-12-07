@@ -15,10 +15,10 @@ it("renders default props when none are provided", async () => {
       <calcite-split-button>
       </calcite-split-button>`);
   const element = await page.find("calcite-split-button");
-  expect(element).toEqualAttribute("scale", "m");
-  expect(element).toEqualAttribute("kind", "brand");
-  expect(element).toEqualAttribute("dropdown-icon-type", "chevron");
-  expect(element).toEqualAttribute("width", "auto");
+  expect(await element.getProperty("scale")).toBe("m");
+  expect(await element.getProperty("kind")).toBe("brand");
+  expect(await element.getProperty("dropdownIconType")).toBe("chevron");
+  expect(await element.getProperty("width")).toBe("auto");
 });
 
 it(`should set all internal calcite-button types to 'button'`, async () => {

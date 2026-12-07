@@ -67,7 +67,7 @@ export class Avatar extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the `src` to an image. If the image is private, include an access token in the URL.

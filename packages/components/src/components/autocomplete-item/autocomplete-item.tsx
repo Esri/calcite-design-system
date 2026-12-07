@@ -90,7 +90,7 @@ export class AutocompleteItem extends LitElement {
   /**
    * True when the item is highlighted from keyboard interaction.
    */
-  @property() active = false;
+  @property({ useDefault: true }) active = false;
 
   /**
    * @public
@@ -102,12 +102,12 @@ export class AutocompleteItem extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * The `id` attribute of the component
    */
-  @property() guid = IDS.host(guid());
+  @property({ useDefault: true }) guid = IDS.host(guid());
 
   /**
    * @public
@@ -148,14 +148,14 @@ export class AutocompleteItem extends LitElement {
   /**
    * @copyDoc
    */
-  @property() scale: Scale = "m";
+  @property({ useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true`, the component is selected. The parent `calcite-autocomplete` synchronizes this property with its non-empty `value`; declarative selection is preserved when no initial value is provided, but is cleared when a controlled value is explicitly reset.
    *
    * @public
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * Specifies the component's value.

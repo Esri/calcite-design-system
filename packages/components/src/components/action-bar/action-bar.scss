@@ -17,7 +17,7 @@
   );
   --calcite-internal-action-bar-padding: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
 }
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-action-bar-gap: var(
     --calcite-action-bar-items-space,
     var(--calcite-theme-space-sm, var(--calcite-spacing-sm))
@@ -65,7 +65,7 @@
   }
 }
 
-:host([layout="vertical"]) {
+:host(:is([layout="vertical"], :not([layout]))) {
   flex-direction: column;
 
   &:host([overflow-actions-disabled]) .container {
@@ -148,7 +148,7 @@
 }
 
 :host([overflow-mode="wrap"][layout="horizontal"]),
-:host([overflow-mode="wrap"][layout="vertical"]) {
+:host([overflow-mode="wrap"]:is([layout="vertical"], :not([layout]))) {
   .container {
     position: relative;
     flex-wrap: wrap;
@@ -225,7 +225,7 @@
   }
 }
 
-:host([overflow-mode="wrap"][layout="vertical"]) {
+:host([overflow-mode="wrap"]:is([layout="vertical"], :not([layout]))) {
   .container {
     block-size: 100%;
     min-block-size: 0;
@@ -281,7 +281,7 @@
   overflow-x: auto;
 }
 
-:host([overflow-mode="none"][layout="vertical"]) .container {
+:host([overflow-mode="none"]:is([layout="vertical"], :not([layout]))) .container {
   overflow-y: auto;
 }
 

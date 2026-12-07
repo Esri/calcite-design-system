@@ -466,20 +466,20 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    * @public
    * @copyDoc
    */
-  @property({ type: Number, reflect: true }) calendars: 1 | 2 = 2;
+  @property({ reflect: true, type: Number, useDefault: true }) calendars: 1 | 2 = 2;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, displays a clear button when the component has a value.
    *
    * @public
    */
-  @property({ reflect: true }) clearable = false;
+  @property({ reflect: true, useDefault: true }) clearable = false;
 
   /**
    * @public
@@ -492,7 +492,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
   /**
    * @public
@@ -523,7 +523,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property({ reflect: true }) layout: "horizontal" | "vertical" = "horizontal";
+  @property({ reflect: true, useDefault: true }) layout: "horizontal" | "vertical" = "horizontal";
 
   /**
    * When the component resides in a form,
@@ -565,7 +565,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    * @public
    * @copyDoc
    */
-  @property() monthStyle: "abbreviated" | "wide" = "wide";
+  @property({ useDefault: true }) monthStyle: "abbreviated" | "wide" = "wide";
 
   /**
    * @public
@@ -585,13 +585,14 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Specifies placeholder text for the component.
@@ -606,7 +607,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property({ reflect: true }) placement: MenuPlacement = defaultMenuPlacement;
+  @property({ reflect: true, useDefault: true }) placement: MenuPlacement = defaultMenuPlacement;
 
   /**
    * When `true`, disables the default behavior on the third click of narrowing or extending the range.
@@ -614,13 +615,13 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property() proximitySelectionDisabled = false;
+  @property({ useDefault: true }) proximitySelectionDisabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) range = false;
+  @property({ reflect: true, useDefault: true }) range = false;
 
   /**
    * When `true`, the component's `value` can be read, but controls are not accessible and the `value` cannot be modified.
@@ -628,7 +629,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    * @public
    * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
@@ -636,27 +637,27 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: "s" | "m" | "l" = "m";
+  @property({ reflect: true, useDefault: true }) scale: "s" | "m" | "l" = "m";
 
   /**
    * Specifies the input field's status, which determines message and icons.
    *
    * @public
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the validation icon to display under the component.
@@ -684,7 +685,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property()
+  @property({ useDefault: true })
   get value(): string | string[] {
     return this._value;
   }

@@ -282,14 +282,17 @@ export class ActionMenu extends LitElement {
    *
    * @internal
    */
-  @property({ reflect: true }) appearance: Extract<"solid" | "transparent", Appearance> = "solid";
+  @property({ reflect: true, useDefault: true }) appearance: Extract<
+    "solid" | "transparent",
+    Appearance
+  > = "solid";
 
   /**
    * When `true`, expands the component and its contents.
    *
    * @internal
    */
-  @property({ reflect: true }) expanded = false;
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
   /**
    * @internal
@@ -309,7 +312,7 @@ export class ActionMenu extends LitElement {
    *
    * @internal
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get open(): boolean {
     return this._open;
   }
@@ -325,34 +328,35 @@ export class ActionMenu extends LitElement {
    * @internal
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Determines where the component will be positioned relative to the `referenceElement`.
    *
    * @internal
    */
-  @property({ reflect: true }) placement: LogicalPlacement = "auto";
+  @property({ reflect: true, useDefault: true }) placement: LogicalPlacement = "auto";
 
   /**
    * @internal
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * @internal
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the `calcite-action`s in the menu.
    *
    * @internal
    */
-  @property() get actions(): Action["el"][] {
+  @property({ useDefault: true }) get actions(): Action["el"][] {
     return this._actions;
   }
 

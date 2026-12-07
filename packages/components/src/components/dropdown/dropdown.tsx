@@ -206,13 +206,13 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
    *
    * @public
    */
-  @property({ reflect: true }) closeOnSelectDisabled = false;
+  @property({ reflect: true, useDefault: true }) closeOnSelectDisabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -226,28 +226,28 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
    *
    * @public
    */
-  @property({ reflect: true }) maxItems = 0;
+  @property({ reflect: true, useDefault: true }) maxItems = 0;
 
   /**
    * Specifies the distance to position the component away from the `referenceElement`.
    *
    * @public
    */
-  @property({ type: Number, reflect: true }) offsetDistance = 0;
+  @property({ reflect: true, type: Number, useDefault: true }) offsetDistance = 0;
 
   /**
    * Specifies the distance to position the component along the `referenceElement`.
    *
    * @public
    */
-  @property({ reflect: true }) offsetSkidding = 0;
+  @property({ reflect: true, useDefault: true }) offsetSkidding = 0;
 
   /**
    * When `true`, displays and positions the component.
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get open(): boolean {
     return this._open;
   }
@@ -262,14 +262,15 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Determines the component's placement relative to the container element.
    *
    * @public
    */
-  @property({ reflect: true }) placement: LogicalPlacement = defaultMenuPlacement;
+  @property({ reflect: true, useDefault: true }) placement: LogicalPlacement = defaultMenuPlacement;
 
   /**
    * @public
@@ -281,7 +282,7 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * The component's selected items.
@@ -289,14 +290,14 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
    * @public
    * @readonly
    */
-  @property() selectedItems: DropdownItem["el"][] = [];
+  @property({ useDefault: true }) selectedItems: DropdownItem["el"][] = [];
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the type of action on the container element to open the component.
@@ -305,7 +306,7 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
    *
    * @public
    */
-  @property({ reflect: true }) type: "hover" | "click" = "click";
+  @property({ reflect: true, useDefault: true }) type: "hover" | "click" = "click";
 
   /**
    * Specifies the component's width.

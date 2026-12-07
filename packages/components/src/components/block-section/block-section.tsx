@@ -122,7 +122,7 @@ export class BlockSection extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) expanded = false;
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
   /**
    * @public
@@ -152,7 +152,7 @@ export class BlockSection extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * The component header text.
@@ -169,7 +169,8 @@ export class BlockSection extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) toggleDisplay: BlockSectionToggleDisplay = "button";
+  @property({ reflect: true, useDefault: true }) toggleDisplay: BlockSectionToggleDisplay =
+    "button";
 
   //#endregion
 
