@@ -1009,7 +1009,7 @@ describe("modal", () => {
 
     await expect
       .element(page.getBySelector(`.${CSS.containerEmbedded}`))
-      .toHaveStyle({ "pointer-events": "auto" });
+      .toHaveStyle({ pointerEvents: "auto" });
   });
 
   it("allows interaction outside without rendering a scrim or blocking document scroll", async () => {
