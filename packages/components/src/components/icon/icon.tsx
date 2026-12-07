@@ -21,13 +21,6 @@ declare module "@arcgis/lumina" {
     /**
      * Specifies the component's color. Defaults to current color.
      *
-     * @deprecated in v2.13.0, removal target v6.0.0 - Use `--calcite-icon-color` instead.
-     * @public
-     */
-    "--calcite-ui-icon-color": "*";
-    /**
-     * Specifies the component's color. Defaults to current color.
-     *
      * @public
      */
     "--calcite-icon-color": "*";

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
-import { expectValidityEqual } from "./validity";
+import { validValidity } from "../utils/validity";
 
 type DefaultProps<E extends HTMLElement> = Array<{
   propertyName: Extract<keyof E, string>;
@@ -54,27 +54,11 @@ export function defaults<
     async (propertyName, defaultValue) => {
       const el = (await setUp()).el as ElementProps;
       const propValue = el[propertyName];
+      const matcher = propertyName === "validity" ? "toEqualValidity" : "toEqual";
 
-      if (propertyName === "validity") {
-        expectValidityEqual(propValue as ValidityState, defaultValue as ValidityState);
-        return;
-      }
-
-      expect(propValue).toEqual(defaultValue);
+      expect(propValue)[matcher](defaultValue as ValidityState);
     },
   );
 }
 
-export const defaultValidity: ValidityState = {
-  badInput: false,
-  customError: false,
-  patternMismatch: false,
-  rangeOverflow: false,
-  rangeUnderflow: false,
-  stepMismatch: false,
-  tooLong: false,
-  tooShort: false,
-  typeMismatch: false,
-  valid: true,
-  valueMissing: false,
-};
+export const defaultValidity = validValidity;

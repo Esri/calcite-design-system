@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.69](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.68...@esri/calcite-components@6.0.0-next.69) (2026-12-05)
+
+### Bug Fixes
+
+- **input, input-number:** ensure component-owned validation flags to indicate invalid numerical input ([#15779](https://github.com/Esri/calcite-design-system/issues/15779)), closes [#13214](https://github.com/Esri/calcite-design-system/issues/13214)
+
+## [6.0.0-next.68](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.67...@esri/calcite-components@6.0.0-next.68) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+- **icon:** Removes deprecated `--calcite-ui-icon-color` token.
+
+- Use `--calcite-icon-color` token instead.
+
+### Code Refactoring
+
+- **icon:** remove deprecated token ([#15559](https://github.com/Esri/calcite-design-system/issues/15559)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+
+## [6.0.0-next.67](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.66...@esri/calcite-components@6.0.0-next.67) (2026-12-04)
+
+### Bug Fixes
+
+- **split-button:** round the outer corners in RTL layouts ([#15806](https://github.com/Esri/calcite-design-system/issues/15806)), closes [#15486](https://github.com/Esri/calcite-design-system/issues/15486)
+
+## [6.0.0-next.66](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.65...@esri/calcite-components@6.0.0-next.66) (2026-12-04)
+
+### Bug Fixes
+
+- **text:** truncate overflowed text when wrapped inside a flex container ([#15784](https://github.com/Esri/calcite-design-system/issues/15784)), closes [#15776](https://github.com/Esri/calcite-design-system/issues/15776)
+
 ## [6.0.0-next.65](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.64...@esri/calcite-components@6.0.0-next.65) (2026-12-03)
 
 ### ⚠ BREAKING CHANGES
