@@ -360,6 +360,10 @@ export const shellPanelHeaderSlots = (): string => html`
         <calcite-action icon="plus" text="Add layer"></calcite-action>
       </calcite-action-bar>
       <p>Layer content</p>
+      <calcite-panel heading="Nested layer">
+        <p>This panel inherits the Shell Panel styles.</p>
+        <calcite-button slot="footer">Edit layer</calcite-button>
+      </calcite-panel>
       <calcite-button slot="footer">Add layer</calcite-button>
     </calcite-shell-panel>
     <calcite-shell-panel focus-trap-disabled heading="Tools" slot="panel-end">

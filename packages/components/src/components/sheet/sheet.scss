@@ -2,9 +2,6 @@
 //
 // Internal CSS custom properties for component use only. Overwriting is not recommended.
 //
-// --calcite-internal-sheet-panel-background-color
-// --calcite-internal-sheet-panel-heading-text-color
-// --calcite-internal-sheet-panel-space
 // --calcite-internal-sheet-resize-handle-offset
 
 @use "../../styles/shared";
@@ -38,12 +35,6 @@ calcite-panel {
 
 slot:not([name]) {
   color: var(--calcite-sheet-text-color, var(--calcite-color-text-2));
-
-  &::slotted(*) {
-    --calcite-panel-background-color: var(--calcite-internal-sheet-panel-background-color);
-    --calcite-panel-heading-text-color: var(--calcite-internal-sheet-panel-heading-text-color);
-    --calcite-panel-space: var(--calcite-internal-sheet-panel-space);
-  }
 }
 
 :host {
@@ -75,11 +66,6 @@ slot:not([name]) {
 }
 
 .container {
-  // Capture inherited Panel tokens before the built-in Panel overrides them.
-  --calcite-internal-sheet-panel-background-color: var(--calcite-panel-background-color);
-  --calcite-internal-sheet-panel-heading-text-color: var(--calcite-panel-heading-text-color);
-  --calcite-internal-sheet-panel-space: var(--calcite-panel-space);
-
   box-sizing: border-box;
   position: fixed;
   display: flex;

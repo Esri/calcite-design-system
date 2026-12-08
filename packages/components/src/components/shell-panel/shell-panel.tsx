@@ -821,7 +821,18 @@ export class ShellPanel extends LitElement {
   }
 
   private updateFocusTrapVisibility(): void {
-    const visible = this.containerRef.value!.checkVisibility({ visibilityProperty: true });
+    let visible = this.containerRef.value!.checkVisibility({ visibilityProperty: true });
+
+    for (
+      let element: Element | null = this.containerRef.value!;
+      visible && element;
+      element =
+        (element instanceof HTMLElement ? element.assignedSlot : null) ||
+        element.parentElement ||
+        getHost(getRootNode(element))
+    ) {
+      visible = !element.hasAttribute("inert");
+    }
 
     if (visible !== this.focusTrapVisible) {
       this.focusTrapVisible = visible;

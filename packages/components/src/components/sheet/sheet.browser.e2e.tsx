@@ -517,6 +517,43 @@ describe("internal panel", () => {
 });
 
 describe("disabled interactions", () => {
+  it("uses the Sheet container as a focus fallback for an initially disabled modal", async () => {
+    const openEvent = waitForEvent(document, "calciteSheetOpen");
+    const { el } = await mount<Sheet>(
+      <>
+        <button type="button">Outside</button>
+        <calcite-sheet disabled label="Sheet" modal open>
+          <button type="button">Inside</button>
+        </calcite-sheet>
+      </>,
+    );
+    await openEvent;
+    const container = page.elementLocator(el).getBySelector(`.${CSS.container}[tabindex="-1"]`);
+
+    await expect.poll(() => el.shadowRoot.activeElement).toBe(container.element());
+    await userEvent.tab();
+    await expect.poll(() => el.shadowRoot.activeElement).toBe(container.element());
+  });
+
+  it("moves focus to the Sheet container when an open modal becomes disabled", async () => {
+    const openEvent = waitForEvent(document, "calciteSheetOpen");
+    const { el } = await mount<Sheet>(
+      <calcite-sheet label="Sheet" modal open>
+        <button type="button">Inside</button>
+      </calcite-sheet>,
+    );
+    await openEvent;
+    const container = page.elementLocator(el).getBySelector(`.${CSS.container}[tabindex="-1"]`);
+    const inside = page.getByRole("button", { name: "Inside" });
+
+    await userEvent.tab();
+    await expect.element(inside).toHaveFocus();
+    el.disabled = true;
+    await expect.poll(() => el.shadowRoot.activeElement).toBe(container.element());
+    await userEvent.tab();
+    await expect.poll(() => el.shadowRoot.activeElement).toBe(container.element());
+  });
+
   it.each([true, false])(
     "allows outside tabbing while disabled and restores trapping when enabled (initially disabled: %s)",
     async (initiallyDisabled) => {
@@ -1522,23 +1559,21 @@ describe("default slot Panel token inheritance", () => {
     expect(getComputedStyle(content.element()).color).toBe("rgb(1, 2, 3)");
   });
 
-  it("preserves inherited Panel tokens even when private values are set on the host", async () => {
-    const { component } = await mount(
+  it("inherits built-in Panel tokens in default-slot content", async () => {
+    const { el } = await mount(
       <calcite-sheet
         open
         style={`
-          --calcite-panel-background-color: rgb(4, 5, 6);
-          --calcite-panel-heading-text-color: rgb(1, 2, 3);
-          --calcite-panel-space: 19px;
-          --calcite-internal-sheet-panel-background-color: red;
-          --calcite-internal-sheet-panel-heading-text-color: blue;
-          --calcite-internal-sheet-panel-space: 40px;
+          --calcite-sheet-background-color: rgb(4, 5, 6);
+          --calcite-sheet-heading-text-color: rgb(1, 2, 3);
+          --calcite-sheet-space: 19px;
+          --calcite-sheet-footer-space: 27px;
         `}
       >
         <calcite-panel heading="Nested panel">Panel content</calcite-panel>
       </calcite-sheet>,
     );
-    const panel = page.elementLocator(component.el.querySelector("calcite-panel")!);
+    const panel = page.elementLocator(el.querySelector("calcite-panel")!);
 
     await expect.element(panel.getByText("Nested panel")).toBeVisible();
     expect(
@@ -1548,5 +1583,6 @@ describe("default slot Panel token inheritance", () => {
     expect(getComputedStyle(panel.getBySelector(".content-wrapper").element()).padding).toBe(
       "19px",
     );
+    expect(getComputedStyle(panel.getBySelector(".footer").element()).padding).toBe("27px");
   });
 });

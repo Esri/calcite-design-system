@@ -364,6 +364,7 @@ export class Sheet extends LitElement {
   focusTrap = useFocusTrap<this>({
     triggerProp: "open",
     focusTrapOptions: {
+      fallbackFocus: () => this.transitionRef.value!,
       checkCanFocusTrap: async () => {
         await this.updateComplete;
       },
@@ -805,6 +806,14 @@ export class Sheet extends LitElement {
   }
 
   override updated(changes: PropertyValues<this>): void {
+    if (changes.has("disabled") && this.modal && this.open) {
+      this.focusTrap.updateContainerElements();
+
+      if (this.disabled) {
+        this.transitionRef.value!.focus();
+      }
+    }
+
     if (
       !changes.has("open") &&
       (changes.has("focusTrapDisabled") ||
@@ -1128,6 +1137,7 @@ export class Sheet extends LitElement {
         }}
         popover={!this.embedded ? "manual" : undefined}
         ref={this.transitionRef}
+        tabIndex={-1}
       >
         {this.modal ? <calcite-scrim class={CSS.scrim} onClick={this.handleOutsideClose} /> : null}
         <div class={CSS.content} id={IDS.sheetContent} inert={this.disabled} ref={this.contentRef}>

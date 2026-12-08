@@ -210,7 +210,7 @@ describe("focus trapping", () => {
       await expect.element(before).toHaveFocus();
     });
 
-    it.each(["hidden", "visibility"] as const)(
+    it.each(["hidden", "visibility", "inert"] as const)(
       "activates and deactivates trapping as an ancestor changes %s",
       async (mode) => {
         await mount(
@@ -219,6 +219,7 @@ describe("focus trapping", () => {
             <div
               hidden={mode === "hidden"}
               id="panel-wrapper"
+              inert={mode === "inert"}
               style={mode === "visibility" ? "visibility: hidden" : ""}
             >
               <calcite-shell-panel heading="Tools">
@@ -237,10 +238,12 @@ describe("focus trapping", () => {
         await userEvent.tab();
         await expect.element(before).toHaveFocus();
         wrapper.hidden = false;
+        wrapper.inert = false;
         wrapper.style.visibility = "visible";
         await expect.element(shellPanel).toHaveFocus();
 
         wrapper.hidden = mode === "hidden";
+        wrapper.inert = mode === "inert";
         wrapper.style.visibility = mode === "visibility" ? "hidden" : "visible";
         await expect.element(before).toHaveFocus();
         await userEvent.tab();
@@ -2371,22 +2374,20 @@ describe("default slot Panel token inheritance", () => {
     expect(getComputedStyle(content.element()).color).toBe("rgb(1, 2, 3)");
   });
 
-  it("preserves inherited Panel tokens even when private values are set on the host", async () => {
-    const { component } = await mount(
+  it("inherits built-in Panel tokens in default-slot content", async () => {
+    const { el } = await mount(
       <calcite-shell-panel
         style={`
-          --calcite-panel-background-color: rgb(4, 5, 6);
-          --calcite-panel-heading-text-color: rgb(1, 2, 3);
-          --calcite-panel-space: 19px;
-          --calcite-internal-shell-panel-background-color: red;
-          --calcite-internal-shell-panel-heading-text-color: blue;
-          --calcite-internal-shell-panel-space: 40px;
+          --calcite-shell-panel-background-color: rgb(4, 5, 6);
+          --calcite-shell-panel-heading-text-color: rgb(1, 2, 3);
+          --calcite-shell-panel-space: 19px;
+          --calcite-shell-panel-footer-space: 27px;
         `}
       >
         <calcite-panel heading="Nested panel">Panel content</calcite-panel>
       </calcite-shell-panel>,
     );
-    const panel = page.elementLocator(component.el.querySelector("calcite-panel")!);
+    const panel = page.elementLocator(el.querySelector("calcite-panel")!);
 
     await expect.element(panel.getByText("Nested panel")).toBeVisible();
     expect(
@@ -2396,5 +2397,6 @@ describe("default slot Panel token inheritance", () => {
     expect(getComputedStyle(panel.getBySelector(".content-wrapper").element()).padding).toBe(
       "19px",
     );
+    expect(getComputedStyle(panel.getBySelector(".footer").element()).padding).toBe("27px");
   });
 });
