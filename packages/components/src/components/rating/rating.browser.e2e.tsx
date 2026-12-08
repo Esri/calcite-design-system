@@ -173,7 +173,7 @@ describe("keyboard interaction", () => {
 
     await userEvent.tab();
 
-    await expect.poll(() => el.shadowRoot.activeElement).toBe(stars.nth(2).element());
+    await expect.element(stars.nth(2)).toHaveFocus();
     await expect.poll(() => page.getBySelector(`.${CSS.hovered}`).elements()).toHaveLength(3);
     await expect.poll(() => page.getBySelector(`.${CSS.selected}`).elements()).toHaveLength(3);
     await expect.element(el).toHaveProperty("value", 3);
@@ -211,9 +211,7 @@ describe("keyboard interaction", () => {
     await userEvent.tab({ shift: true });
 
     const rating = page.getBySelector("calcite-rating");
-    await expect
-      .poll(() => rating.element().shadowRoot!.activeElement)
-      .toBe(page.getBySelector(`.${CSS.star}`).nth(2).element());
+    await expect.element(page.getBySelector(`.${CSS.star}`).nth(2)).toHaveFocus();
     await expect.poll(() => page.getBySelector(`.${CSS.hovered}`).elements()).toHaveLength(3);
     await expect.poll(() => page.getBySelector(`.${CSS.selected}`).elements()).toHaveLength(3);
     await expect.element(rating).toHaveProperty("value", 3);
@@ -225,7 +223,7 @@ describe("keyboard interaction", () => {
 
     await userEvent.tab();
 
-    await expect.poll(() => el.shadowRoot.activeElement).toBe(stars.first().element());
+    await expect.element(stars.first()).toHaveFocus();
     await expect
       .element(stars.first().getBySelector("calcite-icon"))
       .toHaveAttribute("icon", "star-f");
@@ -260,7 +258,7 @@ describe("keyboard interaction", () => {
       await expect.element(star).not.toHaveClass(CSS.hovered);
       await expect.element(star).not.toHaveClass(CSS.selected);
     }
-    await expect.poll(() => el.shadowRoot.activeElement).toBe(stars.nth(1).element());
+    await expect.element(stars.nth(1)).toHaveFocus();
     await expect.element(el).toHaveProperty("value", 2);
     expect(changeHandler).toHaveBeenCalledTimes(3);
   });

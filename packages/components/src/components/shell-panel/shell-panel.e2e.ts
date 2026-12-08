@@ -374,7 +374,7 @@ describe("resizing", () => {
     await page.setViewport({ width: 1600, height: 1200 });
     await page.setContent(`
       <div style="width: 100%; height: 100%;">
-        <calcite-shell>
+        <calcite-shell style="block-size: 100vh;">
           <calcite-shell-panel slot="panel-top" resizable layout="horizontal">
             <calcite-panel>
               Content test
@@ -442,7 +442,7 @@ describe("resizing", () => {
 it("click event should pass through host element", async () => {
   const page = await newE2EPage();
   await page.setContent(
-    `<calcite-shell content-behind>
+    `<calcite-shell content-behind style="block-size: 100vh;">
         <calcite-shell-panel slot="panel-start" position="start" display-mode="float-content"></calcite-shell-panel>
         <calcite-action text="test" style="height: 100%; width: 100%;" text-enabled></calcite-action>
       </calcite-shell>`,

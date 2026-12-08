@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.71](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.70...@esri/calcite-components@6.0.0-next.71) (2026-12-08)
+
+**Note:** Version bump only for package @esri/calcite-components
+
 ## [6.0.0-next.70](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.69...@esri/calcite-components@6.0.0-next.70) (2026-12-07)
 
 ### Features
