@@ -2248,31 +2248,23 @@ describe("validation", () => {
     });
   });
 
-  it("resets validity when default input event is prevented and input is optional", async () => {
-    const inputSpy = vi.fn((event: Event) => {
-      event.preventDefault();
-    });
-    const { el } = await mount(<calcite-input-number oncalciteInputNumberInput={inputSpy} />);
-    const input = page.getByRole("textbox");
+  it.each(["-", ".", ",", "+", "e", "1.", "1.3e", "2-"])(
+    "resets validity for invalid value %s when default input event is prevented and input is optional",
+    async (value) => {
+      const inputSpy = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      const { el } = await mount(<calcite-input-number oncalciteInputNumberInput={inputSpy} />);
 
-    await expect.element(el).toHaveProperty("value", "");
-    await expect.element(el).toHaveValidity(validValidity);
+      await expect.element(el).toHaveProperty("value", "");
+      await expect.element(el).toHaveValidity(validValidity);
 
-    await userEvent.keyboard("{Tab}-");
+      await userEvent.keyboard(`{Tab}${value}`);
 
-    await expect.element(el).toHaveProperty("value", "");
-    await expect.element(el).toHaveValidity(validValidity);
-
-    await userEvent.fill(input, ".");
-
-    await expect.element(el).toHaveProperty("value", "");
-    await expect.element(el).toHaveValidity(validValidity);
-
-    await userEvent.fill(input, "e");
-
-    await expect.element(el).toHaveProperty("value", "");
-    await expect.element(el).toHaveValidity(validValidity);
-  });
+      await expect.element(el).toHaveProperty("value", "");
+      await expect.element(el).toHaveValidity(validValidity);
+    },
+  );
 });
 
 it("doesn't restrict where minus signs can be typed, but caps them at 2 in the input", async () => {
