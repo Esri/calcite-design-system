@@ -477,6 +477,14 @@ describe("reference element", () => {
   });
 
   it("accepts a string id", async () => {
+    await mount<Tooltip>(
+      <>
+        <calcite-tooltip open reference-element="ref">
+          content
+        </calcite-tooltip>
+        <div id="ref">referenceElement</div>
+      </>,
+    );
     const positionContainer = page.getBySelector(`.${CSS.positionContainer}`);
 
     await expect.element(page.getByText("content")).toBeVisible();
