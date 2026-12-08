@@ -3,6 +3,56 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.73](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.72...@esri/calcite-components@6.0.0-next.73) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **sheet, shell-panel:** Sheet and Shell Panel now wrap default content in a
+  built-in Panel to align their composition with Dialog. Existing nested
+  Panels may produce an extra wrapper; remove them and move supported
+  properties and slots to the host, or use `custom-content` to retain
+  custom composition. Shell Panel’s `header` slot is removed. Expanded
+  Shell Panels also trap focus and collapse on Escape by default.
+
+Migration:
+
+- To retain a custom Panel or Flow, add `slot="custom-content"` to it as
+  a direct child. Forwarded Panel slots apply only to the built-in Panel.
+- Replace Shell Panel’s `header` slot with `header-top` or
+  `header-content` for the built-in Panel, or move the header inside
+  custom content.
+- Set `focus-trap-disabled` to disable Shell Panel’s focus trap. Shell
+  Panel’s built-in Panel Close action sets `collapsed`; set
+  `collapse-disabled` to disable that action, Escape collapse, and focus
+  trapping. Shell Panel does not add independent `closed` or `beforeClose`
+  APIs.
+- Set Sheet’s `close-disabled` to hide its new close button; this
+  attribute does not apply to Shell Panel.
+- Move applicable `--calcite-panel-*` styles to `--calcite-sheet-*` or
+  `--calcite-shell-panel-*` when using the built-in Panel. Replace Panel
+  scroll listeners with `calciteSheetScroll` or `calciteShellPanelScroll`,
+  and use host close/collapse events.
+
+For example:
+
+```html
+<!-- Before -->
+<calcite-sheet label="Layers" open>
+  <calcite-panel heading="Layers">
+    <p>Layer list</p>
+  </calcite-panel>
+</calcite-sheet>
+
+<!-- After: use the built-in Panel without adding a close button -->
+<calcite-sheet label="Layers" heading="Layers" close-disabled open>
+  <p>Layer list</p>
+</calcite-sheet>
+```
+
+### Features
+
+- **sheet, shell-panel:** render built-in panels ([#13151](https://github.com/Esri/calcite-design-system/issues/13151)), closes [#9828](https://github.com/Esri/calcite-design-system/issues/9828)
+
 ## [6.0.0-next.72](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.71...@esri/calcite-components@6.0.0-next.72) (2026-12-08)
 
 ### ⚠ BREAKING CHANGES
