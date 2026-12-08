@@ -244,6 +244,8 @@ export class Block extends LitElement {
 
   @state() hasSlottedHeading = false;
 
+  @state() slottedHeading: string = "";
+
   //#endregion
 
   //#region Public Properties
@@ -509,8 +511,8 @@ export class Block extends LitElement {
     this.setParentBlockGroupElement();
   }
 
-  load(): void {
-    if (!this.heading && !this.label) {
+  loaded(): void {
+    if (!this.heading && !this.label && !this.slottedHeading) {
       logger.warn(
         `${this.el.tagName} is missing both heading & label. Please provide a heading or label for the component to be accessible.`,
       );
@@ -632,6 +634,11 @@ export class Block extends LitElement {
 
   private handleHeadingSlotChange(event: Event): void {
     this.hasSlottedHeading = slotChangeHasAssignedElement(event);
+    if (this.hasSlottedHeading) {
+      this.slottedHeading = slotChangeGetAssignedElements(event)
+        .map((el) => el.textContent?.trim())
+        .join(" ");
+    }
   }
 
   //#endregion
@@ -746,6 +753,7 @@ export class Block extends LitElement {
       iconStart,
       hasSlottedHeading,
       hasSlottedDescription,
+      slottedHeading,
     } = this;
 
     const toggleLabel = expanded ? messages.collapse : messages.expand;
@@ -784,7 +792,7 @@ export class Block extends LitElement {
           <calcite-sort-handle
             addToItems={addToItems}
             disabled={dragDisabled}
-            label={heading || label}
+            label={slottedHeading || heading || label}
             moveToItems={moveToItems}
             oncalciteSortHandleBeforeClose={this.handleSortHandleBeforeClose}
             oncalciteSortHandleBeforeOpen={this.handleSortHandleBeforeOpen}
