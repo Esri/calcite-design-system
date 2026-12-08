@@ -706,15 +706,16 @@ export class ActionBar extends LitElement {
   }
 
   private getActionGroupItemCount(actionGroup: ActionGroup["el"]): number {
-    const directActionGroupActions = actionGroup.actions.filter(
-      (action) => action.parentElement === actionGroup,
-    );
+    const directActionGroupActionsCount = filterDirectChildren<Action["el"]>(
+      actionGroup,
+      "calcite-action",
+    ).length;
     const directActionMenusCount = filterDirectChildren<ActionMenu["el"]>(
       actionGroup,
       "calcite-action-menu",
     ).length;
 
-    return directActionGroupActions.length + directActionMenusCount;
+    return directActionGroupActionsCount + directActionMenusCount;
   }
 
   private expandedHandler(): void {
