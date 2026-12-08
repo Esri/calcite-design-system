@@ -1248,6 +1248,7 @@ export class Input
       return;
     }
 
+    const inputElement = this.childNumberRef.value;
     const value = this.valueForEditing;
 
     if (value === "Infinity" || value === "-Infinity") {
@@ -1307,24 +1308,41 @@ export class Input
       useGrouping: this.groupSeparator,
     };
     if (event.key === numberStringFormatter.decimal) {
-      if (!value && !this.childNumberRef.value?.value) {
+      const decimalIndex = inputElement?.value.indexOf(numberStringFormatter.decimal);
+      if (!value && !inputElement?.value) {
         return;
       }
-      if (value && this.childNumberRef.value?.value.indexOf(numberStringFormatter.decimal) === -1) {
+      if (value && decimalIndex === -1) {
+        return;
+      }
+      if (
+        value &&
+        inputElement?.selectionStart == 0 &&
+        inputElement?.selectionEnd == inputElement?.value.length
+      ) {
+        return;
+      }
+      if (
+        value &&
+        Number(decimalIndex) >= Number(inputElement?.selectionStart) &&
+        Number(decimalIndex) < Number(inputElement?.selectionEnd)
+      ) {
         return;
       }
     }
     if (/[eE]/.test(event.key)) {
-      if (!value && !this.childNumberRef.value?.value) {
+      if (!value && !inputElement?.value) {
         return;
       }
-      if (value && this.childNumberRef.value && !/[eE]/.test(this.childNumberRef.value.value)) {
+      if (value && inputElement && !/[eE]/.test(inputElement.value)) {
         return;
       }
     }
-
     if (event.key === "-") {
-      if (this.childNumberRef.value && this.childNumberRef.value.value.split("-").length <= 2) {
+      if (inputElement && inputElement.value.split("-").length <= 2) {
+        return;
+      }
+      if (value && inputElement && inputElement.value.split("-").length <= 2) {
         return;
       }
     }
@@ -1440,7 +1458,8 @@ export class Input
             ? sanitizedValue
             : "";
 
-      let newLocalizedValue = numberStringFormatter.localize(value);
+      let newLocalizedValue =
+        value === "." ? numberStringFormatter.decimal : numberStringFormatter.localize(value);
 
       if (origin !== "connected" && !hasTrailingDecimalSeparator) {
         newLocalizedValue = addLocalizedTrailingDecimalZeros(
