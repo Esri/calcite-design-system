@@ -98,7 +98,6 @@ export const headerSlots = (): string => html`
     heading-level="2"
     icon="layers"
     label="Map layers"
-    menu-open
     menu-placement="bottom-start"
     modal
     open
