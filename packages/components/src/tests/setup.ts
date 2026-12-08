@@ -1,9 +1,17 @@
 import { beforeAll, beforeEach, afterEach, expect, vi } from "vitest";
 import { css } from "../../support/formatting";
 import { type Locator, locators } from "vitest/browser";
-import { toEqualValidity, toHaveValidity, toBeInteger, toBeNumber } from "./utils/matchers";
+import { toEqualValidity, toHaveFocus, toHaveValidity, toBeInteger, toBeNumber } from "./utils/matchers";
 
-expect.extend({ toEqualValidity, toHaveValidity, toBeInteger, toBeNumber });
+expect.extend({
+  toEqualValidity,
+  toHaveValidity,
+  toBeInteger,
+  toBeNumber,
+
+  // built-in overrides
+  toHaveFocus,
+});
 
 locators.extend({
   getBySelector(selector: string): string {
