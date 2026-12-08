@@ -15,6 +15,7 @@ import {
   themed,
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
+import { waitForEvent } from "../../tests/common/utils";
 import { Dir } from "../types";
 import { CSS, SLOTS } from "./resources";
 import type { ShellPanel } from "./shell-panel";
@@ -292,6 +293,56 @@ describe("focus trapping", () => {
       await userEvent.tab();
       await expect.element(page.getByRole("button", { name: "Return target" })).toHaveFocus();
     });
+
+    it.each(["slot attribute", "slot name"])(
+      "observes inert ancestors after reassignment via %s",
+      async (mode) => {
+        const { el } = await mount<ShellPanel>(
+          <>
+            <button type="button">Before panel</button>
+            <div id="slot-host" />
+            <calcite-shell-panel collapsed heading="Tools" slot="first">
+              <button type="button">Panel content</button>
+            </calcite-shell-panel>
+            <button type="button">After panel</button>
+          </>,
+        );
+        const host = page.getBySelector("#slot-host").element();
+        const shadowRoot = host.attachShadow({ mode: "open" });
+        shadowRoot.innerHTML = '<slot name="first"></slot><div><slot name="second"></slot></div>';
+        host.append(el);
+        const [firstSlot, secondSlot] = shadowRoot.querySelectorAll("slot");
+        const wrapper = secondSlot.parentElement!;
+        const before = page.getByRole("button", { name: "Before panel" });
+        const after = page.getByRole("button", { name: "After panel" });
+
+        await userEvent.tab();
+        await expect.element(before).toHaveFocus();
+        el.collapsed = false;
+        await expect.element(el).toHaveFocus();
+
+        const reassigned = waitForEvent(firstSlot, "slotchange");
+        if (mode === "slot attribute") {
+          el.slot = "second";
+        } else {
+          firstSlot.name = "unused";
+          secondSlot.name = "first";
+        }
+        await reassigned;
+
+        wrapper.inert = true;
+        await expect.element(before).toHaveFocus();
+        await userEvent.tab();
+        await expect.element(after).toHaveFocus();
+        await userEvent.tab({ shift: true });
+        await expect.element(before).toHaveFocus();
+
+        wrapper.inert = false;
+        await expect.element(el).toHaveFocus();
+        await userEvent.tab({ shift: true });
+        await expect.element(page.getByRole("button", { name: "Panel content" })).toHaveFocus();
+      },
+    );
   });
 
   async function openShellPanel(focusTrapOptions?: ShellPanel["focusTrapOptions"]) {

@@ -383,6 +383,8 @@ export class ShellPanel extends LitElement {
 
   private visibilityMutationObserver?: MutationObserver;
 
+  private visibilitySlotAbortController?: AbortController;
+
   private headingSlotRef = createRef<HTMLSlotElement>();
 
   private headingObserver = createObserver("mutation", () => this.requestUpdate());
@@ -436,6 +438,38 @@ export class ShellPanel extends LitElement {
     }),
     onResize: () => this.updateResizeValues(),
   });
+
+  private get focusTrapDisabledByProps(): boolean {
+    return this.collapsed || this.collapseDisabled || this.disabled || this.focusTrapDisabled;
+  }
+
+  private observeFocusTrapVisibility = (): void => {
+    this.visibilityMutationObserver?.disconnect();
+    this.visibilitySlotAbortController?.abort();
+    this.visibilitySlotAbortController = new AbortController();
+    this.visibilityMutationObserver = createObserver("mutation", () =>
+      this.updateFocusTrapVisibility(),
+    );
+
+    for (
+      let element: Element | null = this.containerRef.value!;
+      element;
+      element =
+        (element instanceof HTMLElement ? element.assignedSlot : null) ||
+        element.parentElement ||
+        getHost(getRootNode(element))
+    ) {
+      this.visibilityMutationObserver?.observe(element, { attributes: true });
+      if (element instanceof HTMLSlotElement) {
+        element.addEventListener("slotchange", this.observeFocusTrapVisibility, {
+          signal: this.visibilitySlotAbortController.signal,
+        });
+      }
+    }
+
+    this.visibilityResizeObserver?.observe(this.containerRef.value!);
+    this.updateFocusTrapVisibility();
+  };
 
   //#endregion
 
@@ -720,10 +754,6 @@ export class ShellPanel extends LitElement {
     }
   }
 
-  override firstUpdated(): void {
-    this.observeFocusTrapVisibility();
-  }
-
   load(): void {
     this.listenOn(window, "resize", this.handleWindowResize);
   }
@@ -773,6 +803,10 @@ export class ShellPanel extends LitElement {
     }
   }
 
+  override firstUpdated(): void {
+    this.observeFocusTrapVisibility();
+  }
+
   override updated(changes: PropertyValues<this>): void {
     if (changes.has("collapsed") || changes.has("collapseDisabled") || changes.has("disabled")) {
       this.updateFocusTrap();
@@ -785,6 +819,7 @@ export class ShellPanel extends LitElement {
     this.visibilityResizeObserver?.disconnect();
     this.visibilityMutationObserver?.disconnect();
     this.visibilityMutationObserver = undefined;
+    this.visibilitySlotAbortController?.abort();
     this.focusTrapVisible = false;
   }
 
@@ -794,30 +829,6 @@ export class ShellPanel extends LitElement {
 
   focusTrapDisabledOverride(): boolean {
     return this.focusTrapDisabledByProps || !this.focusTrapVisible;
-  }
-
-  private get focusTrapDisabledByProps(): boolean {
-    return this.collapsed || this.collapseDisabled || this.disabled || this.focusTrapDisabled;
-  }
-
-  private observeFocusTrapVisibility(): void {
-    this.visibilityMutationObserver = createObserver("mutation", () =>
-      this.updateFocusTrapVisibility(),
-    );
-
-    for (
-      let element: Element | null = this.containerRef.value!;
-      element;
-      element =
-        (element instanceof HTMLElement ? element.assignedSlot : null) ||
-        element.parentElement ||
-        getHost(getRootNode(element))
-    ) {
-      this.visibilityMutationObserver?.observe(element, { attributes: true });
-    }
-
-    this.visibilityResizeObserver?.observe(this.containerRef.value!);
-    this.updateFocusTrapVisibility();
   }
 
   private updateFocusTrapVisibility(): void {

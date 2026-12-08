@@ -517,6 +517,39 @@ describe("internal panel", () => {
 });
 
 describe("disabled interactions", () => {
+  it.each([true, false])(
+    "honors escape-disabled on a disabled modal (initially disabled: %s)",
+    async (initiallyDisabled) => {
+      const beforeClose = vi.fn<NonNullable<Sheet["beforeClose"]>>().mockResolvedValue(undefined);
+      const openEvent = waitForEvent(document, "calciteSheetOpen");
+      const { el } = await mount<Sheet>(
+        <calcite-sheet
+          beforeClose={beforeClose}
+          disabled={initiallyDisabled}
+          escapeDisabled
+          label="Sheet"
+          modal
+          open
+        >
+          <button type="button">Inside</button>
+        </calcite-sheet>,
+      );
+      await openEvent;
+      el.disabled = true;
+      const container = page.elementLocator(el).getBySelector(`.${CSS.container}[tabindex="-1"]`);
+      await expect.poll(() => el.shadowRoot.activeElement).toBe(container.element());
+
+      await userEvent.keyboard("{Escape}");
+      expect(beforeClose).not.toHaveBeenCalled();
+      expect(el.open).toBe(true);
+
+      el.escapeDisabled = false;
+      await userEvent.keyboard("{Escape}");
+      await expect.element(el).toHaveProperty("open", false);
+      expect(beforeClose).toHaveBeenCalledExactlyOnceWith(el);
+    },
+  );
+
   it("uses the Sheet container as a focus fallback for an initially disabled modal", async () => {
     const openEvent = waitForEvent(document, "calciteSheetOpen");
     const { el } = await mount<Sheet>(
@@ -546,6 +579,7 @@ describe("disabled interactions", () => {
     const container = page.elementLocator(el).getBySelector(`.${CSS.container}[tabindex="-1"]`);
     const inside = page.getByRole("button", { name: "Inside" });
 
+    await expect.element(el).toHaveFocus();
     await userEvent.tab();
     await expect.element(inside).toHaveFocus();
     el.disabled = true;

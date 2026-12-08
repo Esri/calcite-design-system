@@ -371,7 +371,7 @@ export class Sheet extends LitElement {
       // scrim closes on click, so we let it take over
       clickOutsideDeactivates: () => !this.modal || this.embedded,
       escapeDeactivates: (event) => {
-        if (!event.defaultPrevented && !this.disabled && !this.escapeDisabled) {
+        if (!event.defaultPrevented && (!this.disabled || this.modal) && !this.escapeDisabled) {
           this.open = false;
           event.preventDefault();
         }
@@ -406,7 +406,7 @@ export class Sheet extends LitElement {
 
     if (
       !defaultPrevented &&
-      !this.disabled &&
+      (!this.disabled || this.modal) &&
       !this.escapeDisabled &&
       this.open &&
       key === "Escape"
@@ -565,6 +565,8 @@ export class Sheet extends LitElement {
 
   /**
    * When `true`, disables the default close on escape behavior.
+   *
+   * Modal sheets can close on Escape even while `disabled` is `true`.
    *
    * @public
    */
