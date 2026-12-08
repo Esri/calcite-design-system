@@ -115,6 +115,41 @@ describe("keyboard navigation", () => {
 describe("translation support", () => {
   t9n(() => mount("calcite-menu"));
 
+  it("propagates menu messages through nested submenus", async () => {
+    const { el } = await mount<Menu>(
+      <calcite-menu lang="en">
+        <calcite-menu-item data-testid="parent" href="#parent" label="Parent">
+          <calcite-menu-item data-testid="child" href="#child" label="Child" slot="submenu-item">
+            <calcite-menu-item label="Grandchild" slot="submenu-item" />
+          </calcite-menu-item>
+        </calcite-menu-item>
+      </calcite-menu>,
+    );
+    const parent = el.querySelector("calcite-menu-item")!;
+    const parentLocator = page.getByTestId("parent");
+    const childLocator = page.getByTestId("child");
+
+    el.messageOverrides = { open: "Show", submenu: "Children" };
+    await userEvent.click(parentLocator.getByRole("button", { name: "Show" }));
+    await expect.element(childLocator.getByRole("button", { name: "Show" })).toBeVisible();
+    await userEvent.click(childLocator.getByRole("button", { name: "Show" }));
+    await expect.element(page.getByRole("menu", { name: "Children" }).nth(1)).toBeVisible();
+
+    parent.messageOverrides = { open: "Parent open", submenu: "Parent submenu" };
+    await expect.element(parentLocator.getByRole("button", { name: "Parent open" })).toBeVisible();
+    await expect.element(childLocator.getByRole("button", { name: "Show" })).toBeVisible();
+    await expect.element(page.getByRole("menu", { name: "Children" })).toBeVisible();
+
+    el.messageOverrides = { open: "Updated open", submenu: "Updated submenu" };
+    await expect.element(childLocator.getByRole("button", { name: "Updated open" })).toBeVisible();
+    await expect.element(page.getByRole("menu", { name: "Updated submenu" })).toBeVisible();
+
+    parent.messageOverrides = undefined;
+    el.messageOverrides = undefined;
+    await expect.element(childLocator.getByRole("button", { name: "Open" })).toBeVisible();
+    await expect.element(page.getByRole("menu", { name: "Submenu" }).nth(1)).toBeVisible();
+  });
+
   it("updates menu item messages when the menu language or overrides change", async () => {
     const { el } = await mount<Menu>(
       <calcite-menu lang="en">
