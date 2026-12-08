@@ -599,7 +599,6 @@ export class List extends LitElement {
   }
 
   override updated(): void {
-    // The t9n controller applies overrides after willUpdate.
     if (this.messages._loading || this.messages === this.propagatedMessages) {
       return;
     }

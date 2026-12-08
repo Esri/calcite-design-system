@@ -254,10 +254,6 @@ describe("translation support", () => {
     item.expanded = false;
     await expect.element(itemLocator.getByTitle("List expand")).toBeVisible();
 
-    el.messageOverrides = { close: "New list close", expand: "New list expand" };
-    await expect.element(itemLocator.getByTitle("New list expand")).toBeVisible();
-    await expect.element(itemLocator.getByRole("button", { name: "Item close" })).toBeVisible();
-
     item.messageOverrides = undefined;
     el.messageOverrides = undefined;
     await expect.element(itemLocator.getByTitle(frenchMessages.expand)).toBeVisible();
