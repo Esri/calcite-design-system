@@ -38,6 +38,8 @@ export class Menu extends LitElement {
 
   private menuItems: MenuItem["el"][] = [];
 
+  private propagatedMessages?: typeof this.messages;
+
   /**
    * Made into a prop for testing purposes only.
    */
@@ -111,6 +113,15 @@ export class Menu extends LitElement {
     ) {
       this.setMenuItemProperties(this.menuItems);
     }
+  }
+
+  override updated(): void {
+    if (this.messages._loading || this.messages === this.propagatedMessages) {
+      return;
+    }
+
+    this.propagatedMessages = this.messages;
+    this.setMenuItemProperties(this.menuItems);
   }
 
   //#endregion
@@ -207,6 +218,9 @@ export class Menu extends LitElement {
 
   private setMenuItemProperties(items: MenuItem["el"][]): void {
     items.forEach((item) => {
+      if (!this.messages._loading) {
+        item.internalMessages = this.messages;
+      }
       item.layout = this.layout;
       item.scale = this.scale;
       if (this.getEffectiveRole() === "menubar") {
