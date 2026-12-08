@@ -3683,7 +3683,9 @@ export const shellPanelWithActionBarPositionProp = (args: PanelWithActionBarPosi
         --calcite-shell-panel-max-height: 900px; 
         --calcite-shell-panel-min-width: 200px; 
         --calcite-shell-panel-max-width: 900px;
-        ${args.applyShellBorderColor ? "--calcite-shell-border-color: red;" : ""}"
+        ${args.applyShellBorderColor ? "--calcite-shell-border-color: red;" : ""}
+        position: absolute;
+        inset: 0;"
     >
       <calcite-shell-panel
         id="shellPanel"
