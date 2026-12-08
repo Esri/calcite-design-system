@@ -711,7 +711,11 @@ export class Autocomplete
       this.handleDisabledChange(this.disabled);
     }
 
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 
@@ -793,7 +797,12 @@ export class Autocomplete
   }
 
   private selectedItemsHandler(): void {
-    this.items.forEach((item) => (item.selected = item.value === this.value));
+    this.items.forEach((item) => {
+      const selected = item.value === this.value;
+      if (item.selected !== selected) {
+        item.selected = selected;
+      }
+    });
   }
 
   private openHandler(): void {

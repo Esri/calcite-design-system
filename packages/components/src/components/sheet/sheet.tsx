@@ -786,6 +786,7 @@ export class Sheet extends LitElement {
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
     if (
       changes.has("opened") &&
+      changes.get("opened") !== this.opened &&
       (this.hasUpdated || this.opened !== false) &&
       this.transitionRef.value
     ) {

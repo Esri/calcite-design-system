@@ -516,7 +516,7 @@ export class Block extends LitElement {
       this.sortHandleOpenHandler();
     }
 
-    if (changes.has("expanded") && this.hasUpdated) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded && this.hasUpdated) {
       if (this.expanded) {
         this.calciteBlockExpand.emit();
       } else {

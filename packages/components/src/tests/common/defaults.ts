@@ -1,9 +1,11 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import type { LitElement } from "@arcgis/lumina";
+import type { LuminaPropertyDeclaration } from "@arcgis/lumina/controllers";
 import { defaultConverter } from "lit";
 import { isEqual } from "es-toolkit";
 import { validValidity } from "../utils/validity";
+import { afterNextFrame } from "../utils/timing";
 
 type DefaultProps<E extends HTMLElement> = Array<{
   propertyName: Extract<keyof E, string>;
@@ -15,13 +17,16 @@ type ShorthandDefaultProps<E extends HTMLElement> = {
 };
 
 /**
- * Helper for asserting default values and applicable `useDefault` attribute behavior.
+ * Helper for asserting default values and applicable `useDefault` behavior.
  *
  * Set up the component without supplying the properties being tested. Finalized
- * declarations select the attribute checks; expected values remain caller-provided.
+ * declarations select applicable checks; expected values remain caller-provided.
  * Attribute-enabled `useDefault` properties must initially omit their attributes.
+ * Reassigning writable, reflected false and string defaults with absent attributes
+ * must preserve their values without emitting public events, even when reflection
+ * requests another update.
  * Defaults that can be set through a present attribute are checked on removal.
- * If conversion cannot preserve the default, only the initial checks apply.
+ * Attribute-removal checks are skipped when conversion cannot preserve the default.
  *
  * Note that this helper should be used within a describe block.
  *
@@ -77,7 +82,8 @@ export function defaults<
     await defaultValueAssertions[defaultValue === undefined ? "undefined" : "defined"]();
 
     const Component = component.constructor as typeof LitElement;
-    const { attribute, converter, type, useDefault } = Component.getPropertyOptions(propertyName);
+    const options: LuminaPropertyDeclaration = Component.getPropertyOptions(propertyName);
+    const { attribute, converter, readOnly, reflect, type, useDefault } = options;
 
     if (!useDefault || attribute === false) {
       return;
@@ -92,11 +98,16 @@ export function defaults<
         ? converter.toAttribute(defaultValue, type)
         : defaultConverter.toAttribute!(defaultValue, type);
 
-    if (attributeValue === null || attributeValue === undefined) {
+    const serializedValue = attributeValue === null || attributeValue === undefined ? null : String(attributeValue);
+
+    if (reflect && !readOnly && ((type === Boolean && defaultValue === false) || typeof defaultValue === "string")) {
+      await assertUnchangedDefault(el, component, propertyName, defaultValue, attributeName, serializedValue);
+    }
+
+    if (serializedValue === null) {
       return;
     }
 
-    const serializedValue = String(attributeValue);
     const convertedValue =
       typeof converter === "function"
         ? converter(serializedValue, type)
@@ -117,6 +128,43 @@ export function defaults<
     expect(el[propertyName]).toEqual(defaultValue);
     await component.updateComplete;
   });
+}
+
+async function assertUnchangedDefault(
+  el: HTMLElement,
+  component: LitElement,
+  propertyName: string,
+  defaultValue: unknown,
+  attributeName: string,
+  attributeValue: string | null,
+): Promise<void> {
+  using dispatchEventSpy = vi.spyOn(el, "dispatchEvent");
+
+  for (let assignment = 0; assignment < 2; assignment++) {
+    if (assignment > 0 && attributeValue !== null) {
+      // Recreate the absent-attribute state that can request a same-default update.
+      el.removeAttribute(attributeName);
+      await component.updateComplete;
+      await afterNextFrame();
+      await expect.element(el).not.toHaveAttribute(attributeName);
+      await expect.element(el).toHaveProperty(propertyName, defaultValue);
+    }
+
+    Object.assign(el, { [propertyName]: defaultValue });
+    await component.updateComplete;
+    // Open/close event handling can continue on the next animation frame.
+    await afterNextFrame();
+
+    await expect.element(el).toHaveProperty(propertyName, defaultValue);
+    await (attributeValue === null
+      ? expect.element(el).not.toHaveAttribute(attributeName)
+      : expect.element(el).toHaveAttribute(attributeName, attributeValue));
+
+    const publicEvents = dispatchEventSpy.mock.calls
+      .map(([event]) => event.type)
+      .filter((name) => name.startsWith("calcite") && !name.startsWith("calciteInternal"));
+    expect(publicEvents).toEqual([]);
+  }
 }
 
 export const defaultValidity = validValidity;

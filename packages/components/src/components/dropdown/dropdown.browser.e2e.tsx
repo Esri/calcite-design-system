@@ -69,6 +69,7 @@ describe("defaults", () => {
   defaults(() => mount("calcite-dropdown"), {
     offsetDistance: 0,
     offsetSkidding: 0,
+    open: false,
     scale: "m",
     placement: "bottom-start",
   });

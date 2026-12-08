@@ -448,7 +448,11 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
       this.handleDisabledChange(this.disabled);
     }
 
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 

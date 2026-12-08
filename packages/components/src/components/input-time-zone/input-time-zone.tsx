@@ -422,8 +422,9 @@ export class InputTimeZone extends LitElement implements LabelableComponent {
 
   private openChanged(): void {
     // we set the property instead of the attribute to ensure open/close events are emitted properly
-    if (this.comboboxRef.value) {
-      this.comboboxRef.value.open = this.open;
+    const combobox = this.comboboxRef.value;
+    if (combobox && combobox.open !== this.open) {
+      combobox.open = this.open;
     }
   }
 

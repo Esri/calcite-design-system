@@ -643,7 +643,7 @@ export class ActionBar extends LitElement {
       this.overflowModeHandler();
     }
 
-    if (changes.has("expanded") && this.hasUpdated) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded && this.hasUpdated) {
       this.expandedHandler();
       if (this.expanded) {
         this.calciteActionBarExpand.emit();

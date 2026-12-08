@@ -404,7 +404,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
       initialFocus: false,
       setReturnFocus: false,
       onDeactivate: () => {
-        this.open = false;
+        this.open &&= false;
       },
     },
   })(this);
@@ -856,7 +856,11 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
       }
     }
 
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 
@@ -1118,7 +1122,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   }
 
   private blurHandler(): void {
-    this.open = false;
+    this.open &&= false;
   }
 
   private commitValue(): void {

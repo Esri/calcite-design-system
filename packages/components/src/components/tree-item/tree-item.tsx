@@ -231,7 +231,7 @@ export class TreeItem extends LitElement {
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
     Please refactor your code to reduce the need for this check.
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
-    if (changes.has("expanded")) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded) {
       if (this.hasUpdated || this.expanded !== false) {
         this.updateChildTree();
       }

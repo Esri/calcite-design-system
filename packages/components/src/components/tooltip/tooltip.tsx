@@ -289,7 +289,11 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
       this.reposition(true);
     }
 
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 

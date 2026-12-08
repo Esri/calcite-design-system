@@ -834,7 +834,11 @@ export class ShellPanel extends LitElement {
       this.refreshResize();
     }
 
-    if (changes.has("collapsed") && this.hasUpdated) {
+    if (
+      changes.has("collapsed") &&
+      changes.get("collapsed") !== this.collapsed &&
+      this.hasUpdated
+    ) {
       if (this.collapsed) {
         this.calciteShellPanelCollapse.emit();
       } else {

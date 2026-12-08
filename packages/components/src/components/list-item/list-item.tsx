@@ -601,7 +601,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
       this.emitCalciteInternalListItemChange();
     }
 
-    if (changes.has("expanded") && this.hasUpdated) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded && this.hasUpdated) {
       if (this.expanded) {
         this.handleExpandedChange();
         this.calciteListItemExpand.emit();
@@ -642,7 +642,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   }
 
   private sortHandleOpenHandler(): void {
-    if (!this.sortHandleEl) {
+    if (!this.sortHandleEl || this.sortHandleEl.open === this.sortHandleOpen) {
       return;
     }
 
