@@ -218,7 +218,7 @@ export class BlockSection extends LitElement {
   //#region Lifecycle
 
   override willUpdate(changes: PropertyValues<this>): void {
-    if (changes.has("expanded") && this.hasUpdated) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded && this.hasUpdated) {
       if (this.expanded) {
         this.calciteBlockSectionExpand.emit();
       } else {

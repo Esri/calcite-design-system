@@ -110,6 +110,10 @@ describe("defaults", () => {
         defaultValue: undefined,
       },
       {
+        propertyName: "open",
+        defaultValue: false,
+      },
+      {
         propertyName: "overlayPositioning",
         defaultValue: "absolute",
       },

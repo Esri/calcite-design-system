@@ -315,7 +315,7 @@ export class SortHandle extends LitElement {
       return;
     }
 
-    if (this.dropdownEl) {
+    if (this.dropdownEl && this.dropdownEl.open !== this.open) {
       // we set the property instead of the attribute to ensure dropdown's open/close events are emitted properly
       this.dropdownEl.open = this.open;
     }

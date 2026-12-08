@@ -409,15 +409,20 @@ export class Tree extends LitElement {
     }
 
     childItemsWithNoChildren.forEach((el) => {
-      el.selected = futureSelected;
+      if (el.selected !== futureSelected) {
+        el.selected = futureSelected;
+      }
       el.indeterminate = false;
     });
 
     function updateItemState(childItems: TreeItem["el"][], item: TreeItem["el"]): void {
       const selected = childItems.filter((child) => child.selected);
       const unselected = childItems.filter((child) => !child.selected);
+      const allSelected = selected.length === childItems.length;
 
-      item.selected = selected.length === childItems.length;
+      if (item.selected !== allSelected) {
+        item.selected = allSelected;
+      }
       item.indeterminate = selected.length > 0 && unselected.length > 0;
     }
 
@@ -433,7 +438,9 @@ export class Tree extends LitElement {
       if (item.hasChildren) {
         updateItemState(childItems, item);
       } else {
-        item.selected = futureSelected;
+        if (item.selected !== futureSelected) {
+          item.selected = futureSelected;
+        }
         item.indeterminate = false;
       }
     }
@@ -442,14 +449,17 @@ export class Tree extends LitElement {
       const descendants = nodeListToArray(ancestor.querySelectorAll("calcite-tree-item"));
       const activeDescendants = descendants.filter((el) => el.selected);
       if (activeDescendants.length === 0) {
-        ancestor.selected = false;
+        ancestor.selected &&= false;
         ancestor.indeterminate = false;
         return;
       }
 
       const indeterminate = activeDescendants.length < descendants.length;
       ancestor.indeterminate = indeterminate;
-      ancestor.selected = !indeterminate;
+      const selected = !indeterminate;
+      if (ancestor.selected !== selected) {
+        ancestor.selected = selected;
+      }
     });
 
     this.selectedItems = this.getSelectedItems();
