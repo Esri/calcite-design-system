@@ -185,6 +185,49 @@ describe("focus trapping", () => {
     await expect.element(page.getByRole("button", { name: "Next outside" })).toHaveFocus();
   });
 
+  it.each(["standalone", "separate Shells"])(
+    "releases traps after an outside click across %s",
+    async (placement) => {
+      const wrap = (panel: JsxNode): JsxNode =>
+        placement === "standalone" ? (
+          panel
+        ) : (
+          <calcite-shell style="position: relative; block-size: 200px">{panel}</calcite-shell>
+        );
+
+      await mount(
+        <>
+          {wrap(
+            <calcite-shell-panel collapsed heading="Start" slot="panel-start">
+              <button type="button">Start content</button>
+            </calcite-shell-panel>,
+          )}
+          {wrap(
+            <calcite-shell-panel collapsed heading="End" slot="panel-end">
+              <button type="button">End content</button>
+            </calcite-shell-panel>,
+          )}
+          <button type="button">Outside</button>
+          <button type="button">Next outside</button>
+        </>,
+      );
+      const [start, end] = document.querySelectorAll("calcite-shell-panel");
+
+      start.collapsed = false;
+      await expect.element(start).toHaveFocus();
+      end.collapsed = false;
+      await expect.element(end).toHaveFocus();
+
+      const outside = page.getByRole("button", { name: "Outside", exact: true });
+      await outside.click();
+      await expect.element(outside).toHaveFocus();
+      await userEvent.tab();
+      await expect.element(page.getByRole("button", { name: "Next outside" })).toHaveFocus();
+      await userEvent.tab({ shift: true });
+      await expect.element(outside).toHaveFocus();
+    },
+  );
+
   it.each(["method", "method before expansion", "options"] as const)(
     "preserves a sibling trap when clicking its extra container configured via %s",
     async (configuration) => {

@@ -406,8 +406,6 @@ export class ShellPanel extends LitElement {
         for (const [trap, panel] of activeShellPanelTraps) {
           if (
             panel.el !== this.el &&
-            panel.el.parentElement === this.el.parentElement &&
-            panel.el.parentElement?.localName === "calcite-shell" &&
             !panel.focusTrapContainers!.some(
               (container) =>
                 path.includes(container) || (target instanceof Node && container.contains(target)),
