@@ -51,14 +51,12 @@ describe("beforeClose", () => {
   it("waits for approval before closing and emitting close events", async () => {
     const close = vi.fn();
     const { firstTitle, secondTitle } = await mountClosableTabs(close);
+    const closeTitle1 = page.getBySelector("#before-close-title-1");
     const approval = Promise.withResolvers<void>();
     const beforeClose = vi.fn(() => approval.promise);
     firstTitle.beforeClose = beforeClose;
 
-    await page
-      .getBySelector("#before-close-title-1")
-      .getByRole("button", { name: "Close" })
-      .click({ clickCount: 2 });
+    await closeTitle1.getByRole("button", { name: "Close" }).click({ clickCount: 2 });
 
     expect(beforeClose).toHaveBeenCalledTimes(1);
     expect(firstTitle.closed).toBe(false);
@@ -68,7 +66,7 @@ describe("beforeClose", () => {
 
     approval.resolve();
 
-    await expect.element(page.getBySelector("#before-close-title-1")).toHaveAttribute("closed");
+    await expect.element(closeTitle1).toHaveAttribute("closed");
     await expect.poll(() => close.mock.calls.length).toBe(1);
     await expect.poll(() => secondTitle.selected).toBe(true);
     expect(firstTitle.selected).toBe(false);
