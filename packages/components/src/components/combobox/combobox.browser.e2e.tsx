@@ -914,8 +914,9 @@ describe("item selection", () => {
       </calcite-combobox>,
     );
 
-    await userEvent.click(el);
-    await userEvent.type(el, "K{Enter}{Escape}");
+    const input = page.getByRole("combobox");
+    await input.click();
+    await userEvent.keyboard("K{Enter}{Escape}");
 
     const items = page.getBySelector("calcite-combobox-item");
     const chips = page.getBySelector("calcite-chip");
@@ -962,7 +963,7 @@ describe("active item when opened", () => {
     const { el } = await mount<Combobox>(setup);
     const openEvent = waitForEvent(el, "calciteComboboxOpen");
 
-    await userEvent.click(el);
+    await page.getBySelector("calcite-combobox").click();
     await openEvent;
     const activeItem = page.getBySelector("calcite-combobox-item[active]");
 
