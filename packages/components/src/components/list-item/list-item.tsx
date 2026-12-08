@@ -294,12 +294,12 @@ export class ListItem extends LitElement implements SortableComponentItem {
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: Partial<Pick<typeof T9nStrings, "close" | "expand" | "collapse">>;
+  @property() messageOverrides?: Partial<Pick<typeof T9nStrings, "close" | "collapse" | "expand">>;
 
   /** @internal */
   @property({ attribute: false }) internalMessages?: Pick<
     typeof T9nStrings,
-    "close" | "expand" | "collapse"
+    "close" | "collapse" | "expand"
   >;
 
   /**

@@ -169,22 +169,24 @@ describe("top layer placement", () => {
   );
 });
 
-it("uses shared T9n strings list", async () => {
-  const { el, component } = await mount<ListItem>(
-    <calcite-list-item closable display-mode="nested" messageOverrides={{ close: "Dismiss" }}>
-      <calcite-list-item />
-    </calcite-list-item>,
-  );
+describe("translation support", () => {
+  it("uses shared T9n strings list", async () => {
+    const { el, component } = await mount<ListItem>(
+      <calcite-list-item closable display-mode="nested" messageOverrides={{ close: "Dismiss" }}>
+        <calcite-list-item />
+      </calcite-list-item>,
+    );
 
-  await expect
-    .element(page.elementLocator(el).getByRole("button", { name: "Dismiss" }))
-    .toBeVisible();
-  await expect.element(page.elementLocator(el).getByTitle(T9nStrings.expand)).toBeVisible();
+    await expect
+      .element(page.elementLocator(el).getByRole("button", { name: "Dismiss" }))
+      .toBeVisible();
+    await expect.element(page.elementLocator(el).getByTitle(T9nStrings.expand)).toBeVisible();
 
-  el.expanded = true;
-  await component.updateComplete;
+    el.expanded = true;
+    await component.updateComplete;
 
-  await expect.element(page.elementLocator(el).getByTitle(T9nStrings.collapse)).toBeVisible();
+    await expect.element(page.elementLocator(el).getByTitle(T9nStrings.collapse)).toBeVisible();
+  });
 });
 
 it.each(["click", "Enter"])(
