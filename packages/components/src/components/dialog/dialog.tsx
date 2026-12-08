@@ -1134,7 +1134,7 @@ export class Dialog extends LitElement {
     this.open = false;
   }
 
-  private handlePanelKeyDown(event: KeyboardEvent): void {
+  private preventDisabledEscape(event: KeyboardEvent): void {
     if (this.escapeDisabled && event.key === "Escape" && !event.defaultPrevented) {
       event.preventDefault();
     }
@@ -1200,7 +1200,7 @@ export class Dialog extends LitElement {
               {assistiveText}
             </div>
           ) : null}
-          <slot name={SLOTS.customContent}>
+          <slot name={SLOTS.customContent} onKeyDown={this.preventDisabledEscape}>
             <calcite-panel
               class={CSS.panel}
               closable={!this.closeDisabled}
@@ -1216,7 +1216,7 @@ export class Dialog extends LitElement {
               messageOverrides={this.messageOverrides}
               oncalcitePanelClose={this.handleInternalPanelCloseClick}
               oncalcitePanelScroll={this.handleInternalPanelScroll}
-              onKeyDown={this.handlePanelKeyDown}
+              onKeyDown={this.preventDisabledEscape}
               overlayPositioning={this.overlayPositioning}
               ref={this.panelRef}
               scale={this.scale}
