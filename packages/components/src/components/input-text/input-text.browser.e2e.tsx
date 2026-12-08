@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { page, userEvent } from "vitest/browser";
-import { h } from "@arcgis/lumina";
+import { Fragment, h } from "@arcgis/lumina";
 import { createControlledPromise } from "../../tests/utils/promises";
 import { afterNextFrame } from "../../tests/utils/timing";
 import {
@@ -25,6 +25,80 @@ import { CSS as ActionCSS } from "../action/resources";
 import { defaultValidity } from "../../tests/common/defaults";
 import { InputText } from "./input-text";
 import { CSS } from "./resources";
+
+it("emits events when value is modified", async () => {
+  const inputSpy = vi.fn();
+  const changeSpy = vi.fn();
+  const { el } = await mount<InputText>(
+    <>
+      <calcite-input-text oncalciteInputTextChange={changeSpy} oncalciteInputTextInput={inputSpy} />
+      <button type="button">Next field</button>
+    </>,
+  );
+  const input = page.getByRole("textbox");
+  const nextField = page.getByRole("button", { name: "Next field" });
+
+  await userEvent.tab();
+  await expect.element(input).toHaveFocus();
+
+  const inputFirstPart = "12345";
+  await userEvent.keyboard(inputFirstPart);
+
+  await expect.element(el).toHaveProperty("value", inputFirstPart);
+  expect(inputSpy).toHaveBeenCalledTimes(5);
+  expect(changeSpy).not.toHaveBeenCalled();
+
+  await userEvent.keyboard("{Enter}");
+
+  expect(inputSpy).toHaveBeenCalledTimes(5);
+  expect(changeSpy).toHaveBeenCalledTimes(1);
+
+  await userEvent.keyboard("{Enter}");
+
+  expect(inputSpy).toHaveBeenCalledTimes(5);
+  expect(changeSpy).toHaveBeenCalledTimes(1);
+
+  const inputSecondPart = "67890";
+  await userEvent.keyboard(inputSecondPart);
+
+  await expect.element(el).toHaveProperty("value", `${inputFirstPart}${inputSecondPart}`);
+  expect(inputSpy).toHaveBeenCalledTimes(10);
+  expect(changeSpy).toHaveBeenCalledTimes(1);
+
+  await userEvent.tab();
+  await expect.element(nextField).toHaveFocus();
+
+  expect(inputSpy).toHaveBeenCalledTimes(10);
+  expect(changeSpy).toHaveBeenCalledTimes(2);
+  await expect.element(el).toHaveProperty("value", `${inputFirstPart}${inputSecondPart}`);
+
+  await userEvent.tab({ shift: true });
+  await expect.element(input).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(nextField).toHaveFocus();
+
+  expect(inputSpy).toHaveBeenCalledTimes(10);
+  expect(changeSpy).toHaveBeenCalledTimes(2);
+  await expect.element(el).toHaveProperty("value", `${inputFirstPart}${inputSecondPart}`);
+
+  const programmaticSetValue = "1337";
+  el.value = programmaticSetValue;
+
+  await expect.element(el).toHaveProperty("value", programmaticSetValue);
+  await expect.element(input).toHaveValue(programmaticSetValue);
+  expect(inputSpy).toHaveBeenCalledTimes(10);
+  expect(changeSpy).toHaveBeenCalledTimes(2);
+
+  await userEvent.tab({ shift: true });
+  await expect.element(input).toHaveFocus();
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}{Backspace}");
+  await userEvent.tab();
+  await expect.element(nextField).toHaveFocus();
+
+  await expect.element(el).toHaveProperty("value", "");
+  expect(inputSpy).toHaveBeenCalledTimes(11);
+  expect(changeSpy).toHaveBeenCalledTimes(3);
+});
 
 describe("global props", () => {
   globalProps(
