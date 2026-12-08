@@ -323,8 +323,10 @@ describe("focus trapping", () => {
 
         if (mode === "reassignment after an unmatched slot") {
           const unassigned = waitForEvent(firstSlot, "slotchange");
+          const focusReturned = waitForEvent(before.element(), "focus");
           el.slot = "unmatched";
           await unassigned;
+          await focusReturned;
 
           const reassigned = waitForEvent(secondSlot, "slotchange");
           el.slot = "second";
@@ -340,7 +342,9 @@ describe("focus trapping", () => {
           await reassigned;
         }
 
+        await expect.element(el).toHaveFocus();
         wrapper.inert = true;
+        await expect.element(before).toHaveFocus();
         await userEvent.tab();
         await expect.element(after).toHaveFocus();
         await userEvent.tab({ shift: true });
