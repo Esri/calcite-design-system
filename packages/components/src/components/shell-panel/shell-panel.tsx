@@ -852,7 +852,11 @@ export class ShellPanel extends LitElement {
   }
 
   override updated(changes: PropertyValues<this>): void {
-    if (changes.has("collapsed") || changes.has("collapseDisabled") || changes.has("disabled")) {
+    if (
+      (changes.has("collapsed") && changes.get("collapsed") !== this.collapsed) ||
+      changes.has("collapseDisabled") ||
+      changes.has("disabled")
+    ) {
       this.updateFocusTrap();
     }
   }

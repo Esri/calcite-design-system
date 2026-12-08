@@ -70,11 +70,12 @@ it("inherits parent values without rewriting unchanged defaults after reconnecti
       </calcite-tree-item>
     </calcite-tree>,
   );
-  const { el } = await mount(<calcite-tree slot="children" />);
+  const { el, component } = await mount(<calcite-tree slot="children" />);
   const defaultParent = page.getByTestId("default-parent");
   const variantParent = page.getByTestId("variant-parent");
 
   defaultParent.element().append(el);
+  await component.updateComplete;
   await expect.element(el).not.toHaveAttribute("scale");
   await expect.element(el).not.toHaveAttribute("selection-mode");
 
