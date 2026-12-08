@@ -280,6 +280,53 @@ it("displays alerts according to their queue priority", async () => {
   await expect.element(alert3).toHaveProperty("active", false);
 });
 
+it("preserves the activation delay when an already-closed alert is assigned false", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const { el: closedAlert, reRender: reRenderClosedAlert } = await mount<Alert>(<calcite-alert />);
+  const { el: queuedAlert, reRender: reRenderQueuedAlert } = await mount<Alert>(<calcite-alert />);
+  const queuedAlertOpen = waitForEvent(queuedAlert, "calciteAlertOpen");
+
+  queuedAlert.open = true;
+  await reRenderQueuedAlert();
+  vi.advanceTimersByTime(alertQueueTimeoutMs - 1);
+
+  closedAlert.open = false;
+  await reRenderClosedAlert();
+  vi.advanceTimersByTime(1);
+
+  // Do not retry past the original activation deadline.
+  await expect.element(queuedAlert, { timeout: 0 }).toHaveProperty("active", true);
+  await queuedAlertOpen;
+});
+
+it("preserves the active alert and queue order when reassigning the default priority", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const { el: firstAlert, reRender } = await mount<Alert>(<calcite-alert open />);
+  const { el: secondAlert } = await mount<Alert>(<calcite-alert open />);
+  const firstAlertOpen = waitForEvent(firstAlert, "calciteAlertOpen");
+
+  vi.advanceTimersByTime(alertQueueTimeoutMs);
+  await firstAlertOpen;
+  await expect.element(firstAlert).toHaveProperty("active", true);
+  await expect.element(firstAlert).not.toHaveAttribute("queue");
+
+  firstAlert.queue = "last";
+  await reRender();
+  vi.advanceTimersByTime(alertQueueTimeoutMs);
+
+  await expect.element(firstAlert).toHaveAttribute("queue", "last");
+  await expect.element(firstAlert).toHaveProperty("active", true);
+  await expect.element(secondAlert).toHaveProperty("active", false);
+
+  const secondAlertOpen = waitForEvent(secondAlert, "calciteAlertOpen");
+  firstAlert.open = false;
+  await reRender();
+  vi.advanceTimersByTime(alertQueueTimeoutMs);
+
+  await expect.element(secondAlert).toHaveProperty("active", true);
+  await secondAlertOpen;
+});
+
 it("assigns placement classes", async () => {
   await mount(
     <>

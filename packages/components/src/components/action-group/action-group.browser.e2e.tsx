@@ -48,6 +48,10 @@ describe("defaults", () => {
     () => mount("calcite-action-group"),
     [
       {
+        propertyName: "expanded",
+        defaultValue: false,
+      },
+      {
         propertyName: "layout",
         defaultValue: "vertical",
       },
@@ -324,6 +328,26 @@ it("should emit expanded/collapsed events when toggled", async () => {
 
   expect(expandEventHandler).toHaveBeenCalledTimes(1);
   expect(collapseEventHandler).toHaveBeenCalledTimes(1);
+});
+
+it("keeps the menu open when reassigning the unchanged collapsed state", async () => {
+  const collapseHandler = vi.fn();
+  const { el, reRender } = await mount<ActionGroup>(
+    <calcite-action-group oncalciteActionGroupCollapse={collapseHandler}>
+      <calcite-action slot="menu-actions" text="Add" />
+    </calcite-action-group>,
+  );
+  const menu = page.getByRole("button", { name: "More" });
+
+  await userEvent.click(menu);
+  await expect.element(menu).toHaveAttribute("aria-expanded", "true");
+
+  el.expanded = false;
+  await reRender();
+
+  await expect.element(el).toHaveProperty("menuOpen", true);
+  await expect.element(menu).toHaveAttribute("aria-expanded", "true");
+  expect(collapseHandler).not.toHaveBeenCalled();
 });
 
 it("stores slotted actions and emits an actions change event without detail", async () => {
