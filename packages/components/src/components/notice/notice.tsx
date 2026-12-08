@@ -312,7 +312,11 @@ export class Notice extends LitElement {
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
     Please refactor your code to reduce the need for this check.
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       toggleOpenClose(this);
     }
 
