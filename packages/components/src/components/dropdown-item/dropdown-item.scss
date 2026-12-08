@@ -29,6 +29,7 @@
 .container {
   @include item-styling;
   text-align: start;
+  min-inline-size: 0;
 
   & a {
     outline: none;
@@ -38,6 +39,11 @@
 
 .content {
   flex: 1 1 auto;
+}
+
+.content,
+.link {
+  min-inline-size: 0;
 }
 
 // item icon
