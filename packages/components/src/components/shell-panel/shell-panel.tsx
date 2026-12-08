@@ -28,7 +28,11 @@ import type { Height, Layout, Position, ResizeValues, Scale, Width } from "../ty
 import { ariaValueFromSize } from "../../utils/aria";
 import { useT9n } from "../../controllers/useT9n";
 import { useSizeOverride } from "../../controllers/useSizeOverride";
-import { type FocusTrapOptions, useFocusTrap } from "../../controllers/useFocusTrap";
+import {
+  type FocusTrap,
+  type FocusTrapOptions,
+  useFocusTrap,
+} from "../../controllers/useFocusTrap";
 import { useFocusable } from "../../controllers/useFocusable";
 import type { ActionBar } from "../action-bar/action-bar";
 import { isActionBar } from "../action-bar/resources";
@@ -390,6 +394,26 @@ export class ShellPanel extends LitElement {
       fallbackFocus: () => this.containerRef.value!,
       checkCanFocusTrap: async () => {
         await this.updateComplete;
+      },
+      clickOutsideDeactivates: (event) => {
+        for (const [trap, panel] of activeShellPanelTraps) {
+          if (
+            panel !== this.el &&
+            panel.parentElement === this.el.parentElement &&
+            panel.parentElement?.localName === "calcite-shell" &&
+            !event.composedPath().includes(panel)
+          ) {
+            trap.deactivate({ returnFocus: false });
+          }
+        }
+
+        return true;
+      },
+      onActivate: ({ trap }) => {
+        activeShellPanelTraps.set(trap, this.el);
+      },
+      onDeactivate: ({ trap }) => {
+        activeShellPanelTraps.delete(trap);
       },
       escapeDeactivates: (event) => {
         this.keyDownHandler(event);
@@ -1380,3 +1404,5 @@ export class ShellPanel extends LitElement {
 
   //#endregion
 }
+
+const activeShellPanelTraps = new Map<FocusTrap, ShellPanel["el"]>();

@@ -162,6 +162,56 @@ describe("renders", () => {
 });
 
 describe("focus trapping", () => {
+  it("releases sibling traps after an outside click", async () => {
+    await mount(
+      <calcite-shell>
+        <calcite-shell-panel heading="Start" slot="panel-start">
+          <button type="button">Start content</button>
+        </calcite-shell-panel>
+        <calcite-shell-panel heading="End" position="end" slot="panel-end">
+          <button type="button">End content</button>
+        </calcite-shell-panel>
+        <div slot="header">
+          <button type="button">Outside</button>
+          <button type="button">Next outside</button>
+        </div>
+      </calcite-shell>,
+    );
+
+    const outside = page.getByRole("button", { name: "Outside", exact: true });
+    await outside.click();
+    await expect.element(outside).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(page.getByRole("button", { name: "Next outside" })).toHaveFocus();
+  });
+
+  it("preserves nested modal trapping with sibling Shell Panels", async () => {
+    await mount(
+      <calcite-shell>
+        <calcite-shell-panel heading="Start" slot="panel-start">
+          <calcite-dialog heading="Nested dialog" modal>
+            <button type="button">Dialog content</button>
+          </calcite-dialog>
+          <button type="button">Start content</button>
+        </calcite-shell-panel>
+        <calcite-shell-panel heading="End" position="end" slot="panel-end">
+          <button type="button">End content</button>
+        </calcite-shell-panel>
+      </calcite-shell>,
+    );
+
+    const dialog = page.getBySelector("calcite-dialog");
+    const dialogElement = dialog.element() as HTMLElement & { open: boolean };
+    const dialogContent = dialog.getByRole("button", { name: "Dialog content" });
+
+    dialogElement.open = true;
+    await expect.element(dialog).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(dialogContent).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect.element(dialog).toHaveFocus();
+  });
+
   describe("visibility", () => {
     it("allows Tab navigation between outside controls when initially hidden", async () => {
       await mount(
