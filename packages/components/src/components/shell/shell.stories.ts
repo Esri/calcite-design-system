@@ -152,6 +152,13 @@ const leadingPanelHTML = html`
   </calcite-panel>
 `;
 
+const leadingPanelOverflowHiddenHTML = html`
+  ${actionBarStartHTML}
+  <calcite-panel heading="Leading panel content">
+    <div>This Shell has "overflow: hidden" applied to enable rounded corners.</div>
+  </calcite-panel>
+`;
+
 const centerPanelHTML = html`
   <calcite-panel heading="Center row content">
     <div>Content</div>
@@ -3429,8 +3436,10 @@ export const cornerRadiusAndBoxShadow = (args: ShellStoryArgs): string => html`
       <calcite-shell-panel slot="panel-end">${trailingPanelHTML}</calcite-shell-panel>
       ${footerHTML}
     </calcite-shell>
-    <calcite-shell style="${shellPositionStyle(args)}--calcite-shell-corner-radius: var(--calcite-size-xs);">
-      <calcite-shell-panel slot="panel-start">${leadingPanelHTML}</calcite-shell-panel>
+    <calcite-shell
+      style="${shellPositionStyle(args)}--calcite-shell-corner-radius: var(--calcite-size-xs); overflow: hidden;"
+    >
+      <calcite-shell-panel slot="panel-start">${leadingPanelOverflowHiddenHTML}</calcite-shell-panel>
       ${contentHTML}
       <calcite-shell-panel slot="panel-bottom">${centerPanelHTML}</calcite-shell-panel>
       <calcite-shell-panel slot="panel-end">${trailingPanelHTML}</calcite-shell-panel>
@@ -3464,9 +3473,9 @@ export const cornerRadiusAndBoxShadow = (args: ShellStoryArgs): string => html`
     <calcite-shell
       style="${shellPositionStyle(
         args,
-      )}--calcite-shell-corner-radius: var(--calcite-size-xs); --calcite-shell-shadow: var(--calcite-shadow-md);"
+      )}--calcite-shell-corner-radius: var(--calcite-size-xs); --calcite-shell-shadow: var(--calcite-shadow-md); overflow: hidden;"
     >
-      <calcite-shell-panel slot="panel-start">${leadingPanelHTML}</calcite-shell-panel>
+      <calcite-shell-panel slot="panel-start">${leadingPanelOverflowHiddenHTML}</calcite-shell-panel>
       ${contentHTML}
       <calcite-shell-panel slot="panel-bottom">${centerPanelHTML}</calcite-shell-panel>
       <calcite-shell-panel slot="panel-end">${trailingPanelHTML}</calcite-shell-panel>
