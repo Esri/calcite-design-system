@@ -578,6 +578,18 @@ describe("focus trapping", () => {
 
       await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     });
+
+    it("does not expose an unnamed dialog when the heading slot contains only empty markup", async () => {
+      await mount<ShellPanel>(
+        <calcite-shell-panel>
+          <span slot="heading">
+            <strong />
+          </span>
+        </calcite-shell-panel>,
+      );
+
+      await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 
   it("returns focus to the opener after closing", async () => {

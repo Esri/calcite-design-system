@@ -19,7 +19,6 @@ import {
   getRootNode,
   getSlotAssignedElements,
   getStylePixelValue,
-  hasVisibleContent,
   slotChangeGetAssignedElements,
 } from "../../utils/dom";
 import { createObserver } from "../../utils/observers";
@@ -1278,10 +1277,12 @@ export class ShellPanel extends LitElement {
     const focusTrapEnabled = !this.focusTrapDisabledByProps;
     const headingSlotElements = this.headingSlotElements;
     const hasSlottedHeading = headingSlotElements.length > 0;
-    const hasVisibleSlottedHeading = headingSlotElements.some(hasVisibleContent);
+    const hasTextSlottedHeading = headingSlotElements.some(
+      (element) => !!element.textContent?.trim(),
+    );
     const heading = this.heading ?? "";
     const accessibleHeading = heading.trim();
-    const hasDialogName = hasVisibleSlottedHeading || accessibleHeading.length > 0;
+    const hasDialogName = hasTextSlottedHeading || accessibleHeading.length > 0;
 
     const dir = this.direction;
     const isBlockPosition = layout === "horizontal";
