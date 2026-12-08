@@ -20,12 +20,32 @@ const config: StorybookConfig = {
     options: {},
   },
   async viteFinal(config: UserConfig) {
-    const { mergeConfig } = await import("vite");
+    const { mergeConfig, normalizePath } = await import("vite");
 
     return mergeConfig(config, {
       assetsInclude: ["**/*.md"],
       define: { "process.env": {} },
-    });
+      plugins: [
+        {
+          name: "ignore-storybook-internal-cycles",
+          onLog: {
+            // Storybook's published bundles contain cycles; intercept them before the Lumina preset makes them fatal.
+            order: "pre",
+            handler(_level, log) {
+              if (
+                log.code === "CIRCULAR_DEPENDENCY" &&
+                log.ids?.length &&
+                log.ids.every((id) => normalizePath(id).includes("/node_modules/storybook/dist/"))
+              ) {
+                return false;
+              }
+
+              return null;
+            },
+          },
+        },
+      ],
+    } satisfies UserConfig);
   },
   stories: ["../src/**/*.mdx", "../src/**/*.stories.ts"],
   staticDirs: ["./static"],
