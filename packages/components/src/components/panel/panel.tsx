@@ -437,6 +437,7 @@ export class Panel extends LitElement {
   /**
    * @public
    * @copyDoc
+   * @remarks Nonempty content assigned to the `heading` slot takes precedence over this property for the rendered heading.
    */
   @property() heading?: string;
 
@@ -685,7 +686,9 @@ export class Panel extends LitElement {
       }
     }
 
+    const oldValue = this._closed;
     this._closed = value;
+    this.requestUpdate("closed", oldValue);
   }
 
   private resizeHandler(): void {
@@ -1069,7 +1072,7 @@ export class Panel extends LitElement {
     this.showHeaderContent = showHeaderContent;
 
     return (
-      <header
+      <div
         class={{
           [CSS.header]: true,
           [CSS.headerNoRow]: hasHeaderTop && !this.hasHeaderRow && !hasActionBar && !hasContentTop,
@@ -1091,7 +1094,7 @@ export class Panel extends LitElement {
         </div>
         {this.renderActionBar()}
         {this.renderContentTop()}
-      </header>
+      </div>
     );
   }
 

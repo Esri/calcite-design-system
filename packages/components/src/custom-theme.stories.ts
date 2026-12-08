@@ -97,6 +97,7 @@ import {
   singleSelectCombobox,
 } from "./custom-theme/combobox";
 import { panel, panelTokens } from "./custom-theme/panel";
+import { sheetTokens } from "./custom-theme/sheet";
 import { shellPanel, shellPanelTokens } from "./custom-theme/shell-panel";
 import { meter, meterTokens } from "./custom-theme/meter";
 import { table, tableTokens } from "./custom-theme/table";
@@ -327,6 +328,7 @@ const componentTokens = {
   ...tooltipTokens,
   ...treeTokens,
   ...menuItemTokens,
+  ...sheetTokens,
   ...shellPanelTokens,
   ...meterTokens,
   ...stepperTokens,
