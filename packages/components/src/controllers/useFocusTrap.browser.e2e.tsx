@@ -438,14 +438,12 @@ describe("focusTrapOptions", () => {
       component.focusTrap.activate();
       await afterFocusShiftDelay();
 
-      await expect
-        .element(insideButtonLocator)
-        .toBe(document.activeElement!.shadowRoot!.activeElement);
+      await expect.element(insideButtonLocator).toHaveFocus();
 
       component.focusTrap.deactivate();
       await afterFocusShiftDelay();
 
-      await expect.element(nextFocusedLocator).toBe(document.activeElement);
+      await expect.element(nextFocusedLocator).toHaveFocus();
     });
 
     it("allows disabling return focus behavior", async () => {
@@ -460,16 +458,12 @@ describe("focusTrapOptions", () => {
       component.focusTrap.activate();
       await afterFocusShiftDelay();
 
-      await expect
-        .element(insideButtonLocator)
-        .toBe(document.activeElement!.shadowRoot!.activeElement);
+      await expect.element(insideButtonLocator).toHaveFocus();
 
       component.focusTrap.deactivate();
       await afterFocusShiftDelay();
 
-      await expect
-        .element(insideButtonLocator)
-        .toBe(document.activeElement!.shadowRoot!.activeElement);
+      await expect.element(insideButtonLocator).toHaveFocus();
     });
 
     it("should use default setReturnFocus if custom function is not provided", async () => {
@@ -484,14 +478,12 @@ describe("focusTrapOptions", () => {
       component.focusTrap.activate();
       await afterFocusShiftDelay();
 
-      await expect
-        .element(insideButtonLocator)
-        .toBe(document.activeElement!.shadowRoot!.activeElement);
+      await expect.element(insideButtonLocator).toHaveFocus();
 
       component.focusTrap.deactivate();
       await afterFocusShiftDelay();
 
-      await expect.element(previousFocusedLocator).toBe(document.activeElement);
+      await expect.element(previousFocusedLocator).toHaveFocus();
     });
   });
 
@@ -654,11 +646,11 @@ it("does not try to restore focus to the document when there was no previously f
   await component.updateComplete;
   await afterFocusShiftDelay();
 
-  expect(document.activeElement!.tagName).toBe(el.tagName);
+  await expect.element(el).toHaveFocus();
 
   el.open = false;
   await component.updateComplete;
   await afterFocusShiftDelay();
 
-  expect(document.activeElement!.tagName).toBe("BODY");
+  await expect.element(document.body).toHaveFocus();
 });

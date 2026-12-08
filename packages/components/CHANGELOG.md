@@ -3,6 +3,97 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.73](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.72...@esri/calcite-components@6.0.0-next.73) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **sheet, shell-panel:** Sheet and Shell Panel now wrap default content in a
+  built-in Panel to align their composition with Dialog. Existing nested
+  Panels may produce an extra wrapper; remove them and move supported
+  properties and slots to the host, or use `custom-content` to retain
+  custom composition. Shell Panel’s `header` slot is removed. Expanded
+  Shell Panels also trap focus and collapse on Escape by default.
+
+Migration:
+
+- To retain a custom Panel or Flow, add `slot="custom-content"` to it as
+  a direct child. Forwarded Panel slots apply only to the built-in Panel.
+- Replace Shell Panel’s `header` slot with `header-top` or
+  `header-content` for the built-in Panel, or move the header inside
+  custom content.
+- Set `focus-trap-disabled` to disable Shell Panel’s focus trap. Shell
+  Panel’s built-in Panel Close action sets `collapsed`; set
+  `collapse-disabled` to disable that action, Escape collapse, and focus
+  trapping. Shell Panel does not add independent `closed` or `beforeClose`
+  APIs.
+- Set Sheet’s `close-disabled` to hide its new close button; this
+  attribute does not apply to Shell Panel.
+- Move applicable `--calcite-panel-*` styles to `--calcite-sheet-*` or
+  `--calcite-shell-panel-*` when using the built-in Panel. Replace Panel
+  scroll listeners with `calciteSheetScroll` or `calciteShellPanelScroll`,
+  and use host close/collapse events.
+
+For example:
+
+```html
+<!-- Before -->
+<calcite-sheet label="Layers" open>
+  <calcite-panel heading="Layers">
+    <p>Layer list</p>
+  </calcite-panel>
+</calcite-sheet>
+
+<!-- After: use the built-in Panel without adding a close button -->
+<calcite-sheet label="Layers" heading="Layers" close-disabled open>
+  <p>Layer list</p>
+</calcite-sheet>
+```
+
+### Features
+
+- **sheet, shell-panel:** render built-in panels ([#13151](https://github.com/Esri/calcite-design-system/issues/13151)), closes [#9828](https://github.com/Esri/calcite-design-system/issues/9828)
+
+## [6.0.0-next.72](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.71...@esri/calcite-components@6.0.0-next.72) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **shell:** This PR includes removing the Shell's default
+  `position`-related styling, which makes the component return to the
+  normal document flow. This is preferred for certain use cases (e.g.,
+  nesting Shells within Shells).
+
+The Shell is used in various layout contexts. For example, the Shell is
+often used to fill the browser viewport or to fill its parent element,
+which might be smaller than the viewport. The Shell is often used within
+other Shells, and should use a confined space. Customers often apply
+position-related CSS to the component, so this change should ease the
+burden of overriding the component's default styling.
+
+Migration: Customers that rely on the absolute positioning need to add
+support via a a class or inline `style` attribute (e.g.,
+`style='position: absolute; inset: 0;`).
+
+### Features
+
+- **dropdown-item:** support truncating slotted text ([#15763](https://github.com/Esri/calcite-design-system/issues/15763)), closes [#10591](https://github.com/Esri/calcite-design-system/issues/10591)
+- **shell:** change the Shell's default `position` ([#15584](https://github.com/Esri/calcite-design-system/issues/15584)), closes [#11788](https://github.com/Esri/calcite-design-system/issues/11788)
+
+## [6.0.0-next.71](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.70...@esri/calcite-components@6.0.0-next.71) (2026-12-08)
+
+**Note:** Version bump only for package @esri/calcite-components
+
+## [6.0.0-next.70](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.69...@esri/calcite-components@6.0.0-next.70) (2026-12-07)
+
+### Features
+
+- **panel, scrim:** add loader-text and loader-scale properties ([#15810](https://github.com/Esri/calcite-design-system/issues/15810)), closes [#9972](https://github.com/Esri/calcite-design-system/issues/9972)
+
+## [6.0.0-next.69](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.68...@esri/calcite-components@6.0.0-next.69) (2026-12-05)
+
+### Bug Fixes
+
+- **input, input-number:** ensure component-owned validation flags to indicate invalid numerical input ([#15779](https://github.com/Esri/calcite-design-system/issues/15779)), closes [#13214](https://github.com/Esri/calcite-design-system/issues/13214)
+
 ## [6.0.0-next.68](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.67...@esri/calcite-components@6.0.0-next.68) (2026-12-04)
 
 ### ⚠ BREAKING CHANGES
