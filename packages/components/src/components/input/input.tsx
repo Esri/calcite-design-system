@@ -1467,9 +1467,7 @@ export class Input
         this.value = validNewValue;
       }
 
-      const badInput = !!value && !isValidNumber(value) && origin !== "connected";
-      const message = badInput ? this.messages.invalidNumber : undefined;
-      this.formSupport.setValidity({ badInput }, message);
+      this.updateValidity(value);
     } else {
       if (shouldStageValue) {
         this.draftValue = value;
@@ -1493,10 +1491,19 @@ export class Input
           this.type === "number"
             ? numberStringFormatter.localize(this.previousValue)
             : this.previousValue;
+        if (this.type === "number") {
+          this.updateValidity();
+        }
       } else if (committing && !shouldStageValue) {
         this.emitChangeIfUserModified();
       }
     }
+  }
+
+  private updateValidity(value: string = this.value): void {
+    const badInput = !!value && !isValidNumber(value);
+    const message = badInput ? this.messages.invalidNumber : undefined;
+    this.formSupport.setValidity({ badInput }, message);
   }
 
   private inputKeyUpHandler(): void {

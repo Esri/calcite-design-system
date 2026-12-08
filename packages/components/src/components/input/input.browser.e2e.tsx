@@ -1942,6 +1942,34 @@ describe("number type", () => {
     await expect.element(el).toHaveProperty("value", "");
     await expect.element(input).toHaveDisplayValue("1--23");
   });
+
+  it("resets validity when default input event is prevented and input is optional", async () => {
+    const inputSpy = vi.fn((event: Event) => {
+      event.preventDefault();
+    });
+    const { el } = await mount<Input>(
+      <calcite-input oncalciteInputInput={inputSpy} type="number" />,
+    );
+    const input = page.getByRole("textbox");
+
+    await expect.element(el).toHaveProperty("value", "");
+    await expect.element(el).toHaveValidity(validValidity);
+
+    await userEvent.keyboard("{Tab}-");
+
+    await expect.element(el).toHaveProperty("value", "");
+    await expect.element(el).toHaveValidity(validValidity);
+
+    await userEvent.fill(input, ".");
+
+    await expect.element(el).toHaveProperty("value", "");
+    await expect.element(el).toHaveValidity(validValidity);
+
+    await userEvent.fill(input, "e");
+
+    await expect.element(el).toHaveProperty("value", "");
+    await expect.element(el).toHaveValidity(validValidity);
+  });
 });
 
 it("input event fires when number ends with a decimal", async () => {
