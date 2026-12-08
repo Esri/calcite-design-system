@@ -420,7 +420,7 @@ export const fixedHeightNoVerticalScrollbar = (): string => html`
 `;
 
 export const noVerticalScrollbarInsideShellPanel = (): string => html`
-  <calcite-shell content-behind>
+  <calcite-shell content-behind style="position: absolute; inset: 0;">
     <calcite-shell-panel slot="panel-end" width="l" position="end" display-mode="float-content">
       <calcite-panel heading="Panel with Tabs >> vertical scrollbar">
         <calcite-tabs>
