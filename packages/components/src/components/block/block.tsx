@@ -792,7 +792,7 @@ export class Block extends LitElement {
           <calcite-sort-handle
             addToItems={addToItems}
             disabled={dragDisabled}
-            label={slottedHeading || heading || label}
+            label={label || slottedHeading || heading}
             moveToItems={moveToItems}
             oncalciteSortHandleBeforeClose={this.handleSortHandleBeforeClose}
             oncalciteSortHandleBeforeOpen={this.handleSortHandleBeforeOpen}
