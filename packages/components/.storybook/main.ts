@@ -24,6 +24,7 @@ const config: StorybookConfig = {
 
     return mergeConfig(config, {
       assetsInclude: ["**/*.md"],
+      build: { cssMinify: "esbuild" },
       define: {
         "process.env": {},
         // Lumina uses library mode, which preserves NODE_ENV unless explicitly defined.
