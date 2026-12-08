@@ -446,6 +446,10 @@ export class MenuItem extends LitElement {
   private renderSubmenuItems(dir: Direction): JsxNode {
     const submenu =
       this.messageOverrides?.submenu ?? this.internalMessages?.submenu ?? T9nStrings.submenu;
+    const inheritedMessages = this.internalMessages && {
+      open: this.internalMessages.open,
+      submenu: this.internalMessages.submenu,
+    };
     return (
       <calcite-menu
         class={{
@@ -457,6 +461,7 @@ export class MenuItem extends LitElement {
         }}
         label={submenu}
         layout="vertical"
+        messageOverrides={inheritedMessages}
         role="menu"
         scale={this.scale}
       >
