@@ -3480,9 +3480,6 @@ export const cornerRadiusAndBoxShadow = (args: ShellStoryArgs): string => html`
       inline-size: auto;
       block-size: auto;
     }
-    .shell-panel-borders {
-      --calcite-shell-border-color: var(--calcite-color-brand);
-    }
   </style>
   <div class="corner-radius-and-box-shadow">
     <calcite-shell style="${shellPositionStyle(args)}--calcite-shell-corner-radius: var(--calcite-size-xs);">
@@ -3573,7 +3570,24 @@ export const cornerRadiusAndBoxShadow = (args: ShellStoryArgs): string => html`
         >${trailingPanelHTML}</calcite-shell-panel
       >
     </calcite-shell>
-    <calcite-shell class="shell-panel-borders">
+  </div>
+`;
+
+export const panelBorders = (): string => html`
+  <style>
+    .panel-borders {
+      display: grid;
+      padding: var(--calcite-space-3xl);
+    }
+    .panel-borders > calcite-shell {
+      position: relative;
+      inline-size: auto;
+      block-size: auto;
+      --calcite-shell-border-color: var(--calcite-color-brand);
+    }
+  </style>
+  <div class="panel-borders">
+    <calcite-shell>
       <calcite-shell-panel collapse-disabled heading="Layers" slot="panel-start">
         ${actionBarStartHTML}
         <p>Population density</p>
