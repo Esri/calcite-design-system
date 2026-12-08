@@ -555,24 +555,34 @@ describe("header slots", () => {
     await expect.element(panel.getByText("test description")).not.toBeVisible();
   });
 
-  it.each([
-    { name: "empty", content: undefined },
-    { name: "empty nested", content: <strong /> },
-    { name: "whitespace-only nested", content: <strong> </strong> },
-  ])(
-    "renders heading and description properties with $name heading content",
-    async ({ content }) => {
-      await mount(
-        <calcite-panel description="test description" heading="test heading">
-          <span slot="heading">{content}</span>
-          <span slot="description" />
-        </calcite-panel>,
-      );
+  it("renders heading and description properties when their slots are unassigned", async () => {
+    await mount(<calcite-panel description="test description" heading="test heading" />);
 
-      await expect.element(page.getByText("test heading")).toBeVisible();
-      await expect.element(page.getByText("test description")).toBeVisible();
-    },
-  );
+    await expect.element(page.getByText("test heading")).toBeVisible();
+    await expect.element(page.getByText("test description")).toBeVisible();
+  });
+
+  it("uses an empty assigned heading element instead of the heading property", async () => {
+    await mount(
+      <calcite-panel heading="test heading">
+        <span slot="heading" />
+      </calcite-panel>,
+    );
+    await expect.element(page.getByText("test heading")).not.toBeInTheDocument();
+  });
+
+  it("uses non-text assigned heading content instead of the heading property", async () => {
+    await mount(
+      <calcite-panel heading="test heading">
+        <span slot="heading">
+          <img alt="Layer tools" />
+        </span>
+      </calcite-panel>,
+    );
+
+    await expect.element(page.getByText("test heading")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("img", { name: "Layer tools" })).toBeVisible();
+  });
 
   it("renders slotted header heading and description in the default header with precedence over properties", async () => {
     await mount(

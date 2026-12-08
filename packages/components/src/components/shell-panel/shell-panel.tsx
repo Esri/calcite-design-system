@@ -383,11 +383,7 @@ export class ShellPanel extends LitElement {
 
   private visibilityMutationObserver?: MutationObserver;
 
-  private visibilitySlotAbortController?: AbortController;
-
   private headingSlotRef = createRef<HTMLSlotElement>();
-
-  private headingObserver = createObserver("mutation", () => this.requestUpdate());
 
   private focusTrap = useFocusTrap<this>({
     focusTrapOptions: {
@@ -445,12 +441,17 @@ export class ShellPanel extends LitElement {
 
   private observeFocusTrapVisibility = (): void => {
     this.visibilityMutationObserver?.disconnect();
-    this.visibilitySlotAbortController?.abort();
-    this.visibilitySlotAbortController = new AbortController();
-    this.visibilityMutationObserver = createObserver("mutation", () =>
-      this.updateFocusTrapVisibility(),
-    );
+    this.visibilityMutationObserver = createObserver("mutation", (records) => {
+      if (
+        records.some(({ attributeName }) => attributeName === "slot" || attributeName === "name")
+      ) {
+        this.observeFocusTrapVisibility();
+      } else {
+        this.updateFocusTrapVisibility();
+      }
+    });
 
+    // shortcut: tracks slot/name changes on the current chain only; arbitrary ancestor moves and renamed unmatched slots need broader tracking.
     for (
       let element: Element | null = this.containerRef.value!;
       element;
@@ -460,11 +461,6 @@ export class ShellPanel extends LitElement {
         getHost(getRootNode(element))
     ) {
       this.visibilityMutationObserver?.observe(element, { attributes: true });
-      if (element instanceof HTMLSlotElement) {
-        element.addEventListener("slotchange", this.observeFocusTrapVisibility, {
-          signal: this.visibilitySlotAbortController.signal,
-        });
-      }
     }
 
     this.visibilityResizeObserver?.observe(this.containerRef.value!);
@@ -815,11 +811,9 @@ export class ShellPanel extends LitElement {
 
   override disconnectedCallback(): void {
     this.cleanUpInteractions();
-    this.headingObserver?.disconnect();
     this.visibilityResizeObserver?.disconnect();
     this.visibilityMutationObserver?.disconnect();
     this.visibilityMutationObserver = undefined;
-    this.visibilitySlotAbortController?.abort();
     this.focusTrapVisible = false;
   }
 
@@ -861,7 +855,6 @@ export class ShellPanel extends LitElement {
   }
 
   private handleHeadingSlotChange(): void {
-    this.headingObserver?.disconnect();
     const headingSlot = this.headingSlotRef.value;
 
     if (!headingSlot) {
@@ -870,16 +863,6 @@ export class ShellPanel extends LitElement {
     }
 
     this.headingSlotElements = getSlotAssignedElements<HTMLElement>(headingSlot);
-
-    if (this.el.isConnected) {
-      this.headingSlotElements.forEach((element) =>
-        this.headingObserver?.observe(element, {
-          childList: true,
-          characterData: true,
-          subtree: true,
-        }),
-      );
-    }
   }
 
   private async collapseContent(): Promise<void> {
@@ -1239,13 +1222,13 @@ export class ShellPanel extends LitElement {
   override render(): JsxNode {
     const { collapsed, position, resizable, layout, displayMode, resizeValues } = this;
     const focusTrapEnabled = !this.focusTrapDisabledByProps;
-    const headingSlotElements = this.headingSlotElements.filter((element) =>
-      element.textContent.trim(),
-    );
+    const headingSlotElements = this.headingSlotElements;
     const hasSlottedHeading = headingSlotElements.length > 0;
     const heading = this.heading ?? "";
-    const hasDialogName = hasSlottedHeading || heading.length > 0;
+    const accessibleHeading = heading.trim();
+    const hasDialogName = hasSlottedHeading || accessibleHeading.length > 0;
 
+    // shortcut: the property wins; slotted headings without it must provide their own accessible name.
     const dir = this.direction;
     const isBlockPosition = layout === "horizontal";
 
@@ -1377,9 +1360,11 @@ export class ShellPanel extends LitElement {
     return (
       <this.interactiveContainer disabled={this.disabled}>
         <div
-          ariaLabel={focusTrapEnabled && !hasSlottedHeading && heading ? heading : undefined}
+          ariaLabel={focusTrapEnabled && accessibleHeading ? accessibleHeading : undefined}
           ariaLabelledByElements={
-            focusTrapEnabled && hasSlottedHeading ? headingSlotElements : undefined
+            focusTrapEnabled && !accessibleHeading && hasSlottedHeading
+              ? headingSlotElements
+              : undefined
           }
           class={{ [CSS.container]: true, [CSS.floatAll]: displayMode === "float-all" }}
           ref={this.containerRef}

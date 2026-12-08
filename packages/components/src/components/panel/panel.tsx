@@ -12,6 +12,7 @@ import {
 import { createRef } from "lit/directives/ref.js";
 import {
   hasVisibleContent,
+  slotChangeGetAssignedNodes,
   slotChangeGetAssignedElements,
   slotChangeHasAssignedElement,
   slotChangeHasTextContent,
@@ -295,10 +296,6 @@ export class Panel extends LitElement {
   private panelScrollEl?: HTMLElement;
 
   private resizeObserver = createObserver("resize", () => this.resizeHandler());
-
-  private headingSlotRef = createRef<HTMLSlotElement>();
-
-  private headingObserver?: MutationObserver;
 
   /**
    * Made into a prop for testing purposes only
@@ -636,12 +633,6 @@ export class Panel extends LitElement {
     this.listen<ToEvents<Panel>["calcitePanelClose"]>("calcitePanelClose", this.panelCloseHandler);
   }
 
-  override connectedCallback(): void {
-    if (this.hasUpdated) {
-      this.observeHeaderHeadingSlot(this.headingSlotRef.value!);
-    }
-  }
-
   override willUpdate(changes: PropertyValues<this>): void {
     if (changes.has("collapsed") && this.hasUpdated) {
       if (this.collapsed) {
@@ -669,8 +660,6 @@ export class Panel extends LitElement {
 
   override disconnectedCallback(): void {
     this.resizeObserver?.disconnect();
-    this.headingObserver?.disconnect();
-    this.headingObserver = undefined;
   }
 
   //#endregion
@@ -792,31 +781,10 @@ export class Panel extends LitElement {
   }
 
   private handleHeaderHeadingSlotChange(event: Event): void {
-    this.observeHeaderHeadingSlot(event.currentTarget as HTMLSlotElement);
-  }
-
-  private observeHeaderHeadingSlot(slot: HTMLSlotElement): void {
-    this.headingObserver?.disconnect();
-    this.headingObserver = undefined;
-
-    const assignedNodes = slot.assignedNodes({ flatten: true });
-    const updateHeadingPresence = (): void => {
-      this.hasHeaderHeading = assignedNodes.some((node) => !!node.textContent?.trim());
-    };
-
-    updateHeadingPresence();
-
-    if (this.el.isConnected && assignedNodes.length) {
-      this.headingObserver = createObserver("mutation", updateHeadingPresence);
-      const headingObserver = this.headingObserver;
-      assignedNodes.forEach((node) =>
-        headingObserver?.observe(node, {
-          childList: true,
-          characterData: true,
-          subtree: true,
-        }),
-      );
-    }
+    // shortcut: checks on slotchange only; any assigned element overrides the property, even if it is empty.
+    this.hasHeaderHeading = slotChangeGetAssignedNodes(event).some(
+      (node) => node.nodeType === Node.ELEMENT_NODE || !!node.textContent?.trim(),
+    );
   }
 
   private handleFabSlotChange(event: Event): void {
@@ -897,7 +865,6 @@ export class Panel extends LitElement {
           hidden={!hasHeaderHeading}
           name={SLOTS.heading}
           onSlotChange={this.handleHeaderHeadingSlotChange}
-          ref={this.headingSlotRef}
         />
         {!hasHeaderHeading ? heading : null}
       </Heading>

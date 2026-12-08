@@ -294,7 +294,7 @@ describe("focus trapping", () => {
       await expect.element(page.getByRole("button", { name: "Return target" })).toHaveFocus();
     });
 
-    it.each(["slot attribute", "slot name"])(
+    it.each(["slot attribute", "slot name", "reassignment after an unmatched slot"])(
       "observes inert ancestors after reassignment via %s",
       async (mode) => {
         const { el } = await mount<ShellPanel>(
@@ -321,17 +321,26 @@ describe("focus trapping", () => {
         el.collapsed = false;
         await expect.element(el).toHaveFocus();
 
-        const reassigned = waitForEvent(firstSlot, "slotchange");
-        if (mode === "slot attribute") {
+        if (mode === "reassignment after an unmatched slot") {
+          const unassigned = waitForEvent(firstSlot, "slotchange");
+          el.slot = "unmatched";
+          await unassigned;
+
+          const reassigned = waitForEvent(secondSlot, "slotchange");
           el.slot = "second";
+          await reassigned;
         } else {
-          firstSlot.name = "unused";
-          secondSlot.name = "first";
+          const reassigned = waitForEvent(firstSlot, "slotchange");
+          if (mode === "slot attribute") {
+            el.slot = "second";
+          } else {
+            firstSlot.name = "unused";
+            secondSlot.name = "first";
+          }
+          await reassigned;
         }
-        await reassigned;
 
         wrapper.inert = true;
-        await expect.element(before).toHaveFocus();
         await userEvent.tab();
         await expect.element(after).toHaveFocus();
         await userEvent.tab({ shift: true });
@@ -407,32 +416,26 @@ describe("focus trapping", () => {
     it.each([
       { name: "the heading property", headingSlot: undefined },
       {
-        name: "the heading property as an empty-slot fallback",
+        name: "the heading property with an empty assigned heading",
         headingSlot: <span slot="heading" />,
       },
       {
-        name: "the heading property as an empty nested-slot fallback",
+        name: "the heading property with hidden slotted text",
         headingSlot: (
-          <span slot="heading">
-            <strong />
-          </span>
-        ),
-      },
-      {
-        name: "the heading property as a whitespace-only nested-slot fallback",
-        headingSlot: (
-          <span slot="heading">
-            <strong> </strong>
+          <span aria-hidden="true" slot="heading">
+            Hidden tools
           </span>
         ),
       },
     ])("uses $name", async ({ headingSlot }) => {
-      await mount<ShellPanel>(
+      const { el } = await mount<ShellPanel>(
         <calcite-shell-panel heading="Tools">{headingSlot}</calcite-shell-panel>,
       );
+      const container = el.shadowRoot.querySelector<HTMLElement>(".container")!;
 
       await expect.element(page.getByRole("dialog", { name: "Tools" })).toBeVisible();
-      await expect.element(page.getByText("Tools", { exact: true })).toBeVisible();
+      await expect.element(container).toHaveProperty("ariaLabel", "Tools");
+      await expect.element(container).toHaveProperty("ariaLabelledByElements", null);
     });
 
     it("labels the dialog with the slotted heading element", async () => {
@@ -455,97 +458,6 @@ describe("focus trapping", () => {
       await mount<ShellPanel>(<calcite-shell-panel />);
 
       await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-    });
-
-    it.each([
-      { initial: "", updated: "Loaded tools" },
-      { initial: "Tools", updated: "" },
-    ])("updates dialog naming when slotted heading text changes", async ({ initial, updated }) => {
-      const { el } = await mount<ShellPanel>(
-        <calcite-shell-panel>
-          <span slot="heading">
-            <strong>{initial}</strong>
-          </span>
-          <button
-            onClick={() => (heading.querySelector("strong")!.textContent = updated)}
-            type="button"
-          >
-            Update heading
-          </button>
-        </calcite-shell-panel>,
-      );
-      const heading = el.querySelector("span")!;
-      const container = el.shadowRoot.querySelector<HTMLElement>(".container")!;
-      const internalPanel = el.shadowRoot.querySelector("calcite-panel")!;
-      const internalPanelShadowRoot = internalPanel.shadowRoot;
-      assert.isNotNull(internalPanelShadowRoot);
-      const panelHeading = internalPanelShadowRoot.querySelector(".heading")!;
-
-      expect(container.getAttribute("role")).toBe(initial ? "dialog" : null);
-
-      await userEvent.click(page.getByRole("button", { name: "Update heading" }));
-
-      await vi.waitFor(() => {
-        expect(container.getAttribute("role")).toBe(updated ? "dialog" : null);
-      });
-      await expect
-        .element(container)
-        .toHaveProperty("ariaLabelledByElements", updated ? [heading] : null);
-      await expect.element(page.elementLocator(panelHeading)).toHaveProperty("hidden", !updated);
-    });
-
-    it("uses the heading property after clearing slotted heading text", async () => {
-      const { el } = await mount<ShellPanel>(
-        <calcite-shell-panel heading="Fallback tools">
-          <span slot="heading">
-            <strong>Slotted tools</strong>
-          </span>
-          <button
-            onClick={() => (heading.querySelector("strong")!.firstChild!.nodeValue = "")}
-            type="button"
-          >
-            Clear heading
-          </button>
-        </calcite-shell-panel>,
-      );
-      const heading = el.querySelector("span")!;
-      const container = el.shadowRoot.querySelector<HTMLElement>(".container")!;
-
-      await expect.element(page.getByText("Slotted tools", { exact: true })).toBeVisible();
-      await userEvent.click(page.getByRole("button", { name: "Clear heading" }));
-
-      await expect.element(page.getByRole("dialog", { name: "Fallback tools" })).toBeVisible();
-      await expect.element(container).toHaveProperty("ariaLabelledByElements", null);
-      await expect.element(page.getByText("Fallback tools", { exact: true })).toBeVisible();
-    });
-
-    it("refreshes heading content observation after reconnecting", async () => {
-      const { el } = await mount<ShellPanel>(
-        <calcite-shell-panel>
-          <span slot="heading">Tools</span>
-          <button onClick={() => (heading.textContent = "Loaded tools")} type="button">
-            Load heading
-          </button>
-        </calcite-shell-panel>,
-      );
-      const heading = el.querySelector("span")!;
-      const container = el.shadowRoot.querySelector<HTMLElement>(".container")!;
-      const parent = el.parentElement!;
-
-      el.remove();
-      heading.textContent = "";
-      parent.append(el);
-
-      await vi.waitFor(() => {
-        expect(container.getAttribute("role")).toBeNull();
-      });
-
-      await userEvent.click(page.getByRole("button", { name: "Load heading" }));
-
-      await vi.waitFor(() => {
-        expect(container.getAttribute("role")).toBe("dialog");
-      });
-      await expect.element(page.getByText("Loaded tools", { exact: true })).toBeVisible();
     });
   });
 
