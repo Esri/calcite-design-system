@@ -2,6 +2,9 @@ import { h } from "@arcgis/lumina";
 import { describe, expect, it } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { page, userEvent } from "vitest/browser";
+import type { Menu } from "./menu";
+import arabicMessages from "./assets/t9n/messages.ar.json";
+import frenchMessages from "./assets/t9n/messages.fr.json";
 import {
   defaults,
   focusable,
@@ -111,6 +114,52 @@ describe("keyboard navigation", () => {
 
 describe("translation support", () => {
   t9n(() => mount("calcite-menu"));
+
+  it("updates menu item messages when the menu language or overrides change", async () => {
+    const { el } = await mount<Menu>(
+      <calcite-menu lang="en">
+        <calcite-menu-item data-testid="item" href="#parent" label="Parent">
+          <calcite-menu-item label="Child" slot="submenu-item" />
+        </calcite-menu-item>
+      </calcite-menu>,
+    );
+    const item = el.querySelector("calcite-menu-item")!;
+    const itemLocator = page.getByTestId("item");
+
+    const openButton = itemLocator.getByRole("button", { name: "Open" });
+    await expect.element(openButton).toBeVisible();
+    await userEvent.click(openButton);
+    await expect.element(page.getByRole("menu", { name: "Submenu" })).toBeVisible();
+
+    el.lang = "fr";
+    await expect
+      .element(itemLocator.getByRole("button", { name: frenchMessages.open }))
+      .toBeVisible();
+    await expect.element(page.getByRole("menu", { name: frenchMessages.submenu })).toBeVisible();
+
+    el.messageOverrides = { open: "Custom open", submenu: "Custom submenu" };
+    await expect.element(itemLocator.getByRole("button", { name: "Custom open" })).toBeVisible();
+    await expect.element(page.getByRole("menu", { name: "Custom submenu" })).toBeVisible();
+
+    item.messageOverrides = { open: "Item open" };
+    await expect.element(itemLocator.getByRole("button", { name: "Item open" })).toBeVisible();
+
+    item.messageOverrides = undefined;
+    await expect.element(itemLocator.getByRole("button", { name: "Custom open" })).toBeVisible();
+    await expect.element(page.getByRole("menu", { name: "Custom submenu" })).toBeVisible();
+
+    el.messageOverrides = undefined;
+    await expect
+      .element(itemLocator.getByRole("button", { name: frenchMessages.open }))
+      .toBeVisible();
+    await expect.element(page.getByRole("menu", { name: frenchMessages.submenu })).toBeVisible();
+
+    el.lang = "ar";
+    await expect
+      .element(itemLocator.getByRole("button", { name: arabicMessages.open }))
+      .toBeVisible();
+    await expect.element(page.getByRole("menu", { name: arabicMessages.submenu })).toBeVisible();
+  });
 });
 
 describe("global props", () => {
