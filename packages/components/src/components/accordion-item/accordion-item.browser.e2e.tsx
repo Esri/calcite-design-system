@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { h } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import {
@@ -16,6 +16,7 @@ import {
 import { CSS, IDS, SLOTS } from "./resources";
 import messages from "./assets/t9n/messages.json";
 import type { AccordionItem } from "./accordion-item";
+import { afterNextFrame } from "../../tests/utils/timing";
 
 describe("accessible", () => {
   accessible(() => mount(<calcite-accordion-item heading="My Heading" />));
@@ -25,6 +26,10 @@ describe("defaults", () => {
   defaults(
     () => mount("calcite-accordion-item"),
     [
+      {
+        propertyName: "expanded",
+        defaultValue: false,
+      },
       {
         propertyName: "headingLevel",
         defaultValue: undefined,
@@ -178,3 +183,37 @@ it("should emit expanded/collapsed events when toggled", async () => {
   expect(collapseHandler).toHaveBeenCalledTimes(1);
   await expect.element(expandIcon).toHaveAttribute("title", messages.expand);
 });
+
+it.each(["single", "single-persist"] as const)(
+  "does not emit collapse for unchanged siblings in %s mode",
+  async (selectionMode) => {
+    const collapseHandler = vi.fn();
+    const unchangedCollapseHandler = vi.fn();
+    await mount(
+      <calcite-accordion selection-mode={selectionMode}>
+        <calcite-accordion-item heading="First" />
+        <calcite-accordion-item
+          expanded
+          heading="Second"
+          oncalciteAccordionItemCollapse={collapseHandler}
+        />
+        <calcite-accordion-item
+          heading="Third"
+          oncalciteAccordionItemCollapse={unchangedCollapseHandler}
+        />
+      </calcite-accordion>,
+    );
+
+    await userEvent.click(page.getByRole("button", { name: "First" }));
+    await expect
+      .element(page.getByRole("button", { name: "First" }))
+      .toHaveAttribute("aria-expanded", "true");
+    await expect
+      .element(page.getByRole("button", { name: "Second" }))
+      .toHaveAttribute("aria-expanded", "false");
+    await afterNextFrame();
+
+    expect(collapseHandler).toHaveBeenCalledTimes(1);
+    expect(unchangedCollapseHandler).not.toHaveBeenCalled();
+  },
+);

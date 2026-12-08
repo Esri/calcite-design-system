@@ -334,7 +334,7 @@ export class ActionGroup extends LitElement {
       this.syncSelectionState();
     }
 
-    if (changes.has("expanded")) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded) {
       if (this.hasUpdated || this.expanded !== false) {
         this.menuOpen = false;
       }
