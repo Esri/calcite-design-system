@@ -381,6 +381,10 @@ export class ShellPanel extends LitElement {
 
   private focusTrapVisible = false;
 
+  private focusTrapExtraContainers?: (HTMLElement | SVGElement | string)[];
+
+  private focusTrapContainers?: (HTMLElement | SVGElement)[];
+
   private visibilityResizeObserver = createObserver("resize", () =>
     this.updateFocusTrapVisibility(),
   );
@@ -396,12 +400,18 @@ export class ShellPanel extends LitElement {
         await this.updateComplete;
       },
       clickOutsideDeactivates: (event) => {
+        const path = event.composedPath();
+        const target = path[0] ?? event.target;
+
         for (const [trap, panel] of activeShellPanelTraps) {
           if (
-            panel !== this.el &&
-            panel.parentElement === this.el.parentElement &&
-            panel.parentElement?.localName === "calcite-shell" &&
-            !event.composedPath().includes(panel)
+            panel.el !== this.el &&
+            panel.el.parentElement === this.el.parentElement &&
+            panel.el.parentElement?.localName === "calcite-shell" &&
+            !panel.focusTrapContainers!.some(
+              (container) =>
+                path.includes(container) || (target instanceof Node && container.contains(target)),
+            )
           ) {
             trap.deactivate({ returnFocus: false });
           }
@@ -410,7 +420,8 @@ export class ShellPanel extends LitElement {
         return true;
       },
       onActivate: ({ trap }) => {
-        activeShellPanelTraps.set(trap, this.el);
+        this.focusTrapContainers ??= this.resolveFocusTrapContainers();
+        activeShellPanelTraps.set(trap, this);
       },
       onDeactivate: ({ trap }) => {
         activeShellPanelTraps.delete(trap);
@@ -713,6 +724,13 @@ export class ShellPanel extends LitElement {
   ): Promise<void> {
     this.focusTrap.setExtraContainers(extraContainers);
     this.focusTrap.updateContainerElements();
+    this.focusTrapExtraContainers = [
+      this.focusTrapOptions?.extraContainers ?? [],
+      extraContainers ?? [],
+    ].flat();
+    if (this.focusTrapContainers) {
+      this.focusTrapContainers = this.resolveFocusTrapContainers();
+    }
   }
 
   /**
@@ -848,6 +866,17 @@ export class ShellPanel extends LitElement {
 
   focusTrapDisabledOverride(): boolean {
     return this.focusTrapDisabledByProps || !this.focusTrapVisible;
+  }
+
+  private resolveFocusTrapContainers(): (HTMLElement | SVGElement)[] {
+    const extraContainers =
+      this.focusTrapExtraContainers ?? [this.focusTrapOptions?.extraContainers ?? []].flat();
+
+    return [this.el, ...extraContainers].map((container) =>
+      typeof container === "string"
+        ? this.el.ownerDocument.querySelector<HTMLElement | SVGElement>(container)!
+        : container,
+    );
   }
 
   private updateFocusTrapVisibility(): void {
@@ -1405,4 +1434,4 @@ export class ShellPanel extends LitElement {
   //#endregion
 }
 
-const activeShellPanelTraps = new Map<FocusTrap, ShellPanel["el"]>();
+const activeShellPanelTraps = new Map<FocusTrap, ShellPanel>();

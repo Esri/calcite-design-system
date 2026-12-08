@@ -185,6 +185,61 @@ describe("focus trapping", () => {
     await expect.element(page.getByRole("button", { name: "Next outside" })).toHaveFocus();
   });
 
+  it.each(["method", "method before expansion", "options"] as const)(
+    "preserves a sibling trap when clicking its extra container configured via %s",
+    async (configuration) => {
+      const { el } = await mount<Shell>(
+        <calcite-shell>
+          <calcite-shell-panel
+            collapsed
+            focusTrapOptions={
+              configuration === "options" ? { extraContainers: "#extra-container" } : undefined
+            }
+            heading="Start"
+            slot="panel-start"
+          >
+            <button type="button">Start content</button>
+          </calcite-shell-panel>
+          <calcite-shell-panel collapsed heading="End" position="end" slot="panel-end">
+            <button type="button">End content</button>
+          </calcite-shell-panel>
+          <div slot="header">
+            <div id="extra-container">
+              <calcite-button>Extra content</calcite-button>
+            </div>
+            <button type="button">Outside</button>
+            <button type="button">Next outside</button>
+          </div>
+        </calcite-shell>,
+      );
+      const [start, end] = el.querySelectorAll("calcite-shell-panel");
+      const extraContent = page.getByRole("button", { name: "Extra content" });
+      const extraButton = page.getBySelector("calcite-button");
+
+      if (configuration === "method before expansion") {
+        await start.updateFocusTrapElements([page.getBySelector("#extra-container").element()]);
+      }
+      start.collapsed = false;
+      await expect.element(start).toHaveFocus();
+      if (configuration === "method") {
+        await start.updateFocusTrapElements([page.getBySelector("#extra-container").element()]);
+      }
+      end.collapsed = false;
+      await expect.element(end).toHaveFocus();
+
+      await extraContent.click();
+      await expect.element(extraButton).toHaveFocus();
+      await userEvent.tab();
+      await expect.element(start).toHaveFocus();
+      await userEvent.tab({ shift: true });
+      await expect.element(extraButton).toHaveFocus();
+
+      await page.getByRole("button", { name: "Outside", exact: true }).click();
+      await userEvent.tab();
+      await expect.element(page.getByRole("button", { name: "Next outside" })).toHaveFocus();
+    },
+  );
+
   it("preserves nested modal trapping with sibling Shell Panels", async () => {
     await mount(
       <calcite-shell>
