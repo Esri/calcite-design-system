@@ -521,6 +521,7 @@ export class ShellPanel extends LitElement {
   /**
    * @public
    * @copyDoc
+   * @remarks A non-empty value provides the dialog's accessible name and takes precedence over a slotted heading for accessible naming. When this property is blank or omitted, ensure slotted headings have meaningful accessible names.
    */
   @property() heading?: string;
 

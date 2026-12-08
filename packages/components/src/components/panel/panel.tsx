@@ -438,6 +438,7 @@ export class Panel extends LitElement {
   /**
    * @public
    * @copyDoc
+   * @remarks An assigned element in the `heading` slot takes precedence over this property for the rendered heading, even when the element is empty.
    */
   @property() heading?: string;
 
