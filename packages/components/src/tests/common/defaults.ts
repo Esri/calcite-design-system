@@ -17,16 +17,19 @@ type ShorthandDefaultProps<E extends HTMLElement> = {
 };
 
 /**
- * Helper for asserting default values and applicable `useDefault` behavior.
+ * Asserts expected default values and applicable `useDefault` behavior:
  *
- * Set up the component without supplying the properties being tested. Finalized
- * declarations select applicable checks; expected values remain caller-provided.
- * Attribute-enabled `useDefault` properties must initially omit their attributes.
- * Reassigning writable, reflected false and string defaults with absent attributes
- * must preserve their values without emitting public events, even when reflection
- * requests another update.
- * Defaults that can be set through a present attribute are checked on removal.
- * Attribute-removal checks are skipped when conversion cannot preserve the default.
+ * - Properties start with the expected default values.
+ * - Attributes for default values are initially omitted.
+ * - Reassigning writable `false` and string defaults preserves values and reflects attributes.
+ * - Reassigning unchanged defaults does not emit public Calcite events.
+ * - Removing applicable attributes restores default values.
+ *
+ * Mount without supplying the properties under test. Expected values are
+ * caller-provided, while finalized property declarations determine which
+ * attribute checks apply.
+ *
+ * Attribute-removal checks require a present, reversible attribute representation.
  *
  * Note that this helper should be used within a describe block.
  *
@@ -152,7 +155,7 @@ async function assertUnchangedDefault(
 
     Object.assign(el, { [propertyName]: defaultValue });
     await component.updateComplete;
-    // Open/close event handling can continue on the next animation frame.
+    // Transition events can continue after the lifecycle update has completed.
     await afterNextFrame();
 
     await expect.element(el).toHaveProperty(propertyName, defaultValue);
