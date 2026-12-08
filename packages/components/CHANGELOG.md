@@ -3,6 +3,35 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.72](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.71...@esri/calcite-components@6.0.0-next.72) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **shell:** This PR includes removing the Shell's default
+  `position`-related styling, which makes the component return to the
+  normal document flow. This is preferred for certain use cases (e.g.,
+  nesting Shells within Shells).
+
+The Shell is used in various layout contexts. For example, the Shell is
+often used to fill the browser viewport or to fill its parent element,
+which might be smaller than the viewport. The Shell is often used within
+other Shells, and should use a confined space. Customers often apply
+position-related CSS to the component, so this change should ease the
+burden of overriding the component's default styling.
+
+Migration: Customers that rely on the absolute positioning need to add
+support via a a class or inline `style` attribute (e.g.,
+`style='position: absolute; inset: 0;`).
+
+### Features
+
+- **dropdown-item:** support truncating slotted text ([#15763](https://github.com/Esri/calcite-design-system/issues/15763)), closes [#10591](https://github.com/Esri/calcite-design-system/issues/10591)
+- **shell:** change the Shell's default `position` ([#15584](https://github.com/Esri/calcite-design-system/issues/15584)), closes [#11788](https://github.com/Esri/calcite-design-system/issues/11788)
+
+## [6.0.0-next.71](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.70...@esri/calcite-components@6.0.0-next.71) (2026-12-08)
+
+**Note:** Version bump only for package @esri/calcite-components
+
 ## [6.0.0-next.70](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.69...@esri/calcite-components@6.0.0-next.70) (2026-12-07)
 
 ### Features
