@@ -245,12 +245,12 @@ describe("clearable", () => {
     );
 
     expect(getClearButtons()).toHaveLength(1);
-    expect(el.validity.valueMissing).toBe(false);
+    await expect.element(el).toHaveProperty("validity.valueMissing", false);
 
     await userEvent.click(page.getBySelector(clearButtonSelector));
     await expect.element(el).toHaveProperty("value", "");
 
-    expect(el.validity.valueMissing).toBe(true);
+    await expect.element(el).toHaveProperty("validity.valueMissing", true);
   });
 
   it("clears value and emits change when Escape is pressed while closed", async () => {
@@ -481,7 +481,7 @@ describe("l10n", () => {
           await userEvent.keyboard("{ArrowDown}");
 
           expect(changeEventHandler).toHaveBeenCalledTimes(0);
-          expect(el).toHaveProperty("value", "23:00:00.000");
+          await expect.element(el).toHaveProperty("value", "23:00:00.000");
           await assertDisplayedTime(
             localizeTimeString({
               hour12: true,
@@ -496,7 +496,7 @@ describe("l10n", () => {
           await userEvent.keyboard("{ArrowDown}");
 
           expect(changeEventHandler).toHaveBeenCalledTimes(0);
-          expect(el).toHaveProperty("value", "23:59:00.000");
+          await expect.element(el).toHaveProperty("value", "23:59:00.000");
           await assertDisplayedTime(
             localizeTimeString({
               hour12: true,
@@ -511,7 +511,7 @@ describe("l10n", () => {
           await userEvent.keyboard("{ArrowDown}");
 
           expect(changeEventHandler).toHaveBeenCalledTimes(0);
-          expect(el).toHaveProperty("value", "23:59:59.000");
+          await expect.element(el).toHaveProperty("value", "23:59:59.000");
           await assertDisplayedTime(
             localizeTimeString({
               hour12: true,
@@ -526,7 +526,7 @@ describe("l10n", () => {
           await userEvent.keyboard("{ArrowDown}");
 
           expect(changeEventHandler).toHaveBeenCalledTimes(0);
-          expect(el).toHaveProperty("value", "23:59:59.999");
+          await expect.element(el).toHaveProperty("value", "23:59:59.999");
           await assertDisplayedTime(
             localizeTimeString({
               hour12: true,
@@ -541,7 +541,7 @@ describe("l10n", () => {
           await userEvent.keyboard("{ArrowDown}");
 
           expect(changeEventHandler).toHaveBeenCalledTimes(0);
-          expect(el).toHaveProperty("value", "11:59:59.999");
+          await expect.element(el).toHaveProperty("value", "11:59:59.999");
           await assertDisplayedTime(
             localizeTimeString({
               hour12: true,
@@ -555,7 +555,7 @@ describe("l10n", () => {
           await userEvent.keyboard("{Enter}");
 
           expect(changeEventHandler).toHaveBeenCalledTimes(1);
-          expect(el).toHaveProperty("value", "11:59:59.999");
+          await expect.element(el).toHaveProperty("value", "11:59:59.999");
           await assertDisplayedTime(
             localizeTimeString({
               hour12: true,
@@ -570,7 +570,7 @@ describe("l10n", () => {
           await userEvent.keyboard("{ArrowUp}");
 
           expect(changeEventHandler).toHaveBeenCalledTimes(1);
-          expect(el).toHaveProperty("value", "23:59:59.999");
+          await expect.element(el).toHaveProperty("value", "23:59:59.999");
           await assertDisplayedTime(
             localizeTimeString({
               hour12: true,
@@ -584,7 +584,7 @@ describe("l10n", () => {
           await userEvent.click(blurTarget);
 
           expect(changeEventHandler).toHaveBeenCalledTimes(2);
-          expect(el).toHaveProperty("value", "23:59:59.999");
+          await expect.element(el).toHaveProperty("value", "23:59:59.999");
           await assertDisplayedTime(
             localizeTimeString({
               hour12: true,
@@ -689,7 +689,7 @@ describe("l10n", () => {
             await userEvent.keyboard("{ArrowDown}");
 
             expect(changeEventHandler).toHaveBeenCalledTimes(0);
-            expect(el).toHaveProperty("value", "23:00:00.000");
+            await expect.element(el).toHaveProperty("value", "23:00:00.000");
             await assertDisplayedTime(
               localizeTimeString({
                 hour12: false,
@@ -704,7 +704,7 @@ describe("l10n", () => {
             await userEvent.keyboard("{ArrowDown}");
 
             expect(changeEventHandler).toHaveBeenCalledTimes(0);
-            expect(el).toHaveProperty("value", "23:59:00.000");
+            await expect.element(el).toHaveProperty("value", "23:59:00.000");
             await assertDisplayedTime(
               localizeTimeString({
                 hour12: false,
@@ -719,7 +719,7 @@ describe("l10n", () => {
             await userEvent.keyboard("{ArrowDown}");
 
             expect(changeEventHandler).toHaveBeenCalledTimes(0);
-            expect(el).toHaveProperty("value", "23:59:59.000");
+            await expect.element(el).toHaveProperty("value", "23:59:59.000");
             await assertDisplayedTime(
               localizeTimeString({
                 hour12: false,
@@ -734,7 +734,7 @@ describe("l10n", () => {
             await userEvent.keyboard("{ArrowDown}");
 
             expect(changeEventHandler).toHaveBeenCalledTimes(0);
-            expect(el).toHaveProperty("value", "23:59:59.999");
+            await expect.element(el).toHaveProperty("value", "23:59:59.999");
             await assertDisplayedTime(
               localizeTimeString({
                 hour12: false,
@@ -748,7 +748,7 @@ describe("l10n", () => {
             await userEvent.keyboard("{Enter}");
 
             expect(changeEventHandler).toHaveBeenCalledTimes(1);
-            expect(el).toHaveProperty("value", "23:59:59.999");
+            await expect.element(el).toHaveProperty("value", "23:59:59.999");
             await assertDisplayedTime(
               localizeTimeString({
                 hour12: false,
@@ -762,7 +762,7 @@ describe("l10n", () => {
             await userEvent.keyboard("{ArrowDown}");
 
             expect(changeEventHandler).toHaveBeenCalledTimes(1);
-            expect(el).toHaveProperty("value", "23:59:59.998");
+            await expect.element(el).toHaveProperty("value", "23:59:59.998");
             await assertDisplayedTime(
               localizeTimeString({
                 hour12: false,
@@ -776,7 +776,7 @@ describe("l10n", () => {
             await userEvent.click(blurTarget);
 
             expect(changeEventHandler).toHaveBeenCalledTimes(2);
-            expect(el).toHaveProperty("value", "23:59:59.998");
+            await expect.element(el).toHaveProperty("value", "23:59:59.998");
             await assertDisplayedTime(
               localizeTimeString({
                 hour12: false,
