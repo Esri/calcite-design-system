@@ -82,15 +82,15 @@ export const headerSlots = (): string => html`
   <style>
     .sheet-header-slots {
       --calcite-sheet-text-color: var(--calcite-color-brand);
-      --calcite-sheet-background-color: var(--calcite-color-foreground-2);
+      --calcite-sheet-background-color: var(--calcite-color-foreground-3);
       --calcite-sheet-header-background-color: var(--calcite-color-background);
-      --calcite-sheet-heading-text-color: var(--calcite-color-brand);
+      --calcite-sheet-heading-text-color: var(--calcite-color-status-success);
       --calcite-sheet-description-text-color: var(--calcite-color-text-1);
       --calcite-sheet-icon-color: var(--calcite-color-brand);
       --calcite-sheet-header-top-space: var(--calcite-space-lg);
       --calcite-sheet-space: var(--calcite-space-md);
-      --calcite-sheet-footer-background-color: var(--calcite-color-foreground-3);
-      --calcite-sheet-footer-space: var(--calcite-space-md);
+      --calcite-sheet-footer-background-color: var(--calcite-color-foreground-2);
+      --calcite-sheet-footer-space: var(--calcite-space-xl);
     }
   </style>
   <calcite-sheet

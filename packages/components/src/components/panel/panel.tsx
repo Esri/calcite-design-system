@@ -12,7 +12,6 @@ import {
 import { createRef } from "lit/directives/ref.js";
 import {
   hasVisibleContent,
-  slotChangeGetAssignedNodes,
   slotChangeGetAssignedElements,
   slotChangeHasAssignedElement,
   slotChangeHasTextContent,
@@ -782,10 +781,9 @@ export class Panel extends LitElement {
   }
 
   private handleHeaderHeadingSlotChange(event: Event): void {
-    // shortcut: checks on slotchange only; any assigned element overrides the property, even if it is empty.
-    this.hasHeaderHeading = slotChangeGetAssignedNodes(event).some(
-      (node) => node.nodeType === Node.ELEMENT_NODE || !!node.textContent?.trim(),
-    );
+    this.hasHeaderHeading =
+      slotChangeHasTextContent(event) ||
+      slotChangeGetAssignedElements<HTMLElement>(event).some(hasVisibleContent);
   }
 
   private handleFabSlotChange(event: Event): void {

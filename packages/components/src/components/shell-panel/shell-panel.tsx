@@ -486,7 +486,6 @@ export class ShellPanel extends LitElement {
       }
     });
 
-    // shortcut: tracks slot/name changes on the current chain only; arbitrary ancestor moves and renamed unmatched slots need broader tracking.
     for (
       let element: Element | null = this.containerRef.value!;
       element;
@@ -1282,7 +1281,6 @@ export class ShellPanel extends LitElement {
     const accessibleHeading = heading.trim();
     const hasDialogName = hasSlottedHeading || accessibleHeading.length > 0;
 
-    // shortcut: the property wins; slotted headings without it must provide their own accessible name.
     const dir = this.direction;
     const isBlockPosition = layout === "horizontal";
 

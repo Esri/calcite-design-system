@@ -562,14 +562,19 @@ describe("header slots", () => {
     await expect.element(page.getByText("test description")).toBeVisible();
   });
 
-  it("uses an empty assigned heading element instead of the heading property", async () => {
-    await mount(
-      <calcite-panel heading="test heading">
-        <span slot="heading" />
-      </calcite-panel>,
-    );
-    await expect.element(page.getByText("test heading")).not.toBeInTheDocument();
-  });
+  it.each(["", " \n "])(
+    "uses the heading property when the assigned heading contains only %j",
+    async (content) => {
+      await mount(
+        <calcite-panel closable heading="Tools">
+          <span slot="heading">{content}</span>
+        </calcite-panel>,
+      );
+
+      await expect.element(page.getByText("Tools")).toBeVisible();
+      await expect.element(page.getByRole("dialog", { name: "Tools" })).toBeVisible();
+    },
+  );
 
   it("uses non-text assigned heading content instead of the heading property", async () => {
     await mount(

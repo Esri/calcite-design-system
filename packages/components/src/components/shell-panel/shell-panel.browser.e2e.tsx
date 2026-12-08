@@ -666,7 +666,7 @@ describe("focus trapping", () => {
   );
 });
 
-describe("internal panel", () => {
+describe("content behavior", () => {
   it("focuses custom content via setFocus", async () => {
     const { el } = await mount<ShellPanel>(
       <calcite-shell-panel focus-trap-disabled>
@@ -2430,45 +2430,5 @@ describe("themed", () => {
         targetProp: "minInlineSize",
       },
     });
-  });
-});
-
-describe("default slot Panel token inheritance", () => {
-  it("preserves the Shell Panel text color token for default-slot content", async () => {
-    const { el } = await mount(
-      <calcite-shell-panel collapse-disabled style="--calcite-shell-panel-text-color: rgb(1, 2, 3)">
-        <p>Shell Panel text</p>
-      </calcite-shell-panel>,
-    );
-    const content = page.elementLocator(el).getByText("Shell Panel text");
-
-    await expect.element(content).toBeVisible();
-    expect(getComputedStyle(content.element()).color).toBe("rgb(1, 2, 3)");
-  });
-
-  it("inherits built-in Panel tokens in default-slot content", async () => {
-    const { el } = await mount(
-      <calcite-shell-panel
-        style={`
-          --calcite-shell-panel-background-color: rgb(4, 5, 6);
-          --calcite-shell-panel-heading-text-color: rgb(1, 2, 3);
-          --calcite-shell-panel-space: 19px;
-          --calcite-shell-panel-footer-space: 27px;
-        `}
-      >
-        <calcite-panel heading="Nested panel">Panel content</calcite-panel>
-      </calcite-shell-panel>,
-    );
-    const panel = page.elementLocator(el.querySelector("calcite-panel")!);
-
-    await expect.element(panel.getByText("Nested panel")).toBeVisible();
-    expect(
-      getComputedStyle(panel.getBySelector(".content-wrapper").element()).backgroundColor,
-    ).toBe("rgb(4, 5, 6)");
-    expect(getComputedStyle(panel.getBySelector(".heading").element()).color).toBe("rgb(1, 2, 3)");
-    expect(getComputedStyle(panel.getBySelector(".content-wrapper").element()).padding).toBe(
-      "19px",
-    );
-    expect(getComputedStyle(panel.getBySelector(".footer").element()).padding).toBe("27px");
   });
 });

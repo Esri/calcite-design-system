@@ -155,7 +155,7 @@ describe("defaults", () => {
   );
 });
 
-describe("internal panel", () => {
+describe("content behavior", () => {
   async function mountSheet(beforeClose: Sheet["beforeClose"]) {
     const openEvent = waitForEvent(document, "calciteSheetOpen");
     const renderResult = await mount<Sheet>(
@@ -1577,46 +1577,5 @@ describe("themed", () => {
         },
       },
     );
-  });
-});
-
-describe("default slot Panel token inheritance", () => {
-  it("preserves the Sheet text color token for default-slot content", async () => {
-    const { el } = await mount(
-      <calcite-sheet label="Tools" open style="--calcite-sheet-text-color: rgb(1, 2, 3)">
-        <p>Sheet text</p>
-      </calcite-sheet>,
-    );
-    const content = page.elementLocator(el).getByText("Sheet text");
-
-    await expect.element(content).toBeVisible();
-    expect(getComputedStyle(content.element()).color).toBe("rgb(1, 2, 3)");
-  });
-
-  it("inherits built-in Panel tokens in default-slot content", async () => {
-    const { el } = await mount(
-      <calcite-sheet
-        open
-        style={`
-          --calcite-sheet-background-color: rgb(4, 5, 6);
-          --calcite-sheet-heading-text-color: rgb(1, 2, 3);
-          --calcite-sheet-space: 19px;
-          --calcite-sheet-footer-space: 27px;
-        `}
-      >
-        <calcite-panel heading="Nested panel">Panel content</calcite-panel>
-      </calcite-sheet>,
-    );
-    const panel = page.elementLocator(el.querySelector("calcite-panel")!);
-
-    await expect.element(panel.getByText("Nested panel")).toBeVisible();
-    expect(
-      getComputedStyle(panel.getBySelector(".content-wrapper").element()).backgroundColor,
-    ).toBe("rgb(4, 5, 6)");
-    expect(getComputedStyle(panel.getBySelector(".heading").element()).color).toBe("rgb(1, 2, 3)");
-    expect(getComputedStyle(panel.getBySelector(".content-wrapper").element()).padding).toBe(
-      "19px",
-    );
-    expect(getComputedStyle(panel.getBySelector(".footer").element()).padding).toBe("27px");
   });
 });

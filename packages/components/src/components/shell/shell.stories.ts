@@ -331,15 +331,15 @@ export const shellPanelHeaderSlots = (): string => html`
   <style>
     .shell-panel-header-slots {
       --calcite-shell-panel-text-color: var(--calcite-color-brand);
-      --calcite-shell-panel-background-color: var(--calcite-color-foreground-2);
+      --calcite-shell-panel-background-color: var(--calcite-color-foreground-3);
       --calcite-shell-panel-header-background-color: var(--calcite-color-background);
-      --calcite-shell-panel-heading-text-color: var(--calcite-color-brand);
+      --calcite-shell-panel-heading-text-color: var(--calcite-color-status-success);
       --calcite-shell-panel-description-text-color: var(--calcite-color-text-1);
       --calcite-shell-panel-icon-color: var(--calcite-color-brand);
       --calcite-shell-panel-header-top-space: var(--calcite-space-lg);
       --calcite-shell-panel-space: var(--calcite-space-md);
-      --calcite-shell-panel-footer-background-color: var(--calcite-color-foreground-3);
-      --calcite-shell-panel-footer-space: var(--calcite-space-md);
+      --calcite-shell-panel-footer-background-color: var(--calcite-color-foreground-2);
+      --calcite-shell-panel-footer-space: var(--calcite-space-xl);
     }
   </style>
   <calcite-shell>
