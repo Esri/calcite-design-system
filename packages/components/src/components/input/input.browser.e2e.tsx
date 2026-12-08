@@ -283,9 +283,10 @@ describe("inline edit", () => {
   });
 
   it("cancels built-in inline editing on first Escape when clearable is not set", async () => {
-    const { el } = await mount<Input>(<calcite-input inline-edit value="John Doe" />);
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputInlineEditingChange", changeSpy);
+    const { el } = await mount<Input>(
+      <calcite-input inline-edit oncalciteInputInlineEditingChange={changeSpy} value="John Doe" />,
+    );
 
     const input = page.getBySelector("calcite-input input");
 
@@ -304,14 +305,16 @@ describe("inline edit", () => {
   });
 
   it("emits a change only when inline editing is saved", async () => {
-    const { el } = await mount<Input>(<calcite-input inline-edit value="John Doe" />);
-    const input = page.getBySelector("calcite-input input");
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputChange", changeSpy);
+    const { el } = await mount<Input>(
+      <calcite-input inline-edit oncalciteInputChange={changeSpy} value="John Doe" />,
+    );
+    const input = page.getBySelector("calcite-input input");
 
     await userEvent.click(input);
     await userEvent.keyboard("X");
 
+    await expect.element(input).toHaveValue("John DoeX");
     await expect.element(el).toHaveProperty("value", "John Doe");
     expect(changeSpy).not.toHaveBeenCalled();
 
@@ -324,10 +327,11 @@ describe("inline edit", () => {
   });
 
   it("commits inline editing on Enter when controls are present", async () => {
-    const { el } = await mount<Input>(<calcite-input inline-edit value="John Doe" />);
-    const input = page.getBySelector("calcite-input input");
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputChange", changeSpy);
+    const { el } = await mount<Input>(
+      <calcite-input inline-edit oncalciteInputChange={changeSpy} value="John Doe" />,
+    );
+    const input = page.getBySelector("calcite-input input");
 
     await userEvent.click(input);
     await userEvent.keyboard("X");
@@ -346,15 +350,19 @@ describe("inline edit", () => {
   });
 
   it("commits inline editing on Enter when controls are not present", async () => {
+    const confirmSpy = vi.fn();
+    const changeSpy = vi.fn();
     const { el } = await mount<Input>(
-      <calcite-input inline-edit="controls-disabled" value="John Doe" />,
+      <calcite-input
+        inline-edit="controls-disabled"
+        oncalciteInputChange={changeSpy}
+        oncalciteInputInlineEditingConfirm={confirmSpy}
+        value="John Doe"
+      />,
     );
     const input = page.getBySelector("calcite-input input");
-    const changeSpy = vi.fn();
-    const confirmSpy = vi.fn();
+
     el.inlineEditingBeforeConfirm = vi.fn().mockResolvedValue(undefined);
-    el.addEventListener("calciteInputChange", changeSpy);
-    el.addEventListener("calciteInputInlineEditingConfirm", confirmSpy);
 
     await userEvent.click(input);
     await userEvent.keyboard("X");
@@ -369,28 +377,32 @@ describe("inline edit", () => {
   });
 
   it("does not emit a change when inline editing is cancelled", async () => {
-    const { el } = await mount<Input>(<calcite-input inline-edit value="John Doe" />);
-    const input = page.getBySelector("calcite-input input");
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputChange", changeSpy);
+    const { el } = await mount<Input>(
+      <calcite-input inline-edit oncalciteInputChange={changeSpy} value="John Doe" />,
+    );
+    const input = page.getBySelector("calcite-input input");
 
     await userEvent.click(input);
     await userEvent.keyboard("X");
     await userEvent.keyboard("{Escape}");
 
+    await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect.element(el).toHaveProperty("value", "John Doe");
     expect(changeSpy).not.toHaveBeenCalled();
   });
 
   it("does not emit input while built-in inline editing is active", async () => {
-    const { el } = await mount<Input>(<calcite-input inline-edit value="John Doe" />);
-    const input = page.getBySelector("calcite-input input");
     const inputSpy = vi.fn();
-    el.addEventListener("calciteInputInput", inputSpy);
+    await mount<Input>(
+      <calcite-input inline-edit oncalciteInputInput={inputSpy} value="John Doe" />,
+    );
+    const input = page.getBySelector("calcite-input input");
 
     await userEvent.click(input);
     await userEvent.keyboard("X");
 
+    await expect.element(input).toHaveValue("John DoeX");
     expect(inputSpy).not.toHaveBeenCalled();
   });
 
@@ -417,20 +429,26 @@ describe("inline edit", () => {
   });
 
   it("commits a number inline edit on Enter when controls are present", async () => {
-    const { el } = await mount<Input>(<calcite-input inline-edit type="number" value="0" />);
-    const input = page.getBySelector("calcite-input input");
     const changeSpy = vi.fn();
     const confirmSpy = vi.fn();
-    el.addEventListener("calciteInputChange", changeSpy);
-    el.addEventListener("calciteInputInlineEditingConfirm", confirmSpy);
+    const { el } = await mount<Input>(
+      <calcite-input
+        inline-edit
+        oncalciteInputChange={changeSpy}
+        oncalciteInputInlineEditingConfirm={confirmSpy}
+        type="number"
+        value="0"
+      />,
+    );
+    const input = page.getBySelector("calcite-input input");
 
     await userEvent.click(input);
     await userEvent.keyboard("1");
     await userEvent.keyboard("{Enter}");
 
     await expect.element(el).toHaveProperty("value", "1");
-    expect(changeSpy).toHaveBeenCalledTimes(1);
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    await expect.poll(() => changeSpy).toHaveBeenCalledTimes(1);
+    await expect.poll(() => confirmSpy).toHaveBeenCalledTimes(1);
     await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect.element(input).not.toHaveFocus();
     await expect
@@ -442,9 +460,14 @@ describe("inline edit", () => {
   });
 
   it("emits enable editing change when built-in inline edit is activated", async () => {
-    const { el } = await mount<Input>(<calcite-input inline-edit value="John Doe" />);
     const enableEditingSpy = vi.fn();
-    el.addEventListener("calciteInputInlineEditingChange", enableEditingSpy);
+    const { el } = await mount<Input>(
+      <calcite-input
+        inline-edit
+        oncalciteInputInlineEditingChange={enableEditingSpy}
+        value="John Doe"
+      />,
+    );
 
     const input = page.getBySelector("calcite-input input");
     await userEvent.click(input);
@@ -454,11 +477,16 @@ describe("inline edit", () => {
   });
 
   it("emits confirm when save is clicked without inlineEditingBeforeConfirm", async () => {
-    const { el } = await mount<Input>(<calcite-input inline-edit value="John Doe" />);
-    const confirmSpy = vi.fn();
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputInlineEditingConfirm", confirmSpy);
-    el.addEventListener("calciteInputInlineEditingChange", changeSpy);
+    const confirmSpy = vi.fn();
+    const { el } = await mount<Input>(
+      <calcite-input
+        inline-edit
+        oncalciteInputInlineEditingChange={changeSpy}
+        oncalciteInputInlineEditingConfirm={confirmSpy}
+        value="John Doe"
+      />,
+    );
 
     const input = page.getBySelector("calcite-input input");
     await userEvent.click(input);
@@ -539,11 +567,14 @@ describe("inline edit", () => {
   });
 
   it("saves changes on blur and disables editing when inline edit controls are off", async () => {
-    const { el } = await mount<Input>(
-      <calcite-input inline-edit="controls-disabled" value="John Doe" />,
-    );
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputInlineEditingChange", changeSpy);
+    const { el } = await mount<Input>(
+      <calcite-input
+        inline-edit="controls-disabled"
+        oncalciteInputInlineEditingChange={changeSpy}
+        value="John Doe"
+      />,
+    );
 
     const input = page.getBySelector("calcite-input input");
     await userEvent.click(input);
@@ -689,9 +720,10 @@ describe("clearable", () => {
   });
 
   it("receives event when clear button is clicked", async () => {
-    const { el } = await mount<Input>(<calcite-input clearable value="John Doe" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
+    const { el } = await mount<Input>(
+      <calcite-input clearable oncalciteInputInput={inputEventHandler} value="John Doe" />,
+    );
 
     const clearButton = page.getBySelector(`.${ClearButtonCSS.container} calcite-action`);
 
@@ -702,10 +734,11 @@ describe("clearable", () => {
   });
 
   it("receives event when input is cleared via escape key", async () => {
-    const { el } = await mount<Input>(<calcite-input clearable value="John Doe" />);
-    const input = page.getBySelector("calcite-input input");
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
+    const { el } = await mount<Input>(
+      <calcite-input clearable oncalciteInputInput={inputEventHandler} value="John Doe" />,
+    );
+    const input = page.getBySelector("calcite-input input");
 
     await userEvent.click(input);
 
@@ -718,9 +751,10 @@ describe("clearable", () => {
   });
 
   it("receives event when type is search and clear button is clicked", async () => {
-    const { el } = await mount<Input>(<calcite-input type="search" value="John Doe" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
+    const { el } = await mount<Input>(
+      <calcite-input oncalciteInputInput={inputEventHandler} type="search" value="John Doe" />,
+    );
 
     const clearButton = page.getBySelector(`.${ClearButtonCSS.container} calcite-action`);
 
@@ -733,10 +767,11 @@ describe("clearable", () => {
   });
 
   it("receives event when type is search and input is cleared via escape key", async () => {
-    const { el } = await mount<Input>(<calcite-input type="search" value="John Doe" />);
-    const input = page.getBySelector("calcite-input input");
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
+    const { el } = await mount<Input>(
+      <calcite-input oncalciteInputInput={inputEventHandler} type="search" value="John Doe" />,
+    );
+    const input = page.getBySelector("calcite-input input");
 
     await userEvent.click(input);
 
@@ -749,10 +784,11 @@ describe("clearable", () => {
   });
 
   it("does not receive event when clearable is not requested and input is cleared via escape key", async () => {
-    const { el } = await mount<Input>(<calcite-input value="John Doe" />);
-    const input = page.getBySelector("calcite-input input");
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
+    const { el } = await mount<Input>(
+      <calcite-input oncalciteInputInput={inputEventHandler} value="John Doe" />,
+    );
+    const input = page.getBySelector("calcite-input input");
 
     await userEvent.click(input);
 
@@ -782,33 +818,32 @@ describe("clearable", () => {
 });
 
 describe("nudging", () => {
-  function nudgeReadOnlyToggle(el: Input["el"]): Promise<void> {
-    return new Promise<void>((resolve) => {
-      el.addEventListener(
-        "calciteInputInput",
-        () => {
-          el.readOnly = true;
-          window.setTimeout(() => {
-            el.readOnly = false;
-            resolve();
-          }, NUDGE_DELAY_IN_MS * 2);
-        },
-        { once: true },
-      );
-    });
-  }
-
   it("stops nudging if readOnly is modified", async () => {
-    const { el } = await mount<Input>(<calcite-input type="number" />);
+    const inputSpy = vi.fn();
+    const { el } = await mount<Input>(
+      <calcite-input oncalciteInputInput={inputSpy} type="number" />,
+    );
 
-    const nudgeUpReadOnlyToggle = nudgeReadOnlyToggle(el);
+    function nudgeReadOnlyToggle(): Promise<void> {
+      const { promise, resolve } = createControlledPromise<void>();
+      inputSpy.mockImplementationOnce(() => {
+        el.readOnly = true;
+        window.setTimeout(() => {
+          el.readOnly = false;
+          resolve();
+        }, NUDGE_DELAY_IN_MS * 2);
+      });
+      return promise;
+    }
+
+    const nudgeUpReadOnlyToggle = nudgeReadOnlyToggle();
     const nudgeUpButton = page.getByTestId("number-button-up");
     await userEvent.click(nudgeUpButton);
     await nudgeUpReadOnlyToggle;
 
     await expect.element(el).toHaveProperty("value", "1");
 
-    const nudgeDownReadOnlyToggle = nudgeReadOnlyToggle(el);
+    const nudgeDownReadOnlyToggle = nudgeReadOnlyToggle();
 
     const nudgeDownButton = page.getByTestId("number-button-down");
     await userEvent.click(nudgeDownButton);
@@ -1058,9 +1093,11 @@ describe("input type number increment/decrement functionality", () => {
   });
 
   it("correctly increments and decrements on long hold on mousedown and step is set to a decimal", async () => {
-    const { el } = await mount<Input>(<calcite-input step={0.01} type="number" value="0" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
+    const { el } = await mount<Input>(
+      <calcite-input oncalciteInputInput={inputEventHandler} step={0.01} type="number" value="0" />,
+    );
+
     const numberHorizontalItemDown = page.getBySelector(
       `calcite-input .${CSS.numberButtonItem}[data-adjustment='down']`,
     );
@@ -1197,9 +1234,10 @@ describe("input type number increment/decrement functionality", () => {
   });
 
   it("should emit event when up or down clicked on input", async () => {
-    const { el } = await mount<Input>(<calcite-input max={0} type="number" value="-2" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
+    await mount<Input>(
+      <calcite-input max={0} oncalciteInputInput={inputEventHandler} type="number" value="-2" />,
+    );
 
     const numberHorizontalItemUp = page.getBySelector(
       `calcite-input .${CSS.numberButtonItem}[data-adjustment='up']`,
@@ -1222,9 +1260,10 @@ describe("input type number increment/decrement functionality", () => {
   });
 
   it("on input type number, should emit an event on an interval when ArrowUp/ArrowDown keys are down and stop on key up", async () => {
-    const { el } = await mount<Input>(<calcite-input type="number" value="0" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
+    const { el } = await mount<Input>(
+      <calcite-input oncalciteInputInput={inputEventHandler} type="number" value="0" />,
+    );
 
     await el.setFocus();
     await userEvent.keyboard("{ArrowUp>10/}");
@@ -1244,9 +1283,11 @@ describe("input type number increment/decrement functionality", () => {
   });
 
   it("should emit an event on an interval when up/down buttons are down and stop on mouseup/mouseleave", async () => {
-    const { el } = await mount<Input>(<calcite-input type="number" value="0" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
+    const { el } = await mount<Input>(
+      <calcite-input oncalciteInputInput={inputEventHandler} type="number" value="0" />,
+    );
+
     const numberHorizontalItemDown = page.getBySelector(
       `calcite-input .${CSS.numberButtonItem}[data-adjustment='down']`,
     );
@@ -1310,9 +1351,11 @@ describe("input type number increment/decrement functionality", () => {
   });
 
   it("on input type number, should emit event only twice when toggled fast between up/down arrows", async () => {
-    const { el } = await mount<Input>(<calcite-input type="number" value="0" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
+    await mount<Input>(
+      <calcite-input oncalciteInputInput={inputEventHandler} type="number" value="0" />,
+    );
+
     const input = page.getBySelector("calcite-input input").element();
 
     // dispatching synthetic events best emulates the original use case from https://github.com/Esri/calcite-design-system/pull/3908
@@ -1397,9 +1440,10 @@ describe("input type number increment/decrement functionality", () => {
   });
 
   it("should not change the value when user Tab out of the input with ArrowUp/ArrowDown keys are down", async () => {
-    const { el } = await mount<Input>(<calcite-input type="number" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
+    const { el } = await mount<Input>(
+      <calcite-input oncalciteInputInput={inputEventHandler} type="number" />,
+    );
 
     await userEvent.keyboard("{Tab}{ArrowUp>}");
     vi.advanceTimersByTime(delayFor2UpdatesInMs + 1);
@@ -1428,11 +1472,14 @@ describe("direct changes to the value", () => {
   });
 
   it("does not fire any input or change events when a focused input is blurred after its value is set directly", async () => {
-    const { el } = await mount<Input>(<calcite-input />);
-    const inputEventHandler = vi.fn();
     const changeEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
-    el.addEventListener("calciteInputChange", changeEventHandler);
+    const inputEventHandler = vi.fn();
+    const { el, component } = await mount<Input>(
+      <calcite-input
+        oncalciteInputChange={changeEventHandler}
+        oncalciteInputInput={inputEventHandler}
+      />,
+    );
 
     expect(inputEventHandler).not.toHaveBeenCalled();
     expect(changeEventHandler).not.toHaveBeenCalled();
@@ -1440,6 +1487,7 @@ describe("direct changes to the value", () => {
     await el.setFocus();
     el.value = "not a random value";
     await userEvent.keyboard("{Tab}");
+    await component.updateComplete;
 
     expect(inputEventHandler).not.toHaveBeenCalled();
     expect(changeEventHandler).not.toHaveBeenCalled();
@@ -1464,22 +1512,27 @@ describe("direct changes to the value", () => {
 });
 
 it("number input value stays in sync when value property is controlled with javascript", async () => {
-  const { el } = await mount<Input>(<calcite-input type="number" value="1" />);
+  const { el } = await mount<Input>(
+    <calcite-input
+      oncalciteInputInput={() => {
+        el.value = "5";
+      }}
+      type="number"
+      value="1"
+    />,
+  );
   const input = page.getBySelector(`calcite-input input`);
-  el.addEventListener("calciteInputInput", () => {
-    el.value = "5";
-  });
 
   await userEvent.click(el);
   await userEvent.keyboard("1");
 
   await expect.element(el).toHaveProperty("value", "5");
-  expect(input).toHaveDisplayValue("5");
+  await expect.element(input).toHaveDisplayValue("5");
 
   await userEvent.keyboard("2");
 
   await expect.element(el).toHaveProperty("value", "5");
-  expect(input).toHaveDisplayValue("5");
+  await expect.element(input).toHaveDisplayValue("5");
 });
 
 describe("number type", () => {
@@ -1627,9 +1680,10 @@ describe("number type", () => {
   });
 
   it("typing zero and then a non-zero number sets and emits the non-zero number", async () => {
-    const { el } = await mount<Input>(<calcite-input type="number" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputInput", inputEventHandler);
+    const { el } = await mount<Input>(
+      <calcite-input oncalciteInputInput={inputEventHandler} type="number" />,
+    );
 
     await el.setFocus();
     await userEvent.keyboard("0");
@@ -1959,9 +2013,10 @@ describe("number type", () => {
 });
 
 it("input event fires when number ends with a decimal", async () => {
-  const { el } = await mount<Input>(<calcite-input type="number" value="1.2" />);
   const inputEventHandler = vi.fn();
-  el.addEventListener("calciteInputInput", inputEventHandler);
+  const { el } = await mount<Input>(
+    <calcite-input oncalciteInputInput={inputEventHandler} type="number" value="1.2" />,
+  );
 
   await userEvent.keyboard("{Tab}{ArrowRight}{Backspace}");
 
@@ -2050,21 +2105,21 @@ describe("number locale support", () => {
         useGrouping: false,
       };
       const expectedFormattedValue = numberStringFormatter.localize(expectedValue);
-      const { el } = await mount<Input>(
-        <div>
-          <calcite-input lang={locale} type="number" />
-          <input id="external" />
-        </div>,
-      );
-
-      const external = page.getBySelector("#external");
-      external.element().addEventListener("input", (event) => {
+      const handleExternalInput = (event: InputEvent): void => {
         const value = (event.target as HTMLInputElement).value;
         if (value.endsWith(".")) {
           return;
         }
         el.value = value;
-      });
+      };
+      const { el } = await mount<Input>(
+        <div>
+          <calcite-input lang={locale} type="number" />
+          <input id="external" onInput={handleExternalInput} />
+        </div>,
+      );
+
+      const external = page.getBySelector("#external");
 
       const internalInput = page.getBySelector("calcite-input input");
 

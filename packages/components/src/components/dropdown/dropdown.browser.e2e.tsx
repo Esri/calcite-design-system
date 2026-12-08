@@ -1542,8 +1542,9 @@ describe("roving tabindex", () => {
   it("selects the menu item without activating its link when the host is clicked directly", async () => {
     const itemClickSpy = vi.fn();
     const selectSpy = vi.fn();
+    const dropdownClickSpy = vi.fn((event: MouseEvent) => event.preventDefault());
     const { el } = await mount<Dropdown>(
-      <calcite-dropdown oncalciteDropdownSelect={selectSpy}>
+      <calcite-dropdown oncalciteDropdownSelect={selectSpy} onClick={dropdownClickSpy}>
         <button slot="trigger" type="button">
           Open dropdown
         </button>
@@ -1556,12 +1557,12 @@ describe("roving tabindex", () => {
     );
     const item = page.getByRole("menuitem", { name: "Destination" });
     const clickSpy = vi.fn<(event: MouseEvent) => void>();
-    const dropdownClickSpy = vi.fn((event: MouseEvent) => event.preventDefault());
 
     await userEvent.click(page.getByRole("button", { name: "Open dropdown" }));
     await expect.element(item).toHaveFocus();
+    dropdownClickSpy.mockClear();
     (item.getBySelector("a").element() as HTMLAnchorElement).addEventListener("click", clickSpy);
-    el.addEventListener("click", dropdownClickSpy);
+
     (item.element() as DropdownItem["el"]).click();
 
     expect(clickSpy).not.toHaveBeenCalled();

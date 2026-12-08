@@ -191,17 +191,18 @@ describe("actions have no ARIA attributes when selectionMode is 'none'", () => {
 
 describe("selection change event and selectedActions state", () => {
   it("fires when selection changes", async () => {
+    let changeCount = 0;
     const { el } = await mount<"calcite-action-group">(
-      <calcite-action-group selection-mode="single">
+      <calcite-action-group
+        oncalciteActionGroupChange={() => {
+          changeCount += 1;
+        }}
+        selection-mode="single"
+      >
         <calcite-action icon="plus" text="Add" />
         <calcite-action icon="save" text="Save" />
       </calcite-action-group>,
     );
-
-    let changeCount = 0;
-    el.addEventListener("calciteActionGroupChange", () => {
-      changeCount += 1;
-    });
 
     const [action1, action2] = el.querySelectorAll("calcite-action");
 
@@ -302,11 +303,15 @@ it("preserves explicitly slotted menu actions when selection mode is enabled", a
 });
 
 it("should emit expanded/collapsed events when toggled", async () => {
-  const { el, reRender } = await mount<ActionGroup>(<calcite-action-group label="Test" />);
-  const expandEventHandler = vi.fn();
   const collapseEventHandler = vi.fn();
-  el.addEventListener("calciteActionGroupExpand", expandEventHandler);
-  el.addEventListener("calciteActionGroupCollapse", collapseEventHandler);
+  const expandEventHandler = vi.fn();
+  const { el, reRender } = await mount<ActionGroup>(
+    <calcite-action-group
+      label="Test"
+      oncalciteActionGroupCollapse={collapseEventHandler}
+      oncalciteActionGroupExpand={expandEventHandler}
+    />,
+  );
 
   el.expanded = true;
   await reRender();
