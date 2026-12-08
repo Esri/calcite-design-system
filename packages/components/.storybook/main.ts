@@ -19,12 +19,16 @@ const config: StorybookConfig = {
     name: getAbsolutePath("@storybook/web-components-vite"),
     options: {},
   },
-  async viteFinal(config: UserConfig) {
+  async viteFinal(config: UserConfig, { configType }) {
     const { mergeConfig, normalizePath } = await import("vite");
 
     return mergeConfig(config, {
       assetsInclude: ["**/*.md"],
-      define: { "process.env": {} },
+      define: {
+        "process.env": {},
+        // Lumina uses library mode, which preserves NODE_ENV unless explicitly defined.
+        "process.env.NODE_ENV": JSON.stringify(configType === "DEVELOPMENT" ? "development" : "production"),
+      },
       plugins: [
         {
           name: "ignore-storybook-internal-cycles",
