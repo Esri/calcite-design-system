@@ -921,18 +921,24 @@ describe("item selection", () => {
     const items = page.getBySelector("calcite-combobox-item");
     const chips = page.getBySelector("calcite-chip");
 
-    expect(el.selectedItems.map((item) => item.value)).toEqual(["one", "two", "K"]);
     await expect.element(el).toHaveProperty("value", ["one", "two", "K"]);
+    await expect
+      .element(el)
+      .toHaveProperty("selectedItems", [
+        items.nth(1).element(),
+        items.nth(2).element(),
+        items.nth(0).element(),
+      ]);
     expect(comboboxChangeHandler).toHaveBeenCalledTimes(1);
 
-    expect(items).toHaveLength(4);
+    await expect.element(items).toHaveLength(4);
     await expect.element(items.nth(0)).toHaveProperty("heading", "K");
     await expect.element(items.nth(0)).toHaveProperty("selected", true);
     await expect.element(items.nth(1)).toHaveProperty("selected", true);
     await expect.element(items.nth(2)).toHaveProperty("selected", true);
     await expect.element(items.nth(3)).toHaveProperty("selected", false);
 
-    expect(chips).toHaveLength(3);
+    await expect.element(chips).toHaveLength(3);
     await expect.element(chips.nth(0)).toHaveTextContent("one");
     await expect.element(chips.nth(1)).toHaveTextContent("two");
     await expect.element(chips.nth(2)).toHaveTextContent("K");
