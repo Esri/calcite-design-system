@@ -26,7 +26,10 @@
     --calcite-text-area-footer-border-color,
     var(--calcite-internal-text-area-border-color)
   );
-  --calcite-internal-text-area-corner-radius: var(--calcite-text-area-corner-radius, var(--calcite-corner-radius));
+  --calcite-internal-text-area-corner-radius: var(
+    --calcite-text-area-corner-radius,
+    var(--calcite-theme-corner-radius, var(--calcite-corner-radius))
+  );
   --calcite-internal-text-area-shadow: var(--calcite-text-area-shadow, var(--calcite-shadow-none));
   --calcite-internal-text-area-footer-background-color: var(
     --calcite-text-area-footer-background-color,
@@ -59,7 +62,9 @@
 
 .footer {
   background-color: var(--calcite-internal-text-area-footer-background-color);
-  border-radius: 0 0 var(--calcite-internal-text-area-corner-radius) var(--calcite-internal-text-area-corner-radius);
+  border-radius: inherit;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
 }
 
 .text-area {
@@ -84,7 +89,9 @@
     --calcite-text-area-background-color,
     var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
   );
-  border-radius: var(--calcite-internal-text-area-corner-radius) var(--calcite-internal-text-area-corner-radius) 0 0;
+  border-radius: inherit;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
   &::placeholder {
     font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-normal));
   }
@@ -124,6 +131,7 @@
 .loader-container {
   position: relative;
   block-size: inherit;
+  border-radius: inherit;
 }
 
 .loader {

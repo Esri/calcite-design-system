@@ -41,7 +41,10 @@
   block-size: var(--calcite-internal-swatch-size, auto);
   inline-size: var(--calcite-internal-swatch-size, auto);
   min-inline-size: var(--calcite-internal-swatch-size, auto);
-  border-radius: var(--calcite-swatch-corner-radius, 0);
+  border-radius: var(
+    --calcite-internal-swatch-corner-radius,
+    var(--calcite-swatch-corner-radius, var(--calcite-theme-corner-radius, var(--calcite-corner-radius)))
+  );
 
   &:not(.non-interactive):hover {
     cursor: pointer;
@@ -57,6 +60,22 @@
   }
 }
 
+.container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--calcite-border-width-sm) solid var(--calcite-color-text-1);
+  border-radius: inherit;
+  opacity: 0.3;
+  pointer-events: none;
+  z-index: calc(var(--calcite-z-index) + 3);
+}
+
+:host([selected]) .container::after {
+  display: none;
+}
+
 .swatch {
   display: inline-flex;
   overflow: hidden;
@@ -65,7 +84,10 @@
   block-size: var(--calcite-internal-swatch-size, auto);
   inline-size: var(--calcite-internal-swatch-size, auto);
   min-inline-size: var(--calcite-internal-swatch-size, auto);
-  border-radius: var(--calcite-swatch-corner-radius, 0);
+  border-radius: var(
+    --calcite-internal-swatch-corner-radius,
+    var(--calcite-swatch-corner-radius, var(--calcite-theme-corner-radius, var(--calcite-corner-radius)))
+  );
 }
 
 :host([selected]) .swatch {
@@ -94,7 +116,10 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  border-radius: var(--calcite-swatch-corner-radius, 0);
+  border-radius: var(
+    --calcite-internal-swatch-corner-radius,
+    var(--calcite-swatch-corner-radius, var(--calcite-theme-corner-radius, var(--calcite-corner-radius)))
+  );
 }
 
 .internal-svg-container {
@@ -116,21 +141,6 @@
   rect {
     fill: var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1));
   }
-}
-
-:host([selected]) #swatch-rect,
-:host([selected]) #swatch-solid,
-:host([selected]) #swatch-transparent {
-  stroke-width: 0;
-}
-
-#swatch-rect,
-#swatch-solid,
-#swatch-transparent {
-  stroke: var(--calcite-color-text-1);
-  stroke-width: var(--calcite-border-width-md);
-  stroke-opacity: 0.3;
-  rx: var(--calcite-swatch-corner-radius);
 }
 
 .internal-svg-disabled {
