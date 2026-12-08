@@ -201,7 +201,7 @@ it("renders requested icons, including filled status icons", async () => {
   await expect.element(statusGlyph).toHaveAttribute("icon", "exclamation-mark-triangle-f");
 });
 
-it("closes after the configured auto-close duration", async () => {
+it("opens and closes after the configured auto-close duration", async () => {
   vi.useFakeTimers();
   const { el, reRender } = await mount<Alert>(
     <calcite-alert autoClose autoCloseDuration="fast" icon kind="success">
@@ -212,12 +212,16 @@ it("closes after the configured auto-close duration", async () => {
   el.open = true;
   await reRender();
   vi.advanceTimersByTime(alertQueueTimeoutMs);
-  await reRender();
   await expect.element(el).toHaveProperty("open", true);
+  await expect.element(page.getByText("Title Text")).toBeVisible();
 
-  vi.advanceTimersByTime(DURATIONS.fast + alertQueueTimeoutMs);
-  await reRender();
+  vi.advanceTimersByTime(DURATIONS.fast - 1);
+  await expect.element(el).toHaveProperty("open", true);
+  await expect.element(page.getByText("Title Text")).toBeVisible();
+
+  vi.advanceTimersByTime(1);
   await expect.element(el).toHaveProperty("open", false);
+  await expect.element(page.getByText("Title Text")).not.toBeVisible();
 });
 
 it("displays alerts according to their queue priority", async () => {
