@@ -367,7 +367,9 @@ export class ColorPickerHexInput extends LitElement {
 
         this.internalColor = nextColor;
         this.previousDefinedValue = normalizedLonghand;
-        this.value = normalizedLonghand;
+        if (this.value !== normalizedLonghand) {
+          this.value = normalizedLonghand;
+        }
 
         if (changed && emit) {
           this.calciteColorPickerHexInputChange.emit();

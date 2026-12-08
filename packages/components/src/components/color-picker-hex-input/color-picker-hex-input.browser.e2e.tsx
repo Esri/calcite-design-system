@@ -190,6 +190,18 @@ describe("renders", () => {
 });
 
 describe("value", () => {
+  it("keeps the default value attribute omitted after reconnecting", async () => {
+    const { el, component, container } = await mount("calcite-color-picker-hex-input");
+
+    el.remove();
+    container.append(el);
+    await component.updateComplete;
+
+    await expect.element(el).toHaveProperty("value", "#000000");
+    await expect.element(el).not.toHaveAttribute("value");
+    await expect.element(getHexInput()).toHaveValue("000000");
+  });
+
   it("supports no color", async () => {
     const mounted = await mountInput(undefined, { allowEmpty: true });
 
@@ -217,11 +229,23 @@ describe("value", () => {
   it.each([
     { alphaChannel: false, expectedValue: "#ff00ff", value: "#f0f" },
     { alphaChannel: true, expectedValue: "#ff00ff00", value: "#f0f0" },
-  ])("normalizes $value when initialized", async ({ alphaChannel, expectedValue, value }) => {
-    const mounted = await mountInput(value, { alphaChannel });
+  ])(
+    "normalizes $value when initialized and reconnected",
+    async ({ alphaChannel, expectedValue, value }) => {
+      const mounted = await mountInput(value, { alphaChannel });
 
-    await expect.element(mounted.el).toHaveProperty("value", expectedValue);
-  });
+      await expect.element(mounted.el).toHaveProperty("value", expectedValue);
+
+      const { el, component, container } = mounted;
+      el.remove();
+      el.value = value;
+      container.append(el);
+      await component.updateComplete;
+
+      await expect.element(el).toHaveProperty("value", expectedValue);
+      await expect.element(getHexInput()).toHaveValue(expectedValue.slice(1, 7));
+    },
+  );
 
   it("ignores invalid hex values", async () => {
     const initialValue = "#b33f33";

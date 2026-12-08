@@ -137,9 +137,17 @@ export class Tree extends LitElement {
 
     const parent: Tree["el"] | undefined =
       this.el.parentElement?.closest("calcite-tree") ?? undefined;
-    this.lines = parent ? parent.lines : this.lines;
-    this.scale = parent ? parent.scale : this.scale;
-    this.selectionMode = parent ? parent.selectionMode : this.selectionMode;
+    if (parent) {
+      if (this.lines !== parent.lines) {
+        this.lines = parent.lines;
+      }
+      if (this.scale !== parent.scale) {
+        this.scale = parent.scale;
+      }
+      if (this.selectionMode !== parent.selectionMode) {
+        this.selectionMode = parent.selectionMode;
+      }
+    }
     this.child = !!parent;
   }
 
