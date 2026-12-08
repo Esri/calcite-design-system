@@ -1,7 +1,7 @@
 import { makeGenericController } from "@arcgis/lumina/controllers";
 import { LitElement } from "@arcgis/lumina";
 import { nil } from "@arcgis/toolkit/type";
-import { ReferenceElement } from "../utils/floating-ui";
+import { ReferenceElement } from "../controllers/useFloatingUi";
 import { queryElementRoots } from "../utils/dom";
 import type { ReferenceElementComponentManager } from "./useReferenceElement/manager";
 import { logger } from "../utils/logger";

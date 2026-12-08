@@ -1,4 +1,6 @@
 import { isServer } from "lit";
+import { LitElement } from "@arcgis/lumina";
+import { makeGenericController } from "@arcgis/lumina/controllers";
 import {
   arrow,
   autoPlacement,
@@ -18,9 +20,9 @@ import {
 import { debounce, DebouncedFunction } from "es-toolkit";
 import { offsetParent } from "composed-offset-position";
 import { Layout } from "../components/types";
-import { DEBOUNCE } from "./resources";
-import { Direction } from "./dom";
-import { logger } from "./logger";
+import { Direction } from "../utils/dom";
+import { logger } from "../utils/logger";
+import { DEBOUNCE } from "../utils/resources";
 
 (function setUpFloatingUiForShadowDomPositioning(): void {
   if (!isServer) {
@@ -46,46 +48,6 @@ interface PositionFloatingUiOptions {
   direction: Direction;
 
   /**
-   * Prevents flipping the component's placement when overlapping its `referenceElement`.
-   */
-  flipDisabled?: boolean;
-
-  /**
-   * Defines the available placements that can be used when a flip occurs.
-   */
-  flipPlacements?: FlipPlacement[];
-
-  /**
-   * The `floatingElement` containing the floating ui.
-   */
-  floatingEl?: HTMLElement;
-
-  /**
-   * Describes the type of positioning to use for the overlaid content. If your element is in a fixed container, use the 'fixed' value.
-   */
-  overlayPositioning: Strategy;
-
-  /**
-   * Determines where the component will be positioned relative to the `referenceElement`.
-   */
-  placement: LogicalPlacement;
-
-  /**
-   * Offsets the position of the popover away from the `referenceElement`.
-   */
-  offsetDistance?: number;
-
-  /**
-   * Offsets the position of the component along the `referenceElement`.
-   */
-  offsetSkidding?: number;
-
-  /**
-   * The `referenceElement` used to position the component according to its `placement` value.
-   */
-  referenceEl?: ReferenceElement;
-
-  /**
    * The type of floating UI, which determines the default middleware used for positioning.
    */
   type: UIType;
@@ -100,20 +62,19 @@ export const positionFloatingUI =
   /* we export arrow function to allow us to spy on it during testing */
   async (
     component: FloatingUIComponent,
-    {
-      arrowEl,
-      direction,
+    options: PositionFloatingUiOptions,
+    flipPlacements?: FlipPlacement[],
+  ): Promise<void> => {
+    const { arrowEl, direction, type } = options;
+    const {
       flipDisabled,
-      flipPlacements,
       floatingEl,
       offsetDistance,
       offsetSkidding,
       overlayPositioning = "absolute",
       placement,
       referenceEl,
-      type,
-    }: PositionFloatingUiOptions,
-  ): Promise<void> => {
+    } = component;
     if (!referenceEl || !floatingEl) {
       return;
     }
@@ -289,9 +250,29 @@ export const defaultEndMenuPlacement: MenuPlacement = "bottom-end";
 
 export interface FloatingUIComponent {
   /**
+   * Prevents flipping the component's placement when overlapping its `referenceElement`.
+   */
+  flipDisabled?: boolean;
+
+  /**
+   * Defines the available placements that can be used when a flip occurs.
+   */
+  flipPlacements?: FlipPlacement[];
+
+  /**
    * Whether the component is opened.
    */
   open: boolean;
+
+  /**
+   * Offsets the position of the popover away from the `referenceElement`.
+   */
+  offsetDistance?: number;
+
+  /**
+   * Offsets the position of the component along the `referenceElement`.
+   */
+  offsetSkidding?: number;
 
   /**
    * Describes the type of positioning to use for the overlaid content. If your element is in a fixed container, use the 'fixed' value.
@@ -304,14 +285,6 @@ export interface FloatingUIComponent {
    * Possible values: "auto", "auto-start", "auto-end", "top", "right", "bottom", "left", "top-start", "top-end", "right-start", "right-end", "bottom-start", "bottom-end", "left-start", "left-end", "leading-start", "leading", "leading-end", "trailing-end", "trailing",  or "trailing-start".
    */
   placement: LogicalPlacement;
-
-  /**
-   * Updates the position of the component.
-   *
-   * When `delayed` is `true`, repositions the component after a delay. The default is `false`.
-   * This is useful for components that have multiple watched properties that schedule repositioning.
-   */
-  reposition: (delayed?: boolean) => Promise<void>;
 
   /**
    * Used to store the effective floating layout for components that use arrows.
@@ -340,6 +313,15 @@ export interface FloatingUIComponent {
 }
 
 export type FloatingLayout = Extract<Layout, "vertical" | "horizontal">;
+
+type FloatingUIHost = LitElement & FloatingUIComponent;
+
+type AutoUpdateState = { state: "pending" } | { state: "active"; cleanup: () => void };
+
+type FlipPlacementsState = {
+  filtered: FlipPlacement[] | undefined;
+  source: FlipPlacement[] | undefined;
+};
 
 export const FloatingCSS = {
   animation: "calcite-floating-ui-anim",
@@ -451,60 +433,6 @@ export function getEffectivePlacement(placement: LogicalPlacement, isRTL = false
   return placement.replace(/leading/gi, placements[0]).replace(/trailing/gi, placements[1]) as EffectivePlacement;
 }
 
-/**
- * Convenience function to manage `reposition` calls for FloatingUIComponents that use `positionFloatingUI.
- *
- * Note: this is not needed for components that use `calcite-popover`.
- *
- * @param component - A floating-ui component.
- * @param options - Reposition parameters.
- * @param delayed - Reposition the component after a delay.
- */
-export async function reposition(
-  component: FloatingUIComponent,
-  options: PositionFloatingUiOptions,
-  delayed = false,
-): Promise<void> {
-  if (!component.open || !options.floatingEl || !options.referenceEl) {
-    return;
-  }
-
-  Object.assign(options.floatingEl.style, {
-    display: "block",
-    inset: "unset",
-    // initial positioning based on https://floating-ui.com/docs/computePosition#initial-layout
-    left: "0",
-    position: options.overlayPositioning ?? "absolute",
-    top: "0",
-  });
-
-  const trackedState = autoUpdatingComponentMap.get(component);
-
-  if (!trackedState) {
-    return runAutoUpdate(component);
-  }
-
-  const positionFunction = delayed ? getDebouncedReposition(component) : positionFloatingUI;
-
-  await positionFunction(component, options);
-}
-
-function getDebouncedReposition(component: FloatingUIComponent): DebouncedFunction<typeof positionFloatingUI> {
-  let debounced = componentToDebouncedRepositionMap.get(component);
-
-  if (debounced) {
-    return debounced;
-  }
-
-  debounced = debounce(positionFloatingUI, DEBOUNCE.reposition, {
-    edges: ["leading", "trailing"],
-  });
-
-  componentToDebouncedRepositionMap.set(component, debounced);
-
-  return debounced;
-}
-
 const ARROW_CSS_TRANSFORM = {
   top: "",
   left: "rotate(-90deg)",
@@ -512,120 +440,187 @@ const ARROW_CSS_TRANSFORM = {
   right: "rotate(90deg)",
 };
 
-type PendingFloatingUIState = {
-  state: "pending";
-};
+export interface UseFloatingUi {
+  /**
+   * Sets up automatic positioning using the current reference and floating elements.
+   */
+  connect: () => Promise<void>;
 
-type ActiveFloatingUIState = {
-  state: "active";
-  cleanUp: () => void;
-};
+  /**
+   * Clears positioning styles when the floating element closes.
+   */
+  hide: () => void;
 
-type TrackedFloatingUIState = PendingFloatingUIState | ActiveFloatingUIState;
+  /**
+   * Updates the position of the floating element.
+   *
+   * @param delayed - When true, positions after the shared reposition delay.
+   */
+  reposition: (delayed?: boolean) => Promise<void>;
+}
+
+type UseFloatingUiOptions = {
+  arrowEl?: () => SVGSVGElement | undefined;
+  direction: () => Direction;
+  type: UIType;
+};
 
 /**
- * Exported for testing purposes only
+ * Creates a controller for positioning floating content.
+ *
+ * Automatic positioning and pending delayed work are cleaned up when the host disconnects.
  */
-export const autoUpdatingComponentMap = new WeakMap<FloatingUIComponent, TrackedFloatingUIState>();
+export const useFloatingUi = <T extends FloatingUIHost>(
+  options: UseFloatingUiOptions,
+): ReturnType<typeof makeGenericController<UseFloatingUi, T>> =>
+  makeGenericController<UseFloatingUi, T>((component, controller) => {
+    let autoUpdateState: AutoUpdateState | undefined;
+    let flipPlacementsState: FlipPlacementsState = {
+      filtered: undefined,
+      source: undefined,
+    };
 
-const componentToDebouncedRepositionMap = new WeakMap<
-  FloatingUIComponent,
-  DebouncedFunction<typeof positionFloatingUI>
->();
+    const position = (component: FloatingUIComponent, options: PositionFloatingUiOptions): Promise<void> =>
+      positionFloatingUI(component, options, flipPlacementsState.filtered);
 
-async function runAutoUpdate(component: FloatingUIComponent): Promise<void> {
-  const { referenceEl, floatingEl } = component;
+    const debouncedReposition: DebouncedFunction<typeof position> = debounce(position, DEBOUNCE.reposition, {
+      edges: ["leading", "trailing"],
+    });
 
-  if (!floatingEl?.isConnected) {
-    return;
-  }
+    const updateFlipPlacements = (): void => {
+      const { flipPlacements } = component;
 
-  const effectiveAutoUpdate = !isServer
-    ? autoUpdate
-    : (_refEl: ReferenceElement, _floatingEl: HTMLElement, updateCallback: () => void): (() => void) => {
-        updateCallback();
-        return () => {
-          /* noop */
-        };
+      flipPlacementsState = {
+        filtered: flipPlacements ? filterValidFlipPlacements(flipPlacements, component.el) : undefined,
+        source: flipPlacements,
       };
+    };
 
-  // we set initial state here to make it available for `reposition` calls
-  autoUpdatingComponentMap.set(component, { state: "pending" });
-
-  let repositionPromise: Promise<void>;
-
-  const cleanUp = effectiveAutoUpdate(
-    referenceEl!,
-    floatingEl,
-    // callback is invoked immediately
-    () => {
-      const promise = component.reposition();
-
-      if (!repositionPromise) {
-        repositionPromise = promise;
+    const disconnect = (): void => {
+      if (autoUpdateState?.state === "active") {
+        autoUpdateState.cleanup();
       }
-    },
-  );
 
-  autoUpdatingComponentMap.set(component, { state: "active", cleanUp });
+      autoUpdateState = undefined;
+      // eslint-disable-next-line no-restricted-properties -- this controller manages cancel calls
+      debouncedReposition.cancel();
+    };
 
-  return repositionPromise!;
-}
+    const hide = (): void => {
+      const { floatingEl } = component;
 
-/**
- * Helper to hide the floating element when the component is closed. This should be called within onClose() of an OpenCloseComponent.
- */
-export function hideFloatingUI(component: FloatingUIComponent): void {
-  const { floatingEl } = component;
+      if (!floatingEl) {
+        return;
+      }
 
-  if (!floatingEl) {
-    return;
-  }
+      Object.assign(floatingEl.style, {
+        display: "",
+        left: "",
+        pointerEvents: "",
+        position: "",
+        top: "",
+        transform: "",
+        visibility: "",
+      });
+    };
 
-  Object.assign(floatingEl.style, {
-    display: "",
-    left: "",
-    pointerEvents: "",
-    position: "",
-    top: "",
-    transform: "",
-    visibility: "",
+    const reposition = async (delayed = false): Promise<void> => {
+      const { floatingEl, open, overlayPositioning, referenceEl } = component;
+
+      if (!open || !floatingEl || !referenceEl) {
+        return;
+      }
+
+      Object.assign(floatingEl.style, {
+        display: "block",
+        inset: "unset",
+        // initial positioning based on https://floating-ui.com/docs/computePosition#initial-layout
+        left: "0",
+        position: overlayPositioning ?? "absolute",
+        top: "0",
+      });
+
+      if (!autoUpdateState) {
+        return runAutoUpdate();
+      }
+
+      const positionFunction = delayed ? debouncedReposition : position;
+
+      await positionFunction(component, {
+        arrowEl: options.arrowEl?.(),
+        direction: options.direction(),
+        type: options.type,
+      });
+    };
+
+    const runAutoUpdate = async (): Promise<void> => {
+      const { floatingEl, referenceEl } = component;
+
+      if (!floatingEl?.isConnected || !referenceEl) {
+        return;
+      }
+
+      const effectiveAutoUpdate = !isServer
+        ? autoUpdate
+        : (_refEl: ReferenceElement, _floatingEl: HTMLElement, updateCallback: () => void): (() => void) => {
+            updateCallback();
+            return () => {
+              /* noop */
+            };
+          };
+
+      autoUpdateState = { state: "pending" };
+
+      let repositionPromise: Promise<void>;
+
+      const cleanup = effectiveAutoUpdate(
+        referenceEl,
+        floatingEl,
+        // callback is invoked immediately
+        () => {
+          const promise = reposition();
+
+          if (!repositionPromise) {
+            repositionPromise = promise;
+          }
+        },
+      );
+
+      autoUpdateState = { cleanup, state: "active" };
+
+      return repositionPromise!;
+    };
+
+    const connect = async (): Promise<void> => {
+      const { floatingEl, open, referenceEl } = component;
+
+      hide();
+      disconnect();
+
+      if (!floatingEl || !referenceEl || !open) {
+        return;
+      }
+
+      return runAutoUpdate();
+    };
+
+    controller.onConnected(updateFlipPlacements);
+    controller.onUpdate((changes) => {
+      if (!changes.has("flipPlacements") || component.flipPlacements === flipPlacementsState.source) {
+        return;
+      }
+
+      updateFlipPlacements();
+      reposition(true);
+    });
+    controller.onDisconnected(disconnect);
+
+    return {
+      connect,
+      hide,
+      reposition,
+    };
   });
-}
-
-/**
- * Helper to set up floating element interactions on connectedCallback.
- */
-export async function connectFloatingUI(component: FloatingUIComponent): Promise<void> {
-  const { floatingEl, referenceEl } = component;
-
-  hideFloatingUI(component);
-
-  disconnectFloatingUI(component);
-
-  if (!floatingEl || !referenceEl || !component.open) {
-    return;
-  }
-
-  return runAutoUpdate(component);
-}
-
-/**
- * Helper to tear down floating element interactions on disconnectedCallback.
- */
-export function disconnectFloatingUI(component: FloatingUIComponent): void {
-  const trackedState = autoUpdatingComponentMap.get(component);
-
-  if (trackedState?.state === "active") {
-    trackedState.cleanUp();
-  }
-
-  autoUpdatingComponentMap.delete(component);
-
-  // eslint-disable-next-line no-restricted-properties -- cancel is allowed outside of component contexts
-  componentToDebouncedRepositionMap.get(component)?.cancel();
-  componentToDebouncedRepositionMap.delete(component);
-}
 
 const visiblePointerSize = 4;
 

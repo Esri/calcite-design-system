@@ -23,7 +23,7 @@ import {
   scalePropagates,
   themed,
 } from "../../tests/common";
-import { defaultMenuPlacement } from "../../utils/floating-ui";
+import { defaultMenuPlacement } from "../../controllers/useFloatingUi";
 import { mockConsole } from "../../tests/utils/logging";
 import { defaultValidity } from "../../tests/common/defaults";
 import { CSS as InputCSS } from "../input/resources";

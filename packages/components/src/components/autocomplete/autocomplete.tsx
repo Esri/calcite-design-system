@@ -21,11 +21,9 @@ import {
   FloatingUIComponent,
   MenuPlacement,
   OverlayPositioning,
-  connectFloatingUI,
   defaultMenuPlacement,
-  disconnectFloatingUI,
-  reposition,
-} from "../../utils/floating-ui";
+  useFloatingUi,
+} from "../../controllers/useFloatingUi";
 import { Alignment, Scale, Status } from "../types";
 import { IconName } from "../icon/types";
 import { getLabelText } from "../../utils/label";
@@ -274,6 +272,11 @@ export class Autocomplete
   defaultValue!: Autocomplete["value"];
 
   private direction = useDirection();
+
+  private floatingUi = useFloatingUi<this>({
+    direction: () => this.direction,
+    type: "menu",
+  })(this);
 
   floatingEl?: HTMLDivElement;
 
@@ -577,21 +580,7 @@ export class Autocomplete
    */
   @method()
   async reposition(delayed = false): Promise<void> {
-    const { floatingEl, referenceEl, placement, overlayPositioning, flipPlacements } = this;
-
-    return reposition(
-      this,
-      {
-        direction: this.direction,
-        floatingEl,
-        referenceEl,
-        overlayPositioning,
-        placement,
-        flipPlacements,
-        type: "menu",
-      },
-      delayed,
-    );
+    return this.floatingUi.reposition(delayed);
   }
 
   /**
@@ -696,10 +685,6 @@ export class Autocomplete
     );
   }
 
-  override connectedCallback(): void {
-    connectFloatingUI(this);
-  }
-
   load(): void {
     this.listenOn(document, "click", this.documentClickHandler);
   }
@@ -718,7 +703,6 @@ export class Autocomplete
     }
 
     if (
-      changes.has("flipPlacements") ||
       (changes.has("overlayPositioning") &&
         (this.hasUpdated || this.overlayPositioning !== "absolute")) ||
       (changes.has("placement") && (this.hasUpdated || this.placement !== defaultMenuPlacement))
@@ -758,12 +742,11 @@ export class Autocomplete
 
   loaded(): void {
     this.getAllItems();
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   override disconnectedCallback(): void {
     this.resizeObserver?.disconnect();
-    disconnectFloatingUI(this);
   }
 
   //#endregion
@@ -1000,7 +983,7 @@ export class Autocomplete
   private setReferenceEl(el: Input["el"]): void {
     updateRefObserver(this.resizeObserver, this.referenceEl, el);
     this.referenceEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   private keyDownHandler(event: KeyboardEvent): void {
@@ -1098,7 +1081,7 @@ export class Autocomplete
 
   private setFloatingEl(el: HTMLDivElement | undefined): void {
     this.floatingEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   //#endregion
