@@ -30,7 +30,7 @@ export default tseslint.config(
         jsxFragmentName: "Fragment",
         jsxPragma: "h",
         tsconfigRootDir: import.meta.dirname,
-        project: ["tsconfig.eslint.json"],
+        project: ["tsconfig.eslint.json", "tsconfig.node.json", "tsconfig.node.eslint.json"],
       },
     },
 

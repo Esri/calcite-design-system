@@ -150,14 +150,18 @@ async function auditMondayItems(
     throw new Error(`Monday.com API returned HTTP ${response.status} for issue #${issueNumber}.`);
   }
 
-  const result: {
-    errors?: unknown[];
-    data?: { items_page_by_column_values?: { items?: unknown } };
-  } | null = await response.json();
-  const items = result?.data?.items_page_by_column_values?.items;
+  const result = await response.json();
+  const errors = result && typeof result === "object" && "errors" in result ? result.errors : undefined;
+  const hasErrors = errors != null && (!Array.isArray(errors) || errors.length > 0);
+  const data = result && typeof result === "object" && "data" in result ? result.data : undefined;
+  const page =
+    data && typeof data === "object" && "items_page_by_column_values" in data
+      ? data.items_page_by_column_values
+      : undefined;
+  const items = page && typeof page === "object" && "items" in page ? page.items : undefined;
 
-  if (result?.errors?.length || !Array.isArray(items)) {
-    const details = result?.errors?.length ? ` ${JSON.stringify(result.errors)}` : "";
+  if (hasErrors || !Array.isArray(items)) {
+    const details = hasErrors ? ` ${JSON.stringify(errors)}` : "";
     throw new Error(`Monday.com API returned errors or an invalid response for issue #${issueNumber}.${details}`);
   }
 

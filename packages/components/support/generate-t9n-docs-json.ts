@@ -10,7 +10,7 @@
     const assetsPaths = resolve(import.meta.dirname, "..", "dist", "cdn", "assets");
     const components = await readdir(assetsPaths);
 
-    const data = {};
+    const data: Record<string, Record<string, Record<string, unknown>>> = {};
 
     for (const component of components) {
       const t9nPath = resolve(assetsPaths, component, "t9n");

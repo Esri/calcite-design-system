@@ -7,10 +7,10 @@ import { useLumina } from "@arcgis/lumina-compiler";
 import { defaultExclude } from "vitest/config";
 import { playwright } from "@vitest/browser-playwright";
 import { playwrightCommands as customBrowserModeCommandsPlugin } from "vitest-browser-commands";
-import customElementDependenciesPlugin from "./build/plugins/custom-element-dependencies";
-import removeTestDataAttr from "./build/transforms/remove-test-data-attributes";
-import { version } from "./package.json";
-import { timeZoneBrowserTestMatch } from "./src/tests/time-zone";
+import customElementDependenciesPlugin from "./build/plugins/custom-element-dependencies.ts";
+import removeTestDataAttr from "./build/transforms/remove-test-data-attributes.ts";
+import packageJson from "./package.json" with { type: "json" };
+import { timeZoneBrowserTestMatch } from "./src/tests/time-zone.ts";
 
 const nonEsmDependencies = ["interactjs"];
 const runBrowserTests = process.env.BROWSER_TESTS === "true";
@@ -78,7 +78,7 @@ export function createConfig({
     define: {
       __CALCITE_BUILD_DATE__: JSON.stringify(new Date().toISOString().split("T")[0]),
       __CALCITE_REVISION__: JSON.stringify(execSync("git rev-parse --short HEAD", { encoding: "utf-8" }).trim()),
-      __CALCITE_VERSION__: JSON.stringify(version),
+      __CALCITE_VERSION__: JSON.stringify(packageJson.version),
     },
 
     test: test ?? {

@@ -1,6 +1,6 @@
 import { StorybookConfig } from "@storybook/web-components-vite";
 import { UserConfig } from "vite";
-import { html } from "../support/formatting";
+import { html } from "../support/formatting.ts";
 
 const config: StorybookConfig = {
   addons: [

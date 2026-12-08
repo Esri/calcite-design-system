@@ -3,8 +3,10 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true,
+    "lib": ["es2025", "esnext.array", "esnext.disposable", "esnext.error", "esnext.intl", "esnext.sharedmemory"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "noEmit": true
+    "noEmit": true,
+    "types": ["node"]
   }
 }
