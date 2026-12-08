@@ -1,4 +1,5 @@
 import type { Matcher, MatcherState } from "vitest";
+import type { Locator } from "vitest/browser";
 
 declare module "vitest" {
   interface Matchers {
@@ -68,5 +69,29 @@ export const toEqualValidity: Matcher<MatcherState, [expected: ValidityState]> =
       `expected ${this.utils.printReceived(validitySnapshot)}${this.isNot ? " not" : ""} to equal ${this.utils.printExpected(expected)}`,
     actual: validitySnapshot,
     expected,
+  };
+};
+
+/**
+ * Overrides Vitest's built-in `toHaveFocus` matcher to support elements inside shadow roots.
+ *
+ * Checks the element's own root for its active element, allowing focus assertions to work
+ * across shadow DOM boundaries.
+ *
+ * Remove this override once [Vitest issue #11311](https://github.com/vitest-dev/vitest/issues/11311)
+ * is addressed and the fix is available in the Vitest version used here.
+ *
+ * @see https://vitest.dev/api/browser/assertions#tohavefocus
+ */
+export const toHaveFocus: Matcher = function (element: Element | Locator) {
+  const target = "getRootNode" in element ? element : element.element();
+  const root = target.getRootNode() as Document | ShadowRoot;
+  const activeElement = root.activeElement;
+
+  return {
+    pass: activeElement === target,
+    message: () => `Expected element ${this.isNot ? "not " : ""}to have focus`,
+    actual: activeElement,
+    expected: target,
   };
 };

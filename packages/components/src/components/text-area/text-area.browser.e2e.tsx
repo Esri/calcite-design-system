@@ -255,5 +255,5 @@ it("does not grow textarea height on repeated key presses", async () => {
 
   const finalHeight = textArea.element().getBoundingClientRect().height;
   expect(Math.abs(finalHeight - initialHeight)).toBeLessThanOrEqual(1);
-  expect(el.value).toBe("aaaaaaaaaa");
+  await expect.element(el).toHaveProperty("value", "aaaaaaaaaa");
 });
