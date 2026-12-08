@@ -1,8 +1,9 @@
 import { TemplateResult } from "lit";
-import { h, LuminaJsx } from "@arcgis/lumina";
-import { FloatingLayout } from "../../controllers/useFloatingUi";
+import { h } from "@arcgis/lumina";
+import type { CustomAttributes } from "@arcgis/lumina/jsx/baseTypes";
+import type { FloatingLayout } from "../../controllers/useFloatingUi";
 
-interface FloatingArrowProps extends LuminaJsx.CustomAttributes<SVGSVGElement> {
+interface FloatingArrowProps extends CustomAttributes<SVGSVGElement> {
   floatingLayout: FloatingLayout;
 }
 

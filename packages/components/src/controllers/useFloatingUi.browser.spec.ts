@@ -6,13 +6,13 @@ import { DEBOUNCE } from "../utils/resources";
 import { logger } from "../utils/logger";
 import {
   defaultOffsetDistance,
-  FlipPlacement,
   getEffectivePlacement,
   getMiddleware,
-  LogicalPlacement,
-  OverlayPositioning,
+  type FlipPlacement,
+  type LogicalPlacement,
+  type OverlayPositioning,
+  type ReferenceElement,
   placementDataAttribute,
-  ReferenceElement,
   useFloatingUi,
 } from "./useFloatingUi";
 

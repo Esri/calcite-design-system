@@ -15,12 +15,12 @@ import { escapeRegExp } from "es-toolkit/compat";
 import { createRef, Ref } from "lit/directives/ref.js";
 import { isFocusable } from "tabbable";
 import {
-  FlipPlacement,
+  type FlipPlacement,
+  type FloatingLayout,
+  type FloatingUIComponent,
+  type MenuPlacement,
+  type OverlayPositioning,
   FloatingCSS,
-  FloatingLayout,
-  FloatingUIComponent,
-  MenuPlacement,
-  OverlayPositioning,
   defaultMenuPlacement,
   useFloatingUi,
 } from "../../controllers/useFloatingUi";

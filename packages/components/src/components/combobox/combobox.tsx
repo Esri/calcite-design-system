@@ -867,6 +867,8 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
     this.resizeObserver?.disconnect();
   }
 
+  override updated(): void {}
+
   //#endregion
 
   //#region Private Methods

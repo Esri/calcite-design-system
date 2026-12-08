@@ -5,11 +5,11 @@ import { useDirection } from "@arcgis/lumina/controllers";
 import {
   defaultOffsetDistance,
   FloatingCSS,
-  FloatingLayout,
-  FloatingUIComponent,
-  LogicalPlacement,
-  OverlayPositioning,
-  ReferenceElement,
+  type FloatingLayout,
+  type FloatingUIComponent,
+  type LogicalPlacement,
+  type OverlayPositioning,
+  type ReferenceElement,
   useFloatingUi,
 } from "../../controllers/useFloatingUi";
 import { toggleOpenClose } from "../../utils/openCloseComponent";

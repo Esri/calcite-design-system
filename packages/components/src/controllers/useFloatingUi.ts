@@ -8,19 +8,19 @@ import {
   computePosition,
   flip,
   hide,
-  Middleware,
+  type Middleware,
   offset,
   Placement,
   platform,
   shift,
-  Side,
-  Strategy,
-  VirtualElement,
+  type Side,
+  type Strategy,
+  type VirtualElement,
 } from "@floating-ui/dom";
 import { debounce, DebouncedFunction } from "es-toolkit";
 import { offsetParent } from "composed-offset-position";
-import { Layout } from "../components/types";
-import { Direction } from "../utils/dom";
+import type { Layout } from "../components/types";
+import type { Direction } from "../utils/dom";
 import { logger } from "../utils/logger";
 import { DEBOUNCE } from "../utils/resources";
 
