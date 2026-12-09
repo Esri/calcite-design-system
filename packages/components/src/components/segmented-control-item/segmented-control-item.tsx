@@ -26,13 +26,7 @@ declare module "@arcgis/lumina" {
      *
      * @public
      */
-    "--calcite-segmented-control-background-color": "*";
-    /**
-     * Specifies the component's shadow.
-     *
-     * @public
-     */
-    "--calcite-segmented-control-shadow": "*";
+    "--calcite-segmented-control-item-background-color": "*";
     /**
      * Specifies the icons's color.
      *
