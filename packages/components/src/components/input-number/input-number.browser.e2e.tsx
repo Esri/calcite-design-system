@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { h } from "@arcgis/lumina";
+import { Fragment, h } from "@arcgis/lumina";
 import { createControlledPromise } from "../../tests/utils/promises";
 import { afterNextFrame } from "../../tests/utils/timing";
 import { supportedLocales } from "@arcgis/toolkit/intl";
@@ -1611,16 +1611,23 @@ it("emits events when value is modified", async () => {
   const calciteInputNumberChange = vi.fn();
   const calciteInputNumberInput = vi.fn();
   const { el } = await mount<InputNumber>(
-    <calcite-input-number
-      oncalciteInputNumberChange={calciteInputNumberChange}
-      oncalciteInputNumberInput={calciteInputNumberInput}
-    />,
+    <>
+      <calcite-input-number
+        oncalciteInputNumberChange={calciteInputNumberChange}
+        oncalciteInputNumberInput={calciteInputNumberInput}
+      />
+      <button type="button">Next field</button>
+    </>,
   );
+  const input = page.getByRole("textbox");
+  const nextField = page.getByRole("button", { name: "Next field" });
+
+  await userEvent.tab();
+  await expect.element(input).toHaveFocus();
 
   const inputFirstPart = "12345";
-
-  await userEvent.keyboard("{Tab}");
   await userEvent.keyboard(inputFirstPart);
+
   await expect.element(el).toHaveProperty("value", inputFirstPart);
   expect(calciteInputNumberInput).toHaveBeenCalledTimes(5);
   expect(calciteInputNumberChange).toHaveBeenCalledTimes(0);
@@ -1636,6 +1643,8 @@ it("emits events when value is modified", async () => {
   const textSecondPart = "67890";
   await userEvent.keyboard("{Enter}");
   await userEvent.keyboard(textSecondPart);
+
+  await expect.element(el).toHaveProperty("value", `${inputFirstPart}${textSecondPart}`);
   expect(calciteInputNumberInput).toHaveBeenCalledTimes(10);
   expect(calciteInputNumberChange).toHaveBeenCalledTimes(1);
 
@@ -1644,7 +1653,9 @@ it("emits events when value is modified", async () => {
   expect(calciteInputNumberChange).toHaveBeenCalledTimes(2);
   await expect.element(el).toHaveProperty("value", `${inputFirstPart}${textSecondPart}`);
 
-  await userEvent.keyboard("{Tab}");
+  await userEvent.tab();
+  await expect.element(nextField).toHaveFocus();
+
   expect(calciteInputNumberInput).toHaveBeenCalledTimes(10);
   expect(calciteInputNumberChange).toHaveBeenCalledTimes(2);
   await expect.element(el).toHaveProperty("value", `${inputFirstPart}${textSecondPart}`);
@@ -1653,12 +1664,15 @@ it("emits events when value is modified", async () => {
   el.value = programmaticSetValue;
 
   await expect.element(el).toHaveProperty("value", programmaticSetValue);
+  await expect.element(input).toHaveValue(programmaticSetValue);
   expect(calciteInputNumberInput).toHaveBeenCalledTimes(10);
   expect(calciteInputNumberChange).toHaveBeenCalledTimes(2);
 
-  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
-  await userEvent.keyboard("{selectall}");
-  await userEvent.keyboard("{Backspace}{Tab}");
+  await userEvent.tab({ shift: true });
+  await expect.element(input).toHaveFocus();
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}{Backspace}");
+  await userEvent.tab();
+  await expect.element(nextField).toHaveFocus();
 
   await expect.element(el).toHaveProperty("value", "");
   expect(calciteInputNumberInput).toHaveBeenCalledTimes(11);
