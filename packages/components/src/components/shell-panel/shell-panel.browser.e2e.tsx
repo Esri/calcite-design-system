@@ -2,6 +2,7 @@ import { Fragment, h, JsxNode, LitElement } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { assert, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { CSS as interactiveCSS } from "../../controllers/useInteractive";
 import { commands } from "../../tests/utils/commands";
 import { resizeStep } from "../../utils/resources";
 import {
@@ -598,7 +599,7 @@ describe("focus trapping", () => {
       );
       const dialog = page
         .elementLocator(el)
-        .getBySelector(":scope > .interaction-container > .container")
+        .getBySelector(`:scope > .${interactiveCSS.container} > .container`)
         .element() as HTMLElement;
       const heading = page.getBySelector('calcite-shell-panel > span[slot="heading"]').element();
 
@@ -984,7 +985,7 @@ describe("content behavior", () => {
     const separator = page.getByRole("separator");
     const container = page
       .elementLocator(el)
-      .getBySelector(":scope > .interaction-container > .container");
+      .getBySelector(`:scope > .${interactiveCSS.container} > .container`);
 
     await userEvent.click(separator);
     await userEvent.keyboard("{Escape}");
@@ -1002,7 +1003,7 @@ describe("content behavior", () => {
     const separator = page.getByRole("separator");
     const container = page
       .elementLocator(shellPanel)
-      .getBySelector(":scope > .interaction-container > .container");
+      .getBySelector(`:scope > .${interactiveCSS.container} > .container`);
 
     await userEvent.click(separator);
     await userEvent.keyboard("{Escape}");
@@ -1018,7 +1019,7 @@ describe("content behavior", () => {
     const separator = page.getByRole("separator");
     const container = page
       .elementLocator(el)
-      .getBySelector(":scope > .interaction-container > .container");
+      .getBySelector(`:scope > .${interactiveCSS.container} > .container`);
 
     await userEvent.click(separator);
     await userEvent.keyboard("{Escape}");
@@ -1709,17 +1710,17 @@ describe("shell-panel updateSize public method", () => {
     return {
       actionBarContainer: panelLocator
         .getBySelector(
-          `:scope > .interaction-container > .${CSS.container} > .${CSS.actionBarContainer}`,
+          `:scope > .${interactiveCSS.container} > .${CSS.container} > .${CSS.actionBarContainer}`,
         )
         .element() as HTMLElement,
       content: panelLocator
         .getBySelector(
-          `:scope > .interaction-container > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content}`,
+          `:scope > .${interactiveCSS.container} > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content}`,
         )
         .element() as HTMLElement,
       handle: panelLocator
         .getBySelector(
-          `:scope > .interaction-container > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content} > .${CSS.resizeHandle}`,
+          `:scope > .${interactiveCSS.container} > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content} > .${CSS.resizeHandle}`,
         )
         .element() as HTMLElement,
     };
@@ -1765,7 +1766,7 @@ describe("shell-panel updateSize public method", () => {
     const content = page
       .elementLocator(el)
       .getBySelector(
-        `:scope > .interaction-container > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content}`,
+        `:scope > .${interactiveCSS.container} > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content}`,
       );
 
     async function expectWidth(width: number): Promise<void> {
@@ -1821,7 +1822,7 @@ describe("shell-panel updateSize public method", () => {
     const content = page
       .elementLocator(el)
       .getBySelector(
-        `:scope > .interaction-container > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content}`,
+        `:scope > .${interactiveCSS.container} > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content}`,
       );
 
     await expect.element(handle).toHaveAttribute("aria-valuenow", "320");
@@ -1858,7 +1859,7 @@ describe("shell-panel updateSize public method", () => {
     const content = page
       .elementLocator(el)
       .getBySelector(
-        `:scope > .interaction-container > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content}`,
+        `:scope > .${interactiveCSS.container} > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content}`,
       );
 
     async function expectHeight(height: number): Promise<void> {
@@ -2134,7 +2135,7 @@ describe("shell-panel updateSize public method", () => {
     const handle = page
       .elementLocator(el)
       .getBySelector(
-        `:scope > .interaction-container > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content} > .${CSS.resizeHandle}`,
+        `:scope > .${interactiveCSS.container} > .${CSS.container} > .${CSS.contentContainer} > .${CSS.content} > .${CSS.resizeHandle}`,
       )
       .element() as HTMLElement;
 
