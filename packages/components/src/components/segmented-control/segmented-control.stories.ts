@@ -99,49 +99,6 @@ export const simple = (args: SegmentedControlStoryArgs): string => html`
   </calcite-segmented-control>
 `;
 
-export const themed = (): string => html`
-  <style>
-    calcite-segmented-control {
-      margin-block-end: 1rem;
-      --calcite-segmented-control-corner-radius: 16px;
-      --calcite-segmented-control-shadow: var(--calcite-shadow-md);
-
-      &.minimal {
-        --calcite-segmented-control-background-color: var(--calcite-color-surface-highlight);
-      }
-
-      &.complete {
-        --calcite-segmented-control-background-color: var(--calcite-color-status-info);
-        --calcite-segmented-control-color: var(--calcite-color-text-inverse);
-        --calcite-segmented-control-icon-color: var(--calcite-color-text-inverse);
-
-        > [checked] {
-          --calcite-segmented-control-item-background-color: var(--calcite-color-status-success);
-          --calcite-segmented-control-item-border-color: var(--calcite-color-status-success);
-        }
-        > :not([checked]) {
-          &:hover {
-            --calcite-segmented-control-item-background-color: var(--calcite-color-status-info-hover);
-          }
-          &:active {
-            --calcite-segmented-control-item-background-color: var(--calcite-color-status-info-press);
-          }
-        }
-      }
-    }
-  </style>
-  <calcite-segmented-control class="minimal" label-text="Minimal theming">
-    <calcite-segmented-control-item value="car" icon-start="car" checked>Car</calcite-segmented-control-item>
-    <calcite-segmented-control-item value="plane" icon-start="plane">Plane</calcite-segmented-control-item>
-    <calcite-segmented-control-item value="bicycle" icon-start="biking">Bicycle</calcite-segmented-control-item>
-  </calcite-segmented-control>
-  <calcite-segmented-control class="complete" label-text="Complete theming">
-    <calcite-segmented-control-item value="car" icon-start="car" checked>Car</calcite-segmented-control-item>
-    <calcite-segmented-control-item value="plane" icon-start="plane">Plane</calcite-segmented-control-item>
-    <calcite-segmented-control-item value="bicycle" icon-start="biking">Bicycle</calcite-segmented-control-item>
-  </calcite-segmented-control>
-`;
-
 export const allScales = (): string => html`
   <style>
     .all-scales-container {
