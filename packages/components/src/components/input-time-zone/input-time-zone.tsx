@@ -135,13 +135,13 @@ export class InputTimeZone extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) clearable = false;
+  @property({ reflect: true, useDefault: true }) clearable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -166,7 +166,7 @@ export class InputTimeZone extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) maxItems = 0;
+  @property({ reflect: true, useDefault: true }) maxItems = 0;
 
   /**
    * @public
@@ -183,7 +183,7 @@ export class InputTimeZone extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) mode: TimeZoneMode = "offset";
+  @property({ reflect: true, useDefault: true }) mode: TimeZoneMode = "offset";
 
   /**
    * @public
@@ -200,20 +200,21 @@ export class InputTimeZone extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) offsetStyle: OffsetStyle = "user";
+  @property({ reflect: true, useDefault: true }) offsetStyle: OffsetStyle = "user";
 
   /**
    * When `true`, displays and positions the component.
    *
    * @public
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Specifies placeholder text for the component.
@@ -228,7 +229,7 @@ export class InputTimeZone extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * This `date` will be used as a reference to Daylight Savings Time when creating time zone item groups.
@@ -244,27 +245,27 @@ export class InputTimeZone extends LitElement implements LabelableComponent {
    * When `true` and the component resides in a form,
    * the component must have a `value` in order for the form to submit.
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the input field's status, which determines message and icons.
    *
    * @public
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the validation icon to display under the component.
@@ -421,8 +422,9 @@ export class InputTimeZone extends LitElement implements LabelableComponent {
 
   private openChanged(): void {
     // we set the property instead of the attribute to ensure open/close events are emitted properly
-    if (this.comboboxRef.value) {
-      this.comboboxRef.value.open = this.open;
+    const combobox = this.comboboxRef.value;
+    if (combobox && combobox.open !== this.open) {
+      combobox.open = this.open;
     }
   }
 

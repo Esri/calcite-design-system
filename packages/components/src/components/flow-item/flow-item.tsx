@@ -340,32 +340,32 @@ export class FlowItem extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property({ reflect: true, useDefault: true }) closable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closed = false;
+  @property({ reflect: true, useDefault: true }) closed = false;
 
   /**
    * When `collapsible` is `true`, specifies the direction of the collapse icon.
    *
    * @public
    */
-  @property() collapseDirection: CollapseDirection = "down";
+  @property({ useDefault: true }) collapseDirection: CollapseDirection = "down";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) collapsed = false;
+  @property({ reflect: true, useDefault: true }) collapsed = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) collapsible = false;
+  @property({ reflect: true, useDefault: true }) collapsible = false;
 
   /**
    * @public
@@ -377,7 +377,7 @@ export class FlowItem extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -402,14 +402,14 @@ export class FlowItem extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * When `true`, a busy indicator is displayed.
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * When `true`, disables focus trapping and dialog semantics.
@@ -417,7 +417,7 @@ export class FlowItem extends LitElement {
    * @public
    * @since 6.0
    */
-  @property() focusTrapDisabled = false;
+  @property({ useDefault: true }) focusTrapDisabled = false;
 
   /**
    * @copyDoc
@@ -428,7 +428,7 @@ export class FlowItem extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) menuOpen = false;
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
   /**
    * @public
@@ -440,34 +440,35 @@ export class FlowItem extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true`, the component is displayed within a parent `calcite-flow`.
    *
    * @public
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * When `true`, displays a back button in the component's header.
    *
    * @internal
    */
-  @property() showBackButton = false;
+  @property({ useDefault: true }) showBackButton = false;
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   //#endregion
 
@@ -568,7 +569,11 @@ export class FlowItem extends LitElement {
     if (changes.has("selected") && (this.hasUpdated || this.selected !== false)) {
       this.calciteInternalFlowItemChange.emit();
     }
-    if (changes.has("collapsed") && this.hasUpdated) {
+    if (
+      changes.has("collapsed") &&
+      changes.get("collapsed") !== this.collapsed &&
+      this.hasUpdated
+    ) {
       if (this.collapsed) {
         this.calciteFlowItemCollapse.emit();
       } else {

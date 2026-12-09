@@ -276,7 +276,7 @@ export class TextArea
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -289,7 +289,7 @@ export class TextArea
    *
    * @public
    */
-  @property({ reflect: true }) groupSeparator = false;
+  @property({ reflect: true, useDefault: true }) groupSeparator = false;
 
   /**
    * @public
@@ -308,14 +308,14 @@ export class TextArea
    *
    * @public
    */
-  @property({ reflect: true }) limitText = false;
+  @property({ reflect: true, useDefault: true }) limitText = false;
 
   /**
    * When `true`, a busy indicator is displayed.
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * When the component resides in a form,
@@ -366,7 +366,7 @@ export class TextArea
    * @public
    * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
@@ -375,14 +375,18 @@ export class TextArea
    * @public
    * @see [MDN - required](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/required)
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * Specifies if the component is resizable.
    *
    * @public
    */
-  @property({ reflect: true }) resize: "both" | "horizontal" | "vertical" | "none" = "both";
+  @property({ reflect: true, useDefault: true }) resize:
+    | "both"
+    | "horizontal"
+    | "vertical"
+    | "none" = "both";
 
   /**
    * Specifies the component's number of rows.
@@ -396,14 +400,14 @@ export class TextArea
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: "l" | "m" | "s" = "m";
+  @property({ reflect: true, useDefault: true }) scale: "l" | "m" | "s" = "m";
 
   /**
    * Specifies the status of the input field, which determines message and icons.
    *
    * @public
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * Specifies the validation icon to display under the component.
@@ -431,7 +435,7 @@ export class TextArea
    *
    * @public
    */
-  @property() value = "";
+  @property({ useDefault: true }) value = "";
 
   /**
    * Specifies the wrapping mechanism for the text.
@@ -439,7 +443,7 @@ export class TextArea
    * @public
    * @see [MDN - wrap](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea#attr-wrap)
    */
-  @property({ reflect: true }) wrap: "soft" | "hard" = "soft";
+  @property({ reflect: true, useDefault: true }) wrap: "soft" | "hard" = "soft";
 
   //#endregion
 

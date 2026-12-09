@@ -58,7 +58,7 @@ export class CarouselItem extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   //#endregion
 

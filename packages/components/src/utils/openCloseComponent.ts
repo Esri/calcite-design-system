@@ -79,12 +79,17 @@ function hasCustomOpenProp<OpenProp extends PropertyKey>(
  * This util helps emit (before)open/close events consistently based on the associated CSS transition property.
  *
  * Note: this should be called whenever the component's toggling property changes and would trigger a transition.
+ * Compare values before triggering a transition: reflecting an unchanged default can still request an update.
  *
  * @example
  * import { toggleOpenClose } from "../../utils/openCloseComponent";
  *
  * override willUpdate(changes: PropertyValues<this>): void {
- *   if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+ *   if (
+ *     changes.has("open") &&
+ *     changes.get("open") !== this.open &&
+ *     (this.hasUpdated || this.open !== false)
+ *   ) {
  *     toggleOpenClose(this);
  *   }
  *   // ...

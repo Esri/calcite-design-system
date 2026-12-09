@@ -159,7 +159,7 @@ export class Select extends LitElement implements LabelableComponent {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -192,13 +192,13 @@ export class Select extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * The component's selected option `HTMLElement`, or `undefined` when no option is selected.
@@ -213,7 +213,7 @@ export class Select extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * Specifies the validation icon to display under the component.
@@ -248,7 +248,7 @@ export class Select extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<Width, "auto" | "full"> = "auto";
+  @property({ reflect: true, useDefault: true }) width: Extract<Width, "auto" | "full"> = "auto";
 
   /**
    * @public

@@ -266,7 +266,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   private _affixWidth = useAffixWidth<InputText>()(this);
 
   /** @private */
-  @property({ attribute: false }) get affixWidth(): UseAffixWidth {
+  @property({ attribute: false, useDefault: true }) get affixWidth(): UseAffixWidth {
     return this._affixWidth;
   }
 
@@ -384,7 +384,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    *
    * @public
    */
-  @property({ reflect: true }) alignment: Alignment = "start";
+  @property({ reflect: true, useDefault: true }) alignment: Alignment = "start";
 
   /**
    * @public
@@ -397,25 +397,25 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    *
    * @public
    */
-  @property({ reflect: true }) clearable = false;
+  @property({ reflect: true, useDefault: true }) clearable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) inlineEditing = false;
+  @property({ reflect: true, useDefault: true }) inlineEditing = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true, converter: inlineEditConverter }) inlineEdit:
+  @property({ reflect: true, converter: inlineEditConverter, useDefault: true }) inlineEdit:
     | boolean
     | "controls-disabled" = false;
 
@@ -443,7 +443,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * @public
@@ -462,7 +462,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * When the component resides in a form,
@@ -522,7 +522,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    * @public
    * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
@@ -530,20 +530,20 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the input field's status, which determines message and icons.
    *
    * @public
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * @public
@@ -577,7 +577,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    *
    * @public
    */
-  @property()
+  @property({ useDefault: true })
   get value(): string {
     return this._value;
   }

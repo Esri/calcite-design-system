@@ -19,7 +19,7 @@
     grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
   }
 }
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .container {
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   }

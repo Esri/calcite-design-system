@@ -442,20 +442,20 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) clearDisabled = false;
+  @property({ reflect: true, useDefault: true }) clearDisabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * The component's filter input field text.
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get filterText(): string {
     return this._filterText;
   }
@@ -480,7 +480,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    * @public
    * @readonly
    */
-  @property() get filteredItems(): HTMLCalciteComboboxItemElement["el"][] {
+  @property({ useDefault: true }) get filteredItems(): HTMLCalciteComboboxItemElement["el"][] {
     return this.items.filter((item) => !isHidden(item));
   }
 
@@ -514,7 +514,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) maxItems = 0;
+  @property({ reflect: true, useDefault: true }) maxItems = 0;
 
   /**
    * @public
@@ -533,13 +533,14 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Specifies the input's placeholder text.
@@ -560,21 +561,21 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) placeholderIconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) placeholderIconFlipRtl = false;
 
   /**
    * Specifies the component's position relative to the `referenceElement`.
    *
    * @public
    */
-  @property({ reflect: true }) placement: LogicalPlacement = defaultMenuPlacement;
+  @property({ reflect: true, useDefault: true }) placement: LogicalPlacement = defaultMenuPlacement;
 
   /**
    * When `true`, the component's value can be read, but controls are not accessible and the value cannot be modified.
    *
    * @public
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
@@ -582,20 +583,20 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true` and `selectionMode` is `"multiple"` or `"ancestors"`, displays a checkbox for selecting all `calcite-combobox-item`s.
    *
    * @public
    */
-  @property({ reflect: true }) selectAllEnabled = false;
+  @property({ reflect: true, useDefault: true }) selectAllEnabled = false;
 
   /**
    * The component's selected items.
@@ -603,7 +604,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    * @public
    * @readonly
    */
-  @property() get selectedItems(): HTMLCalciteComboboxItemElement["el"][] {
+  @property({ useDefault: true }) get selectedItems(): HTMLCalciteComboboxItemElement["el"][] {
     return this._selectedItems;
   }
   set selectedItems(selectedItems: HTMLCalciteComboboxItemElement["el"][]) {
@@ -623,7 +624,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) selectionDisplay: SelectionDisplay = "all";
+  @property({ reflect: true, useDefault: true }) selectionDisplay: SelectionDisplay = "all";
 
   /**
    * Specifies the component's selection appearance.
@@ -633,7 +634,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) selectionAppearance: Extract<
+  @property({ reflect: true, useDefault: true }) selectionAppearance: Extract<
     "icon" | "highlight",
     SelectionAppearance
   > = "icon";
@@ -648,7 +649,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "single" | "single-persist" | "ancestors" | "multiple",
     SelectionMode
   > = "multiple";
@@ -658,14 +659,14 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the validation icon to display under the component.
@@ -693,7 +694,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property()
+  @property({ useDefault: true })
   get value(): string | string[] {
     return this._value;
   }
@@ -843,7 +844,11 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
     Please refactor your code to reduce the need for this check.
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 

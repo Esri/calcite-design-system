@@ -13,9 +13,11 @@ import { CSS, TEXT } from "./resources";
 export class Example extends LitElement {
   // #region Public Properties
 
-  @property() someProp = true;
+  @property({ useDefault: true }) someProp = true;
 
-  @property() textMyString = TEXT.myString;
+  @property({ useDefault: true }) textMyString = TEXT.myString;
+
+  @property() label?: string;
 
   // #endregion
 

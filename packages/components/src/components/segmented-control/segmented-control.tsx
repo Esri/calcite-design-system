@@ -124,14 +124,14 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   selectionAppearance: Extract<"brand" | "highlight" | "neutral", SelectionAppearance> = "neutral";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -144,7 +144,10 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) layout: Extract<"horizontal" | "vertical", Layout> = "horizontal";
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    "horizontal" | "vertical",
+    Layout
+  > = "horizontal";
 
   /**
    * @public
@@ -170,13 +173,13 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
@@ -190,7 +193,7 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * Specifies the validation icon to display under the component.
@@ -225,7 +228,7 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<"auto" | "full", Width> = "auto";
+  @property({ reflect: true, useDefault: true }) width: Extract<"auto" | "full", Width> = "auto";
 
   //#endregion
 

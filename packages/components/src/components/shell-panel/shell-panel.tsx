@@ -625,7 +625,7 @@ export class ShellPanel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) collapsed = false;
+  @property({ reflect: true, useDefault: true }) collapsed = false;
 
   /**
    * Specifies the component's display mode.
@@ -637,7 +637,7 @@ export class ShellPanel extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) displayMode: DisplayMode = "dock";
+  @property({ reflect: true, useDefault: true }) displayMode: DisplayMode = "dock";
 
   /**
    * Specifies the component's direction.
@@ -645,7 +645,10 @@ export class ShellPanel extends LitElement {
    * @public
    * @deprecated in v5.0.0, removal target v7.0.0 - No longer necessary.
    */
-  @property({ reflect: true }) layout: Extract<"horizontal" | "vertical", Layout> = "vertical";
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    "horizontal" | "vertical",
+    Layout
+  > = "vertical";
 
   /**
    * @public
@@ -659,14 +662,15 @@ export class ShellPanel extends LitElement {
    * @public
    * @deprecated in v5.0.0, removal target v7.0.0 - No longer necessary.
    */
-  @property({ reflect: true }) position: Extract<"start" | "end", Position> = "start";
+  @property({ reflect: true, useDefault: true }) position: Extract<"start" | "end", Position> =
+    "start";
 
   /**
    * When `true` and `displayMode` is `"dock"` or `"overlay"`, the component's content area is resizable.
    *
    * @public
    */
-  @property({ reflect: true }) resizable = false;
+  @property({ reflect: true, useDefault: true }) resizable = false;
 
   @property() shellSizingDataProvider?: ShellSizingDataProvider;
 
@@ -681,7 +685,7 @@ export class ShellPanel extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<Width, Scale> = "m";
+  @property({ reflect: true, useDefault: true }) width: Extract<Width, Scale> = "m";
 
   //#endregion
 
@@ -830,7 +834,11 @@ export class ShellPanel extends LitElement {
       this.refreshResize();
     }
 
-    if (changes.has("collapsed") && this.hasUpdated) {
+    if (
+      changes.has("collapsed") &&
+      changes.get("collapsed") !== this.collapsed &&
+      this.hasUpdated
+    ) {
       if (this.collapsed) {
         this.calciteShellPanelCollapse.emit();
       } else {
@@ -844,7 +852,11 @@ export class ShellPanel extends LitElement {
   }
 
   override updated(changes: PropertyValues<this>): void {
-    if (changes.has("collapsed") || changes.has("collapseDisabled") || changes.has("disabled")) {
+    if (
+      (changes.has("collapsed") && changes.get("collapsed") !== this.collapsed) ||
+      changes.has("collapseDisabled") ||
+      changes.has("disabled")
+    ) {
       this.updateFocusTrap();
     }
   }

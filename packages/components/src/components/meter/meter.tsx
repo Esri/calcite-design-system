@@ -128,7 +128,7 @@ export class Meter extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) appearance: Extract<
+  @property({ reflect: true, useDefault: true }) appearance: Extract<
     "outline" | "outline-fill" | "solid",
     Appearance
   > = "outline-fill";
@@ -137,7 +137,7 @@ export class Meter extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * Specifies the component's display.
@@ -147,14 +147,14 @@ export class Meter extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) fillType: MeterFillType = "range";
+  @property({ reflect: true, useDefault: true }) fillType: MeterFillType = "range";
 
   /**
    * When `true`, number values are displayed with a group separator corresponding to the language and country format.
    *
    * @public
    */
-  @property({ reflect: true }) groupSeparator = false;
+  @property({ reflect: true, useDefault: true }) groupSeparator = false;
 
   /**
    * Specifies a high value.  When `fillType` is `"range"`, displays a different color when above the specified threshold.
@@ -182,14 +182,14 @@ export class Meter extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) max = 100;
+  @property({ reflect: true, useDefault: true }) max = 100;
 
   /**
    * Specifies the component's lowest allowed value.
    *
    * @public
    */
-  @property({ reflect: true }) min = 0;
+  @property({ reflect: true, useDefault: true }) min = 0;
 
   /**
    * Specifies the Unicode numeral system used by the component for localization.
@@ -203,27 +203,27 @@ export class Meter extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) rangeLabelType: MeterLabelType = "percent";
+  @property({ reflect: true, useDefault: true }) rangeLabelType: MeterLabelType = "percent";
 
   /**
    * When `true`, displays the values of `high`, `low`, `min`, and `max`.
    *
    * @public
    */
-  @property({ reflect: true }) rangeLabels = false;
+  @property({ reflect: true, useDefault: true }) rangeLabels = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * When `rangeLabelType` is `"units"` and either `valueLabel` or `rangeLabels` are `true`, displays beside the `value` and/or  `min` values.
    *
    * @public
    */
-  @property() unitLabel = "";
+  @property({ useDefault: true }) unitLabel = "";
 
   /**
    * Specifies the component's value.
@@ -237,14 +237,14 @@ export class Meter extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) valueLabel = false;
+  @property({ reflect: true, useDefault: true }) valueLabel = false;
 
   /**
    * When `valueLabel` is `true`, specifies the format of displayed label.
    *
    * @public
    */
-  @property({ reflect: true }) valueLabelType: MeterLabelType = "percent";
+  @property({ reflect: true, useDefault: true }) valueLabelType: MeterLabelType = "percent";
 
   // #endregion
 

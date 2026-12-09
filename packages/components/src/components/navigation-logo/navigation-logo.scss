@@ -33,7 +33,7 @@
   --calcite-internal-navigation-logo-description-line-height: var(--calcite-space-lg);
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-navigation-logo-padding-inline: var(--calcite-space-lg);
   --calcite-internal-navigation-logo-image-size: 1.75rem;
   --calcite-internal-navigation-logo-heading-font-size: var(--calcite-font-size-relative-md);

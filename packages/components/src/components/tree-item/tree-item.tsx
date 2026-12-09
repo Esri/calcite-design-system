@@ -121,22 +121,22 @@ export class TreeItem extends LitElement {
 
   //#region Public Properties
 
-  @property({ reflect: true }) depth = -1;
+  @property({ reflect: true, useDefault: true }) depth = -1;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, expands the component and its contents.
    *
    * @public
    */
-  @property({ reflect: true }) expanded = false;
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
-  @property({ reflect: true }) get hasChildren(): boolean {
+  @property({ reflect: true, useDefault: true }) get hasChildren(): boolean {
     return !!this.childTree;
   }
 
@@ -155,7 +155,7 @@ export class TreeItem extends LitElement {
   /**
    * In ancestor selection mode, show as indeterminate when only some children are selected.
    */
-  @property({ reflect: true }) indeterminate = false;
+  @property({ reflect: true, useDefault: true }) indeterminate = false;
 
   /**
    * @public
@@ -163,9 +163,9 @@ export class TreeItem extends LitElement {
    */
   @property() label?: string;
 
-  @property({ reflect: true }) lines: boolean = false;
+  @property({ reflect: true, useDefault: true }) lines: boolean = false;
 
-  @property() parentExpanded = false;
+  @property({ useDefault: true }) parentExpanded = false;
 
   @property({ reflect: true }) scale!: Scale;
 
@@ -174,7 +174,7 @@ export class TreeItem extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   @property({ reflect: true }) selectionMode?: SelectionMode;
 
@@ -231,7 +231,7 @@ export class TreeItem extends LitElement {
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
     Please refactor your code to reduce the need for this check.
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
-    if (changes.has("expanded")) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded) {
       if (this.hasUpdated || this.expanded !== false) {
         this.updateChildTree();
       }

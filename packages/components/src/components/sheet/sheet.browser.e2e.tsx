@@ -1000,6 +1000,18 @@ describe("modal", () => {
     await expect.element(document.documentElement).not.toHaveProperty("style.overflow", "hidden");
   });
 
+  it("keeps the non-modal embedded container interactive", async () => {
+    await mount<Sheet>(
+      <calcite-sheet embedded label="Embedded sheet" open>
+        <button type="button">inside</button>
+      </calcite-sheet>,
+    );
+
+    await expect
+      .element(page.getBySelector(`.${CSS.containerEmbedded}`))
+      .toHaveStyle({ pointerEvents: "auto" });
+  });
+
   it("allows interaction outside without rendering a scrim or blocking document scroll", async () => {
     const openEvent = waitForEvent(document, "calciteSheetOpen");
     const { el } = await mount<Sheet>(

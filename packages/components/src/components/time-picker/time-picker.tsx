@@ -130,7 +130,7 @@ export class TimePicker extends LitElement implements TimeComponent {
 
   //#region Public Properties
 
-  @property() time: ReturnType<typeof useTime> = useTime(this);
+  @property({ useDefault: true }) time: ReturnType<typeof useTime> = useTime(this);
 
   /**
    * Specifies the component's hour format.
@@ -141,7 +141,7 @@ export class TimePicker extends LitElement implements TimeComponent {
    *
    * @public
    */
-  @property({ reflect: true }) hourFormat: HourFormat = "user";
+  @property({ reflect: true, useDefault: true }) hourFormat: HourFormat = "user";
 
   /**
    * @public
@@ -160,14 +160,14 @@ export class TimePicker extends LitElement implements TimeComponent {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the granularity the component's `value` must adhere to (in seconds).
    *
    * @public
    */
-  @property({ reflect: true }) step = 60;
+  @property({ reflect: true, useDefault: true }) step = 60;
 
   /**
    * The component's value in UTC (always 24-hour format).

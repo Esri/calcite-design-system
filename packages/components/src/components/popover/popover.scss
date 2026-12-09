@@ -33,11 +33,11 @@
   }
 }
 
-:host(:is([scale="s"], [scale="m"])) {
+:host(:is([scale="s"], :is([scale="m"], :not([scale])))) {
   --calcite-internal-popover-close-spacing: var(--calcite-theme-space-xs, var(--calcite-spacing-xs));
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .heading {
     @include shared.text-0-wrap();
 

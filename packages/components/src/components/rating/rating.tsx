@@ -175,7 +175,7 @@ export class Rating extends LitElement implements LabelableComponent {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -206,33 +206,33 @@ export class Rating extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
    * the component must have a value in order for the form to submit.
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true`, and if available, displays the `average` and/or `count` data summary in a `calcite-chip`.
    *
    * @public
    */
-  @property({ reflect: true }) showChip = false;
+  @property({ reflect: true, useDefault: true }) showChip = false;
 
   /**
    * Specifies the status of the input field, which determines message and icons.
    *
    * @public
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * Specifies the validation icon to display under the component.
@@ -260,7 +260,7 @@ export class Rating extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get value(): number {
     return this._value;
   }

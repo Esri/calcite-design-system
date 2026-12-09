@@ -44,7 +44,7 @@ it("renders default props when none are provided", async () => {
   await page.setContent(`<calcite-swatch>Swatch content</calcite-swatch>`);
 
   const element = await page.find("calcite-swatch");
-  expect(element).toEqualAttribute("scale", "m");
+  expect(await element.getProperty("scale")).toBe("m");
 });
 
 it("renders requested props when valid props are provided", async () => {

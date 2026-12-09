@@ -263,7 +263,7 @@ export class DatePicker extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ type: Number, reflect: true }) calendars: 1 | 2 = 2;
+  @property({ type: Number, reflect: true, useDefault: true }) calendars: 1 | 2 = 2;
 
   /**
    * @public
@@ -276,7 +276,7 @@ export class DatePicker extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) layout: "horizontal" | "vertical" = "horizontal";
+  @property({ reflect: true, useDefault: true }) layout: "horizontal" | "vertical" = "horizontal";
 
   /**
    * When the component resides in a form,
@@ -318,7 +318,7 @@ export class DatePicker extends LitElement {
    * @public
    * @copyDoc
    */
-  @property() monthStyle: "abbreviated" | "wide" = "wide";
+  @property({ useDefault: true }) monthStyle: "abbreviated" | "wide" = "wide";
 
   /**
    * Specifies the Unicode numeral system used by the component for localization. This property cannot be dynamically changed.
@@ -332,19 +332,19 @@ export class DatePicker extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) proximitySelectionDisabled = false;
+  @property({ reflect: true, useDefault: true }) proximitySelectionDisabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) range = false;
+  @property({ reflect: true, useDefault: true }) range = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: "s" | "m" | "l" = "m";
+  @property({ reflect: true, useDefault: true }) scale: "s" | "m" | "l" = "m";
 
   /**
    * Specifies the selected date as a string (`"yyyy-mm-dd"`), or an array of strings for `range` values (`["yyyy-mm-dd", "yyyy-mm-dd"]`). Set to `undefined` or an empty string (`""`) to clear the selection.

@@ -283,20 +283,20 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
    *
    * @public
    */
-  @property({ reflect: true }) clearable = false;
+  @property({ reflect: true, useDefault: true }) clearable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, prevents focus trapping.
    *
    * @public
    */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
   /**
    * @public
@@ -313,7 +313,7 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
    *
    * @public
    */
-  @property({ reflect: true }) hourFormat: HourFormat = "user";
+  @property({ reflect: true, useDefault: true }) hourFormat: HourFormat = "user";
 
   /**
    * @public
@@ -369,13 +369,13 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
    *
    * @public
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property() overlayPositioning: OverlayPositioning = "absolute";
+  @property({ useDefault: true }) overlayPositioning: OverlayPositioning = "absolute";
 
   /**
    * Specifies the component's placeholder text.
@@ -389,7 +389,7 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
    *
    * @public
    */
-  @property({ reflect: true }) placement: LogicalPlacement = "auto";
+  @property({ reflect: true, useDefault: true }) placement: LogicalPlacement = "auto";
 
   /**
    * When `true`, the component's `value` can be read, but controls are not accessible and the `value` cannot be modified.
@@ -397,7 +397,7 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
    * @public
    * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
@@ -405,27 +405,27 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the input field's status, which determines message and icons.
    *
    * @public
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * Specifies the granularity the component's `value` must adhere to (in seconds).
    *
    * @public
    */
-  @property({ reflect: true }) step: number = 60;
+  @property({ reflect: true, useDefault: true }) step: number = 60;
 
   /**
    * Specifies the validation icon to display under the component.
@@ -540,7 +540,11 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
     Please refactor your code to reduce the need for this check.
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 
