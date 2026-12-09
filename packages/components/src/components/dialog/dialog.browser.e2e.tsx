@@ -282,6 +282,26 @@ describe("honors hidden attribute", () => {
 describe("openClose", () => {
   openClose((mountOptions) => mount("calcite-dialog", mountOptions));
 
+  it("keeps an enclosing Panel open when Escape is disabled and Dialog uses custom content", async () => {
+    const { el } = await mount(
+      <calcite-panel closable focusTrapDisabled heading="Tools">
+        <calcite-dialog escapeDisabled heading="Nested dialog" modal open>
+          <button slot="custom-content" type="button">
+            Dialog content
+          </button>
+        </calcite-dialog>
+      </calcite-panel>,
+    );
+    const content = page.getByRole("button", { name: "Dialog content" });
+
+    await content.click();
+    await expect.element(content).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+
+    expect(el).toHaveProperty("closed", false);
+    await expect.element(content).toBeVisible();
+  });
+
   it.each([false, true])(
     "shows and hides content through open/close cycles (initial open: %s)",
     async (open) => {
