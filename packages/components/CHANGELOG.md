@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.77](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.76...@esri/calcite-components@6.0.0-next.77) (2026-12-09)
+
+### Bug Fixes
+
+- **dialog:** respect escape-disabled with custom content ([#15835](https://github.com/Esri/calcite-design-system/issues/15835)), closes [#15834](https://github.com/Esri/calcite-design-system/issues/15834) [#13151](https://github.com/Esri/calcite-design-system/issues/13151)
+
 ## [6.0.0-next.76](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.75...@esri/calcite-components@6.0.0-next.76) (2026-12-09)
 
 ### Bug Fixes
