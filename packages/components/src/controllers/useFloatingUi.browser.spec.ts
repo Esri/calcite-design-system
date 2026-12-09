@@ -15,12 +15,13 @@ import {
   placementDataAttribute,
   useFloatingUi,
 } from "./useFloatingUi";
+import type { Dir } from "../components/types";
 
 let initialFlipPlacements: FlipPlacement[] | undefined;
 let flipPlacementsAfterConnect: FlipPlacement[] | undefined;
 
 class TestFloatingUi extends LitElement {
-  direction: "ltr" | "rtl" = "ltr";
+  direction: Dir = "ltr";
 
   floatingEl?: HTMLElement;
 
@@ -59,7 +60,7 @@ beforeEach(() => {
   initialFlipPlacements = undefined;
 });
 
-async function mountFloatingUi(direction: "ltr" | "rtl" = "ltr"): Promise<{
+async function mountFloatingUi(direction: Dir = "ltr"): Promise<{
   component: TestFloatingUi;
   el: TestFloatingUi["el"];
   floatingEl: HTMLElement;
