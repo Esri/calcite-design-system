@@ -9,10 +9,10 @@ import { HeadingLevel } from "../functional/Heading";
 import { CSS_UTILITY, resizeShiftStep, resizeStep } from "../../utils/resources";
 import {
   defaultEndMenuPlacement,
-  FlipPlacement,
-  LogicalPlacement,
-  OverlayPositioning,
-} from "../../utils/floating-ui";
+  type FlipPlacement,
+  type LogicalPlacement,
+  type OverlayPositioning,
+} from "../../controllers/useFloatingUi";
 import { SLOTS as PANEL_SLOTS } from "../panel/resources";
 import {
   getHost,
