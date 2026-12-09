@@ -604,14 +604,17 @@ export const useFloatingUi = <T extends FloatingUIHost>(
       return runAutoUpdate();
     };
 
-    controller.onConnected(updateFlipPlacements);
+    controller.onConnected(() => {
+      updateFlipPlacements();
+      void connect();
+    });
     controller.onUpdate((changes) => {
       if (!changes.has("flipPlacements") || component.flipPlacements === flipPlacementsState.source) {
         return;
       }
 
       updateFlipPlacements();
-      reposition(true);
+      void reposition(true);
     });
     controller.onDisconnected(disconnect);
 

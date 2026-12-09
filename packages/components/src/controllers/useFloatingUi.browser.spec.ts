@@ -62,11 +62,12 @@ beforeEach(() => {
 
 async function mountFloatingUi(direction: Dir = "ltr"): Promise<{
   component: TestFloatingUi;
+  container: HTMLElement;
   el: TestFloatingUi["el"];
   floatingEl: HTMLElement;
   referenceEl: HTMLElement;
 }> {
-  const { component, el } = await mount(TestFloatingUi);
+  const { component, container, el } = await mount(TestFloatingUi);
   const referenceEl = document.createElement("button");
   const floatingEl = document.createElement("div");
 
@@ -84,7 +85,7 @@ async function mountFloatingUi(direction: Dir = "ltr"): Promise<{
   component.referenceEl = referenceEl;
   component.floatingEl = floatingEl;
 
-  return { component, el, floatingEl, referenceEl };
+  return { component, container, el, floatingEl, referenceEl };
 }
 
 function assertClosedPositioning(floatingEl: HTMLElement): void {
@@ -218,6 +219,25 @@ it("cleans up auto-update and pending repositioning when disconnected", async ()
   await new Promise<void>((resolve) => setTimeout(resolve, DEBOUNCE.reposition));
   await afterNextFrame();
   expect(floatingEl.style.transform).toBe(initialTransform);
+});
+
+it("restores auto-update when reconnected", async () => {
+  const { component, container, el, floatingEl, referenceEl } = await mountFloatingUi();
+  component.open = true;
+  await component.floatingUi.connect();
+  const initialTransform = floatingEl.style.transform;
+
+  el.remove();
+  referenceEl.style.insetInlineStart = "160px";
+  container.append(el);
+
+  await expect.poll(() => floatingEl.style.transform).not.toBe(initialTransform);
+  const reconnectedTransform = floatingEl.style.transform;
+
+  referenceEl.style.insetInlineStart = "240px";
+  window.dispatchEvent(new Event("scroll"));
+
+  await expect.poll(() => floatingEl.style.transform).not.toBe(reconnectedTransform);
 });
 
 it("clears positioning styles when hidden", async () => {
