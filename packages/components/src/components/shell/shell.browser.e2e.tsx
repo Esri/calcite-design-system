@@ -10,13 +10,15 @@ import { CSS as SHELL_PANEL_CSS } from "../shell-panel/resources";
 import { SLOTS } from "./resources";
 
 describe("accessible", () => {
+  mockConsole();
+
   accessible(() =>
     mount(
       <calcite-shell>
-        <calcite-shell-panel position="start" slot={SLOTS.panelStart}>
+        <calcite-shell-panel heading="Start panel" position="start" slot={SLOTS.panelStart}>
           <p>Primary Content</p>
         </calcite-shell-panel>
-        <calcite-shell-panel position="end" slot={SLOTS.panelEnd}>
+        <calcite-shell-panel heading="End panel" position="end" slot={SLOTS.panelEnd}>
           <p>Primary Content</p>
         </calcite-shell-panel>
       </calcite-shell>,
@@ -29,11 +31,43 @@ describe("honors hidden attribute", () => {
 });
 
 describe("renders", () => {
-  renders(() => mount("calcite-shell"), { display: "flex" });
+  renders(() => mount(<calcite-shell>content</calcite-shell>), { display: "flex" });
 });
 
 describe("slots", () => {
   slots(() => mount("calcite-shell"), SLOTS);
+});
+
+describe("embedded", () => {
+  mockConsole();
+
+  it("sheet embedded in shell slot does not prevent interaction with page content outside slot", async () => {
+    await mount(
+      <calcite-shell>
+        <calcite-shell-panel slot={SLOTS.panelStart}>
+          <calcite-block expandable heading="Example" />
+        </calcite-shell-panel>
+        <calcite-panel heading="Content">
+          <calcite-shell style="position: relative">
+            <calcite-sheet closeDisabled open slot={SLOTS.sheets}>
+              <calcite-panel heading="Sheet">
+                <button type="button">Inside sheet</button>
+              </calcite-panel>
+            </calcite-sheet>
+          </calcite-shell>
+        </calcite-panel>
+      </calcite-shell>,
+    );
+
+    // The sheet moves focus after its opening transition.
+    await expect.element(page.getByRole("button", { name: "Inside sheet" })).toHaveFocus();
+
+    const blockToggle = page.getByRole("button", { name: "Example" });
+    await blockToggle.click();
+
+    await expect.element(blockToggle).toHaveAttribute("aria-expanded", "true");
+    await expect.element(page.getBySelector("calcite-block")).toHaveFocus();
+  });
 });
 
 describe("shell provides sizing context", () => {
@@ -105,7 +139,7 @@ describe("shell provides sizing context", () => {
         await page.viewport(1600, 1600);
         await mount(
           <div dir={dir}>
-            <calcite-shell>
+            <calcite-shell style="block-size: 100vh;">
               <div>Main content</div>
               <calcite-shell-panel
                 resizable

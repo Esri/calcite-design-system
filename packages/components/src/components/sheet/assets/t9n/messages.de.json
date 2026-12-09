@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "\"Größe anpassen\" ist aktiviert. Verwenden Sie die Umschalttaste und die Pfeiltasten, um die Größe des Dialogfeldes anzupassen."
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }
