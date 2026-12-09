@@ -4,6 +4,7 @@ import { LitElement } from "@arcgis/lumina";
 import { SetReturnType } from "type-fest";
 import { FocusableElement, focusElement, tabbableOptions } from "../utils/dom";
 import { getConfig } from "../utils/config";
+import { logger } from "../utils/logger";
 
 export { type FocusTrap } from "focus-trap";
 
@@ -18,7 +19,10 @@ export interface UseFocusTrap {
   readonly _instance?: FocusTrap;
 
   /**
-   * Activates the focus trap.
+   * Activates the focus trap after pending host renders, then runs any
+   * `checkCanFocusTrap` configured for the underlying trap. Callers are still
+   * responsible for descendant readiness, visibility, and transitions.
+   * If a pending render fails, the controller logs the error and cancels activation.
    */
   activate: () => void;
 
@@ -223,6 +227,7 @@ export const useFocusTrap = <T extends FocusTrapComponent>(
     let focusTrapEl: HTMLElement;
     let effectiveContainers: FocusTrapOptions["extraContainers"];
     let requestedActive = false;
+    let pendingActivation: symbol | undefined;
     const internalFocusTrapOptions = options.focusTrapOptions;
     const isTriggerActive = (): boolean => (options.triggerProp ? Boolean(component[options.triggerProp]) : true);
     const shouldAutoActivate = (): boolean => (options.triggerProp ? isTriggerActive() : requestedActive);
@@ -233,8 +238,9 @@ export const useFocusTrap = <T extends FocusTrapComponent>(
 
     const activateTrap = (): void => {
       const targetEl = focusTrapEl || component.el;
+      pendingActivation = undefined;
 
-      if (!targetEl.isConnected) {
+      if (!component.el.isConnected || !targetEl.isConnected) {
         return;
       }
 
@@ -250,12 +256,45 @@ export const useFocusTrap = <T extends FocusTrapComponent>(
         );
       }
 
-      if (canActivateTrap()) {
+      if (!canActivateTrap()) {
+        return;
+      }
+
+      if (focusTrap.active || !component.isUpdatePending) {
+        focusTrap.activate();
+        return;
+      }
+
+      // Container updates can scan for tabbable elements once the library considers the trap active.
+      pendingActivation = Symbol();
+      void activateAfterRender(pendingActivation, targetEl);
+    };
+
+    const activateAfterRender = async (activation: symbol, targetEl: HTMLElement): Promise<void> => {
+      try {
+        while (pendingActivation === activation && component.isUpdatePending) {
+          await component.updateComplete;
+        }
+      } catch (error) {
+        if (pendingActivation === activation) {
+          pendingActivation = undefined;
+          logger.error(`[${component.el.localName}] Focus trap activation canceled because rendering failed.`, error);
+        }
+        return;
+      }
+
+      if (pendingActivation !== activation) {
+        return;
+      }
+
+      pendingActivation = undefined;
+      if (component.el.isConnected && targetEl.isConnected && canActivateTrap()) {
         focusTrap.activate();
       }
     };
 
     const deactivateTrap = (): void => {
+      pendingActivation = undefined;
       focusTrap?.deactivate();
     };
 
