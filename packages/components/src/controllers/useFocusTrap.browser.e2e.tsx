@@ -187,6 +187,11 @@ describe("activation readiness", () => {
     await expect
       .element(page.elementLocator(last.el).getByRole("button", { name: "inside trap" }))
       .toHaveFocus();
+
+    last.component.focusTrap.deactivate();
+    await expect
+      .element(page.elementLocator(first.el).getByRole("button", { name: "inside trap" }))
+      .toHaveFocus();
   });
 
   it("releases a later trap when an earlier request is canceled before rendering", async () => {

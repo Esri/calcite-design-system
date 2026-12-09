@@ -360,7 +360,10 @@ export const useFocusTrap = <T extends FocusTrapComponent>(
       const opener = getDeepActiveElement(targetEl.ownerDocument);
       const activation: ActivationRequest = {
         waitingForRender: component.isUpdatePending,
-        reportError: (error) => logger.error(`[${component.el.localName}] Focus trap activation failed.`, error),
+        reportError: (error) => {
+          logger.error(`[${component.el.localName}] Focus trap activation failed.`, error);
+          focusTrap.deactivate({ returnFocus: false });
+        },
         startWhenReady: () => {
           if (activation.waitingForRender) {
             return false;
