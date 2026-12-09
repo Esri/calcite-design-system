@@ -1333,17 +1333,12 @@ export class Input
       if (!value && !inputElement.value) {
         return;
       }
-      if (value && inputElement && !/[eE]/.test(inputElement.value)) {
+      if (value && !/[eE]/.test(inputElement.value)) {
         return;
       }
     }
-    if (event.key === "-") {
-      if (inputElement && inputElement.value.split("-").length <= 2) {
-        return;
-      }
-      if (value && inputElement && inputElement.value.split("-").length <= 2) {
-        return;
-      }
+    if (event.key === "-" && inputElement.value.split("-").length <= 2) {
+      return;
     }
     event.preventDefault();
   }
