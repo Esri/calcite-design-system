@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.75](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.74...@esri/calcite-components@6.0.0-next.75) (2026-12-09)
+
+### Features
+
+- **block:** add heading and description slots ([#15760](https://github.com/Esri/calcite-design-system/issues/15760)), closes [#12769](https://github.com/Esri/calcite-design-system/issues/12769)
+
 ## [6.0.0-next.74](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.73...@esri/calcite-components@6.0.0-next.74) (2026-12-09)
 
 ### ⚠ BREAKING CHANGES
