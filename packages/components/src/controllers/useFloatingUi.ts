@@ -19,6 +19,7 @@ import {
 } from "@floating-ui/dom";
 import { debounce, DebouncedFunction } from "es-toolkit";
 import { offsetParent } from "composed-offset-position";
+import type { Ref } from "lit/directives/ref.js";
 import type { Layout } from "../components/types";
 import type { Direction } from "../utils/dom";
 import { logger } from "../utils/logger";
@@ -250,6 +251,11 @@ export const defaultEndMenuPlacement: MenuPlacement = "bottom-end";
 
 export interface FloatingUIComponent {
   /**
+   * The direction used to resolve logical placements.
+   */
+  direction: Direction;
+
+  /**
    * Prevents flipping the component's placement when overlapping its `referenceElement`.
    */
   flipDisabled?: boolean;
@@ -460,8 +466,7 @@ export interface UseFloatingUi {
 }
 
 type UseFloatingUiOptions = {
-  arrowEl?: () => SVGSVGElement | undefined;
-  direction: () => Direction;
+  arrowEl?: Ref<SVGSVGElement>;
   type: UIType;
 };
 
@@ -475,6 +480,7 @@ export const useFloatingUi = <T extends FloatingUIHost>(
 ): ReturnType<typeof makeGenericController<UseFloatingUi, T>> =>
   makeGenericController<UseFloatingUi, T>((component, controller) => {
     let autoUpdateState: AutoUpdateState | undefined;
+    let arrowEl: SVGSVGElement | undefined;
     let flipPlacementsState: FlipPlacementsState = {
       filtered: undefined,
       source: undefined,
@@ -547,8 +553,8 @@ export const useFloatingUi = <T extends FloatingUIHost>(
       const positionFunction = delayed ? debouncedReposition : position;
 
       await positionFunction(component, {
-        arrowEl: options.arrowEl?.(),
-        direction: options.direction(),
+        arrowEl: options.arrowEl?.value,
+        direction: component.direction,
         type: options.type,
       });
     };
@@ -614,6 +620,16 @@ export const useFloatingUi = <T extends FloatingUIHost>(
       }
 
       updateFlipPlacements();
+      void reposition(true);
+    });
+    controller.onUpdated(() => {
+      const currentArrowEl = options.arrowEl?.value;
+
+      if (currentArrowEl === arrowEl) {
+        return;
+      }
+
+      arrowEl = currentArrowEl;
       void reposition(true);
     });
     controller.onDisconnected(disconnect);

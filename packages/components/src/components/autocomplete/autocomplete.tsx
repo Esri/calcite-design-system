@@ -271,10 +271,9 @@ export class Autocomplete
 
   defaultValue!: Autocomplete["value"];
 
-  private direction = useDirection();
+  direction = useDirection();
 
   private floatingUi = useFloatingUi<this>({
-    direction: () => this.direction,
     type: "menu",
   })(this);
 

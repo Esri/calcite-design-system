@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { html } from "lit";
+import { createRef, ref } from "lit/directives/ref.js";
 import { LitElement } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
-import { afterNextFrame } from "../tests/utils/timing";
 import { DEBOUNCE } from "../utils/resources";
 import { logger } from "../utils/logger";
 import {
@@ -21,6 +23,8 @@ let initialFlipPlacements: FlipPlacement[] | undefined;
 let flipPlacementsAfterConnect: FlipPlacement[] | undefined;
 
 class TestFloatingUi extends LitElement {
+  arrowRef = createRef<SVGSVGElement>();
+
   direction: Dir = "ltr";
 
   floatingEl?: HTMLElement;
@@ -35,8 +39,10 @@ class TestFloatingUi extends LitElement {
 
   referenceEl?: ReferenceElement;
 
+  showArrow = false;
+
   floatingUi = useFloatingUi<this>({
-    direction: () => this.direction,
+    arrowEl: this.arrowRef,
     type: "menu",
   })(this);
 
@@ -52,6 +58,10 @@ class TestFloatingUi extends LitElement {
 
   async reposition(delayed = false): Promise<void> {
     return this.floatingUi.reposition(delayed);
+  }
+
+  override render() {
+    return this.showArrow ? html`<svg ${ref(this.arrowRef)}></svg>` : null;
   }
 }
 
@@ -75,7 +85,7 @@ async function mountFloatingUi(direction: Dir = "ltr"): Promise<{
   referenceEl.style.inset = "100px auto auto 100px";
   floatingEl.style.inlineSize = "20px";
   floatingEl.style.blockSize = "20px";
-  document.body.append(referenceEl, floatingEl);
+  container.append(referenceEl, floatingEl);
   onTestFinished(() => {
     referenceEl.remove();
     floatingEl.remove();
@@ -89,26 +99,30 @@ async function mountFloatingUi(direction: Dir = "ltr"): Promise<{
 }
 
 function assertClosedPositioning(floatingEl: HTMLElement): void {
-  expect(floatingEl.style.display).toBe("");
-  expect(floatingEl.style.left).toBe("");
-  expect(floatingEl.style.pointerEvents).toBe("");
-  expect(floatingEl.style.position).toBe("");
-  expect(floatingEl.style.top).toBe("");
-  expect(floatingEl.style.transform).toBe("");
-  expect(floatingEl.style.visibility).toBe("");
+  expect(floatingEl).toHaveStyle({
+    display: "block",
+    left: "auto",
+    pointerEvents: "auto",
+    position: "static",
+    top: "auto",
+    transform: "none",
+    visibility: "visible",
+  });
 }
 
-function assertPreOpenPositioning(floatingEl: HTMLElement, strategy: OverlayPositioning): void {
-  expect(floatingEl.style.display).toBe("block");
-  expect(floatingEl.style.left).toBe("0px");
-  expect(floatingEl.style.position).toBe(strategy);
-  expect(floatingEl.style.top).toBe("0px");
+async function assertPreOpenPositioning(floatingEl: HTMLElement, strategy: OverlayPositioning): Promise<void> {
+  await expect.element(floatingEl).toHaveStyle({
+    display: "block",
+    left: "0px",
+    position: strategy,
+    top: "0px",
+  });
 }
 
-function assertOpenPositioning(floatingEl: HTMLElement, strategy: OverlayPositioning): void {
-  assertPreOpenPositioning(floatingEl, strategy);
+async function assertOpenPositioning(floatingEl: HTMLElement, strategy: OverlayPositioning): Promise<void> {
+  await assertPreOpenPositioning(floatingEl, strategy);
   expect(floatingEl.style.transform).not.toBe("");
-  expect(floatingEl.style.visibility).toBe("");
+  await expect.element(floatingEl).toHaveStyle({ visibility: "visible" });
 }
 
 it("converts logical placements to effective placements", () => {
@@ -136,7 +150,7 @@ describe.each(["ltr", "rtl"] as const)("repositioning (%s)", (direction) => {
 
     component.open = true;
     await component.floatingUi.reposition();
-    assertOpenPositioning(floatingEl, "absolute");
+    await assertOpenPositioning(floatingEl, "absolute");
   });
 
   it("sets initial positioning synchronously and positions immediately by default", async () => {
@@ -145,9 +159,9 @@ describe.each(["ltr", "rtl"] as const)("repositioning (%s)", (direction) => {
 
     const repositioning = component.floatingUi.reposition();
 
-    assertPreOpenPositioning(floatingEl, "absolute");
+    await assertPreOpenPositioning(floatingEl, "absolute");
     await repositioning;
-    assertOpenPositioning(floatingEl, "absolute");
+    await assertOpenPositioning(floatingEl, "absolute");
   });
 
   it("supports delayed trailing repositioning", async () => {
@@ -155,18 +169,14 @@ describe.each(["ltr", "rtl"] as const)("repositioning (%s)", (direction) => {
     component.open = true;
     await component.floatingUi.connect();
 
-    component.floatingUi.reposition(true);
-    await afterNextFrame();
     const initialTransform = floatingEl.style.transform;
 
     referenceEl.style.insetInlineStart = "160px";
-    component.floatingUi.reposition(true);
+    void component.floatingUi.reposition(true);
 
-    expect(floatingEl.style.transform).toBe(initialTransform);
+    await expect.element(floatingEl).toHaveStyle({ transform: initialTransform });
 
-    await new Promise<void>((resolve) => setTimeout(resolve, DEBOUNCE.reposition));
-    await afterNextFrame();
-    expect(floatingEl.style.transform).not.toBe(initialTransform);
+    await expect.element(floatingEl).not.toHaveStyle({ transform: initialTransform });
   });
 });
 
@@ -177,7 +187,7 @@ it.each(["absolute", "fixed"] as const)("sets up %s positioning", async (strateg
 
   await component.floatingUi.connect();
 
-  assertOpenPositioning(floatingEl, strategy);
+  await assertOpenPositioning(floatingEl, strategy);
 });
 
 it("debounces positioning per controller instance", async () => {
@@ -193,32 +203,33 @@ it("debounces positioning per controller instance", async () => {
   first.component.placement = "bottom";
   second.component.placement = "right";
 
-  first.component.floatingUi.reposition(true);
-  second.component.floatingUi.reposition(true);
-  await afterNextFrame();
+  void first.component.floatingUi.reposition(true);
+  void second.component.floatingUi.reposition(true);
 
-  expect(first.floatingEl.style.transform).not.toBe(firstTransform);
-  expect(second.floatingEl.style.transform).not.toBe(secondTransform);
+  await expect.element(first.floatingEl).not.toHaveStyle({ transform: firstTransform });
+  await expect.element(second.floatingEl).not.toHaveStyle({ transform: secondTransform });
   expect(second.floatingEl.style.transform).not.toBe(firstTransform);
 });
 
 it("cleans up auto-update and pending repositioning when disconnected", async () => {
-  const { component, el, floatingEl, referenceEl } = await mountFloatingUi();
+  const { component, container, el, floatingEl, referenceEl } = await mountFloatingUi();
   component.open = true;
   await component.floatingUi.connect();
-  component.floatingUi.reposition(true);
-  await afterNextFrame();
+  component.placement = "right";
+  void component.floatingUi.reposition(true);
+  await expect.element(floatingEl).toHaveAttribute(placementDataAttribute, "right");
   const initialTransform = floatingEl.style.transform;
 
+  container.style.blockSize = "200vh";
+
   component.placement = "bottom";
-  component.floatingUi.reposition(true);
+  void component.floatingUi.reposition(true);
   el.remove();
   referenceEl.style.insetInlineStart = "240px";
-  window.dispatchEvent(new Event("scroll"));
+  await userEvent.wheel(document.body, { direction: "down" });
 
   await new Promise<void>((resolve) => setTimeout(resolve, DEBOUNCE.reposition));
-  await afterNextFrame();
-  expect(floatingEl.style.transform).toBe(initialTransform);
+  await expect.element(floatingEl).toHaveStyle({ transform: initialTransform });
 });
 
 it("restores auto-update when reconnected", async () => {
@@ -234,8 +245,10 @@ it("restores auto-update when reconnected", async () => {
   await expect.poll(() => floatingEl.style.transform).not.toBe(initialTransform);
   const reconnectedTransform = floatingEl.style.transform;
 
+  container.style.blockSize = "200vh";
+
   referenceEl.style.insetInlineStart = "240px";
-  window.dispatchEvent(new Event("scroll"));
+  await userEvent.wheel(document.body, { direction: "down" });
 
   await expect.poll(() => floatingEl.style.transform).not.toBe(reconnectedTransform);
 });
@@ -248,6 +261,18 @@ it("clears positioning styles when hidden", async () => {
   component.floatingUi.hide();
 
   assertClosedPositioning(floatingEl);
+});
+
+it("repositions when the arrow ref is set", async () => {
+  const { component } = await mountFloatingUi();
+  component.open = true;
+  await component.floatingUi.connect();
+
+  component.showArrow = true;
+  component.requestUpdate();
+  await component.updateComplete;
+
+  await expect.element(component.arrowRef.value!).toHaveStyle({ top: "100%" });
 });
 
 it("uses the expected default offset distance", () => {
@@ -303,7 +328,7 @@ it.each(["top", "auto"] as const)("does not add flip middleware for disabled %s 
 
 describe("flip placements", () => {
   it("filters initial placements once and uses the component element in warnings", async () => {
-    using warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    using warnSpy = vi.spyOn(logger, "warn");
     initialFlipPlacements = ["invalid" as FlipPlacement, "bottom"];
     const { component, el, floatingEl, referenceEl } = await mountFloatingUi();
     referenceEl.style.insetBlockStart = "0";
@@ -321,7 +346,7 @@ describe("flip placements", () => {
   });
 
   it("filters placements assigned after connection and before the first update", async () => {
-    using warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    using warnSpy = vi.spyOn(logger, "warn");
     flipPlacementsAfterConnect = ["invalid" as FlipPlacement, "right"];
     const { component, floatingEl, referenceEl } = await mountFloatingUi();
     referenceEl.style.insetBlockStart = "0";
@@ -334,7 +359,7 @@ describe("flip placements", () => {
   });
 
   it("refreshes filtered placements and repositions when the property changes", async () => {
-    using warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    using warnSpy = vi.spyOn(logger, "warn");
     const { component, floatingEl, referenceEl } = await mountFloatingUi();
     referenceEl.style.insetBlockStart = "0";
     component.open = true;
@@ -344,10 +369,8 @@ describe("flip placements", () => {
     component.flipPlacements = ["invalid" as FlipPlacement, "right"];
     component.requestUpdate("flipPlacements", previousFlipPlacements);
     await component.updateComplete;
-    await new Promise<void>((resolve) => setTimeout(resolve, DEBOUNCE.reposition));
-    await afterNextFrame();
 
-    expect(floatingEl.getAttribute(placementDataAttribute)).toBe("right");
+    await expect.element(floatingEl).toHaveAttribute(placementDataAttribute, "right");
     expect(warnSpy).toHaveBeenCalledTimes(1);
   });
 });

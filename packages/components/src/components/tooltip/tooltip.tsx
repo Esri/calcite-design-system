@@ -95,15 +95,14 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
 
   //#region Private Properties
 
-  private arrowEl?: SVGSVGElement;
+  private arrowRef = createRef<SVGSVGElement>();
 
-  private direction = useDirection();
+  direction = useDirection();
 
   floatingEl?: HTMLDivElement;
 
   private floatingUi = useFloatingUi<this>({
-    arrowEl: () => this.arrowEl,
-    direction: () => this.direction,
+    arrowEl: this.arrowRef,
     type: "tooltip",
   })(this);
 
@@ -313,11 +312,6 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
     this.floatingEl = el;
   }
 
-  private setArrowEl(el: SVGSVGElement | undefined): void {
-    this.arrowEl = el;
-    this.reposition(true);
-  }
-
   //#endregion
 
   //#region Rendering
@@ -327,7 +321,7 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
     const displayed = referenceEl && open;
     const hidden = !displayed;
     const arrowNode = !pointerDisabled ? (
-      <FloatingArrow floatingLayout={floatingLayout} key="floating-arrow" ref={this.setArrowEl} />
+      <FloatingArrow floatingLayout={floatingLayout} key="floating-arrow" ref={this.arrowRef} />
     ) : null;
     /* TODO: [MIGRATION] This used <Host> before. In Stencil, <Host> props overwrite user-provided props. If you don't wish to overwrite user-values, replace "=" here with "??=" */
     this.el.inert = hidden;

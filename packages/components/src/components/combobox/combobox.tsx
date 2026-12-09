@@ -173,10 +173,9 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
   //#region Private Properties
 
-  private direction = useDirection();
+  direction = useDirection();
 
   private floatingUi = useFloatingUi<this>({
-    direction: () => this.direction,
     type: "menu",
   })(this);
 

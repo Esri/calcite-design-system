@@ -106,15 +106,14 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
 
   referenceElementController = useReferenceElement({ manager })(this);
 
-  private arrowEl?: SVGSVGElement;
+  private arrowRef = createRef<SVGSVGElement>();
 
-  private direction = useDirection();
+  direction = useDirection();
 
   floatingEl?: HTMLDivElement;
 
   private floatingUi = useFloatingUi<this>({
-    arrowEl: () => this.arrowEl,
-    direction: () => this.direction,
+    arrowEl: this.arrowRef,
     type: "popover",
   })(this);
 
@@ -453,11 +452,6 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
     this.topLayer.hide();
   }
 
-  private setArrowEl(el: SVGSVGElement): void {
-    this.arrowEl = el;
-    this.reposition(true);
-  }
-
   //#endregion
 
   //#region Rendering
@@ -498,7 +492,7 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
     const displayed = referenceEl && open;
     const hidden = !displayed;
     const arrowNode = !pointerDisabled ? (
-      <FloatingArrow floatingLayout={floatingLayout} key="floating-arrow" ref={this.setArrowEl} />
+      <FloatingArrow floatingLayout={floatingLayout} key="floating-arrow" ref={this.arrowRef} />
     ) : null;
     /* TODO: [MIGRATION] This used <Host> before. In Stencil, <Host> props overwrite user-provided props. If you don't wish to overwrite user-values, replace "=" here with "??=" */
     this.el.inert = hidden;

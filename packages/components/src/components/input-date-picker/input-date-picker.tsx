@@ -373,10 +373,9 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   private dialogId = IDS.dialog(guid());
 
-  private direction = useDirection();
+  direction = useDirection();
 
   private floatingUi = useFloatingUi<this>({
-    direction: () => this.direction,
     type: "menu",
   })(this);
 

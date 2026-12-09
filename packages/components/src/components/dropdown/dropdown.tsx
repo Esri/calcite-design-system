@@ -122,10 +122,9 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
 
   referenceElementController = useReferenceElement({ manager })(this);
 
-  private direction = useDirection();
+  direction = useDirection();
 
   private floatingUi = useFloatingUi<this>({
-    direction: () => this.direction,
     type: "menu",
   })(this);
 
