@@ -1316,13 +1316,6 @@ export class Input
       }
       if (
         value &&
-        inputElement.selectionStart == 0 &&
-        inputElement.selectionEnd == inputElement.value.length
-      ) {
-        return;
-      }
-      if (
-        value &&
         Number(decimalIndex) >= Number(inputElement.selectionStart) &&
         Number(decimalIndex) < Number(inputElement.selectionEnd)
       ) {
