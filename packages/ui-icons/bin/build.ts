@@ -1,13 +1,9 @@
-import fsExtra from "fs-extra";
-import optimize from "./optimize.js";
-import generatePathFile from "./path-data.js";
-const { existsSync, mkdirSync } = fsExtra;
+import optimize from "./optimize.ts";
+import generatePathFile from "./path-data.ts";
+
 export default (function () {
-  if (!existsSync("js")) {
-    mkdirSync("js");
-  }
   return optimize("*.svg")
-    .then(() => optimize("icons/*.svg", true))
+    .then(() => optimize("icons/*.svg"))
     .catch((error) => {
       console.error("🚨  Error while optimizing icons");
       throw error;
