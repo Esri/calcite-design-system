@@ -11,7 +11,6 @@ import {
 } from "@arcgis/lumina";
 import { createRef } from "lit/directives/ref.js";
 import { getRoundRobinIndex } from "../../utils/array";
-import { getSlotAssignedElements } from "../../utils/dom";
 import type {
   FlipPlacement,
   LogicalPlacement,
@@ -61,7 +60,7 @@ interface ActionMenuSlots {
    */
   "": Node[];
   /**
-   * A slot for adding a `calcite-action` to trigger opening the menu.
+   * A slot for adding a `calcite-action`, or a wrapper containing one, to trigger opening the menu.
    * @internal
    */
   trigger: Node[];
@@ -642,12 +641,7 @@ export class ActionMenu extends LitElement {
     const activeAction = this.navigableActions[this.activeMenuItemIndex];
     const activeMenuItemIndex = this.activeMenuItemIndex;
     const menuHadFocus = this.menuHasFocus;
-    const triggerSlot = this.triggerSlotRef.value;
-    const triggerActions = triggerSlot
-      ? getSlotAssignedElements<Action["el"]>(triggerSlot, "calcite-action").filter(
-          (action) => !action.classList.contains(CSS.defaultTrigger),
-        )
-      : [];
+    const triggerActions = this.getTriggerActions();
     const triggerActionsSet = new Set(triggerActions);
 
     const defaultActions = this.actionChildren
@@ -700,10 +694,15 @@ export class ActionMenu extends LitElement {
     }
   }
 
+  private getTriggerActions(): Action["el"][] {
+    return this.actionChildren
+      .getChildren(this.triggerSlotRef.value)
+      .filter(isAction)
+      .filter((action) => !action.classList.contains(CSS.defaultTrigger));
+  }
+
   private setMenuButtonEl(): void {
-    this.slottedMenuButtonEl = this.triggerSlotRef.value
-      ? getSlotAssignedElements<Action["el"]>(this.triggerSlotRef.value, "calcite-action")[0]
-      : undefined;
+    this.slottedMenuButtonEl = this.getTriggerActions()[0];
     this.connectMenuButtonEl();
   }
 
@@ -722,12 +721,13 @@ export class ActionMenu extends LitElement {
   }
 
   private syncActionsAndEmitChange(): void {
+    this.setMenuButtonEl();
     this.syncActions();
     this.calciteInternalActionMenuActionsChange.emit();
   }
 
   private handleTriggerSlotChange(): void {
-    this.setMenuButtonEl();
+    this.actionChildren.refresh();
     this.syncActionsAndEmitChange();
   }
 

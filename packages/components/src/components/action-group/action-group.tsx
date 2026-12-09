@@ -433,12 +433,13 @@ export class ActionGroup extends LitElement {
   private syncActions(): void {
     const defaultActions = this.actionChildren.getChildren(this.defaultSlotRef.value);
     const menuActions = this.actionChildren.getChildren(this.menuActionsSlotRef.value);
-    const wrappedMenuActions =
-      this.actionMenu?.actions?.filter(
-        (action) => getActionSlottedElement(action, this.el)?.slot === SLOTS.menuActions,
-      ) ?? [];
+    const internalMenuActions = this.actionMenu?.actions ?? [];
+    const forwardedMenuActions = internalMenuActions.filter(
+      (action) => getActionSlottedElement(action, this.el)?.slot === SLOTS.menuActions,
+    );
 
-    this.menuActions = [...new Set([...menuActions, ...wrappedMenuActions])].sort(
+    // The internal menu also discovers forwarded overflow content, so the sources can overlap.
+    this.menuActions = [...new Set([...menuActions, ...forwardedMenuActions])].sort(
       compareActionOrder,
     );
     this._actions = [...defaultActions, ...this.menuActions];

@@ -7,7 +7,10 @@ import { getActionSlottedElement } from "../../controllers/useActionRegistration
 
 export type ActionBarItem = Action["el"] | ActionGroup["el"] | ActionMenu["el"];
 
-/** Only single-action children can be moved into a group's overflow menu. */
+/**
+ * Pairs each action with the direct child whose slot can change: the action itself or its wrapper.
+ * Only single-action children can be moved into a group's overflow menu.
+ */
 export function getActionGroupOverflowItems(
   group: ActionGroup["el"],
 ): { action: Action["el"]; element: HTMLElement }[] {
@@ -93,10 +96,10 @@ export const overflowActions = ({
 
     if (needToSlotCount > 0 && !group.overflowActionsDisabled) {
       items.some(({ action, element }) => {
-        const unslottedActions = items.filter(({ element }) => !element.slot);
+        const unslottedItems = items.filter(({ element }) => !element.slot);
 
         if (
-          unslottedActions.length > 1 &&
+          unslottedItems.length > 1 &&
           items.length > 2 &&
           !action.closest("calcite-action-menu") &&
           !action.overflowDisabled

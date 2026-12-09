@@ -717,7 +717,7 @@ export class ActionBar extends LitElement {
   }
 
   override disconnectedCallback(): void {
-    this.restoreActionTabIndexes([]);
+    this.restoreUnmanagedTabIndexes([]);
     this.resizeObserver?.disconnect();
     if (this.lineMeasureFrame != null) {
       cancelAnimationFrame(this.lineMeasureFrame);
@@ -822,9 +822,8 @@ export class ActionBar extends LitElement {
     this.updateActions();
   }
 
-  // Overflow is a two-step pass: capture each group's current direct-action slot state,
-  // run the overflow mutation, then suppress any transient actions-change event emitted
-  // by groups whose direct children were just moved.
+  // Preserve authored menu placement while applying automatic overflow, then suppress
+  // transient actions-change events from groups whose slot assignments changed.
   private runOverflowActions({
     actionGroups,
     expanded,
@@ -871,6 +870,7 @@ export class ActionBar extends LitElement {
       overflowCount,
     });
 
+    // Automatic overflow can clear authored slots; restore them before tracking the result.
     items.forEach(({ action, element }) => {
       if (this.authoredMenuItems.includes(element)) {
         element.slot = ACTION_GROUP_SLOTS.menuActions;
@@ -1158,7 +1158,7 @@ export class ActionBar extends LitElement {
       ...this.defaultSlotItems,
       ...this.actionsEnd,
     ]);
-    this.restoreActionTabIndexes(this.actions);
+    this.restoreUnmanagedTabIndexes(this.actions);
   }
 
   private syncActionsAndOverflow(): void {
@@ -1685,9 +1685,12 @@ export class ActionBar extends LitElement {
     });
   }
 
-  private restoreActionTabIndexes(actions: Action["el"][]): void {
+  private restoreUnmanagedTabIndexes(retainedActions: Action["el"][]): void {
     for (const [action, tabIndex] of this.actionTabIndexes) {
-      if (actions.includes(action) || (this.el.isConnected && action === this.expandToggleEl)) {
+      if (
+        retainedActions.includes(action) ||
+        (this.el.isConnected && action === this.expandToggleEl)
+      ) {
         continue;
       }
 

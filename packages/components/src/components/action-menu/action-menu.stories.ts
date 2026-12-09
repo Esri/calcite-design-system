@@ -34,6 +34,31 @@ export const open = (): string => html`
   </calcite-action-menu>
 `;
 
+export const openWrappedTrigger = (): string => html`
+  <calcite-action-menu label="Options" open>
+    <action-menu-custom-trigger slot="trigger"></action-menu-custom-trigger>
+    <calcite-action text="Plus" icon="plus" text-enabled></calcite-action>
+    <calcite-action text="Minus" icon="minus" text-enabled></calcite-action>
+    <calcite-action text="Table" icon="table" text-enabled></calcite-action>
+  </calcite-action-menu>
+`;
+
+openWrappedTrigger.beforeEach = (): void => {
+  if (!customElements.get("action-menu-custom-trigger")) {
+    customElements.define(
+      "action-menu-custom-trigger",
+      class extends HTMLElement {
+        constructor() {
+          super();
+          this.attachShadow({ mode: "open" }).innerHTML = html`
+            <calcite-action text="Options" icon="ellipsis"></calcite-action>
+          `;
+        }
+      },
+    );
+  }
+};
+
 export const openWithGroups = (): string => html`
   <calcite-action-menu open>
     <calcite-action slot="trigger" text="Add" icon="banana"></calcite-action>

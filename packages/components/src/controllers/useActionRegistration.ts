@@ -12,17 +12,17 @@ const pendingAvailability = new WeakSet<Window>();
 
 interface ActionChildConnectedDetail {
   child: ActionChild;
-  register: (parent: HTMLElement, disconnect: () => void) => void;
+  register: (parent: HTMLElement, unregister: () => void) => void;
 }
 
 /** Announces a child; only an ancestor handling its event can claim ownership. */
 export const useActionRegistration = makeGenericController<void, Action | ActionGroup>((component, controller) => {
   let parent: HTMLElement | undefined;
-  let disconnect: (() => void) | undefined;
+  let unregister: (() => void) | undefined;
   let view: Window | null;
 
-  const connect = (): void => {
-    let registered = false;
+  const requestRegistration = (): void => {
+    let claimed = false;
 
     component.el.dispatchEvent(
       new CustomEvent<ActionChildConnectedDetail>(actionChildConnectedEvent, {
@@ -30,39 +30,39 @@ export const useActionRegistration = makeGenericController<void, Action | Action
         composed: true,
         detail: {
           child: component.el,
-          register: (nextParent, nextDisconnect) => {
-            registered = true;
+          register: (nextParent, nextUnregister) => {
+            claimed = true;
             if (parent === nextParent) {
               return;
             }
 
-            disconnect?.();
+            unregister?.();
             parent = nextParent;
-            disconnect = nextDisconnect;
+            unregister = nextUnregister;
           },
         },
       }),
     );
 
-    if (!registered) {
-      disconnect?.();
+    if (!claimed) {
+      unregister?.();
       parent = undefined;
-      disconnect = undefined;
+      unregister = undefined;
     }
   };
   controller.onConnected(() => {
     view = component.el.ownerDocument.defaultView;
-    view?.addEventListener(actionContainerAvailableEvent, connect);
-    connect();
+    view?.addEventListener(actionContainerAvailableEvent, requestRegistration);
+    requestRegistration();
   });
 
-  controller.onLoaded(connect);
+  controller.onLoaded(requestRegistration);
 
   controller.onDisconnected(() => {
-    view?.removeEventListener(actionContainerAvailableEvent, connect);
-    disconnect?.();
+    view?.removeEventListener(actionContainerAvailableEvent, requestRegistration);
+    unregister?.();
     parent = undefined;
-    disconnect = undefined;
+    unregister = undefined;
   });
 });
 
@@ -89,7 +89,7 @@ export const useActionChildren = <T extends Element>({
     const children = new Map<ActionChild, Element[]>();
     let changeQueued = false;
 
-    const changed = (): void => {
+    const queueChange = (): void => {
       if (changeQueued) {
         return;
       }
@@ -103,7 +103,7 @@ export const useActionChildren = <T extends Element>({
       });
     };
 
-    const connect = (event: CustomEvent<ActionChildConnectedDetail>): void => {
+    const handleChildConnected = (event: CustomEvent<ActionChildConnectedDetail>): void => {
       const { child, register } = event.detail;
       if (child === component.el) {
         return;
@@ -131,22 +131,25 @@ export const useActionChildren = <T extends Element>({
 
       if (
         child.getRootNode() === component.el.shadowRoot ||
-        path.some(
-          (element) =>
-            element !== child &&
-            element.localName.startsWith("calcite-") &&
-            !(
-              (element.localName === "calcite-action-group" || element.localName === "calcite-popover") &&
-              element.getRootNode() === component.el.shadowRoot
-            ),
-        )
+        path.some((ancestor) => {
+          if (ancestor === child || !ancestor.localName.startsWith("calcite-")) {
+            return false;
+          }
+
+          const isOwnLayoutContainer =
+            (ancestor.localName === "calcite-action-group" || ancestor.localName === "calcite-popover") &&
+            ancestor.getRootNode() === component.el.shadowRoot;
+
+          return !isOwnLayoutContainer;
+        })
       ) {
         return;
       }
 
+      // The child releases its previous owner unless this announcement is claimed.
       register(component.el, () => {
         if (children.delete(child)) {
-          changed();
+          queueChange();
         }
       });
 
@@ -156,7 +159,7 @@ export const useActionChildren = <T extends Element>({
       }
 
       children.set(child, path);
-      changed();
+      queueChange();
     };
 
     const refresh = (): void => {
@@ -172,7 +175,7 @@ export const useActionChildren = <T extends Element>({
       });
     };
 
-    component.listen<CustomEvent<ActionChildConnectedDetail>>(actionChildConnectedEvent, connect);
+    component.listen<CustomEvent<ActionChildConnectedDetail>>(actionChildConnectedEvent, handleChildConnected);
 
     controller.onConnected(() => {
       refresh();
@@ -187,18 +190,32 @@ export const useActionChildren = <T extends Element>({
 
     return {
       refresh,
-      getChildren: (slot) =>
-        slot
-          ? getSlotAssignedElements(slot).flatMap((assigned) =>
-              isChild(assigned)
-                ? [assigned]
-                : [...children]
-                    .filter(([child, path]) => child.isConnected && path.includes(assigned))
-                    .map(([child]) => child)
-                    .filter((child): child is ActionChild & T => isChild(child))
-                    .sort(compareActionOrder),
-            )
-          : [],
+      getChildren: (slot) => {
+        if (!slot) {
+          return [];
+        }
+
+        const result: T[] = [];
+
+        for (const assigned of getSlotAssignedElements(slot)) {
+          if (isChild(assigned)) {
+            result.push(assigned);
+            continue;
+          }
+
+          const wrappedChildren: T[] = [];
+          for (const [child, path] of children) {
+            if (child.isConnected && path.includes(assigned) && isChild(child)) {
+              wrappedChildren.push(child);
+            }
+          }
+
+          wrappedChildren.sort(compareActionOrder);
+          result.push(...wrappedChildren);
+        }
+
+        return result;
+      },
     };
   });
 
