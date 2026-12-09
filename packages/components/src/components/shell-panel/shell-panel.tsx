@@ -28,11 +28,7 @@ import type { Height, Layout, Position, ResizeValues, Scale, Width } from "../ty
 import { ariaValueFromSize } from "../../utils/aria";
 import { useT9n } from "../../controllers/useT9n";
 import { useSizeOverride } from "../../controllers/useSizeOverride";
-import {
-  type FocusTrap,
-  type FocusTrapOptions,
-  useFocusTrap,
-} from "../../controllers/useFocusTrap";
+import { type FocusTrapOptions, useFocusTrap } from "../../controllers/useFocusTrap";
 import { useFocusable } from "../../controllers/useFocusable";
 import type { ActionBar } from "../action-bar/action-bar";
 import { isActionBar } from "../action-bar/resources";
@@ -403,7 +399,7 @@ export class ShellPanel extends LitElement {
         const path = event.composedPath();
         const target = path[0] ?? event.target;
 
-        for (const [trap, panel] of activeShellPanelTraps) {
+        for (const panel of activeShellPanels) {
           if (
             panel.el !== this.el &&
             !panel.focusTrapContainers!.some(
@@ -411,18 +407,18 @@ export class ShellPanel extends LitElement {
                 path.includes(container) || (target instanceof Node && container.contains(target)),
             )
           ) {
-            trap.deactivate({ returnFocus: false });
+            panel.focusTrap.deactivateTrap({ returnFocus: false });
           }
         }
 
         return true;
       },
-      onActivate: ({ trap }) => {
+      onActivate: () => {
         this.focusTrapContainers ??= this.resolveFocusTrapContainers();
-        activeShellPanelTraps.set(trap, this);
+        activeShellPanels.add(this);
       },
-      onDeactivate: ({ trap }) => {
-        activeShellPanelTraps.delete(trap);
+      onDeactivate: () => {
+        activeShellPanels.delete(this);
       },
       escapeDeactivates: (event) => {
         this.keyDownHandler(event);
@@ -1433,4 +1429,4 @@ export class ShellPanel extends LitElement {
   //#endregion
 }
 
-const activeShellPanelTraps = new Map<FocusTrap, ShellPanel>();
+const activeShellPanels = new Set<ShellPanel>();
