@@ -1092,8 +1092,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       return;
     }
 
+    const inputElement = event.currentTarget as HTMLInputElement;
     const value = this.valueForEditing;
-    const inputValue = this.childNumberRef.value;
 
     if (value === "Infinity" || value === "-Infinity") {
       event.preventDefault();
@@ -1132,14 +1132,13 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       if (event.key === "Enter") {
         if (this.isStagingInlineEditingValue) {
           event.preventDefault();
-          const input = event.currentTarget as HTMLInputElement;
           if (!this.inlineEditControlsDisabled) {
             await this.inlineEditManager.confirm(this.inlineEditingBeforeConfirm, (loading) => {
               this.inlineEditingLoading = loading;
             });
             this.focusEnableInlineEditingButton();
           } else {
-            input.blur();
+            inputElement.blur();
           }
           return;
         }
@@ -1155,8 +1154,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     };
 
     if (event.key === numberStringFormatter.decimal && !this.integer) {
-      const decimalIndex = inputValue?.value.indexOf(numberStringFormatter.decimal);
-      if (!value && !inputValue?.value) {
+      const decimalIndex = inputElement.value.indexOf(numberStringFormatter.decimal);
+      if (!value && !inputElement.value) {
         return;
       }
       if (value && decimalIndex === -1) {
@@ -1164,30 +1163,30 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       }
       if (
         value &&
-        inputValue?.selectionStart == 0 &&
-        inputValue?.selectionEnd == inputValue?.value.length
+        inputElement.selectionStart == 0 &&
+        inputElement.selectionEnd == inputElement.value.length
       ) {
         return;
       }
       if (
         value &&
-        Number(decimalIndex) >= Number(inputValue?.selectionStart) &&
-        Number(decimalIndex) < Number(inputValue?.selectionEnd)
+        Number(decimalIndex) >= Number(inputElement.selectionStart) &&
+        Number(decimalIndex) < Number(inputElement.selectionEnd)
       ) {
         return;
       }
     }
     if (/[eE]/.test(event.key) && !this.integer) {
-      if (!value && !inputValue?.value) {
+      if (!value && !inputElement.value) {
         return;
       }
-      if (value && inputValue && !/[eE]/.test(inputValue.value)) {
+      if (value && inputElement && !/[eE]/.test(inputElement.value)) {
         return;
       }
     }
 
     if (event.key === "-") {
-      if (inputValue && inputValue.value.split("-").length <= 2) {
+      if (inputElement && inputElement.value.split("-").length <= 2) {
         return;
       }
     }

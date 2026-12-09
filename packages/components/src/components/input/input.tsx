@@ -1248,7 +1248,7 @@ export class Input
       return;
     }
 
-    const inputElement = this.childNumberRef.value;
+    const inputElement = event.currentTarget as HTMLInputElement;
     const value = this.valueForEditing;
 
     if (value === "Infinity" || value === "-Infinity") {
@@ -1287,14 +1287,13 @@ export class Input
       if (event.key === "Enter") {
         if (this.isStagingInlineEditingValue) {
           event.preventDefault();
-          const input = event.currentTarget as HTMLInputElement;
           if (!this.inlineEditControlsDisabled) {
             await this.inlineEditManager.confirm(this.inlineEditingBeforeConfirm, (loading) => {
               this.inlineEditingLoading = loading;
             });
             this.focusEnableInlineEditingButton();
           } else {
-            input.blur();
+            inputElement.blur();
           }
           return;
         }
@@ -1308,8 +1307,8 @@ export class Input
       useGrouping: this.groupSeparator,
     };
     if (event.key === numberStringFormatter.decimal) {
-      const decimalIndex = inputElement?.value.indexOf(numberStringFormatter.decimal);
-      if (!value && !inputElement?.value) {
+      const decimalIndex = inputElement.value.indexOf(numberStringFormatter.decimal);
+      if (!value && !inputElement.value) {
         return;
       }
       if (value && decimalIndex === -1) {
@@ -1317,21 +1316,21 @@ export class Input
       }
       if (
         value &&
-        inputElement?.selectionStart == 0 &&
-        inputElement?.selectionEnd == inputElement?.value.length
+        inputElement.selectionStart == 0 &&
+        inputElement.selectionEnd == inputElement.value.length
       ) {
         return;
       }
       if (
         value &&
-        Number(decimalIndex) >= Number(inputElement?.selectionStart) &&
-        Number(decimalIndex) < Number(inputElement?.selectionEnd)
+        Number(decimalIndex) >= Number(inputElement.selectionStart) &&
+        Number(decimalIndex) < Number(inputElement.selectionEnd)
       ) {
         return;
       }
     }
     if (/[eE]/.test(event.key)) {
-      if (!value && !inputElement?.value) {
+      if (!value && !inputElement.value) {
         return;
       }
       if (value && inputElement && !/[eE]/.test(inputElement.value)) {
