@@ -1350,9 +1350,9 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       this.value = validNewValue;
     }
 
-    const badInput = !!value && !isValidNumber(value) && origin !== "connected";
-    const message = badInput ? this.messages.invalidNumber : undefined;
-    this.formSupport.setValidity({ badInput }, message);
+    if (origin !== "connected") {
+      this.updateValidity(value);
+    }
 
     const localizedCharAllowlist = new Set([
       "e",
@@ -1386,10 +1386,17 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       if (calciteInputNumberInputEvent.defaultPrevented) {
         this.value = this.previousValue;
         this.displayedValue = numberStringFormatter.localize(this.previousValue);
+        this.updateValidity();
       } else if (committing && !shouldStageValue) {
         this.emitChangeIfUserModified();
       }
     }
+  }
+
+  private updateValidity(value: string = this.value): void {
+    const badInput = !!value && !isValidNumber(value);
+    const message = badInput ? this.messages.invalidNumber : undefined;
+    this.formSupport.setValidity({ badInput }, message);
   }
 
   private inputNumberKeyUpHandler(): void {
