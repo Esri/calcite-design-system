@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Zmena veľkosti je povolená. Na zmenu veľkosti dialógového okna použite klávesu Shift a šípky."
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }
