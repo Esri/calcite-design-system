@@ -127,6 +127,48 @@ describe("activation readiness", () => {
     expect(target()).toHaveFocus();
   });
 
+  it("keeps the later trap on top when an earlier trap is waiting for a render", async () => {
+    const first = await mount(ReadinessTest);
+    const second = await mount(ReadinessTest);
+    const secondTarget = page
+      .elementLocator(second.el)
+      .getByRole("button", { name: "inside trap" });
+
+    second.el.open = true;
+    await second.component.updateComplete;
+
+    first.el.open = true;
+    first.component.focusTrap.activate();
+    second.component.focusTrap.activate();
+    await first.component.updateComplete;
+
+    await expect.element(secondTarget).toHaveFocus();
+    await userEvent.keyboard("{Tab}");
+    await expect.element(secondTarget).toHaveFocus();
+
+    second.component.focusTrap.deactivate();
+    await expect
+      .element(page.elementLocator(first.el).getByRole("button", { name: "inside trap" }))
+      .toHaveFocus();
+  });
+
+  it("releases a later trap when an earlier request is canceled before rendering", async () => {
+    const first = await mount(ReadinessTest);
+    const second = await mount(ReadinessTest);
+    second.el.open = true;
+    await second.component.updateComplete;
+
+    first.el.open = true;
+    first.component.focusTrap.activate();
+    second.component.focusTrap.activate();
+    first.component.focusTrap.deactivate();
+    await first.component.updateComplete;
+
+    await expect
+      .element(page.elementLocator(second.el).getByRole("button", { name: "inside trap" }))
+      .toHaveFocus();
+  });
+
   async function mountWithOutsideButtons(options?: UseFocusTrapOptions["focusTrapOptions"]) {
     const mounted = await mount(
       html`
@@ -141,6 +183,28 @@ describe("activation readiness", () => {
     await expect.element(outside()).toHaveFocus();
     return mounted;
   }
+
+  it.for(["default", "custom callback"] as const)(
+    "returns focus to the opener when focus changes during a pending render (%s)",
+    async (mode) => {
+      const setReturnFocus = vi.fn((opener: HTMLElement | SVGElement) => opener);
+      const { el, component } = await mountWithOutsideButtons({
+        setReturnFocus: mode === "custom callback" ? setReturnFocus : undefined,
+      });
+
+      el.open = true;
+      component.focusTrap.activate();
+      page.getByRole("button", { name: "next outside button" }).element().focus();
+
+      await expect.element(target()).toHaveFocus();
+      component.focusTrap.deactivate();
+      await expect.element(outside()).toHaveFocus();
+
+      expect(setReturnFocus.mock.calls).toEqual(
+        mode === "custom callback" ? [[outside().element()]] : [],
+      );
+    },
+  );
 
   it("runs the custom check after rendering and waits for it before trapping focus", async () => {
     const ready = Promise.withResolvers<void>();
