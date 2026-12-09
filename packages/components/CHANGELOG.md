@@ -3,6 +3,32 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.74](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.73...@esri/calcite-components@6.0.0-next.74) (2026-12-09)
+
+### ⚠ BREAKING CHANGES
+
+- **segmented-control, segmented-control-item:** Segmented Control's
+  `--calcite-segmented-control-border-color` token is removed, as it no
+  longer has any effect. Existing customizations of Segmented Control's
+  `--calcite-segmented-control-background-color` will now target the
+  Segmented Control itself, not the Segmented Control Item, resulting in
+  some visual differences. A new
+  `--calcite-segmented-control-item-background-color` is provided for the
+  prior customization capabilities.
+
+Migration:
+
+Use `--calcite-segmented-control-item-background-color` in place of
+`--calcite-segmented-control-background-color` to retain customization
+of the Segmented Control Item background directly in varying states. Use
+`--calcite-segmented-control-background-color` to adjust the Segmented
+Control background and utilize the Segmented Control Item's new
+transparent design.
+
+### Features
+
+- **segmented-control, segmented-control-item:** restructure tokens to support new appearance design ([#15819](https://github.com/Esri/calcite-design-system/issues/15819)), closes [#10774](https://github.com/Esri/calcite-design-system/issues/10774)
+
 ## [6.0.0-next.73](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.72...@esri/calcite-components@6.0.0-next.73) (2026-12-08)
 
 ### ⚠ BREAKING CHANGES
