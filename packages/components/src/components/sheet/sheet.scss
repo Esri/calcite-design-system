@@ -230,18 +230,12 @@ slot:not([name]) {
   transform: var(--calcite-sheet-hidden-position-internal);
 }
 
-:host([disabled]) .content {
-  @extend %disabled-host-only;
+@include shared.disabled-host(".content") {
   opacity: var(--calcite-opacity-full);
 
   .content-container,
   .resize-handle {
     opacity: var(--calcite-opacity-disabled);
-  }
-
-  ::slotted([calcite-hydrated][disabled]),
-  [calcite-hydrated][disabled] {
-    opacity: var(--calcite-opacity-full);
   }
 }
 
