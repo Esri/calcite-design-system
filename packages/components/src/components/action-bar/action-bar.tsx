@@ -32,7 +32,7 @@ import { useFocusable } from "../../controllers/useFocusable";
 import {
   compareActionOrder,
   isActionHidden,
-  isActionOverflowed,
+  isInMenuActionsSlot,
   useActionChildren,
 } from "../../controllers/useActionRegistration";
 import { Action } from "../action/action";
@@ -1134,7 +1134,7 @@ export class ActionBar extends LitElement {
     return (
       !action.disabled &&
       !isActionHidden(action) &&
-      !isActionOverflowed(action) &&
+      !isInMenuActionsSlot(action) &&
       !action.closest("calcite-action-menu")
     );
   }

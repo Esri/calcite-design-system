@@ -74,10 +74,7 @@ interface ActionChildren<T extends Element> {
   refresh: () => void;
 }
 
-/**
- * Tracks registered children through wrappers while keeping other Calcite
- * components' controls private. Direct slotted children retain their existing behavior.
- */
+/** Tracks registered children through wrappers while preserving direct-slot behavior. */
 export const useActionChildren = <T extends Element>({
   isChild,
   onChange,
@@ -129,20 +126,7 @@ export const useActionChildren = <T extends Element>({
         .slice(0, eventPath.indexOf(component.el))
         .filter((element): element is Element => element instanceof Element);
 
-      if (
-        child.getRootNode() === component.el.shadowRoot ||
-        path.some((ancestor) => {
-          if (ancestor === child || !ancestor.localName.startsWith("calcite-")) {
-            return false;
-          }
-
-          const isOwnLayoutContainer =
-            (ancestor.localName === "calcite-action-group" || ancestor.localName === "calcite-popover") &&
-            ancestor.getRootNode() === component.el.shadowRoot;
-
-          return !isOwnLayoutContainer;
-        })
-      ) {
+      if (child.getRootNode() === component.el.shadowRoot) {
         return;
       }
 
@@ -220,15 +204,18 @@ export const useActionChildren = <T extends Element>({
   });
 
 /** Finds a re-slottable child without moving an action out of its owning tree. */
-export function getActionSlottedElement(action: Element, container: Element): HTMLElement | undefined {
+export function getActionSlottedElement(action: Action["el"], container: Element): HTMLElement | undefined {
   let element: Element | null = action;
+
   while (element && element !== container) {
     if (element.parentElement === container) {
       return element instanceof HTMLElement && !(element instanceof HTMLSlotElement) ? element : undefined;
     }
+
     const root = element.getRootNode();
     element = element.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
   }
+
   return undefined;
 }
 
@@ -259,8 +246,8 @@ export function isActionHidden(element: Element, boundary?: Element): boolean {
   });
 }
 
-/** Includes the slot assignment on a wrapper rather than only the action itself. */
-export function isActionOverflowed(element: Element): boolean {
+/** Checks for a menu-actions slot assignment on the element or its composed ancestors. */
+export function isInMenuActionsSlot(element: Element): boolean {
   return getComposedAncestors(element).some((ancestor) => ancestor.slot === "menu-actions");
 }
 

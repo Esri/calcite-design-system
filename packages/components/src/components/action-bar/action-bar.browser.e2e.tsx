@@ -376,44 +376,6 @@ describe("wrapped actions", () => {
     await expect.element(focusedButton).toHaveAccessibleName("Home");
   });
 
-  it("does not adopt controls inside nested bars, panels, or menus", async () => {
-    const { el } = await mount<ActionBar>(
-      <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
-        <calcite-action text="First" />
-        {wrapActionContent(
-          <div>
-            <calcite-action id="wrapped-tool" text="Tool" />
-            <calcite-panel hidden>
-              <calcite-action id="panel-action" text="Panel action" />
-            </calcite-panel>
-            <calcite-action-bar expand-toggle-disabled overflow-actions-disabled>
-              <calcite-action id="nested-first" text="Nested first" />
-              <calcite-action text="Nested last" />
-            </calcite-action-bar>
-            <calcite-action-menu>
-              <calcite-action text="Menu action" />
-            </calcite-action-menu>
-          </div>,
-        )}
-        <calcite-action text="Last" />
-      </calcite-action-bar>,
-    );
-
-    await userEvent.keyboard("{Tab}{ArrowDown}");
-    await expect.element(focusedButton).toHaveAccessibleName("Tool");
-    await userEvent.keyboard("{ArrowDown}");
-    await expect.element(focusedButton).toHaveAccessibleName("Last");
-
-    el.expanded = true;
-    await expect.element(page.getBySelector("#wrapped-tool")).toHaveProperty("textEnabled", true);
-    await expect.element(page.getBySelector("#panel-action")).toHaveProperty("textEnabled", false);
-    await expect.element(page.getBySelector("#nested-first")).toHaveProperty("textEnabled", false);
-
-    await page.getByRole("button", { name: "Nested first", exact: true }).click();
-    await userEvent.keyboard("{ArrowDown}");
-    await expect.element(focusedButton).toHaveAccessibleName("Nested last");
-  });
-
   it("moves ownership between bars without retaining managed tab stops", async () => {
     const wrapper = wrapActionContent(<calcite-action text="Home" />);
     const { el } = await mount<ActionBar>(

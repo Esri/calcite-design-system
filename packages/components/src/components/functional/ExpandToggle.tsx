@@ -1,6 +1,6 @@
 import { h } from "@arcgis/lumina";
 import { TemplateResult } from "lit";
-import { isActionOverflowed } from "../../controllers/useActionRegistration";
+import { isInMenuActionsSlot } from "../../controllers/useActionRegistration";
 import { Position, Scale } from "../types";
 import type { Action } from "../action/action";
 import type { Tooltip } from "../tooltip/tooltip";
@@ -42,7 +42,7 @@ export function toggleActionBarChildActionText({
   expanded: boolean;
 }): void {
   actions
-    .filter((el) => !isActionOverflowed(el))
+    .filter((el) => !isInMenuActionsSlot(el))
     .forEach((action) => (action.textEnabled = expanded));
   expandables.forEach((item) => (item.expanded = expanded));
 }
