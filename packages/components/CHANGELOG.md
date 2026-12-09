@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.79](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.78...@esri/calcite-components@6.0.0-next.79) (2026-12-09)
+
+### Bug Fixes
+
+- **input:** overwrite valid number selections with localized decimal ([#15844](https://github.com/Esri/calcite-design-system/issues/15844)), closes [#15841](https://github.com/Esri/calcite-design-system/issues/15841)
+
 ## [6.0.0-next.78](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.77...@esri/calcite-components@6.0.0-next.78) (2026-12-09)
 
 **Note:** Version bump only for package @esri/calcite-components
