@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { page, userEvent } from "vitest/browser";
 import { hidden, renders, slots, accessible, themed } from "../../tests/common";
+import { waitForEvent } from "../../tests/common/utils";
 import { commands } from "../../tests/utils/commands";
 import { mockConsole } from "../../tests/utils/logging";
 import type { ShellPanel } from "../shell-panel/shell-panel";
@@ -42,6 +43,7 @@ describe("embedded", () => {
   mockConsole();
 
   it("sheet embedded in shell slot does not prevent interaction with page content outside slot", async () => {
+    const sheetOpen = waitForEvent(document, "calciteSheetOpen");
     await mount(
       <calcite-shell>
         <calcite-shell-panel slot={SLOTS.panelStart}>
@@ -58,8 +60,8 @@ describe("embedded", () => {
         </calcite-panel>
       </calcite-shell>,
     );
+    await sheetOpen;
 
-    // The sheet moves focus after its opening transition.
     await expect.element(page.getByRole("button", { name: "Inside sheet" })).toHaveFocus();
 
     const blockToggle = page.getByRole("button", { name: "Example" });

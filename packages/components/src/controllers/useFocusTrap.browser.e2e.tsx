@@ -55,6 +55,8 @@ it("focusTrapComponent lifecycle", async () => {
   const { el, component } = await mount(Test);
 
   expect(component.focusTrap._instance).toBeUndefined();
+  expect(component.focusTrap.active).toBe(false);
+  expect(component.focusTrap.paused).toBe(false);
 
   el.open = true;
   await component.updateComplete;
@@ -227,15 +229,15 @@ describe("activation readiness", () => {
     await expect.element(target()).toHaveFocus();
   });
 
-  it.for(["deactivate", "disable", "disconnect"] as const)(
+  it.for(["deactivate", "deactivateTrap", "disable", "disconnect"] as const)(
     "does not trap focus when asked to %s during a pending render",
     async (action) => {
       const { el, component } = await mountWithOutsideButtons();
 
       el.open = true;
       component.focusTrap.activate();
-      if (action === "deactivate") {
-        component.focusTrap.deactivate();
+      if (action === "deactivate" || action === "deactivateTrap") {
+        component.focusTrap[action]();
       } else if (action === "disable") {
         el.focusTrapDisabled = true;
       } else {
@@ -286,6 +288,46 @@ describe("activation readiness", () => {
     await vi.waitFor(() => expect(log).toHaveBeenCalledWith(expect.any(String), error));
     expect(outside()).toHaveFocus();
   });
+});
+
+it("reports active and paused state across trap lifecycle and reconnection", async () => {
+  const { el: firstEl, component: first } = await mount(Test);
+  const { el: secondEl, component: second } = await mount(Test);
+  const parent = firstEl.parentNode;
+  if (!parent) {
+    throw new Error("Mounted focus trap must have a parent");
+  }
+
+  firstEl.open = true;
+  await first.updateComplete;
+  expect(first.focusTrap.active).toBe(true);
+  expect(first.focusTrap.paused).toBe(false);
+
+  secondEl.open = true;
+  await second.updateComplete;
+  expect(first.focusTrap.active).toBe(true);
+  expect(first.focusTrap.paused).toBe(true);
+  expect(second.focusTrap.active).toBe(true);
+  expect(second.focusTrap.paused).toBe(false);
+
+  secondEl.open = false;
+  await second.updateComplete;
+  expect(first.focusTrap.active).toBe(true);
+  expect(first.focusTrap.paused).toBe(false);
+  expect(second.focusTrap.active).toBe(false);
+  expect(second.focusTrap.paused).toBe(false);
+
+  firstEl.remove();
+  expect(first.focusTrap.active).toBe(false);
+  expect(first.focusTrap.paused).toBe(false);
+
+  parent.appendChild(firstEl);
+  expect(first.focusTrap.active).toBe(true);
+  expect(first.focusTrap.paused).toBe(false);
+
+  firstEl.open = false;
+  await first.updateComplete;
+  expect(first.focusTrap.active).toBe(false);
 });
 
 describe("configuration", () => {
@@ -501,6 +543,32 @@ describe("focusTrapDisabledOverride", () => {
 
       component.focusTrap.activate();
 
+      el.focusTrapDisabled = false;
+
+      await expect.element(page.getByRole("button", { name: "trap target" })).toHaveFocus();
+    });
+
+    it("deactivates without clearing a requested activation", async () => {
+      class FocusTrapDisabledNoTrigger extends LitElement {
+        @property() focusTrapDisabled = false;
+
+        focusTrap = useFocusTrap<this>()(this);
+
+        override render(): JsxNode {
+          return <button type="button">trap target</button>;
+        }
+      }
+
+      const { el, component } = await mount(FocusTrapDisabledNoTrigger);
+
+      component.focusTrap.activate();
+      expect(component.focusTrap.active).toBe(true);
+
+      component.focusTrap.deactivateTrap({ returnFocus: false });
+      expect(component.focusTrap.active).toBe(false);
+
+      el.focusTrapDisabled = true;
+      await component.updateComplete;
       el.focusTrapDisabled = false;
 
       await expect.element(page.getByRole("button", { name: "trap target" })).toHaveFocus();

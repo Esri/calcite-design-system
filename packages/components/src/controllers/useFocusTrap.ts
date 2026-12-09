@@ -25,6 +25,16 @@ export interface UseFocusTrap {
   readonly _instance?: FocusTrap;
 
   /**
+   * Whether the focus trap is active, including when paused.
+   */
+  readonly active: boolean;
+
+  /**
+   * Whether the active focus trap is paused.
+   */
+  readonly paused: boolean;
+
+  /**
    * Starts library activation in request order within its stack after pending
    * host renders. Component-specific `checkCanFocusTrap` callbacks still
    * control when the library finishes activating. Callers are still responsible
@@ -32,6 +42,11 @@ export interface UseFocusTrap {
    * If a pending render fails, the controller logs the error and cancels activation.
    */
   activate: () => void;
+
+  /**
+   * Deactivates the focus trap without changing its requested activation state.
+   */
+  deactivateTrap: (options?: { returnFocus?: boolean }) => void;
 
   /**
    * Deactivates the focus trap.
@@ -383,9 +398,9 @@ export const useFocusTrap = <T extends FocusTrapComponent>(
       }
     };
 
-    const deactivateTrap = (): void => {
+    const deactivateTrap = (deactivateOptions?: { returnFocus?: boolean }): void => {
       cancelPendingActivation();
-      focusTrap?.deactivate();
+      focusTrap?.deactivate(deactivateOptions ? { returnFocus: deactivateOptions.returnFocus } : undefined);
     };
 
     controller.onConnected(() => {
@@ -420,10 +435,18 @@ export const useFocusTrap = <T extends FocusTrapComponent>(
         return undefined;
       },
 
+      get active() {
+        return focusTrap?.active ?? false;
+      },
+      get paused() {
+        return focusTrap?.paused ?? false;
+      },
+
       activate: () => {
         requestedActive = true;
         activateTrap();
       },
+      deactivateTrap,
       deactivate: () => {
         requestedActive = false;
         deactivateTrap();
