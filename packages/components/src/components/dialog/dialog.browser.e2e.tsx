@@ -22,6 +22,7 @@ import {
 import { mockConsole } from "../../tests/utils/logging";
 import { CSS, SLOTS } from "./resources";
 import { waitForEvent } from "../../tests/common/utils";
+import type { Dialog } from "./dialog";
 import { CSS_UTILITY } from "../../utils/resources";
 
 mockConsole();
@@ -300,6 +301,34 @@ describe("openClose", () => {
     expect(el).toHaveProperty("closed", false);
     await expect.element(content).toBeVisible();
   });
+  
+  it.each([false, true])(
+    "shows and hides content through open/close cycles (initial open: %s)",
+    async (open) => {
+      const { el } = await mount<Dialog>(
+        <calcite-dialog heading="Tools" open={open}>
+          <button type="button">Dialog content</button>
+        </calcite-dialog>,
+      );
+      const dialog = page.getByRole("dialog", { name: "Tools", includeHidden: true });
+      const content = page.getByRole("button", { name: "Dialog content", includeHidden: true });
+
+      el.open = true;
+      await expect.element(content).toBeVisible();
+
+      await page.getByRole("button", { name: "Close", exact: true }).click();
+      await expect.element(el).toHaveProperty("open", false);
+      await expect.element(content).not.toBeVisible();
+      await expect.element(dialog).not.toBeVisible();
+
+      el.open = true;
+      await expect.element(content).toBeVisible();
+
+      el.open = false;
+      await expect.element(content).not.toBeVisible();
+      await expect.element(dialog).not.toBeVisible();
+    },
+  );
 });
 
 describe("renders", () => {

@@ -147,29 +147,17 @@ const actionBarEndHTML = html`
 
 const leadingPanelHTML = html`
   ${actionBarStartHTML}
-  <calcite-panel heading="Leading panel content">
-    <div>Content</div>
-  </calcite-panel>
+  <div>Content</div>
 `;
 
 const leadingPanelOverflowHiddenHTML = html`
   ${actionBarStartHTML}
-  <calcite-panel heading="Leading panel content">
-    <div>This Shell has "overflow: hidden" applied to enable rounded corners.</div>
-  </calcite-panel>
+  <div>This Shell has "overflow: hidden" applied to enable rounded corners.</div>
 `;
 
-const centerPanelHTML = html`
-  <calcite-panel heading="Center row content">
-    <div>Content</div>
-  </calcite-panel>
-`;
+const centerPanelHTML = html`<div>Content</div>`;
 
-const bottomPanelHTML = html`
-  <calcite-panel heading="Panel bottom content">
-    <div>Content</div>
-  </calcite-panel>
-`;
+const bottomPanelHTML = html`<div>Content</div> `;
 
 const centerPanelWithActionBarHTML = html`
   <calcite-action-bar slot="action-bar">
@@ -193,14 +181,12 @@ const centerPanelWithActionBarHTML = html`
       <calcite-action text="What's next" icon="mega-phone"></calcite-action>
     </calcite-action-group>
   </calcite-action-bar>
-  <calcite-panel heading="Center row content">Panel</calcite-panel>
+  Panel
 `;
 
 const trailingPanelHTML = html`
   ${actionBarEndHTML}
-  <calcite-panel heading="Trailing panel content">
-    <div>Content</div>
-  </calcite-panel>
+  <div>Content</div>
 `;
 
 const headerHTML = html`
@@ -228,43 +214,41 @@ const contentHTML = html`
 
 const advancedLeadingPanelHTML = html`
   ${actionBarStartHTML}
-  <calcite-panel heading="Advanced panel example">
-    <calcite-block expandable expanded heading="Start Content" description="This is the primary.">
-      <calcite-block-content>
-        <calcite-action text="Play" text-enabled indicator icon="play"></calcite-action>
-        <calcite-action text="Extent" text-enabled icon="extent"></calcite-action>
-        <calcite-action text="Chart" text-enabled icon="arrow-up-right"></calcite-action>
-      </calcite-block-content>
-    </calcite-block>
-    <calcite-block expandable expanded heading="Another Block" description="This is the primary.">
-      <calcite-block-content>
-        <div style="height: 300px;">
-          <p>Cool thing.</p>
-        </div>
-      </calcite-block-content>
-    </calcite-block>
-    <calcite-block expandable expanded heading="Additional Block" description="This is the primary.">
-      <calcite-block-content>
-        <div style="height: 300px;">
-          <p>Cool thing.</p>
-        </div>
-      </calcite-block-content>
-    </calcite-block>
-    <calcite-block expandable expanded heading="More Block" description="This is the primary.">
-      <calcite-block-content>
-        <div style="height: 300px;">
-          <p>Cool thing.</p>
-          <p>Cool thing.</p>
-        </div>
-      </calcite-block-content>
-    </calcite-block>
-  </calcite-panel>
+  <calcite-block expandable expanded heading="Start Content" description="This is the primary.">
+    <calcite-block-content>
+      <calcite-action text="Play" text-enabled indicator icon="play"></calcite-action>
+      <calcite-action text="Extent" text-enabled icon="extent"></calcite-action>
+      <calcite-action text="Chart" text-enabled icon="arrow-up-right"></calcite-action>
+    </calcite-block-content>
+  </calcite-block>
+  <calcite-block expandable expanded heading="Another Block" description="This is the primary.">
+    <calcite-block-content>
+      <div style="height: 300px;">
+        <p>Cool thing.</p>
+      </div>
+    </calcite-block-content>
+  </calcite-block>
+  <calcite-block expandable expanded heading="Additional Block" description="This is the primary.">
+    <calcite-block-content>
+      <div style="height: 300px;">
+        <p>Cool thing.</p>
+      </div>
+    </calcite-block-content>
+  </calcite-block>
+  <calcite-block expandable expanded heading="More Block" description="This is the primary.">
+    <calcite-block-content>
+      <div style="height: 300px;">
+        <p>Cool thing.</p>
+        <p>Cool thing.</p>
+      </div>
+    </calcite-block-content>
+  </calcite-block>
 `;
 
 // TODO: UPDATE
 const advancedTrailingPanelHTMl = html`
   ${actionBarEndHTML}
-  <calcite-flow>
+  <calcite-flow slot="custom-content">
     <calcite-flow-item heading="Layer settings">
       <calcite-action slot="header-menu-actions" text="Cool thing" text-enabled></calcite-action>
       <calcite-action slot="header-menu-actions" text="Cool thing" text-enabled></calcite-action>
@@ -331,19 +315,23 @@ export const simple = (args: ShellStoryArgs): string => html`
   >
     ${headerHTML}
     <calcite-shell-panel
+      collapse-disabled
       slot="panel-start"
       ${boolean("collapsed", args.collapsed)}
       display-mode="${args.displayMode}"
       ${boolean("resizable", args.resizable)}
+      heading="Advanced panel example"
     >
       ${advancedLeadingPanelHTML}
     </calcite-shell-panel>
     ${contentHTML}
     <calcite-shell-panel
+      collapse-disabled
       display-mode="${args.displayMode}"
       height="${args.height}"
       position="${args.centerPanelPosition}"
       slot="panel-bottom"
+      heading="Center row content"
     >
       ${centerPanelHTML}
     </calcite-shell-panel>
@@ -361,42 +349,95 @@ export const simple = (args: ShellStoryArgs): string => html`
 
 simple.args = { position: "not set" };
 
-export const simplePositionAbsolute = (args: ShellStoryArgs): string => html`
-  <calcite-shell
-    ${boolean("content-behind", args.contentBehind)}
-    ${optionalAttribute("style", shellPositionStyle(args))}
-  >
-    ${headerHTML}
-    <calcite-shell-panel
-      slot="panel-start"
-      ${boolean("collapsed", args.collapsed)}
-      display-mode="${args.displayMode}"
-      ${boolean("resizable", args.resizable)}
-    >
-      ${advancedLeadingPanelHTML}
-    </calcite-shell-panel>
+export const simplePositionAbsolute = (args: ShellStoryArgs): string => simple(args);
+simplePositionAbsolute.args = { position: "absolute" };
+
+export const collapsedShellPanels = (): string => html`
+  <calcite-shell style="${shellAbsolutePositionStyle}">
+    <calcite-shell-panel collapsed heading="Tools" slot="panel-start"> ${leadingPanelHTML} </calcite-shell-panel>
     ${contentHTML}
-    <calcite-shell-panel
-      display-mode="${args.displayMode}"
-      height="${args.height}"
-      position="${args.centerPanelPosition}"
-      slot="panel-bottom"
-    >
-      ${centerPanelHTML}
-    </calcite-shell-panel>
-    <calcite-shell-panel
-      slot="panel-end"
-      ${boolean("collapsed", args.collapsed)}
-      display-mode="${args.displayMode}"
-      ${boolean("resizable", args.resizable)}
-    >
-      ${advancedTrailingPanelHTMl}
-    </calcite-shell-panel>
-    ${footerHTML}
   </calcite-shell>
 `;
 
-simplePositionAbsolute.args = { position: "absolute" };
+export const shellPanelHeaderSlots = (): string => html`
+  <style>
+    .shell-panel-header-slots {
+      --calcite-shell-panel-text-color: var(--calcite-color-brand);
+      --calcite-shell-panel-background-color: var(--calcite-color-foreground-3);
+      --calcite-shell-panel-header-background-color: var(--calcite-color-background);
+      --calcite-shell-panel-heading-text-color: var(--calcite-color-status-success);
+      --calcite-shell-panel-description-text-color: var(--calcite-color-text-1);
+      --calcite-shell-panel-icon-color: var(--calcite-color-brand);
+      --calcite-shell-panel-header-top-space: var(--calcite-space-lg);
+      --calcite-shell-panel-space: var(--calcite-space-md);
+      --calcite-shell-panel-footer-background-color: var(--calcite-color-foreground-2);
+      --calcite-shell-panel-footer-space: var(--calcite-space-xl);
+    }
+  </style>
+  <calcite-shell style="${shellAbsolutePositionStyle}">
+    <calcite-shell-panel
+      class="shell-panel-header-slots"
+      heading-level="2"
+      icon="layers"
+      menu-open
+      menu-placement="bottom-start"
+      slot="panel-start"
+      top-layer-disabled
+    >
+      <div slot="header-top">Map tools</div>
+      <span slot="heading"><strong>Layers</strong></span>
+      <span slot="description">Manage the layers in this map.</span>
+      <calcite-action icon="gear" slot="header-menu-actions" text="Layer settings"></calcite-action>
+      <calcite-action-bar layout="horizontal" slot="content-top">
+        <calcite-action icon="plus" text="Add layer"></calcite-action>
+      </calcite-action-bar>
+      <p>Layer content</p>
+      <calcite-panel heading="Nested layer">
+        <p>This panel inherits the Shell Panel styles.</p>
+        <calcite-button slot="footer">Edit layer</calcite-button>
+      </calcite-panel>
+      <calcite-button slot="footer">Add layer</calcite-button>
+    </calcite-shell-panel>
+    <calcite-shell-panel focus-trap-disabled heading="Tools" slot="panel-end">
+      <span slot="heading"></span>
+      <p>An empty heading slot falls back to the heading property.</p>
+    </calcite-shell-panel>
+    ${contentHTML}
+  </calcite-shell>
+`;
+
+export const shellPanelCustomContentFullHeight = (): string => html`
+  <style>
+    .shell-panel-custom-content-full-height {
+      position: relative;
+      inline-size: 100%;
+      block-size: 100vh;
+    }
+
+    .shell-panel-custom-content-full-height calcite-panel[slot="custom-content"] {
+      --calcite-panel-background-color: var(--calcite-color-foreground-2);
+    }
+  </style>
+  <div class="shell-panel-custom-content-full-height">
+    <calcite-shell style="block-size: 100%;">
+      <calcite-shell-panel collapse-disabled slot="panel-start" width="s">
+        <calcite-panel heading="Full-height custom content" slot="custom-content">
+          <p>This custom panel should fill the Shell Panel's full content height.</p>
+        </calcite-panel>
+      </calcite-shell-panel>
+      <calcite-panel heading="Map">Map content</calcite-panel>
+    </calcite-shell>
+  </div>
+`;
+
+export const disabledShellPanel = (): string => html`
+  <calcite-shell style="${shellAbsolutePositionStyle}">
+    <calcite-shell-panel disabled heading="Layers" slot="panel-start">
+      <calcite-button>Add layer</calcite-button>
+    </calcite-shell-panel>
+    ${contentHTML}
+  </calcite-shell>
+`;
 
 const fullResizeArgs: ShellStoryArgs = {
   centerPanelPosition: "start",
@@ -436,16 +477,16 @@ export const fullResizeHorizontal = (args: ShellStoryArgs): string => html`
         --calcite-shell-panel-min-width: 0;
         --calcite-shell-panel-max-width: 100%;
       "
+      heading="Layers"
     >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" closable>
-        <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
-        </calcite-block>
-      </calcite-panel>
+
+      <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
+      </calcite-block>
     </calcite-shell-panel>
     <calcite-shell-panel
       slot="panel-end"
@@ -454,16 +495,16 @@ export const fullResizeHorizontal = (args: ShellStoryArgs): string => html`
         --calcite-shell-panel-min-width: 0;
         --calcite-shell-panel-max-width: 100%;
       "
+      heading="Layers"
     >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" closable>
-        <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
-        </calcite-block>
-      </calcite-panel>
+
+      <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
+      </calcite-block>
     </calcite-shell-panel>
     <calcite-panel heading="Content"></calcite-panel>
   </calcite-shell>
@@ -479,16 +520,16 @@ export const fullResizeHorizontalFloat = (args: ShellStoryArgs): string => html`
         --calcite-shell-panel-min-width: 0;
         --calcite-shell-panel-max-width: 100%;
       "
+      heading="Layers"
     >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" closable>
-        <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
-        </calcite-block>
-      </calcite-panel>
+
+      <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
+      </calcite-block>
     </calcite-shell-panel>
     <calcite-shell-panel
       display-mode="float-content"
@@ -498,16 +539,16 @@ export const fullResizeHorizontalFloat = (args: ShellStoryArgs): string => html`
         --calcite-shell-panel-min-width: 0;
         --calcite-shell-panel-max-width: 100%;
       "
+      heading="Layers"
     >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" closable>
-        <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
-        </calcite-block>
-      </calcite-panel>
+
+      <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
+      </calcite-block>
     </calcite-shell-panel>
     <calcite-panel heading="Content"></calcite-panel>
   </calcite-shell>
@@ -523,16 +564,16 @@ export const fullResizeHorizontalFloatAll = (args: ShellStoryArgs): string => ht
         --calcite-shell-panel-min-width: 0;
         --calcite-shell-panel-max-width: 100%;
       "
+      heading="Layers"
     >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" closable>
-        <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
-        </calcite-block>
-      </calcite-panel>
+
+      <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
+      </calcite-block>
     </calcite-shell-panel>
     <calcite-shell-panel
       display-mode="float-all"
@@ -542,16 +583,16 @@ export const fullResizeHorizontalFloatAll = (args: ShellStoryArgs): string => ht
         --calcite-shell-panel-min-width: 0;
         --calcite-shell-panel-max-width: 100%;
       "
+      heading="Layers"
     >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" closable>
-        <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
-        </calcite-block>
-      </calcite-panel>
+
+      <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
+      </calcite-block>
     </calcite-shell-panel>
     <calcite-panel heading="Content"></calcite-panel>
   </calcite-shell>
@@ -566,16 +607,16 @@ export const fullResizeVertical = (args: ShellStoryArgs): string => html`
         --calcite-shell-panel-min-height: 0;
         --calcite-shell-panel-max-height: 100%;
       "
+      heading="Layers"
     >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" closable>
-        <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
-        </calcite-block>
-      </calcite-panel>
+
+      <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
+      </calcite-block>
     </calcite-shell-panel>
     <calcite-shell-panel
       slot="panel-bottom"
@@ -584,16 +625,16 @@ export const fullResizeVertical = (args: ShellStoryArgs): string => html`
         --calcite-shell-panel-min-height: 0;
         --calcite-shell-panel-max-height: 100%;
       "
+      heading="Layers"
     >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" closable>
-        <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
-        </calcite-block>
-      </calcite-panel>
+
+      <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
+      </calcite-block>
     </calcite-shell-panel>
     <calcite-panel heading="Content"></calcite-panel>
   </calcite-shell>
@@ -609,16 +650,16 @@ export const fullResizeVerticalFloat = (args: ShellStoryArgs): string => html`
         --calcite-shell-panel-min-height: 0;
         --calcite-shell-panel-max-height: 100%;
       "
+      heading="Layers"
     >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" closable>
-        <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
-        </calcite-block>
-      </calcite-panel>
+
+      <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
+      </calcite-block>
     </calcite-shell-panel>
     <calcite-shell-panel
       display-mode="float-content"
@@ -628,16 +669,16 @@ export const fullResizeVerticalFloat = (args: ShellStoryArgs): string => html`
         --calcite-shell-panel-min-height: 0;
         --calcite-shell-panel-max-height: 100%;
       "
+      heading="Layers"
     >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" closable>
-        <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
-        </calcite-block>
-      </calcite-panel>
+
+      <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
+      </calcite-block>
     </calcite-shell-panel>
     <calcite-panel heading="Content"></calcite-panel>
   </calcite-shell>
@@ -653,16 +694,16 @@ export const fullResizeVerticalFloatAll = (args: ShellStoryArgs): string => html
         --calcite-shell-panel-min-height: 0;
         --calcite-shell-panel-max-height: 100%;
       "
+      heading="Layers"
     >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" closable>
-        <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
-        </calcite-block>
-      </calcite-panel>
+
+      <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
+      </calcite-block>
     </calcite-shell-panel>
     <calcite-shell-panel
       display-mode="float-all"
@@ -672,16 +713,16 @@ export const fullResizeVerticalFloatAll = (args: ShellStoryArgs): string => html
         --calcite-shell-panel-min-height: 0;
         --calcite-shell-panel-max-height: 100%;
       "
+      heading="Layers"
     >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" closable>
-        <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
-        </calcite-block>
-      </calcite-panel>
+
+      <calcite-block heading="Symbology" description="Select type, color, and transparency" icon-start="map-pin">
+      </calcite-block>
     </calcite-shell-panel>
     <calcite-panel heading="Content"></calcite-panel>
   </calcite-shell>
@@ -703,9 +744,13 @@ fullResizeVerticalFloatAll.storyName = "Full Resize Vertical Float All Position 
 export const darkModeRTL = (args: ShellStoryArgs): string => html`
   <calcite-shell dir="rtl" class="calcite-mode-dark" ${optionalAttribute("style", shellPositionStyle(args))}>
     ${headerHTML}
-    <calcite-shell-panel slot="panel-start" display-mode="dock"> ${advancedLeadingPanelHTML} </calcite-shell-panel>
+    <calcite-shell-panel collapse-disabled slot="panel-start" display-mode="dock" heading="Advanced panel example">
+      ${advancedLeadingPanelHTML}
+    </calcite-shell-panel>
     ${contentHTML}
-    <calcite-shell-panel height="s" slot="panel-bottom"> ${centerPanelHTML} </calcite-shell-panel>
+    <calcite-shell-panel collapse-disabled height="s" slot="panel-bottom" heading="Center row content">
+      ${centerPanelHTML}
+    </calcite-shell-panel>
     ${contentHTML}
     <calcite-shell-panel slot="panel-end" display-mode="dock"> ${advancedTrailingPanelHTMl} </calcite-shell-panel>
     ${footerHTML}
@@ -729,21 +774,23 @@ const closedPanelsHtml = (args: ShellStoryArgs): string =>
         <calcite-action data-action-id="bookmarks" icon="bookmark" text="Bookmarks"></calcite-action>
         <calcite-action data-action-id="print" icon="print" text="Print"></calcite-action>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" height-scale="l" data-panel-id="layers" closable closed>
-        <div id="layers-container"></div>
-      </calcite-panel>
-      <calcite-panel heading="Basemaps" height-scale="l" data-panel-id="basemaps" closable closed>
-        <div id="basemaps-container"></div>
-      </calcite-panel>
-      <calcite-panel heading="Legend" height-scale="l" data-panel-id="legend" closable closed>
-        <div id="legend-container"></div>
-      </calcite-panel>
-      <calcite-panel heading="Bookmarks" height-scale="l" data-panel-id="bookmarks" closable closed>
-        <div id="bookmarks-container"></div>
-      </calcite-panel>
-      <calcite-panel heading="Print" height-scale="l" data-panel-id="print" closable closed>
-        <div id="print-container"></div>
-      </calcite-panel>
+      <div slot="custom-content">
+        <calcite-panel heading="Layers" height-scale="l" data-panel-id="layers" closable closed>
+          <div id="layers-container"></div>
+        </calcite-panel>
+        <calcite-panel heading="Basemaps" height-scale="l" data-panel-id="basemaps" closable closed>
+          <div id="basemaps-container"></div>
+        </calcite-panel>
+        <calcite-panel heading="Legend" height-scale="l" data-panel-id="legend" closable closed>
+          <div id="legend-container"></div>
+        </calcite-panel>
+        <calcite-panel heading="Bookmarks" height-scale="l" data-panel-id="bookmarks" closable closed>
+          <div id="bookmarks-container"></div>
+        </calcite-panel>
+        <calcite-panel heading="Print" height-scale="l" data-panel-id="print" closable closed>
+          <div id="print-container"></div>
+        </calcite-panel>
+      </div>
     </calcite-shell-panel>
   </calcite-shell>`;
 export const closedPanelsFloatContent = (args: ShellStoryArgs): string => closedPanelsHtml(args);
@@ -790,7 +837,7 @@ background-position: 0 0, 0 10px, 10px -10px, -10px 0;
           ></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-flow>
+      <calcite-flow slot="custom-content">
         <calcite-flow-item heading="Layer settings">
           <calcite-action
             slot="header-menu-actions"
@@ -939,7 +986,7 @@ const slottedDialogAndAlert = (args: ShellStoryArgs): string =>
       <calcite-alert open slot="alerts" placement="top-end"
         ><span slot="title">Alert slotted in Shell</span>
       </calcite-alert>
-      <calcite-shell-panel id="primary-panel" slot="panel-start">
+      <calcite-shell-panel heading="Panel" collapse-disabled id="primary-panel" slot="panel-start">
         <calcite-action-bar slot="action-bar">
           <calcite-action-group>
             <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -953,11 +1000,9 @@ const slottedDialogAndAlert = (args: ShellStoryArgs): string =>
             <calcite-action icon="bookmark" text="Bookmarks"> </calcite-action>
           </calcite-action-group>
         </calcite-action-bar>
-        <calcite-panel heading="Panel">
-          <div class="padded-content">Panel content<br />Padding is fake.</div>
-        </calcite-panel>
+        <div class="padded-content">Panel content<br />Padding is fake.</div>
       </calcite-shell-panel>
-      <calcite-shell-panel slot="panel-end">
+      <calcite-shell-panel slot="panel-end" heading="Main content">
         <calcite-action-bar slot="action-bar">
           <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
           <calcite-action-group>
@@ -971,7 +1016,7 @@ const slottedDialogAndAlert = (args: ShellStoryArgs): string =>
             <calcite-action text-enabled text="Table" icon="table" slot="menu-actions"> </calcite-action>
           </calcite-action-group>
         </calcite-action-bar>
-        <calcite-flow>
+        <calcite-flow slot="custom-content">
           <calcite-flow-item heading="Flow 01">
             <div class="padded-content">Flow 01 content<br />Padding is fake.</div>
           </calcite-flow-item>
@@ -1011,20 +1056,26 @@ const slottedSheetOverlay = (args: ShellStoryArgs): string => html`
     "
   >
     <div class="global-nav" slot="header">Header Example</div>
-    <calcite-sheet modal open slot="sheets" label="libero nunc" position="inline-start" display-mode="overlay">
-      <calcite-panel closable heading="Ultrices neque"
-        ><p>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
-          magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-          consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
-          pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id
-          est laborum.
-        </p>
-        <calcite-button slot="footer" width="half" appearance="outline">tincidunt lobortis</calcite-button>
-        <calcite-button slot="footer" width="half" appearance="outline">amet porttitor</calcite-button>
-      </calcite-panel>
+    <calcite-sheet
+      modal
+      open
+      slot="sheets"
+      label="libero nunc"
+      position="inline-start"
+      display-mode="overlay"
+      heading="Ultrices neque"
+    >
+      <p>
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
+        magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+        consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+        pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est
+        laborum.
+      </p>
+      <calcite-button slot="footer" width="half" appearance="outline">tincidunt lobortis</calcite-button>
+      <calcite-button slot="footer" width="half" appearance="outline">amet porttitor</calcite-button>
     </calcite-sheet>
-    <calcite-shell-panel id="primary-panel" slot="panel-start">
+    <calcite-shell-panel collapse-disabled id="primary-panel" slot="panel-start" heading="Panel">
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -1038,9 +1089,8 @@ const slottedSheetOverlay = (args: ShellStoryArgs): string => html`
           <calcite-action icon="bookmark" text="Bookmarks"> </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Panel">
-        <div class="padded-content">Panel content<br />Padding is fake.</div>
-      </calcite-panel>
+
+      <div class="padded-content">Panel content<br />Padding is fake.</div>
     </calcite-shell-panel>
     <calcite-shell-panel slot="panel-end">
       <calcite-action-bar slot="action-bar">
@@ -1056,7 +1106,7 @@ const slottedSheetOverlay = (args: ShellStoryArgs): string => html`
           <calcite-action text-enabled text="Table" icon="table" slot="menu-actions"> </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-flow>
+      <calcite-flow slot="custom-content">
         <calcite-flow-item heading="Flow 01">
           <div class="padded-content">Flow 01 content<br />Padding is fake.</div>
         </calcite-flow-item>
@@ -1076,14 +1126,9 @@ const slottedSheetOverlay = (args: ShellStoryArgs): string => html`
     aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
     Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur.
   </p>
-  <script>
-    document.addEventListener("calcitePanelClose", () => {
-      document.querySelector("calcite-sheet").open = false;
-    });
-  </script>
 `;
 
-const slottedSheetHtml = (args: ShellStoryArgs, d: string): string => html`
+const slottedSheetHtml = (args: ShellStoryArgs, displayMode: "float" | "float-content"): string => html`
   <p class="padded-content">
     <calcite-notice width="full" open><span slot="title">Other page content outside of shell</span></calcite-notice>
     Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna
@@ -1100,20 +1145,26 @@ const slottedSheetHtml = (args: ShellStoryArgs, d: string): string => html`
     "
   >
     <div class="global-nav" slot="header">Header Example</div>
-    <calcite-sheet modal open slot="sheets" label="libero nunc" position="inline-start" display-mode="${d}">
-      <calcite-panel closable heading="Ultrices neque"
-        ><p>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
-          magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-          consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
-          pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id
-          est laborum.
-        </p>
-        <calcite-button slot="footer" width="half" appearance="outline">tincidunt lobortis</calcite-button>
-        <calcite-button slot="footer" width="half" appearance="outline">amet porttitor</calcite-button>
-      </calcite-panel>
+    <calcite-sheet
+      modal
+      open
+      slot="sheets"
+      label="libero nunc"
+      position="inline-start"
+      display-mode="${displayMode}"
+      heading="Ultrices neque"
+    >
+      <p>
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
+        magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+        consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+        pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est
+        laborum.
+      </p>
+      <calcite-button slot="footer" width="half" appearance="outline">tincidunt lobortis</calcite-button>
+      <calcite-button slot="footer" width="half" appearance="outline">amet porttitor</calcite-button>
     </calcite-sheet>
-    <calcite-shell-panel id="primary-panel" slot="panel-start">
+    <calcite-shell-panel heading="Panel" collapse-disabled id="primary-panel" slot="panel-start">
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -1127,9 +1178,7 @@ const slottedSheetHtml = (args: ShellStoryArgs, d: string): string => html`
           <calcite-action icon="bookmark" text="Bookmarks"> </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Panel">
-        <div class="padded-content">Panel content<br />Padding is fake.</div>
-      </calcite-panel>
+      <div class="padded-content">Panel content<br />Padding is fake.</div>
     </calcite-shell-panel>
     <calcite-shell-panel slot="panel-end">
       <calcite-action-bar slot="action-bar">
@@ -1145,7 +1194,7 @@ const slottedSheetHtml = (args: ShellStoryArgs, d: string): string => html`
           <calcite-action text-enabled text="Table" icon="table" slot="menu-actions"> </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-flow>
+      <calcite-flow slot="custom-content">
         <calcite-flow-item heading="Flow 01">
           <div class="padded-content">Flow 01 content<br />Padding is fake.</div>
         </calcite-flow-item>
@@ -1165,11 +1214,6 @@ const slottedSheetHtml = (args: ShellStoryArgs, d: string): string => html`
     aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
     Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur.
   </p>
-  <script>
-    document.addEventListener("calcitePanelClose", () => {
-      document.querySelector("calcite-sheet").open = false;
-    });
-  </script>
 `;
 const slottedSheetFloat = (args: ShellStoryArgs): string => slottedSheetHtml(args, "float");
 
@@ -1195,7 +1239,9 @@ const slottedPanelTop = (args: ShellStoryArgs): string =>
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
     <div class="global-nav" slot="header">Header Example</div>
-    <calcite-shell-panel slot="panel-top">${centerPanelHTML}</calcite-shell-panel>
+    <calcite-shell-panel collapse-disabled slot="panel-top" heading="Center row content"
+      >${centerPanelHTML}</calcite-shell-panel
+    >
     <footer slot="footer">Footer Example</footer>
   </calcite-shell> `;
 
@@ -1219,7 +1265,9 @@ const slottedPanelBottom = (args: ShellStoryArgs): string => html`
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
     <div class="global-nav" slot="header">Header Example</div>
-    <calcite-shell-panel slot="panel-bottom">${centerPanelHTML}</calcite-shell-panel>
+    <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Center row content"
+      >${centerPanelHTML}</calcite-shell-panel
+    >
     <footer slot="footer">Footer Example</footer>
   </calcite-shell>
 `;
@@ -1244,8 +1292,12 @@ const slottedPanelTopAndBottom = (args: ShellStoryArgs): string => html`
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
     <div class="global-nav" slot="header">Header Example</div>
-    <calcite-shell-panel slot="panel-top">${centerPanelHTML}</calcite-shell-panel>
-    <calcite-shell-panel slot="panel-bottom">${centerPanelHTML}</calcite-shell-panel>
+    <calcite-shell-panel collapse-disabled slot="panel-top" heading="Center row content"
+      >${centerPanelHTML}</calcite-shell-panel
+    >
+    <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Center row content"
+      >${centerPanelHTML}</calcite-shell-panel
+    >
     <footer slot="footer">Footer Example</footer>
   </calcite-shell>
 `;
@@ -1270,14 +1322,24 @@ const slottedPanelTopAndBottomAndSides = (args: ShellStoryArgs): string => html`
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
     <div class="global-nav" slot="header">Header Example</div>
-    <calcite-shell-panel slot="panel-start" display-mode="dock" width="m">
+    <calcite-shell-panel
+      collapse-disabled
+      slot="panel-start"
+      display-mode="dock"
+      width="m"
+      heading="Advanced panel example"
+    >
       ${advancedLeadingPanelHTML}
     </calcite-shell-panel>
     <calcite-shell-panel slot="panel-end" display-mode="dock" width="m">
       ${advancedTrailingPanelHTMl}
     </calcite-shell-panel>
-    <calcite-shell-panel slot="panel-top">${centerPanelHTML}</calcite-shell-panel>
-    <calcite-shell-panel slot="panel-bottom">${centerPanelHTML}</calcite-shell-panel>
+    <calcite-shell-panel collapse-disabled slot="panel-top" heading="Center row content"
+      >${centerPanelHTML}</calcite-shell-panel
+    >
+    <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Center row content"
+      >${centerPanelHTML}</calcite-shell-panel
+    >
     <footer slot="footer">Footer Example</footer>
   </calcite-shell>
 `;
@@ -1285,10 +1347,16 @@ const slottedPanelTopAndBottomAndSides = (args: ShellStoryArgs): string => html`
 export const contentBehind = (args: ShellStoryArgs): string =>
   html`<calcite-shell content-behind ${optionalAttribute("style", shellPositionStyle(args))}>
     ${headerHTML}
-    <calcite-shell-panel slot="panel-start">${leadingPanelHTML}</calcite-shell-panel>
+    <calcite-shell-panel heading="Leading panel content" collapse-disabled slot="panel-start"
+      >${leadingPanelHTML}</calcite-shell-panel
+    >
     ${contentHTML}
-    <calcite-shell-panel slot="panel-bottom">${centerPanelHTML}</calcite-shell-panel>
-    <calcite-shell-panel slot="panel-end">${trailingPanelHTML}</calcite-shell-panel>
+    <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Center row content"
+      >${centerPanelHTML}</calcite-shell-panel
+    >
+    <calcite-shell-panel heading="Trailing panel content" collapse-disabled slot="panel-end"
+      >${trailingPanelHTML}</calcite-shell-panel
+    >
     ${footerHTML}
   </calcite-shell>`;
 contentBehind.args = { position: "not set" };
@@ -1315,7 +1383,13 @@ const contentBehindPanelBottomHtml = (args: ShellStoryArgs): string => html`
         background-size: 20px 20px;
         background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
-    <calcite-shell-panel slot="panel-bottom" display-mode="float-content">${bottomPanelHTML}</calcite-shell-panel>
+    <calcite-shell-panel
+      heading="Panel bottom content"
+      collapse-disabled
+      slot="panel-bottom"
+      display-mode="float-content"
+      >${bottomPanelHTML}</calcite-shell-panel
+    >
   </calcite-shell>
 `;
 export const contentBehindPanelBottomFloatContent = (args: ShellStoryArgs): string =>
@@ -1325,10 +1399,16 @@ contentBehindPanelBottomFloatContent.args = { position: "not set" };
 export const shellCenterRowWithActionBar = (args: ShellStoryArgs): string =>
   html`<calcite-shell content-behind ${optionalAttribute("style", shellPositionStyle(args))}>
     ${headerHTML}
-    <calcite-shell-panel slot="panel-start">${leadingPanelHTML}</calcite-shell-panel>
+    <calcite-shell-panel heading="Leading panel content" collapse-disabled slot="panel-start"
+      >${leadingPanelHTML}</calcite-shell-panel
+    >
     ${contentHTML}
-    <calcite-shell-panel slot="panel-bottom">${centerPanelWithActionBarHTML}</calcite-shell-panel>
-    <calcite-shell-panel slot="panel-end">${trailingPanelHTML}</calcite-shell-panel>
+    <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Center row content"
+      >${centerPanelWithActionBarHTML}</calcite-shell-panel
+    >
+    <calcite-shell-panel heading="Trailing panel content" collapse-disabled slot="panel-end"
+      >${trailingPanelHTML}</calcite-shell-panel
+    >
     ${footerHTML}
   </calcite-shell>`;
 shellCenterRowWithActionBar.args = { position: "not set" };
@@ -1348,7 +1428,7 @@ position:relative;
           <calcite-tooltip slot="expand-tooltip">Expand</calcite-tooltip>
         </calcite-action-bar>
       </calcite-shell-panel>
-      <calcite-shell-panel slot="panel-bottom">
+      <calcite-shell-panel slot="panel-bottom" collapse-disabled>
         <div style="height: 100%; width: 600px; background-color: black;"></div>
       </calcite-shell-panel>
     </calcite-shell>
@@ -1372,7 +1452,7 @@ max-height:80%;
 position:relative;
 "
   >
-    <calcite-shell-panel resizable slot="panel-start">
+    <calcite-shell-panel collapse-disabled resizable slot="panel-start" heading="Layers">
       <calcite-action-bar slot="action-bar" class="calcite-mode-dark">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -1394,7 +1474,7 @@ position:relative;
           <calcite-action text="What's next" icon="mega-phone"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers"><p>Start Panel</p></calcite-panel>
+      <p>Start Panel</p>
     </calcite-shell-panel>
     <calcite-shell-panel resizable slot="panel-end">
       <calcite-action-bar slot="action-bar">
@@ -1422,7 +1502,7 @@ position:relative;
           </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-flow id="flow">
+      <calcite-flow slot="custom-content" id="flow">
         <calcite-flow-item
           heading="Configure popup"
           description="Popular Demographics in the United States (Beta) - County"
@@ -1442,7 +1522,7 @@ position:relative;
       background-size: 20px 20px;
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
-    <calcite-shell-panel resizable slot="panel-top">
+    <calcite-shell-panel resizable slot="panel-top" collapse-disabled>
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -1466,7 +1546,7 @@ position:relative;
       </calcite-action-bar>
       <p>Top Panel</p>
     </calcite-shell-panel>
-    <calcite-shell-panel resizable slot="panel-bottom">
+    <calcite-shell-panel resizable slot="panel-bottom" collapse-disabled>
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -1507,7 +1587,7 @@ max-height:80%;
 position:relative;
 "
   >
-    <calcite-shell-panel resizable slot="panel-start">
+    <calcite-shell-panel collapse-disabled resizable slot="panel-start" heading="Layers">
       <calcite-action-bar slot="action-bar" class="calcite-mode-dark">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -1529,7 +1609,7 @@ position:relative;
           <calcite-action text="What's next" icon="mega-phone"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers"><p>Start Panel</p></calcite-panel>
+      <p>Start Panel</p>
     </calcite-shell-panel>
     <calcite-shell-panel resizable slot="panel-end">
       <calcite-action-bar slot="action-bar">
@@ -1557,7 +1637,7 @@ position:relative;
           </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-flow id="flow">
+      <calcite-flow slot="custom-content" id="flow">
         <calcite-flow-item
           heading="Configure popup"
           description="Popular Demographics in the United States (Beta) - County"
@@ -1577,7 +1657,7 @@ position:relative;
       background-size: 20px 20px;
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
-    <calcite-shell-panel resizable slot="panel-top">
+    <calcite-shell-panel resizable slot="panel-top" collapse-disabled>
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -1601,7 +1681,7 @@ position:relative;
       </calcite-action-bar>
       <p>Top Panel</p>
     </calcite-shell-panel>
-    <calcite-shell-panel resizable slot="panel-bottom">
+    <calcite-shell-panel resizable slot="panel-bottom" collapse-disabled>
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -1640,7 +1720,14 @@ height:600px;
 position:relative;
 "
   >
-    <calcite-shell-panel display-mode="overlay" resizable id="primary-panel" slot="panel-start">
+    <calcite-shell-panel
+      collapse-disabled
+      display-mode="overlay"
+      resizable
+      id="primary-panel"
+      slot="panel-start"
+      heading="Layers"
+    >
       <calcite-action-bar slot="action-bar" class="calcite-mode-dark">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -1662,10 +1749,8 @@ position:relative;
           <calcite-action text="What's next" icon="mega-phone"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" height-scale="l" width-scale="m">
-        <calcite-fab slot="fab" id="layer-fab" text="Add layers"></calcite-fab>
-        <calcite-tooltip reference-element="layer-fab">Add layers</calcite-tooltip>
-      </calcite-panel>
+      <calcite-fab slot="fab" id="layer-fab" text="Add layers"></calcite-fab>
+      <calcite-tooltip reference-element="layer-fab">Add layers</calcite-tooltip>
     </calcite-shell-panel>
     <calcite-shell-panel display-mode="overlay" resizable slot="panel-end">
       <calcite-action-bar slot="action-bar">
@@ -1693,7 +1778,7 @@ position:relative;
           </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-flow id="flow">
+      <calcite-flow slot="custom-content" id="flow">
         <calcite-flow-item
           heading="Configure popup"
           description="Popular Demographics in the United States (Beta) - County"
@@ -1799,7 +1884,14 @@ position:relative;
       background-size: 20px 20px;
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
-    <calcite-shell-panel collapsed display-mode="overlay" resizable slot="panel-top">
+    <calcite-shell-panel
+      collapse-disabled
+      collapsed
+      display-mode="overlay"
+      resizable
+      slot="panel-top"
+      heading="Example"
+    >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -1821,9 +1913,16 @@ position:relative;
           <calcite-action text="What's next" icon="mega-phone"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Example"> Example </calcite-panel>
+      Example
     </calcite-shell-panel>
-    <calcite-shell-panel collapsed display-mode="overlay" resizable slot="panel-bottom">
+    <calcite-shell-panel
+      collapse-disabled
+      collapsed
+      display-mode="overlay"
+      resizable
+      slot="panel-bottom"
+      heading="Example"
+    >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -1845,7 +1944,7 @@ position:relative;
           <calcite-action text="What's next" icon="mega-phone"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Example"> Example </calcite-panel>
+      Example
     </calcite-shell-panel>
   </calcite-shell>`;
 
@@ -1856,36 +1955,34 @@ overlayDisplayMode.args = { position: "not set" };
 
 export const panelEndWithPositionStart = (args: ShellStoryArgs): string =>
   html`<calcite-shell ${optionalAttribute("style", shellPositionStyle(args))}>
-    <calcite-shell-panel slot="panel-end" width="l" resizable>
+    <calcite-shell-panel collapse-disabled slot="panel-end" width="l" resizable heading="Map Options">
       <calcite-action-bar slot="action-bar">
         <calcite-action text="Save" icon="save" indicator></calcite-action>
         <calcite-action active icon="map" text="Map"></calcite-action>
         <calcite-action icon="layer" text="Layer"></calcite-action>
       </calcite-action-bar>
-      <calcite-panel heading="Map Options">
-        <calcite-button width="half" slot="footer"> Next </calcite-button>
-        <calcite-block
-          expandable
-          heading="Layer effects"
-          description="Adjust blur, highlight, and more"
-          icon-start="effects"
-        >
-          <calcite-notice open>
-            <div slot="message">Use layer effects sparingly, for emphasis</div>
-          </calcite-notice>
-        </calcite-block>
-        <calcite-block
-          expandable
-          heading="Symbology"
-          description="Select type, color, and transparency"
-          icon-start="map-pin"
-        >
-          <calcite-notice open>
-            <div slot="message">The viewers are going to love this</div>
-          </calcite-notice>
-        </calcite-block>
-        <calcite-fab slot="fab"></calcite-fab>
-      </calcite-panel>
+      <calcite-button width="half" slot="footer"> Next </calcite-button>
+      <calcite-block
+        expandable
+        heading="Layer effects"
+        description="Adjust blur, highlight, and more"
+        icon-start="effects"
+      >
+        <calcite-notice open>
+          <div slot="message">Use layer effects sparingly, for emphasis</div>
+        </calcite-notice>
+      </calcite-block>
+      <calcite-block
+        expandable
+        heading="Symbology"
+        description="Select type, color, and transparency"
+        icon-start="map-pin"
+      >
+        <calcite-notice open>
+          <div slot="message">The viewers are going to love this</div>
+        </calcite-notice>
+      </calcite-block>
+      <calcite-fab slot="fab"></calcite-fab>
     </calcite-shell-panel>
   </calcite-shell>`;
 panelEndWithPositionStart.args = { position: "not set" };
@@ -1895,7 +1992,7 @@ panelEndWithPositionStartPositionAbsolute.args = { position: "absolute" };
 
 export const panelTopFloatHorizontal = (args: ShellStoryArgs): string =>
   html`<calcite-shell ${optionalAttribute("style", shellPositionStyle(args))}>
-    <calcite-shell-panel slot="panel-top" display-mode="float-all" width="m">
+    <calcite-shell-panel slot="panel-top" display-mode="float-all" width="m" heading="Example">
       <calcite-action-bar slot="action-bar" expand-toggle-disabled layout="horizontal" overlay-positioning="absolute">
         <calcite-action-group layout="horizontal" overlay-positioning="absolute">
           <calcite-action text="Save" icon="save" indicator appearance="solid" scale="m"> </calcite-action>
@@ -1917,7 +2014,7 @@ export const panelTopFloatHorizontal = (args: ShellStoryArgs): string =>
           <calcite-action text="What's next" icon="mega-phone" appearance="solid" scale="m"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Example" closable id="panel-top" overlay-positioning="absolute" scale="m">
+      <div class="padded-content">
         <calcite-block expanded heading="Preview display-mode" overlay-positioning="absolute">
           <calcite-chip-group id="chip-group-panel-top" selection-mode="single-persist" scale="m">
             <calcite-chip value="dock" appearance="solid" kind="neutral" scale="m">dock</calcite-chip>
@@ -1935,7 +2032,7 @@ export const panelTopFloatHorizontal = (args: ShellStoryArgs): string =>
           </calcite-chip-group>
           <div class="tall-content-example" style="display: none"></div>
         </calcite-block>
-      </calcite-panel>
+      </div>
     </calcite-shell-panel>
   </calcite-shell>`;
 panelTopFloatHorizontal.args = { position: "not set" };
@@ -1945,7 +2042,7 @@ panelTopFloatHorizontalPositionAbsolute.args = { position: "absolute" };
 
 export const panelTopFloatVertical = (args: ShellStoryArgs): string =>
   html`<calcite-shell ${optionalAttribute("style", shellPositionStyle(args))}>
-    <calcite-shell-panel slot="panel-top" display-mode="float-all" width="m">
+    <calcite-shell-panel slot="panel-top" display-mode="float-all" width="m" heading="Example">
       <calcite-action-bar slot="action-bar" expand-toggle-disabled layout="vertical" overlay-positioning="absolute">
         <calcite-action-group layout="vertical" overlay-positioning="absolute">
           <calcite-action text="Save" icon="save" indicator appearance="solid" scale="m"> </calcite-action>
@@ -1979,7 +2076,7 @@ export const panelTopFloatVertical = (args: ShellStoryArgs): string =>
           <calcite-action text="What's next" icon="mega-phone" appearance="solid" scale="m"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Example" closable id="panel-top" overlay-positioning="absolute" scale="m">
+      <div class="padded-content">
         <calcite-block expanded heading="Preview display-mode" overlay-positioning="absolute">
           <calcite-chip-group id="chip-group-panel-top" selection-mode="single-persist" scale="m">
             <calcite-chip value="dock" appearance="solid" kind="neutral" scale="m">dock</calcite-chip>
@@ -1995,7 +2092,7 @@ export const panelTopFloatVertical = (args: ShellStoryArgs): string =>
           </calcite-chip-group>
           <div class="tall-content-example" style="display: none"></div>
         </calcite-block>
-      </calcite-panel>
+      </div>
     </calcite-shell-panel>
   </calcite-shell>`;
 panelTopFloatVertical.args = { position: "not set" };
@@ -2005,28 +2102,24 @@ panelTopFloatVerticalPositionAbsolute.args = { position: "absolute" };
 
 export const resizeHandlePositioning = (args: ShellStoryArgs): string =>
   html` <calcite-shell ${optionalAttribute("style", shellPositionStyle(args))}>
-    <calcite-shell-panel id="panel-start" slot="panel-start" resizable>
+    <calcite-shell-panel collapse-disabled id="panel-start" slot="panel-start" resizable heading="Panel 1">
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator></calcite-action>
           <calcite-action text-enabled icon="map" text="New" slot="menu-actions"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Panel 1">
-        <calcite-block heading="Block 1" expandable></calcite-block>
-      </calcite-panel>
+      <calcite-block heading="Block 1" expandable></calcite-block>
     </calcite-shell-panel>
     <calcite-panel heading="Main content"></calcite-panel>
-    <calcite-shell-panel id="panel-end" slot="panel-end" resizable>
+    <calcite-shell-panel collapse-disabled id="panel-end" slot="panel-end" resizable heading="Panel 1">
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator></calcite-action>
           <calcite-action text-enabled icon="map" text="New" slot="menu-actions"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Panel 1">
-        <calcite-block heading="Block 1" expandable></calcite-block>
-      </calcite-panel>
+      <calcite-block heading="Block 1" expandable></calcite-block>
     </calcite-shell-panel>
   </calcite-shell>`;
 resizeHandlePositioning.args = { position: "not set" };
@@ -2036,7 +2129,7 @@ resizeHandlePositioningPositionAbsolute.args = { position: "absolute" };
 
 export const shellPanelWithTabs = (args: ShellStoryArgs): string =>
   html`<calcite-shell ${optionalAttribute("style", shellPositionStyle(args))}>
-    <calcite-shell-panel slot="panel-start" id="shell-panel-start">
+    <calcite-shell-panel slot="panel-start" id="shell-panel-start" heading="Layers">
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Add" icon="plus"></calcite-action>
@@ -2052,142 +2145,136 @@ export const shellPanelWithTabs = (args: ShellStoryArgs): string =>
           <calcite-action text="Settings" indicator icon="gear"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Layers" id="panel-start" closable>
-        <calcite-block
-          expandable
-          heading="Symbology"
-          description="Select type, color, and transparency"
-          icon-start="map-pin"
-        >
-          <calcite-notice open>
-            <div slot="message">The viewers are going to love this</div>
+      <calcite-block
+        expandable
+        heading="Symbology"
+        description="Select type, color, and transparency"
+        icon-start="map-pin"
+      >
+        <calcite-notice open>
+          <div slot="message">The viewers are going to love this</div>
+        </calcite-notice>
+      </calcite-block>
+    </calcite-shell-panel>
+    <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Content">
+      <calcite-tabs>
+        <calcite-tab-nav slot="title-group">
+          <calcite-tab-title selected> Watercraft </calcite-tab-title>
+          <calcite-tab-title>Automobiles</calcite-tab-title>
+          <calcite-tab-title>Aircraft</calcite-tab-title>
+          <calcite-tab-title>Automobiles</calcite-tab-title>
+          <calcite-tab-title>Aircraft</calcite-tab-title>
+          <calcite-tab-title>Automobiles</calcite-tab-title>
+          <calcite-tab-title>Aircraft</calcite-tab-title>
+          <calcite-tab-title>Automobiles</calcite-tab-title>
+          <calcite-tab-title>Aircraft</calcite-tab-title>
+          <calcite-tab-title>Automobiles</calcite-tab-title>
+          <calcite-tab-title>Aircraft</calcite-tab-title>
+          <calcite-tab-title>Automobiles</calcite-tab-title>
+          <calcite-tab-title>Aircraft</calcite-tab-title>
+          <calcite-tab-title>Automobiles</calcite-tab-title>
+          <calcite-tab-title>Aircraft</calcite-tab-title>
+        </calcite-tab-nav>
+        <calcite-tab selected>
+          <calcite-notice icon="embark" open>
+            <div slot="message">Recommended for coastal use</div>
           </calcite-notice>
-        </calcite-block>
-      </calcite-panel>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="car" open>
+            <div slot="message">A good choice for inland adventure</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="plane" open>
+            <div slot="message">Cross continents quickly</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="car" open>
+            <div slot="message">A good choice for inland adventure</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="plane" open>
+            <div slot="message">Cross continents quickly</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="car" open>
+            <div slot="message">A good choice for inland adventure</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="plane" open>
+            <div slot="message">Cross continents quickly</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="car" open>
+            <div slot="message">A good choice for inland adventure</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="plane" open>
+            <div slot="message">Cross continents quickly</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="car" open>
+            <div slot="message">A good choice for inland adventure</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="plane" open>
+            <div slot="message">Cross continents quickly</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="car" open>
+            <div slot="message">A good choice for inland adventure</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="plane" open>
+            <div slot="message">Cross continents quickly</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="car" open>
+            <div slot="message">A good choice for inland adventure</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="plane" open>
+            <div slot="message">Cross continents quickly</div>
+          </calcite-notice>
+        </calcite-tab>
+      </calcite-tabs>
     </calcite-shell-panel>
-    <calcite-shell-panel slot="panel-bottom">
-      <calcite-panel heading="Content">
-        <calcite-tabs>
-          <calcite-tab-nav slot="title-group">
-            <calcite-tab-title selected> Watercraft </calcite-tab-title>
-            <calcite-tab-title>Automobiles</calcite-tab-title>
-            <calcite-tab-title>Aircraft</calcite-tab-title>
-            <calcite-tab-title>Automobiles</calcite-tab-title>
-            <calcite-tab-title>Aircraft</calcite-tab-title>
-            <calcite-tab-title>Automobiles</calcite-tab-title>
-            <calcite-tab-title>Aircraft</calcite-tab-title>
-            <calcite-tab-title>Automobiles</calcite-tab-title>
-            <calcite-tab-title>Aircraft</calcite-tab-title>
-            <calcite-tab-title>Automobiles</calcite-tab-title>
-            <calcite-tab-title>Aircraft</calcite-tab-title>
-            <calcite-tab-title>Automobiles</calcite-tab-title>
-            <calcite-tab-title>Aircraft</calcite-tab-title>
-            <calcite-tab-title>Automobiles</calcite-tab-title>
-            <calcite-tab-title>Aircraft</calcite-tab-title>
-          </calcite-tab-nav>
-          <calcite-tab selected>
-            <calcite-notice icon="embark" open>
-              <div slot="message">Recommended for coastal use</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="car" open>
-              <div slot="message">A good choice for inland adventure</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="plane" open>
-              <div slot="message">Cross continents quickly</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="car" open>
-              <div slot="message">A good choice for inland adventure</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="plane" open>
-              <div slot="message">Cross continents quickly</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="car" open>
-              <div slot="message">A good choice for inland adventure</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="plane" open>
-              <div slot="message">Cross continents quickly</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="car" open>
-              <div slot="message">A good choice for inland adventure</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="plane" open>
-              <div slot="message">Cross continents quickly</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="car" open>
-              <div slot="message">A good choice for inland adventure</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="plane" open>
-              <div slot="message">Cross continents quickly</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="car" open>
-              <div slot="message">A good choice for inland adventure</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="plane" open>
-              <div slot="message">Cross continents quickly</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="car" open>
-              <div slot="message">A good choice for inland adventure</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="plane" open>
-              <div slot="message">Cross continents quickly</div>
-            </calcite-notice>
-          </calcite-tab>
-        </calcite-tabs>
-      </calcite-panel>
-    </calcite-shell-panel>
-    <calcite-shell-panel slot="panel-end">
-      <calcite-panel heading="Content">
-        <calcite-tabs>
-          <calcite-tab-nav slot="title-group">
-            <calcite-tab-title selected> Watercraft </calcite-tab-title>
-            <calcite-tab-title>Automobiles</calcite-tab-title>
-            <calcite-tab-title>Aircraft</calcite-tab-title>
-          </calcite-tab-nav>
-          <calcite-tab selected>
-            <calcite-notice icon="embark" open>
-              <div slot="message">Recommended for coastal use</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="car" open>
-              <div slot="message">A good choice for inland adventure</div>
-            </calcite-notice>
-          </calcite-tab>
-          <calcite-tab>
-            <calcite-notice icon="plane" open>
-              <div slot="message">Cross continents quickly</div>
-            </calcite-notice>
-          </calcite-tab>
-        </calcite-tabs>
-      </calcite-panel>
+    <calcite-shell-panel collapse-disabled slot="panel-end" heading="Content">
+      <calcite-tabs>
+        <calcite-tab-nav slot="title-group">
+          <calcite-tab-title selected> Watercraft </calcite-tab-title>
+          <calcite-tab-title>Automobiles</calcite-tab-title>
+          <calcite-tab-title>Aircraft</calcite-tab-title>
+        </calcite-tab-nav>
+        <calcite-tab selected>
+          <calcite-notice icon="embark" open>
+            <div slot="message">Recommended for coastal use</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="car" open>
+            <div slot="message">A good choice for inland adventure</div>
+          </calcite-notice>
+        </calcite-tab>
+        <calcite-tab>
+          <calcite-notice icon="plane" open>
+            <div slot="message">Cross continents quickly</div>
+          </calcite-notice>
+        </calcite-tab>
+      </calcite-tabs>
     </calcite-shell-panel>
   </calcite-shell>`;
 shellPanelWithTabs.args = { position: "not set" };
@@ -2207,9 +2294,9 @@ export const panelWithPopoverZIndex = (args: ShellStoryArgs): string =>
     </style>
     <calcite-shell content-behind ${optionalAttribute("style", shellPositionStyle(args))}>
       <div id="viewDiv"></div>
-      <calcite-shell-panel slot="panel-start"></calcite-shell-panel>
+      <calcite-shell-panel slot="panel-start" collapse-disabled></calcite-shell-panel>
       <calcite-shell-panel slot="panel-end">
-        <calcite-flow>
+        <calcite-flow slot="custom-content">
           <calcite-flow-item heading="panel header">
             <calcite-button id="button" style="margin-top:20px">open popover</calcite-button>
           </calcite-flow-item>
@@ -2225,15 +2312,13 @@ panelWithPopoverZIndexPositionAbsolute.args = { position: "absolute" };
 
 export const popoverZIndex = (args: ShellStoryArgs): string =>
   html`<calcite-shell ${optionalAttribute("style", shellPositionStyle(args))}>
-    <calcite-shell-panel slot="panel-start" id="shell-panel-start">
+    <calcite-shell-panel collapse-disabled slot="panel-start" id="shell-panel-start" heading="Map">
       <calcite-action-bar slot="action-bar">
         <calcite-action id="target-element" text="Save" icon="save" indicator></calcite-action>
         <calcite-action active icon="map" text="Map"></calcite-action>
         <calcite-action icon="layer" text="Layer"></calcite-action>
       </calcite-action-bar>
-      <calcite-panel heading="Map" id="panel-start">
-        <calcite-block heading="Block 1" expandable></calcite-block>
-      </calcite-panel>
+      <calcite-block heading="Block 1" expandable></calcite-block>
     </calcite-shell-panel>
 
     <!--  Popover here  -->
@@ -2248,9 +2333,6 @@ export const popoverZIndex = (args: ShellStoryArgs): string =>
         <calcite-action text="Filter" icon="layer-filter"></calcite-action>
         <calcite-action text="Configure" icon="popup"></calcite-action>
       </calcite-action-bar>
-      <calcite-panel id="panel-end" closable closed>
-        <calcite-block heading="Block 1" expandable></calcite-block>
-      </calcite-panel>
     </calcite-shell-panel>
     <calcite-panel heading="Content"></calcite-panel>
   </calcite-shell>`;
@@ -2272,7 +2354,7 @@ export const floatAllArrangements = (args: ShellStoryArgs): string =>
       background-size: 20px 20px;
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
-    <calcite-shell-panel display-mode="float-all" slot="panel-start">
+    <calcite-shell-panel display-mode="float-all" slot="panel-start" heading="Layers" >
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -2287,11 +2369,9 @@ export const floatAllArrangements = (args: ShellStoryArgs): string =>
           <calcite-action text="What's next" icon="mega-phone"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel closable heading="Layers" height-scale="l" width-scale="m">
-        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
-      </calcite-panel>
+     <calcite-block expanded heading="Preview display-mode"> </calcite-block>
     </calcite-shell-panel>
-    <calcite-shell-panel display-mode="float-all" slot="panel-end" >
+    <calcite-shell-panel display-mode="float-all" slot="panel-end" heading="Configure popup" description="Popular Demographics in the United States (Beta) - County">
       <calcite-action-bar slot="action-bar" expand-toggle-disabled>
         <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
         <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
@@ -2304,16 +2384,9 @@ export const floatAllArrangements = (args: ShellStoryArgs): string =>
         </calcite-action-group>
         <calcite-action text="Tips" icon="lightbulb" slot="actions-end"> </calcite-action>
       </calcite-action-bar>
-      <calcite-panel
-        closable
-        heading="Configure popup"
-        description="Popular Demographics in the United States (Beta) - County"
-        width-scale="m"
-      >
-        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
-      </calcite-panel>
+       <calcite-block expanded heading="Preview display-mode"> </calcite-block>
     </calcite-shell-panel>
-    <calcite-shell-panel display-mode="float-all"  slot="panel-top" >
+    <calcite-shell-panel display-mode="float-all" slot="panel-top" heading="Example">
       <calcite-action-bar slot="action-bar" expand-toggle-disabled>
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -2326,11 +2399,9 @@ export const floatAllArrangements = (args: ShellStoryArgs): string =>
           <calcite-action text="What's next" icon="mega-phone"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Example" closable>
-        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
-      </calcite-panel>
+      <calcite-block expanded heading="Preview display-mode"> </calcite-block>
     </calcite-shell-panel>
-    <calcite-shell-panel display-mode="float-all"  slot="panel-bottom" >
+    <calcite-shell-panel display-mode="float-all" slot="panel-bottom" heading="Example">
       <calcite-action-bar slot="action-bar" expand-toggle-disabled>
         <calcite-action text="Save" icon="save" indicator> </calcite-action>
         <calcite-action-group>
@@ -2343,9 +2414,7 @@ export const floatAllArrangements = (args: ShellStoryArgs): string =>
         <calcite-action text="Feedback" icon="speech-bubble-plus" slot="actions-end"></calcite-action>
         <calcite-action text="What's next" icon="mega-phone" slot="actions-end"></calcite-action>
       </calcite-action-bar>
-      <calcite-panel heading="Example" closable>
-        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
-      </calcite-panel>
+      <calcite-block expanded heading="Preview display-mode"> </calcite-block>
     </calcite-shell-panel>
   </calcite-shell>`;
 floatAllArrangements.args = { position: "not set" };
@@ -2366,25 +2435,31 @@ export const resizableShellPanelWithDropdown = (args: ShellStoryArgs): string =>
       background-size: 20px 20px;
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
-    <calcite-shell-panel slot="panel-start" id="shell-panel-start" resizable width="s" focus-trap-disabled>
+    <calcite-shell-panel
+      collapse-disabled
+      focus-trap-disabled
+      slot="panel-start"
+      id="shell-panel-start"
+      resizable
+      width="s"
+      heading="Map"
+    >
       <calcite-action-bar slot="action-bar">
         <calcite-action text="Save" icon="save" indicator text-enabled></calcite-action>
         <calcite-action active icon="map" text="Map" text-enabled></calcite-action>
         <calcite-action icon="layer" text="Layer" text-enabled></calcite-action>
       </calcite-action-bar>
-      <calcite-panel heading="Map" id="panel-start">
-        <calcite-dropdown width="m" overlay-positioning="fixed">
-          <calcite-button slot="trigger">Select landform</calcite-button>
-          <calcite-dropdown-group group-title="Natural places">
-            <calcite-dropdown-item>Mountain</calcite-dropdown-item>
-            <calcite-dropdown-item>River</calcite-dropdown-item>
-            <calcite-dropdown-item>Waterfall</calcite-dropdown-item>
-            <calcite-dropdown-item>Rainforest</calcite-dropdown-item>
-            <calcite-dropdown-item>Tundra</calcite-dropdown-item>
-            <calcite-dropdown-item>Desert</calcite-dropdown-item>
-          </calcite-dropdown-group>
-        </calcite-dropdown>
-      </calcite-panel>
+      <calcite-dropdown width="m" overlay-positioning="fixed">
+        <calcite-button slot="trigger">Select landform</calcite-button>
+        <calcite-dropdown-group group-title="Natural places">
+          <calcite-dropdown-item>Mountain</calcite-dropdown-item>
+          <calcite-dropdown-item>River</calcite-dropdown-item>
+          <calcite-dropdown-item>Waterfall</calcite-dropdown-item>
+          <calcite-dropdown-item>Rainforest</calcite-dropdown-item>
+          <calcite-dropdown-item>Tundra</calcite-dropdown-item>
+          <calcite-dropdown-item>Desert</calcite-dropdown-item>
+        </calcite-dropdown-group>
+      </calcite-dropdown>
     </calcite-shell-panel>
   </calcite-shell>`;
 
@@ -2417,7 +2492,7 @@ export const floatAllArrangementsStart = (args: ShellStoryArgs): string =>
       background-size: 20px 20px;
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
-    <calcite-shell-panel display-mode="float-all" slot="panel-start">
+    <calcite-shell-panel display-mode="float-all" slot="panel-start" heading="Layers">
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -2432,11 +2507,9 @@ export const floatAllArrangementsStart = (args: ShellStoryArgs): string =>
           <calcite-action text="What's next" icon="mega-phone"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel closable heading="Layers" height-scale="l" width-scale="m">
         <calcite-block expanded heading="Preview display-mode"> </calcite-block>
-      </calcite-panel>
     </calcite-shell-panel>
-    <calcite-shell-panel display-mode="float-all" slot="panel-end" >
+    <calcite-shell-panel display-mode="float-all" slot="panel-end" heading="Configure popup" description="Popular Demographics in the United States (Beta) - County">
       <calcite-action-bar slot="action-bar" expand-toggle-disabled>
         <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
         <calcite-action text="Layer properties" icon="sliders-horizontal"> </calcite-action>
@@ -2449,16 +2522,9 @@ export const floatAllArrangementsStart = (args: ShellStoryArgs): string =>
         </calcite-action-group>
         <calcite-action text="Tips" icon="lightbulb" slot="actions-end"> </calcite-action>
       </calcite-action-bar>
-      <calcite-panel
-        closable
-        heading="Configure popup"
-        description="Popular Demographics in the United States (Beta) - County"
-        width-scale="m"
-      >
-        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
-      </calcite-panel>
+      <calcite-block expanded heading="Preview display-mode"> </calcite-block>
     </calcite-shell-panel>
-    <calcite-shell-panel display-mode="float-all"  slot="panel-top" >
+    <calcite-shell-panel collapse-disabled display-mode="float-all" slot="panel-top" heading="Example">
       <calcite-action-bar slot="action-bar" expand-toggle-disabled>
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -2471,11 +2537,9 @@ export const floatAllArrangementsStart = (args: ShellStoryArgs): string =>
           <calcite-action text="What's next" icon="mega-phone"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Example">
-        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
-      </calcite-panel>
+      <calcite-block expanded heading="Preview display-mode"> </calcite-block>
     </calcite-shell-panel>
-    <calcite-shell-panel display-mode="float-all"  slot="panel-bottom" >
+    <calcite-shell-panel display-mode="float-all" slot="panel-bottom" heading="Example">
       <calcite-action-bar slot="action-bar" expand-toggle-disabled>
         <calcite-action text="Save" icon="save" indicator> </calcite-action>
         <calcite-action-group>
@@ -2488,9 +2552,7 @@ export const floatAllArrangementsStart = (args: ShellStoryArgs): string =>
         <calcite-action text="Feedback" icon="speech-bubble-plus" slot="actions-end"></calcite-action>
         <calcite-action text="What's next" icon="mega-phone" slot="actions-end"></calcite-action>
       </calcite-action-bar>
-      <calcite-panel heading="Example" closable>
-        <calcite-block expanded heading="Preview display-mode"> </calcite-block>
-      </calcite-panel>
+       <calcite-block expanded heading="Preview display-mode"> </calcite-block>
     </calcite-shell-panel>
   </calcite-shell>`;
 floatAllArrangementsStart.args = { position: "not set" };
@@ -2512,87 +2574,83 @@ export const panelsWithOverflowingContent = (args: ShellStoryArgs): string =>
             background-size: 20px 20px;
             background-position: 0 0, 0 10px, 10px -10px, -10px 0;"
     ></div>
-    <calcite-shell-panel slot="panel-bottom">
-      <calcite-panel heading="Panel">
-        <p>
-          Vehicula per vehicula leo gravida quis tincidunt penatibus nisl. Faucibus egestas eget convallis metus
-          facilisis congue consequat dui mollis lorem lacinia. At per venenatis nostra magna purus sed mus nunc
-          hendrerit consequat ante mauris. Ipsum, libero cum dolor pellentesque cubilia semper hac netus fermentum
-          commodo. Congue accumsan magnis vehicula sapien nam egestas per lacus sapien ut elementum. Sit inceptos quam
-          etiam mus turpis, curabitur nostra est. Laoreet augue porta consequat, sit class vestibulum ornare pharetra
-          inceptos scelerisque. Morbi leo libero; tincidunt gravida senectus viverra! Aptent morbi facilisi habitasse
-          enim.
-        </p>
-        <p>
-          Rutrum natoque porta eros enim mollis ad primis vulputate arcu. Dolor posuere vitae porttitor habitasse
-          blandit fermentum sem? Platea elit erat viverra laoreet! A adipiscing ligula augue fames luctus sit gravida
-          fames. Sagittis sociis purus, sit torquent ultricies primis interdum! Dapibus iaculis ultrices ac arcu, arcu
-          curae; volutpat cubilia hac. Torquent sapien netus per sem a malesuada donec. Pellentesque diam, est cras.
-          Bibendum litora ante condimentum ridiculus felis condimentum dolor sapien felis. Eleifend hac elit mollis
-          pellentesque. Maecenas natoque nibh mauris penatibus donec vel nostra sociis nostra placerat. Lectus!
-        </p>
-        <p>
-          Pulvinar purus neque, nascetur cursus fusce convallis at! Sapien sed sapien rhoncus quis. Vitae primis vivamus
-          primis facilisis quam porttitor nibh vel felis tristique? Nisi varius, torquent odio ligula. Turpis lacinia
-          consequat augue, molestie cubilia. Gravida etiam ac class potenti sit fusce mus cum. Rutrum id imperdiet magna
-          imperdiet felis luctus condimentum netus elementum fermentum. Cursus proin habitant proin adipiscing lacinia.
-          Urna suscipit cursus gravida mus nisl quisque suspendisse sodales posuere. Massa facilisis nibh congue at
-          torquent viverra mollis erat venenatis ac. Convallis placerat, nibh.
-        </p>
-        <p>
-          Pharetra accumsan praesent dictumst velit. Maecenas pretium, consequat varius habitant tempor volutpat. Ut
-          hendrerit nostra odio primis potenti, blandit cras. Cras ullamcorper etiam pretium dignissim cras consectetur
-          et enim cras. Vivamus malesuada sociis primis quam lacinia nisl porta ligula pulvinar sociosqu sed gravida.
-          Convallis quisque, sit parturient at nam sapien eros erat. Malesuada.
-        </p>
-        <p>
-          Integer quis vestibulum aptent hac varius nisi cubilia tincidunt. Sapien faucibus integer tristique
-          pellentesque rhoncus nostra gravida cum potenti. Lacinia, elementum rhoncus gravida. Dignissim elit congue
-          risus bibendum hendrerit cras montes nam nullam cum quam rhoncus. Ante scelerisque risus bibendum congue
-          consectetur vulputate, nibh ligula non ultricies nullam et. Consectetur conubia netus aliquet tempor nisl nunc
-          porttitor, dapibus purus semper. Aenean metus interdum nisl eget. Ipsum nulla.
-        </p>
-        <p>
-          Ultrices cursus facilisi imperdiet. Ullamcorper in lacinia massa fringilla aliquam hac litora tempor, mi
-          ligula nullam! Suspendisse duis, duis magna amet. Curabitur eleifend, dapibus massa magna viverra vel quisque.
-          Litora porta, arcu volutpat mauris est. Sociosqu lacinia mus iaculis, vitae ligula iaculis. Metus sollicitudin
-          integer vivamus sapien maecenas nulla. Blandit sem pellentesque congue vulputate montes sem litora, feugiat
-          velit habitasse litora felis. Felis duis fringilla dictum elementum magna felis leo mus suscipit sed risus.
-          Pretium non nascetur feugiat volutpat eleifend! Torquent est iaculis inceptos laoreet lacinia nullam
-          ullamcorper egestas fermentum eros imperdiet consectetur? Faucibus fringilla?
-        </p>
-        <p>
-          Inceptos, a a justo aliquam tincidunt risus dictum nec hac. Neque, a orci pharetra ridiculus donec cursus
-          ligula consequat tempor. Eu aptent morbi mattis curabitur aliquam commodo curae;. Massa sem aenean interdum eu
-          lorem nostra volutpat lectus adipiscing aliquet. Congue maecenas, montes ridiculus dis tellus ad suspendisse
-          maecenas eu. Adipiscing mattis eros libero maecenas odio fames curabitur blandit? Tempus aliquam himenaeos sem
-          cras velit inceptos nisl metus? Dignissim.
-        </p>
-        <p>
-          Magnis et bibendum facilisis viverra phasellus mollis eget phasellus ultricies platea. Pellentesque lectus
-          aliquet blandit? Phasellus orci elit at elit fames tellus egestas quam laoreet class. Mi nostra laoreet
-          condimentum at montes porta porttitor et nisi! Aptent eget nostra odio elementum gravida inceptos auctor est
-          varius? Elementum imperdiet suscipit nulla! Primis a leo.
-        </p>
-        <p>
-          Suscipit fringilla dui mauris diam tempus porta. Ultricies torquent at dui a? Platea, interdum lacus gravida
-          maecenas sodales? Taciti massa leo scelerisque. Vitae nibh pretium habitasse rutrum mattis dui sapien
-          hendrerit metus ante. Commodo netus dignissim mollis fermentum pretium dolor et varius habitant dolor
-          sollicitudin proin. Nascetur vitae quam est vulputate nec, netus pulvinar. Class fames nam quis hendrerit
-          semper non. Eu arcu vulputate, aliquet class gravida! Penatibus laoreet nisi ultricies cubilia.
-        </p>
-        <p>
-          Accumsan inceptos suscipit id litora morbi varius. Mus auctor quisque hac! Enim felis dictumst cras nec.
-          Bibendum semper, porta ornare platea proin eget ligula dis dictumst maecenas. Pharetra turpis id dolor
-          posuere. Fusce rhoncus fermentum penatibus euismod aliquet sociis leo odio nullam nunc ac auctor! Porttitor
-          risus volutpat dui parturient elit erat! Iaculis non, posuere sem elementum montes lacinia accumsan diam
-          pulvinar mollis. Etiam at mollis fusce rhoncus blandit ac? Dui, rutrum duis viverra cum sociis potenti
-          sociosqu sociosqu magna eu. Id vitae varius quam, primis netus pulvinar orci massa diam. Pharetra semper est
-          curabitur!
-        </p>
-      </calcite-panel>
+    <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Panel">
+      <p>
+        Vehicula per vehicula leo gravida quis tincidunt penatibus nisl. Faucibus egestas eget convallis metus facilisis
+        congue consequat dui mollis lorem lacinia. At per venenatis nostra magna purus sed mus nunc hendrerit consequat
+        ante mauris. Ipsum, libero cum dolor pellentesque cubilia semper hac netus fermentum commodo. Congue accumsan
+        magnis vehicula sapien nam egestas per lacus sapien ut elementum. Sit inceptos quam etiam mus turpis, curabitur
+        nostra est. Laoreet augue porta consequat, sit class vestibulum ornare pharetra inceptos scelerisque. Morbi leo
+        libero; tincidunt gravida senectus viverra! Aptent morbi facilisi habitasse enim.
+      </p>
+      <p>
+        Rutrum natoque porta eros enim mollis ad primis vulputate arcu. Dolor posuere vitae porttitor habitasse blandit
+        fermentum sem? Platea elit erat viverra laoreet! A adipiscing ligula augue fames luctus sit gravida fames.
+        Sagittis sociis purus, sit torquent ultricies primis interdum! Dapibus iaculis ultrices ac arcu, arcu curae;
+        volutpat cubilia hac. Torquent sapien netus per sem a malesuada donec. Pellentesque diam, est cras. Bibendum
+        litora ante condimentum ridiculus felis condimentum dolor sapien felis. Eleifend hac elit mollis pellentesque.
+        Maecenas natoque nibh mauris penatibus donec vel nostra sociis nostra placerat. Lectus!
+      </p>
+      <p>
+        Pulvinar purus neque, nascetur cursus fusce convallis at! Sapien sed sapien rhoncus quis. Vitae primis vivamus
+        primis facilisis quam porttitor nibh vel felis tristique? Nisi varius, torquent odio ligula. Turpis lacinia
+        consequat augue, molestie cubilia. Gravida etiam ac class potenti sit fusce mus cum. Rutrum id imperdiet magna
+        imperdiet felis luctus condimentum netus elementum fermentum. Cursus proin habitant proin adipiscing lacinia.
+        Urna suscipit cursus gravida mus nisl quisque suspendisse sodales posuere. Massa facilisis nibh congue at
+        torquent viverra mollis erat venenatis ac. Convallis placerat, nibh.
+      </p>
+      <p>
+        Pharetra accumsan praesent dictumst velit. Maecenas pretium, consequat varius habitant tempor volutpat. Ut
+        hendrerit nostra odio primis potenti, blandit cras. Cras ullamcorper etiam pretium dignissim cras consectetur et
+        enim cras. Vivamus malesuada sociis primis quam lacinia nisl porta ligula pulvinar sociosqu sed gravida.
+        Convallis quisque, sit parturient at nam sapien eros erat. Malesuada.
+      </p>
+      <p>
+        Integer quis vestibulum aptent hac varius nisi cubilia tincidunt. Sapien faucibus integer tristique pellentesque
+        rhoncus nostra gravida cum potenti. Lacinia, elementum rhoncus gravida. Dignissim elit congue risus bibendum
+        hendrerit cras montes nam nullam cum quam rhoncus. Ante scelerisque risus bibendum congue consectetur vulputate,
+        nibh ligula non ultricies nullam et. Consectetur conubia netus aliquet tempor nisl nunc porttitor, dapibus purus
+        semper. Aenean metus interdum nisl eget. Ipsum nulla.
+      </p>
+      <p>
+        Ultrices cursus facilisi imperdiet. Ullamcorper in lacinia massa fringilla aliquam hac litora tempor, mi ligula
+        nullam! Suspendisse duis, duis magna amet. Curabitur eleifend, dapibus massa magna viverra vel quisque. Litora
+        porta, arcu volutpat mauris est. Sociosqu lacinia mus iaculis, vitae ligula iaculis. Metus sollicitudin integer
+        vivamus sapien maecenas nulla. Blandit sem pellentesque congue vulputate montes sem litora, feugiat velit
+        habitasse litora felis. Felis duis fringilla dictum elementum magna felis leo mus suscipit sed risus. Pretium
+        non nascetur feugiat volutpat eleifend! Torquent est iaculis inceptos laoreet lacinia nullam ullamcorper egestas
+        fermentum eros imperdiet consectetur? Faucibus fringilla?
+      </p>
+      <p>
+        Inceptos, a a justo aliquam tincidunt risus dictum nec hac. Neque, a orci pharetra ridiculus donec cursus ligula
+        consequat tempor. Eu aptent morbi mattis curabitur aliquam commodo curae;. Massa sem aenean interdum eu lorem
+        nostra volutpat lectus adipiscing aliquet. Congue maecenas, montes ridiculus dis tellus ad suspendisse maecenas
+        eu. Adipiscing mattis eros libero maecenas odio fames curabitur blandit? Tempus aliquam himenaeos sem cras velit
+        inceptos nisl metus? Dignissim.
+      </p>
+      <p>
+        Magnis et bibendum facilisis viverra phasellus mollis eget phasellus ultricies platea. Pellentesque lectus
+        aliquet blandit? Phasellus orci elit at elit fames tellus egestas quam laoreet class. Mi nostra laoreet
+        condimentum at montes porta porttitor et nisi! Aptent eget nostra odio elementum gravida inceptos auctor est
+        varius? Elementum imperdiet suscipit nulla! Primis a leo.
+      </p>
+      <p>
+        Suscipit fringilla dui mauris diam tempus porta. Ultricies torquent at dui a? Platea, interdum lacus gravida
+        maecenas sodales? Taciti massa leo scelerisque. Vitae nibh pretium habitasse rutrum mattis dui sapien hendrerit
+        metus ante. Commodo netus dignissim mollis fermentum pretium dolor et varius habitant dolor sollicitudin proin.
+        Nascetur vitae quam est vulputate nec, netus pulvinar. Class fames nam quis hendrerit semper non. Eu arcu
+        vulputate, aliquet class gravida! Penatibus laoreet nisi ultricies cubilia.
+      </p>
+      <p>
+        Accumsan inceptos suscipit id litora morbi varius. Mus auctor quisque hac! Enim felis dictumst cras nec.
+        Bibendum semper, porta ornare platea proin eget ligula dis dictumst maecenas. Pharetra turpis id dolor posuere.
+        Fusce rhoncus fermentum penatibus euismod aliquet sociis leo odio nullam nunc ac auctor! Porttitor risus
+        volutpat dui parturient elit erat! Iaculis non, posuere sem elementum montes lacinia accumsan diam pulvinar
+        mollis. Etiam at mollis fusce rhoncus blandit ac? Dui, rutrum duis viverra cum sociis potenti sociosqu sociosqu
+        magna eu. Id vitae varius quam, primis netus pulvinar orci massa diam. Pharetra semper est curabitur!
+      </p>
     </calcite-shell-panel>
-    <calcite-shell-panel slot="panel-start">
+    <calcite-shell-panel collapse-disabled slot="panel-start" heading="Panel">
       <calcite-action-bar overflow-actions-disabled slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -2614,84 +2672,81 @@ export const panelsWithOverflowingContent = (args: ShellStoryArgs): string =>
           <calcite-action text="What's next" icon="mega-phone"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Panel">
-        <p>
-          Vehicula per vehicula leo gravida quis tincidunt penatibus nisl. Faucibus egestas eget convallis metus
-          facilisis congue consequat dui mollis lorem lacinia. At per venenatis nostra magna purus sed mus nunc
-          hendrerit consequat ante mauris. Ipsum, libero cum dolor pellentesque cubilia semper hac netus fermentum
-          commodo. Congue accumsan magnis vehicula sapien nam egestas per lacus sapien ut elementum. Sit inceptos quam
-          etiam mus turpis, curabitur nostra est. Laoreet augue porta consequat, sit class vestibulum ornare pharetra
-          inceptos scelerisque. Morbi leo libero; tincidunt gravida senectus viverra! Aptent morbi facilisi habitasse
-          enim.
-        </p>
-        <p>
-          Rutrum natoque porta eros enim mollis ad primis vulputate arcu. Dolor posuere vitae porttitor habitasse
-          blandit fermentum sem? Platea elit erat viverra laoreet! A adipiscing ligula augue fames luctus sit gravida
-          fames. Sagittis sociis purus, sit torquent ultricies primis interdum! Dapibus iaculis ultrices ac arcu, arcu
-          curae; volutpat cubilia hac. Torquent sapien netus per sem a malesuada donec. Pellentesque diam, est cras.
-          Bibendum litora ante condimentum ridiculus felis condimentum dolor sapien felis. Eleifend hac elit mollis
-          pellentesque. Maecenas natoque nibh mauris penatibus donec vel nostra sociis nostra placerat. Lectus!
-        </p>
-        <p>
-          Pulvinar purus neque, nascetur cursus fusce convallis at! Sapien sed sapien rhoncus quis. Vitae primis vivamus
-          primis facilisis quam porttitor nibh vel felis tristique? Nisi varius, torquent odio ligula. Turpis lacinia
-          consequat augue, molestie cubilia. Gravida etiam ac class potenti sit fusce mus cum. Rutrum id imperdiet magna
-          imperdiet felis luctus condimentum netus elementum fermentum. Cursus proin habitant proin adipiscing lacinia.
-          Urna suscipit cursus gravida mus nisl quisque suspendisse sodales posuere. Massa facilisis nibh congue at
-          torquent viverra mollis erat venenatis ac. Convallis placerat, nibh.
-        </p>
-        <p>
-          Pharetra accumsan praesent dictumst velit. Maecenas pretium, consequat varius habitant tempor volutpat. Ut
-          hendrerit nostra odio primis potenti, blandit cras. Cras ullamcorper etiam pretium dignissim cras consectetur
-          et enim cras. Vivamus malesuada sociis primis quam lacinia nisl porta ligula pulvinar sociosqu sed gravida.
-          Convallis quisque, sit parturient at nam sapien eros erat. Malesuada.
-        </p>
-        <p>
-          Integer quis vestibulum aptent hac varius nisi cubilia tincidunt. Sapien faucibus integer tristique
-          pellentesque rhoncus nostra gravida cum potenti. Lacinia, elementum rhoncus gravida. Dignissim elit congue
-          risus bibendum hendrerit cras montes nam nullam cum quam rhoncus. Ante scelerisque risus bibendum congue
-          consectetur vulputate, nibh ligula non ultricies nullam et. Consectetur conubia netus aliquet tempor nisl nunc
-          porttitor, dapibus purus semper. Aenean metus interdum nisl eget. Ipsum nulla.
-        </p>
-        <p>
-          Ultrices cursus facilisi imperdiet. Ullamcorper in lacinia massa fringilla aliquam hac litora tempor, mi
-          ligula nullam! Suspendisse duis, duis magna amet. Curabitur eleifend, dapibus massa magna viverra vel quisque.
-          Litora porta, arcu volutpat mauris est. Sociosqu lacinia mus iaculis, vitae ligula iaculis. Metus sollicitudin
-          integer vivamus sapien maecenas nulla. Blandit sem pellentesque congue vulputate montes sem litora, feugiat
-          velit habitasse litora felis. Felis duis fringilla dictum elementum magna felis leo mus suscipit sed risus.
-          Pretium non nascetur feugiat volutpat eleifend! Torquent est iaculis inceptos laoreet lacinia nullam
-          ullamcorper egestas fermentum eros imperdiet consectetur? Faucibus fringilla?
-        </p>
-        <p>
-          Inceptos, a a justo aliquam tincidunt risus dictum nec hac. Neque, a orci pharetra ridiculus donec cursus
-          ligula consequat tempor. Eu aptent morbi mattis curabitur aliquam commodo curae;. Massa sem aenean interdum eu
-          lorem nostra volutpat lectus adipiscing aliquet. Congue maecenas, montes ridiculus dis tellus ad suspendisse
-          maecenas eu. Adipiscing mattis eros libero maecenas odio fames curabitur blandit? Tempus aliquam himenaeos sem
-          cras velit inceptos nisl metus? Dignissim.
-        </p>
-        <p>
-          Magnis et bibendum facilisis viverra phasellus mollis eget phasellus ultricies platea. Pellentesque lectus
-          aliquet blandit? Phasellus orci elit at elit fames tellus egestas quam laoreet class. Mi nostra laoreet
-          condimentum at montes porta porttitor et nisi! Aptent eget nostra odio elementum gravida inceptos auctor est
-          varius? Elementum imperdiet suscipit nulla! Primis a leo.
-        </p>
-        <p>
-          Suscipit fringilla dui mauris diam tempus porta. Ultricies torquent at dui a? Platea, interdum lacus gravida
-          maecenas sodales? Taciti massa leo scelerisque. Vitae nibh pretium habitasse rutrum mattis dui sapien
-          hendrerit metus ante. Commodo netus dignissim mollis fermentum pretium dolor et varius habitant dolor
-          sollicitudin proin. Nascetur vitae quam est vulputate nec, netus pulvinar. Class fames nam quis hendrerit
-          semper non. Eu arcu vulputate, aliquet class gravida! Penatibus laoreet nisi ultricies cubilia.
-        </p>
-        <p>
-          Accumsan inceptos suscipit id litora morbi varius. Mus auctor quisque hac! Enim felis dictumst cras nec.
-          Bibendum semper, porta ornare platea proin eget ligula dis dictumst maecenas. Pharetra turpis id dolor
-          posuere. Fusce rhoncus fermentum penatibus euismod aliquet sociis leo odio nullam nunc ac auctor! Porttitor
-          risus volutpat dui parturient elit erat! Iaculis non, posuere sem elementum montes lacinia accumsan diam
-          pulvinar mollis. Etiam at mollis fusce rhoncus blandit ac? Dui, rutrum duis viverra cum sociis potenti
-          sociosqu sociosqu magna eu. Id vitae varius quam, primis netus pulvinar orci massa diam. Pharetra semper est
-          curabitur!
-        </p>
-      </calcite-panel>
+
+      <p>
+        Vehicula per vehicula leo gravida quis tincidunt penatibus nisl. Faucibus egestas eget convallis metus facilisis
+        congue consequat dui mollis lorem lacinia. At per venenatis nostra magna purus sed mus nunc hendrerit consequat
+        ante mauris. Ipsum, libero cum dolor pellentesque cubilia semper hac netus fermentum commodo. Congue accumsan
+        magnis vehicula sapien nam egestas per lacus sapien ut elementum. Sit inceptos quam etiam mus turpis, curabitur
+        nostra est. Laoreet augue porta consequat, sit class vestibulum ornare pharetra inceptos scelerisque. Morbi leo
+        libero; tincidunt gravida senectus viverra! Aptent morbi facilisi habitasse enim.
+      </p>
+      <p>
+        Rutrum natoque porta eros enim mollis ad primis vulputate arcu. Dolor posuere vitae porttitor habitasse blandit
+        fermentum sem? Platea elit erat viverra laoreet! A adipiscing ligula augue fames luctus sit gravida fames.
+        Sagittis sociis purus, sit torquent ultricies primis interdum! Dapibus iaculis ultrices ac arcu, arcu curae;
+        volutpat cubilia hac. Torquent sapien netus per sem a malesuada donec. Pellentesque diam, est cras. Bibendum
+        litora ante condimentum ridiculus felis condimentum dolor sapien felis. Eleifend hac elit mollis pellentesque.
+        Maecenas natoque nibh mauris penatibus donec vel nostra sociis nostra placerat. Lectus!
+      </p>
+      <p>
+        Pulvinar purus neque, nascetur cursus fusce convallis at! Sapien sed sapien rhoncus quis. Vitae primis vivamus
+        primis facilisis quam porttitor nibh vel felis tristique? Nisi varius, torquent odio ligula. Turpis lacinia
+        consequat augue, molestie cubilia. Gravida etiam ac class potenti sit fusce mus cum. Rutrum id imperdiet magna
+        imperdiet felis luctus condimentum netus elementum fermentum. Cursus proin habitant proin adipiscing lacinia.
+        Urna suscipit cursus gravida mus nisl quisque suspendisse sodales posuere. Massa facilisis nibh congue at
+        torquent viverra mollis erat venenatis ac. Convallis placerat, nibh.
+      </p>
+      <p>
+        Pharetra accumsan praesent dictumst velit. Maecenas pretium, consequat varius habitant tempor volutpat. Ut
+        hendrerit nostra odio primis potenti, blandit cras. Cras ullamcorper etiam pretium dignissim cras consectetur et
+        enim cras. Vivamus malesuada sociis primis quam lacinia nisl porta ligula pulvinar sociosqu sed gravida.
+        Convallis quisque, sit parturient at nam sapien eros erat. Malesuada.
+      </p>
+      <p>
+        Integer quis vestibulum aptent hac varius nisi cubilia tincidunt. Sapien faucibus integer tristique pellentesque
+        rhoncus nostra gravida cum potenti. Lacinia, elementum rhoncus gravida. Dignissim elit congue risus bibendum
+        hendrerit cras montes nam nullam cum quam rhoncus. Ante scelerisque risus bibendum congue consectetur vulputate,
+        nibh ligula non ultricies nullam et. Consectetur conubia netus aliquet tempor nisl nunc porttitor, dapibus purus
+        semper. Aenean metus interdum nisl eget. Ipsum nulla.
+      </p>
+      <p>
+        Ultrices cursus facilisi imperdiet. Ullamcorper in lacinia massa fringilla aliquam hac litora tempor, mi ligula
+        nullam! Suspendisse duis, duis magna amet. Curabitur eleifend, dapibus massa magna viverra vel quisque. Litora
+        porta, arcu volutpat mauris est. Sociosqu lacinia mus iaculis, vitae ligula iaculis. Metus sollicitudin integer
+        vivamus sapien maecenas nulla. Blandit sem pellentesque congue vulputate montes sem litora, feugiat velit
+        habitasse litora felis. Felis duis fringilla dictum elementum magna felis leo mus suscipit sed risus. Pretium
+        non nascetur feugiat volutpat eleifend! Torquent est iaculis inceptos laoreet lacinia nullam ullamcorper egestas
+        fermentum eros imperdiet consectetur? Faucibus fringilla?
+      </p>
+      <p>
+        Inceptos, a a justo aliquam tincidunt risus dictum nec hac. Neque, a orci pharetra ridiculus donec cursus ligula
+        consequat tempor. Eu aptent morbi mattis curabitur aliquam commodo curae;. Massa sem aenean interdum eu lorem
+        nostra volutpat lectus adipiscing aliquet. Congue maecenas, montes ridiculus dis tellus ad suspendisse maecenas
+        eu. Adipiscing mattis eros libero maecenas odio fames curabitur blandit? Tempus aliquam himenaeos sem cras velit
+        inceptos nisl metus? Dignissim.
+      </p>
+      <p>
+        Magnis et bibendum facilisis viverra phasellus mollis eget phasellus ultricies platea. Pellentesque lectus
+        aliquet blandit? Phasellus orci elit at elit fames tellus egestas quam laoreet class. Mi nostra laoreet
+        condimentum at montes porta porttitor et nisi! Aptent eget nostra odio elementum gravida inceptos auctor est
+        varius? Elementum imperdiet suscipit nulla! Primis a leo.
+      </p>
+      <p>
+        Suscipit fringilla dui mauris diam tempus porta. Ultricies torquent at dui a? Platea, interdum lacus gravida
+        maecenas sodales? Taciti massa leo scelerisque. Vitae nibh pretium habitasse rutrum mattis dui sapien hendrerit
+        metus ante. Commodo netus dignissim mollis fermentum pretium dolor et varius habitant dolor sollicitudin proin.
+        Nascetur vitae quam est vulputate nec, netus pulvinar. Class fames nam quis hendrerit semper non. Eu arcu
+        vulputate, aliquet class gravida! Penatibus laoreet nisi ultricies cubilia.
+      </p>
+      <p>
+        Accumsan inceptos suscipit id litora morbi varius. Mus auctor quisque hac! Enim felis dictumst cras nec.
+        Bibendum semper, porta ornare platea proin eget ligula dis dictumst maecenas. Pharetra turpis id dolor posuere.
+        Fusce rhoncus fermentum penatibus euismod aliquet sociis leo odio nullam nunc ac auctor! Porttitor risus
+        volutpat dui parturient elit erat! Iaculis non, posuere sem elementum montes lacinia accumsan diam pulvinar
+        mollis. Etiam at mollis fusce rhoncus blandit ac? Dui, rutrum duis viverra cum sociis potenti sociosqu sociosqu
+        magna eu. Id vitae varius quam, primis netus pulvinar orci massa diam. Pharetra semper est curabitur!
+      </p>
     </calcite-shell-panel>
     <calcite-shell-panel slot="panel-end">
       <calcite-action-bar slot="action-bar">
@@ -2720,7 +2775,7 @@ export const panelsWithOverflowingContent = (args: ShellStoryArgs): string =>
           </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-flow>
+      <calcite-flow slot="custom-content">
         <calcite-flow-item heading="Flow 01"> </calcite-flow-item>
         <calcite-flow-item heading="Flow 02">
           <p>
@@ -2843,13 +2898,11 @@ export const panelsWithHeightsDefined = (args: ShellStoryArgs): string =>
       }</style
     ><calcite-shell content-behind ${optionalAttribute("style", shellPositionStyle(args))}>
       <div id="viewDiv"></div>
-      <calcite-shell-panel id="start" slot="panel-start">Start</calcite-shell-panel>
-      <calcite-shell-panel id="bottom" slot="panel-bottom">
-        <calcite-panel id="panel">
-          <div>The panel should fill the entire bottom half of the bounding box.</div>
-        </calcite-panel>
+      <calcite-shell-panel id="start" slot="panel-start" collapse-disabled>Start</calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled id="bottom" slot="panel-bottom">
+        <div>The panel should fill the entire bottom half of the bounding box.</div>
       </calcite-shell-panel>
-      <calcite-shell-panel id="end" slot="panel-end">End</calcite-shell-panel>
+      <calcite-shell-panel id="end" slot="panel-end" collapse-disabled>End</calcite-shell-panel>
     </calcite-shell>`;
 
 panelsWithHeightsDefined.parameters = {
@@ -2890,88 +2943,93 @@ export const customPanelWithOverflowingContent = (args: ShellStoryArgs): string 
     --calcite-shell-panel-min-height: auto;
     --calcite-shell-panel-height: auto;"
     >
-      <calcite-shell-panel display-mode="float-content" width="l" slot="panel-bottom" style="height: 100%;">
-        <calcite-panel heading="Panel">
-          <div style="display: flex; flex-direction: row; height: 100%; width:100%">
-            <calcite-action-bar
-              overflow-actions-disabled
-              style="display: flex; flex-direction: column; height: 100%; border-right: 1px solid var(--calcite-color-border-2); overflow-x: hidden;"
-              layout="vertical"
-              overlay-positioning="absolute"
-              scale="m"
-            >
-              <slot name="custom-action-top"></slot
-              ><calcite-action-group layout="vertical" overlay-positioning="absolute" scale="m">
-                <div><calcite-action icon="gear" id="editChart" appearance="solid" scale="m"></calcite-action></div>
-                <div>
-                  <calcite-action id="legend" appearance="solid" disabled scale="m" aria-disabled="true"
-                    ><calcite-icon icon="legend" scale="s" flip-rtl aria-hidden="true"></calcite-icon
-                  ></calcite-action>
-                </div>
-                <div>
-                  <calcite-action icon="rotate" id="rotateChart" appearance="solid" scale="m"></calcite-action>
-                </div> </calcite-action-group
-              ><calcite-action-group layout="vertical" overlay-positioning="absolute" scale="m">
-                <div>
-                  <calcite-action
-                    icon="selection-filter"
-                    id="filterBySelection"
-                    appearance="solid"
-                    disabled
-                    scale="m"
-                    aria-disabled="true"
-                  ></calcite-action>
-                </div>
-                <div>
-                  <calcite-action
-                    icon="extent-filter"
-                    id="filterByExtent"
-                    appearance="solid"
-                    scale="m"
-                    aria-describedby="calcite-tooltip-4ece6511-9e21-cf51-f2a2-5d94d7ce0b49"
-                  ></calcite-action>
-                </div> </calcite-action-group
-              ><calcite-action-group layout="vertical" overlay-positioning="absolute" scale="m">
-                <div>
-                  <calcite-action
-                    icon="erase"
-                    id="clearSelection"
-                    appearance="solid"
-                    disabled
-                    scale="m"
-                    aria-disabled="true"
-                  ></calcite-action>
-                </div>
-
-                <div>
-                  <calcite-action
-                    icon="arrow-right-left"
-                    id="switchSelection"
-                    appearance="solid"
-                    scale="m"
-                  ></calcite-action>
-                </div>
-              </calcite-action-group>
-              <slot name="custom-action-below"></slot>
-            </calcite-action-bar>
-            <div
-              style="flex-grow: 1;
-    overflow-y: hidden;"
-            >
-              <div style="width: 100%; height: 100%; position: static; left: 0.195313px; top: -0.5px;">
-                <img
-                  alt="placeholder image"
-                  src="${placeholderImage({ width: 631, height: 297 })}"
-                  width="100%"
-                  height="100%"
-                />
+      <calcite-shell-panel
+        collapse-disabled
+        display-mode="float-content"
+        width="l"
+        slot="panel-bottom"
+        style="height: 100%;"
+        heading="Panel"
+      >
+        <div style="display: flex; flex-direction: row; height: 100%; width:100%">
+          <calcite-action-bar
+            overflow-actions-disabled
+            style="display: flex; flex-direction: column; height: 100%; border-right: 1px solid var(--calcite-color-border-2); overflow-x: hidden;"
+            layout="vertical"
+            overlay-positioning="absolute"
+            scale="m"
+          >
+            <slot name="custom-action-top"></slot
+            ><calcite-action-group layout="vertical" overlay-positioning="absolute" scale="m">
+              <div><calcite-action icon="gear" id="editChart" appearance="solid" scale="m"></calcite-action></div>
+              <div>
+                <calcite-action id="legend" appearance="solid" disabled scale="m" aria-disabled="true"
+                  ><calcite-icon icon="legend" scale="s" flip-rtl aria-hidden="true"></calcite-icon
+                ></calcite-action>
               </div>
+              <div>
+                <calcite-action icon="rotate" id="rotateChart" appearance="solid" scale="m"></calcite-action>
+              </div> </calcite-action-group
+            ><calcite-action-group layout="vertical" overlay-positioning="absolute" scale="m">
+              <div>
+                <calcite-action
+                  icon="selection-filter"
+                  id="filterBySelection"
+                  appearance="solid"
+                  disabled
+                  scale="m"
+                  aria-disabled="true"
+                ></calcite-action>
+              </div>
+              <div>
+                <calcite-action
+                  icon="extent-filter"
+                  id="filterByExtent"
+                  appearance="solid"
+                  scale="m"
+                  aria-describedby="calcite-tooltip-4ece6511-9e21-cf51-f2a2-5d94d7ce0b49"
+                ></calcite-action>
+              </div> </calcite-action-group
+            ><calcite-action-group layout="vertical" overlay-positioning="absolute" scale="m">
+              <div>
+                <calcite-action
+                  icon="erase"
+                  id="clearSelection"
+                  appearance="solid"
+                  disabled
+                  scale="m"
+                  aria-disabled="true"
+                ></calcite-action>
+              </div>
+
+              <div>
+                <calcite-action
+                  icon="arrow-right-left"
+                  id="switchSelection"
+                  appearance="solid"
+                  scale="m"
+                ></calcite-action>
+              </div>
+            </calcite-action-group>
+            <slot name="custom-action-below"></slot>
+          </calcite-action-bar>
+          <div
+            style="flex-grow: 1;
+    overflow-y: hidden;"
+          >
+            <div style="width: 100%; height: 100%; position: static; left: 0.195313px; top: -0.5px;">
+              <img
+                alt="placeholder image"
+                src="${placeholderImage({ width: 631, height: 297 })}"
+                width="100%"
+                height="100%"
+              />
             </div>
           </div>
-        </calcite-panel>
+        </div>
       </calcite-shell-panel>
     </div>
-    <calcite-shell-panel display-mode="float-all" slot="panel-start">
+    <calcite-shell-panel collapse-disabled display-mode="float-all" slot="panel-start" heading="Panel">
       <calcite-action-bar overflow-actions-disabled slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -2993,84 +3051,81 @@ export const customPanelWithOverflowingContent = (args: ShellStoryArgs): string 
           <calcite-action text="What's next" icon="mega-phone"></calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Panel">
-        <p>
-          Vehicula per vehicula leo gravida quis tincidunt penatibus nisl. Faucibus egestas eget convallis metus
-          facilisis congue consequat dui mollis lorem lacinia. At per venenatis nostra magna purus sed mus nunc
-          hendrerit consequat ante mauris. Ipsum, libero cum dolor pellentesque cubilia semper hac netus fermentum
-          commodo. Congue accumsan magnis vehicula sapien nam egestas per lacus sapien ut elementum. Sit inceptos quam
-          etiam mus turpis, curabitur nostra est. Laoreet augue porta consequat, sit class vestibulum ornare pharetra
-          inceptos scelerisque. Morbi leo libero; tincidunt gravida senectus viverra! Aptent morbi facilisi habitasse
-          enim.
-        </p>
-        <p>
-          Rutrum natoque porta eros enim mollis ad primis vulputate arcu. Dolor posuere vitae porttitor habitasse
-          blandit fermentum sem? Platea elit erat viverra laoreet! A adipiscing ligula augue fames luctus sit gravida
-          fames. Sagittis sociis purus, sit torquent ultricies primis interdum! Dapibus iaculis ultrices ac arcu, arcu
-          curae; volutpat cubilia hac. Torquent sapien netus per sem a malesuada donec. Pellentesque diam, est cras.
-          Bibendum litora ante condimentum ridiculus felis condimentum dolor sapien felis. Eleifend hac elit mollis
-          pellentesque. Maecenas natoque nibh mauris penatibus donec vel nostra sociis nostra placerat. Lectus!
-        </p>
-        <p>
-          Pulvinar purus neque, nascetur cursus fusce convallis at! Sapien sed sapien rhoncus quis. Vitae primis vivamus
-          primis facilisis quam porttitor nibh vel felis tristique? Nisi varius, torquent odio ligula. Turpis lacinia
-          consequat augue, molestie cubilia. Gravida etiam ac class potenti sit fusce mus cum. Rutrum id imperdiet magna
-          imperdiet felis luctus condimentum netus elementum fermentum. Cursus proin habitant proin adipiscing lacinia.
-          Urna suscipit cursus gravida mus nisl quisque suspendisse sodales posuere. Massa facilisis nibh congue at
-          torquent viverra mollis erat venenatis ac. Convallis placerat, nibh.
-        </p>
-        <p>
-          Pharetra accumsan praesent dictumst velit. Maecenas pretium, consequat varius habitant tempor volutpat. Ut
-          hendrerit nostra odio primis potenti, blandit cras. Cras ullamcorper etiam pretium dignissim cras consectetur
-          et enim cras. Vivamus malesuada sociis primis quam lacinia nisl porta ligula pulvinar sociosqu sed gravida.
-          Convallis quisque, sit parturient at nam sapien eros erat. Malesuada.
-        </p>
-        <p>
-          Integer quis vestibulum aptent hac varius nisi cubilia tincidunt. Sapien faucibus integer tristique
-          pellentesque rhoncus nostra gravida cum potenti. Lacinia, elementum rhoncus gravida. Dignissim elit congue
-          risus bibendum hendrerit cras montes nam nullam cum quam rhoncus. Ante scelerisque risus bibendum congue
-          consectetur vulputate, nibh ligula non ultricies nullam et. Consectetur conubia netus aliquet tempor nisl nunc
-          porttitor, dapibus purus semper. Aenean metus interdum nisl eget. Ipsum nulla.
-        </p>
-        <p>
-          Ultrices cursus facilisi imperdiet. Ullamcorper in lacinia massa fringilla aliquam hac litora tempor, mi
-          ligula nullam! Suspendisse duis, duis magna amet. Curabitur eleifend, dapibus massa magna viverra vel quisque.
-          Litora porta, arcu volutpat mauris est. Sociosqu lacinia mus iaculis, vitae ligula iaculis. Metus sollicitudin
-          integer vivamus sapien maecenas nulla. Blandit sem pellentesque congue vulputate montes sem litora, feugiat
-          velit habitasse litora felis. Felis duis fringilla dictum elementum magna felis leo mus suscipit sed risus.
-          Pretium non nascetur feugiat volutpat eleifend! Torquent est iaculis inceptos laoreet lacinia nullam
-          ullamcorper egestas fermentum eros imperdiet consectetur? Faucibus fringilla?
-        </p>
-        <p>
-          Inceptos, a a justo aliquam tincidunt risus dictum nec hac. Neque, a orci pharetra ridiculus donec cursus
-          ligula consequat tempor. Eu aptent morbi mattis curabitur aliquam commodo curae;. Massa sem aenean interdum eu
-          lorem nostra volutpat lectus adipiscing aliquet. Congue maecenas, montes ridiculus dis tellus ad suspendisse
-          maecenas eu. Adipiscing mattis eros libero maecenas odio fames curabitur blandit? Tempus aliquam himenaeos sem
-          cras velit inceptos nisl metus? Dignissim.
-        </p>
-        <p>
-          Magnis et bibendum facilisis viverra phasellus mollis eget phasellus ultricies platea. Pellentesque lectus
-          aliquet blandit? Phasellus orci elit at elit fames tellus egestas quam laoreet class. Mi nostra laoreet
-          condimentum at montes porta porttitor et nisi! Aptent eget nostra odio elementum gravida inceptos auctor est
-          varius? Elementum imperdiet suscipit nulla! Primis a leo.
-        </p>
-        <p>
-          Suscipit fringilla dui mauris diam tempus porta. Ultricies torquent at dui a? Platea, interdum lacus gravida
-          maecenas sodales? Taciti massa leo scelerisque. Vitae nibh pretium habitasse rutrum mattis dui sapien
-          hendrerit metus ante. Commodo netus dignissim mollis fermentum pretium dolor et varius habitant dolor
-          sollicitudin proin. Nascetur vitae quam est vulputate nec, netus pulvinar. Class fames nam quis hendrerit
-          semper non. Eu arcu vulputate, aliquet class gravida! Penatibus laoreet nisi ultricies cubilia.
-        </p>
-        <p>
-          Accumsan inceptos suscipit id litora morbi varius. Mus auctor quisque hac! Enim felis dictumst cras nec.
-          Bibendum semper, porta ornare platea proin eget ligula dis dictumst maecenas. Pharetra turpis id dolor
-          posuere. Fusce rhoncus fermentum penatibus euismod aliquet sociis leo odio nullam nunc ac auctor! Porttitor
-          risus volutpat dui parturient elit erat! Iaculis non, posuere sem elementum montes lacinia accumsan diam
-          pulvinar mollis. Etiam at mollis fusce rhoncus blandit ac? Dui, rutrum duis viverra cum sociis potenti
-          sociosqu sociosqu magna eu. Id vitae varius quam, primis netus pulvinar orci massa diam. Pharetra semper est
-          curabitur!
-        </p>
-      </calcite-panel>
+
+      <p>
+        Vehicula per vehicula leo gravida quis tincidunt penatibus nisl. Faucibus egestas eget convallis metus facilisis
+        congue consequat dui mollis lorem lacinia. At per venenatis nostra magna purus sed mus nunc hendrerit consequat
+        ante mauris. Ipsum, libero cum dolor pellentesque cubilia semper hac netus fermentum commodo. Congue accumsan
+        magnis vehicula sapien nam egestas per lacus sapien ut elementum. Sit inceptos quam etiam mus turpis, curabitur
+        nostra est. Laoreet augue porta consequat, sit class vestibulum ornare pharetra inceptos scelerisque. Morbi leo
+        libero; tincidunt gravida senectus viverra! Aptent morbi facilisi habitasse enim.
+      </p>
+      <p>
+        Rutrum natoque porta eros enim mollis ad primis vulputate arcu. Dolor posuere vitae porttitor habitasse blandit
+        fermentum sem? Platea elit erat viverra laoreet! A adipiscing ligula augue fames luctus sit gravida fames.
+        Sagittis sociis purus, sit torquent ultricies primis interdum! Dapibus iaculis ultrices ac arcu, arcu curae;
+        volutpat cubilia hac. Torquent sapien netus per sem a malesuada donec. Pellentesque diam, est cras. Bibendum
+        litora ante condimentum ridiculus felis condimentum dolor sapien felis. Eleifend hac elit mollis pellentesque.
+        Maecenas natoque nibh mauris penatibus donec vel nostra sociis nostra placerat. Lectus!
+      </p>
+      <p>
+        Pulvinar purus neque, nascetur cursus fusce convallis at! Sapien sed sapien rhoncus quis. Vitae primis vivamus
+        primis facilisis quam porttitor nibh vel felis tristique? Nisi varius, torquent odio ligula. Turpis lacinia
+        consequat augue, molestie cubilia. Gravida etiam ac class potenti sit fusce mus cum. Rutrum id imperdiet magna
+        imperdiet felis luctus condimentum netus elementum fermentum. Cursus proin habitant proin adipiscing lacinia.
+        Urna suscipit cursus gravida mus nisl quisque suspendisse sodales posuere. Massa facilisis nibh congue at
+        torquent viverra mollis erat venenatis ac. Convallis placerat, nibh.
+      </p>
+      <p>
+        Pharetra accumsan praesent dictumst velit. Maecenas pretium, consequat varius habitant tempor volutpat. Ut
+        hendrerit nostra odio primis potenti, blandit cras. Cras ullamcorper etiam pretium dignissim cras consectetur et
+        enim cras. Vivamus malesuada sociis primis quam lacinia nisl porta ligula pulvinar sociosqu sed gravida.
+        Convallis quisque, sit parturient at nam sapien eros erat. Malesuada.
+      </p>
+      <p>
+        Integer quis vestibulum aptent hac varius nisi cubilia tincidunt. Sapien faucibus integer tristique pellentesque
+        rhoncus nostra gravida cum potenti. Lacinia, elementum rhoncus gravida. Dignissim elit congue risus bibendum
+        hendrerit cras montes nam nullam cum quam rhoncus. Ante scelerisque risus bibendum congue consectetur vulputate,
+        nibh ligula non ultricies nullam et. Consectetur conubia netus aliquet tempor nisl nunc porttitor, dapibus purus
+        semper. Aenean metus interdum nisl eget. Ipsum nulla.
+      </p>
+      <p>
+        Ultrices cursus facilisi imperdiet. Ullamcorper in lacinia massa fringilla aliquam hac litora tempor, mi ligula
+        nullam! Suspendisse duis, duis magna amet. Curabitur eleifend, dapibus massa magna viverra vel quisque. Litora
+        porta, arcu volutpat mauris est. Sociosqu lacinia mus iaculis, vitae ligula iaculis. Metus sollicitudin integer
+        vivamus sapien maecenas nulla. Blandit sem pellentesque congue vulputate montes sem litora, feugiat velit
+        habitasse litora felis. Felis duis fringilla dictum elementum magna felis leo mus suscipit sed risus. Pretium
+        non nascetur feugiat volutpat eleifend! Torquent est iaculis inceptos laoreet lacinia nullam ullamcorper egestas
+        fermentum eros imperdiet consectetur? Faucibus fringilla?
+      </p>
+      <p>
+        Inceptos, a a justo aliquam tincidunt risus dictum nec hac. Neque, a orci pharetra ridiculus donec cursus ligula
+        consequat tempor. Eu aptent morbi mattis curabitur aliquam commodo curae;. Massa sem aenean interdum eu lorem
+        nostra volutpat lectus adipiscing aliquet. Congue maecenas, montes ridiculus dis tellus ad suspendisse maecenas
+        eu. Adipiscing mattis eros libero maecenas odio fames curabitur blandit? Tempus aliquam himenaeos sem cras velit
+        inceptos nisl metus? Dignissim.
+      </p>
+      <p>
+        Magnis et bibendum facilisis viverra phasellus mollis eget phasellus ultricies platea. Pellentesque lectus
+        aliquet blandit? Phasellus orci elit at elit fames tellus egestas quam laoreet class. Mi nostra laoreet
+        condimentum at montes porta porttitor et nisi! Aptent eget nostra odio elementum gravida inceptos auctor est
+        varius? Elementum imperdiet suscipit nulla! Primis a leo.
+      </p>
+      <p>
+        Suscipit fringilla dui mauris diam tempus porta. Ultricies torquent at dui a? Platea, interdum lacus gravida
+        maecenas sodales? Taciti massa leo scelerisque. Vitae nibh pretium habitasse rutrum mattis dui sapien hendrerit
+        metus ante. Commodo netus dignissim mollis fermentum pretium dolor et varius habitant dolor sollicitudin proin.
+        Nascetur vitae quam est vulputate nec, netus pulvinar. Class fames nam quis hendrerit semper non. Eu arcu
+        vulputate, aliquet class gravida! Penatibus laoreet nisi ultricies cubilia.
+      </p>
+      <p>
+        Accumsan inceptos suscipit id litora morbi varius. Mus auctor quisque hac! Enim felis dictumst cras nec.
+        Bibendum semper, porta ornare platea proin eget ligula dis dictumst maecenas. Pharetra turpis id dolor posuere.
+        Fusce rhoncus fermentum penatibus euismod aliquet sociis leo odio nullam nunc ac auctor! Porttitor risus
+        volutpat dui parturient elit erat! Iaculis non, posuere sem elementum montes lacinia accumsan diam pulvinar
+        mollis. Etiam at mollis fusce rhoncus blandit ac? Dui, rutrum duis viverra cum sociis potenti sociosqu sociosqu
+        magna eu. Id vitae varius quam, primis netus pulvinar orci massa diam. Pharetra semper est curabitur!
+      </p>
     </calcite-shell-panel>
     <calcite-shell-panel display-mode="float-all" slot="panel-end">
       <calcite-action-bar slot="action-bar">
@@ -3099,7 +3154,7 @@ export const customPanelWithOverflowingContent = (args: ShellStoryArgs): string 
           </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-flow>
+      <calcite-flow slot="custom-content">
         <calcite-flow-item heading="Flow 01"> </calcite-flow-item>
         <calcite-flow-item heading="Flow 02">
           <p>
@@ -3246,20 +3301,26 @@ export const embeddedSlots = (args: ShellStoryArgs): string => html`
     <calcite-alert open slot="alerts" placement="top-end"
       ><span slot="title">Alert slotted in Shell</span>
     </calcite-alert>
-    <calcite-sheet modal open slot="sheets" label="libero nunc" position="inline-start" display-mode="overlay">
-      <calcite-panel closable heading="Ultrices neque"
-        ><p>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
-          magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-          consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
-          pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id
-          est laborum.
-        </p>
-        <calcite-button slot="footer" width="half" appearance="outline">tincidunt lobortis</calcite-button>
-        <calcite-button slot="footer" width="half" appearance="outline">amet porttitor</calcite-button>
-      </calcite-panel>
+    <calcite-sheet
+      modal
+      open
+      slot="sheets"
+      label="libero nunc"
+      position="inline-start"
+      display-mode="overlay"
+      heading="Ultrices neque"
+    >
+      <p>
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
+        magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+        consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+        pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est
+        laborum.
+      </p>
+      <calcite-button slot="footer" width="half" appearance="outline">tincidunt lobortis</calcite-button>
+      <calcite-button slot="footer" width="half" appearance="outline">amet porttitor</calcite-button>
     </calcite-sheet>
-    <calcite-shell-panel id="primary-panel" slot="panel-start" position="start">
+    <calcite-shell-panel collapse-disabled id="primary-panel" slot="panel-start" position="start" heading="Panel">
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -3273,9 +3334,7 @@ export const embeddedSlots = (args: ShellStoryArgs): string => html`
           <calcite-action icon="bookmark" text="Bookmarks"> </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Panel">
-        <div class="padded-content">Panel content<br />Padding is fake.</div>
-      </calcite-panel>
+      <div class="padded-content">Panel content<br />Padding is fake.</div>
     </calcite-shell-panel>
 
     <calcite-shell-panel slot="panel-end" position="end">
@@ -3292,7 +3351,7 @@ export const embeddedSlots = (args: ShellStoryArgs): string => html`
           <calcite-action text-enabled text="Table" icon="table" slot="menu-actions"> </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-flow>
+      <calcite-flow slot="custom-content">
         <calcite-flow-item heading="Flow 01">
           <div class="padded-content">Flow 01 content<br />Padding is fake.</div>
         </calcite-flow-item>
@@ -3331,7 +3390,7 @@ export const embeddedSlotsInteractive = (args: ShellSlottedElementsStoryArgs): s
     <calcite-alert open slot="alerts" placement="top-end"
       ><span slot="title">Alert slotted in Shell</span>
     </calcite-alert>
-    <calcite-shell-panel slot="panel-start" position="start">
+    <calcite-shell-panel collapse-disabled slot="panel-start" position="start" heading="Panel">
       <calcite-action-bar slot="action-bar">
         <calcite-action-group>
           <calcite-action text="Save" icon="save" indicator> </calcite-action>
@@ -3345,12 +3404,10 @@ export const embeddedSlotsInteractive = (args: ShellSlottedElementsStoryArgs): s
           <calcite-action icon="bookmark" text="Bookmarks"> </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-panel heading="Panel">
-        <div class="padded-content">Panel content<br />Padding is fake.</div>
-      </calcite-panel>
+      <div class="padded-content">Panel content<br />Padding is fake.</div>
     </calcite-shell-panel>
 
-    <calcite-shell-panel slot="panel-end" position="end">
+    <calcite-shell-panel slot="panel-end" position="end" heading="Main content">
       <calcite-action-bar slot="action-bar">
         <calcite-tooltip slot="expand-tooltip">Add layers</calcite-tooltip>
         <calcite-action-group>
@@ -3364,7 +3421,7 @@ export const embeddedSlotsInteractive = (args: ShellSlottedElementsStoryArgs): s
           <calcite-action text-enabled text="Table" icon="table" slot="menu-actions"> </calcite-action>
         </calcite-action-group>
       </calcite-action-bar>
-      <calcite-flow>
+      <calcite-flow slot="custom-content">
         <calcite-flow-item heading="Flow 01">
           <div class="padded-content">Flow 01 content<br />Padding is fake.</div>
         </calcite-flow-item>
@@ -3385,8 +3442,7 @@ export const floatAllHeights = (args: ShellStoryArgs): string => html`
   <h3>layout="vertical" & display-mode="float-all" & height="s"</h3>
   <div style="position:relative; height: 180px">
     <calcite-shell ${optionalAttribute("style", shellPositionStyle(args))}>
-      <calcite-shell-panel layout="vertical" display-mode="float-all" height="s">
-        <calcite-panel heading="Example" description="example" closable> </calcite-panel>
+      <calcite-shell-panel layout="vertical" display-mode="float-all" height="s" heading="Example" description="example">
       </calcite-shell-panel>
     </calcite-shell>
   </div>
@@ -3394,8 +3450,7 @@ export const floatAllHeights = (args: ShellStoryArgs): string => html`
   <h3>layout="horizontal" & display-mode="float-all" & height="m"</h3>
   <div style="position:relative; height: 280px">
     <calcite-shell ${optionalAttribute("style", shellPositionStyle(args))}>
-      <calcite-shell-panel layout="horizontal" display-mode="float-all" height="m">
-        <calcite-panel heading="Example" description="example" closable> </calcite-panel>
+      <calcite-shell-panel layout="horizontal" display-mode="float-all" height="m" heading="Example" description="example">
       </calcite-shell-panel>
     </calcite-shell>
   </div>
@@ -3403,8 +3458,7 @@ export const floatAllHeights = (args: ShellStoryArgs): string => html`
   <h3>layout="vertical" & display-mode="float-all" & height="l"</h3>
   <div style="position:relative; height: 350px">
     <calcite-shell ${optionalAttribute("style", shellPositionStyle(args))}>
-      <calcite-shell-panel layout="vertical" display-mode="float-all" height="l">
-        <calcite-panel heading="Example" description="example" closable> </calcite-panel>
+      <calcite-shell-panel layout="vertical" display-mode="float-all" height="l" heading="Example" description="example">
       </calcite-shell-panel>
     </calcite-shell>
   </div>
@@ -3430,33 +3484,57 @@ export const cornerRadiusAndBoxShadow = (args: ShellStoryArgs): string => html`
   <div class="corner-radius-and-box-shadow">
     <calcite-shell style="${shellPositionStyle(args)}--calcite-shell-corner-radius: var(--calcite-size-xs);">
       ${headerHTML}
-      <calcite-shell-panel slot="panel-start">${leadingPanelHTML}</calcite-shell-panel>
+      <calcite-shell-panel heading="Leading panel content" collapse-disabled slot="panel-start"
+        >${leadingPanelHTML}</calcite-shell-panel
+      >
       ${contentHTML}
-      <calcite-shell-panel slot="panel-bottom">${centerPanelHTML}</calcite-shell-panel>
-      <calcite-shell-panel slot="panel-end">${trailingPanelHTML}</calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Center row content"
+        >${centerPanelHTML}</calcite-shell-panel
+      >
+      <calcite-shell-panel heading="Trailing panel content" collapse-disabled slot="panel-end"
+        >${trailingPanelHTML}</calcite-shell-panel
+      >
       ${footerHTML}
     </calcite-shell>
     <calcite-shell
       style="${shellPositionStyle(args)}--calcite-shell-corner-radius: var(--calcite-size-xs); overflow: hidden;"
     >
-      <calcite-shell-panel slot="panel-start">${leadingPanelOverflowHiddenHTML}</calcite-shell-panel>
+      <calcite-shell-panel heading="Leading panel content" collapse-disabled slot="panel-start"
+        >${leadingPanelOverflowHiddenHTML}</calcite-shell-panel
+      >
       ${contentHTML}
-      <calcite-shell-panel slot="panel-bottom">${centerPanelHTML}</calcite-shell-panel>
-      <calcite-shell-panel slot="panel-end">${trailingPanelHTML}</calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Center row content"
+        >${centerPanelHTML}</calcite-shell-panel
+      >
+      <calcite-shell-panel heading="Trailing panel content" collapse-disabled slot="panel-end"
+        >${trailingPanelHTML}</calcite-shell-panel
+      >
     </calcite-shell>
     <calcite-shell style="${shellPositionStyle(args)}--calcite-shell-shadow: var(--calcite-shadow-md);">
       ${headerHTML}
-      <calcite-shell-panel slot="panel-start">${leadingPanelHTML}</calcite-shell-panel>
+      <calcite-shell-panel heading="Leading panel content" collapse-disabled slot="panel-start"
+        >${leadingPanelHTML}</calcite-shell-panel
+      >
       ${contentHTML}
-      <calcite-shell-panel slot="panel-bottom">${centerPanelHTML}</calcite-shell-panel>
-      <calcite-shell-panel slot="panel-end">${trailingPanelHTML}</calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Center row content"
+        >${centerPanelHTML}</calcite-shell-panel
+      >
+      <calcite-shell-panel heading="Trailing panel content" collapse-disabled slot="panel-end"
+        >${trailingPanelHTML}</calcite-shell-panel
+      >
       ${footerHTML}
     </calcite-shell>
     <calcite-shell style="${shellPositionStyle(args)}--calcite-shell-shadow: var(--calcite-shadow-md);">
-      <calcite-shell-panel slot="panel-start">${leadingPanelHTML}</calcite-shell-panel>
+      <calcite-shell-panel heading="Leading panel content" collapse-disabled slot="panel-start"
+        >${leadingPanelHTML}</calcite-shell-panel
+      >
       ${contentHTML}
-      <calcite-shell-panel slot="panel-bottom">${centerPanelHTML}</calcite-shell-panel>
-      <calcite-shell-panel slot="panel-end">${trailingPanelHTML}</calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Center row content"
+        >${centerPanelHTML}</calcite-shell-panel
+      >
+      <calcite-shell-panel heading="Trailing panel content" collapse-disabled slot="panel-end"
+        >${trailingPanelHTML}</calcite-shell-panel
+      >
     </calcite-shell>
     <calcite-shell
       style="${shellPositionStyle(
@@ -3464,10 +3542,16 @@ export const cornerRadiusAndBoxShadow = (args: ShellStoryArgs): string => html`
       )}--calcite-shell-corner-radius: var(--calcite-size-xs); --calcite-shell-shadow: var(--calcite-shadow-md);"
     >
       ${headerHTML}
-      <calcite-shell-panel slot="panel-start">${leadingPanelHTML}</calcite-shell-panel>
+      <calcite-shell-panel heading="Leading panel content" collapse-disabled slot="panel-start"
+        >${leadingPanelHTML}</calcite-shell-panel
+      >
       ${contentHTML}
-      <calcite-shell-panel slot="panel-bottom">${centerPanelHTML}</calcite-shell-panel>
-      <calcite-shell-panel slot="panel-end">${trailingPanelHTML}</calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Center row content"
+        >${centerPanelHTML}</calcite-shell-panel
+      >
+      <calcite-shell-panel heading="Trailing panel content" collapse-disabled slot="panel-end"
+        >${trailingPanelHTML}</calcite-shell-panel
+      >
       ${footerHTML}
     </calcite-shell>
     <calcite-shell
@@ -3475,10 +3559,55 @@ export const cornerRadiusAndBoxShadow = (args: ShellStoryArgs): string => html`
         args,
       )}--calcite-shell-corner-radius: var(--calcite-size-xs); --calcite-shell-shadow: var(--calcite-shadow-md); overflow: hidden;"
     >
-      <calcite-shell-panel slot="panel-start">${leadingPanelOverflowHiddenHTML}</calcite-shell-panel>
+      <calcite-shell-panel heading="Leading panel content" collapse-disabled slot="panel-start"
+        >${leadingPanelOverflowHiddenHTML}</calcite-shell-panel
+      >
       ${contentHTML}
-      <calcite-shell-panel slot="panel-bottom">${centerPanelHTML}</calcite-shell-panel>
-      <calcite-shell-panel slot="panel-end">${trailingPanelHTML}</calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled slot="panel-bottom" heading="Center row content"
+        >${centerPanelHTML}</calcite-shell-panel
+      >
+      <calcite-shell-panel heading="Trailing panel content" collapse-disabled slot="panel-end"
+        >${trailingPanelHTML}</calcite-shell-panel
+      >
+    </calcite-shell>
+  </div>
+`;
+
+export const panelBorders = (): string => html`
+  <style>
+    .panel-borders {
+      display: grid;
+      padding: var(--calcite-space-3xl);
+    }
+    .panel-borders > calcite-shell {
+      position: relative;
+      inline-size: auto;
+      block-size: auto;
+      --calcite-shell-border-color: var(--calcite-color-brand);
+    }
+  </style>
+  <div class="panel-borders">
+    <calcite-shell>
+      <calcite-shell-panel collapse-disabled heading="Layers" slot="panel-start">
+        ${actionBarStartHTML}
+        <p>Population density</p>
+      </calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled heading="Legend" resizable slot="panel-end">
+        ${actionBarEndHTML}
+        <p>People per square kilometer</p>
+      </calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled display-mode="float-content" heading="Map tools" slot="panel-top">
+        <calcite-action-bar slot="action-bar">
+          <calcite-action icon="measure" text="Measure"></calcite-action>
+        </calcite-action-bar>
+        <p>Distance and area</p>
+      </calcite-shell-panel>
+      <calcite-shell-panel collapse-disabled heading="Results" resizable slot="panel-bottom">
+        <p>Selected features</p>
+      </calcite-shell-panel>
+      <calcite-panel heading="Map">
+        <p>Map content</p>
+      </calcite-panel>
     </calcite-shell>
   </div>
 `;

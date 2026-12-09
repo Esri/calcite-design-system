@@ -70,7 +70,11 @@ import { notice, noticeTokens } from "./custom-theme/notice";
 import { pagination, paginationTokens } from "./custom-theme/pagination";
 import { popover, popoverTokens } from "./custom-theme/popover";
 import { progress, progressTokens } from "./custom-theme/progress";
-import { segmentedControl, segmentedControlTokens } from "./custom-theme/segmented-control";
+import {
+  segmentedControl,
+  segmentedControlBackgroundOnly,
+  segmentedControlTokens,
+} from "./custom-theme/segmented-control";
 import { select, selectTokens } from "./custom-theme/select";
 import { stepperItem, stepperItemVertical, stepperItemTokens } from "./custom-theme/stepper-item";
 import { radioButton, radioButtonTokens } from "./custom-theme/radio-button";
@@ -97,6 +101,7 @@ import {
   singleSelectCombobox,
 } from "./custom-theme/combobox";
 import { panel, panelTokens } from "./custom-theme/panel";
+import { sheetTokens } from "./custom-theme/sheet";
 import { shellPanel, shellPanelTokens } from "./custom-theme/shell-panel";
 import { meter, meterTokens } from "./custom-theme/meter";
 import { table, tableTokens } from "./custom-theme/table";
@@ -180,6 +185,7 @@ const kitchenSink = (args: Record<string, string>, useTestValues = false) =>
     <div class="demo">
       <div class="demo-column">
         ${accordion} ${actionBar} ${floatingActionBar} ${autocomplete} ${notice} ${segmentedControl}
+        ${segmentedControlBackgroundOnly}
         <div style="display: flex">
           <div style="width: 40px; height: 40px;">${actionMenu}</div>
           ${icon}
@@ -327,6 +333,7 @@ const componentTokens = {
   ...tooltipTokens,
   ...treeTokens,
   ...menuItemTokens,
+  ...sheetTokens,
   ...shellPanelTokens,
   ...meterTokens,
   ...stepperTokens,

@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Ubah ukuran diaktifkan. Gunakan tombol shift dan panah untuk mengubah ukuran dialog."
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }

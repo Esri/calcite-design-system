@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "เปิดใช้งานการปรับขนาดแล้ว ใช้ Shift และแป้นลูกศรในการปรับขนาดกล่องโต้ตอบ"
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }
