@@ -15,7 +15,7 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
-    "target": "es2024",
+    "target": "es2025",
     "types": [],
     "useDefineForClassFields": false
   }

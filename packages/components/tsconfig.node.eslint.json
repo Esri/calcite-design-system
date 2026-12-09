@@ -1,8 +1,0 @@
-{
-  "$schema": "https://json.schemastore.org/tsconfig",
-  "extends": "./tsconfig.node.json",
-  "compilerOptions": {
-    "allowJs": true
-  },
-  "include": ["*.mjs", "*.cjs", ".*.cjs"]
-}

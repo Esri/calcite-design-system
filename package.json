@@ -11,7 +11,7 @@
     "lint": "concurrently \"npm:lint:*\" \"turbo run lint --log-order=stream\"",
     "lint:md": "prettier --ignore-path \"../../.prettierignore\" --write \"*.md\" >/dev/null && markdownlint-cli2 --fix \"*.md\"",
     "lint:yaml": "prettier --ignore-path \"../../.prettierignore\" --write \".github/**/*.yaml\" >/dev/null",
-    "lint:js": "eslint -c .github/scripts/eslint.config.cjs --fix .github/scripts/ && prettier --write \".github/**/*.{c,m,}js\" >/dev/null",
+    "lint:js": "eslint --flag unstable_native_nodejs_ts_config -c .github/scripts/eslint.config.ts --fix .github/scripts/ lint-staged.config.ts && prettier --write \".github/**/*.{ts,cjs,mjs,js}\" lint-staged.config.ts >/dev/null",
     "lint:json": "prettier --ignore-path \"../../.prettierignore\" --write \"{.vscode,}/*.json\" >/dev/null",
     "version:latest": "./support/release.sh version",
     "publish:latest": "./support/release.sh publish",

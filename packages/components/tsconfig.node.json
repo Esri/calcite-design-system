@@ -3,6 +3,7 @@
   "extends": "@esri/calcite-typescript-config/tsconfig.node.json",
   "include": [
     "*.config.ts",
+    ".stylelintrc.ts",
     "build",
     "support",
     ".storybook/main.ts",
