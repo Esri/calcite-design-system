@@ -272,6 +272,34 @@ describe("a11y attributes", () => {
   });
 });
 
+it("slotted heading precedes heading property", async () => {
+  await mount(
+    <calcite-block heading="heading">
+      <div slot="heading">slotted heading</div>
+    </calcite-block>,
+  );
+
+  const heading = page.getByText("heading", { exact: true });
+  const slottedHeading = page.getByText("slotted heading", { exact: true });
+  await expect.element(slottedHeading).toBeVisible();
+  await expect.element(slottedHeading).toHaveTextContent("slotted heading");
+  await expect.element(heading).not.toBeVisible();
+});
+
+it("slotted description precedes description property", async () => {
+  await mount(
+    <calcite-block description="description">
+      <div slot="description">slotted description</div>
+    </calcite-block>,
+  );
+
+  const description = page.getByText("description", { exact: true });
+  const slottedDescription = page.getByText("slotted description", { exact: true });
+  await expect.element(slottedDescription).toBeVisible();
+  await expect.element(slottedDescription).toHaveTextContent("slotted description");
+  await expect.element(description).not.toBeVisible();
+});
+
 describe("theme", () => {
   describe("default", () => {
     themed(

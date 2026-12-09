@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.7.0-next.6](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.5...@esri/calcite-ui-icons@4.7.0-next.6) (2026-12-09)
+
+### Features
+
+- add toggle-intermediate ([#15857](https://github.com/Esri/calcite-design-system/issues/15857))
+
 ## [4.7.0-next.5](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.4...@esri/calcite-ui-icons@4.7.0-next.5) (2026-11-23)
 
 **Note:** Version bump only for package @esri/calcite-ui-icons

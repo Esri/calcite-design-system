@@ -3,6 +3,104 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.78](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.77...@esri/calcite-components@6.0.0-next.78) (2026-12-09)
+
+**Note:** Version bump only for package @esri/calcite-components
+
+## [6.0.0-next.77](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.76...@esri/calcite-components@6.0.0-next.77) (2026-12-09)
+
+### Bug Fixes
+
+- **dialog:** respect escape-disabled with custom content ([#15835](https://github.com/Esri/calcite-design-system/issues/15835)), closes [#15834](https://github.com/Esri/calcite-design-system/issues/15834) [#13151](https://github.com/Esri/calcite-design-system/issues/13151)
+
+## [6.0.0-next.76](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.75...@esri/calcite-components@6.0.0-next.76) (2026-12-09)
+
+### Bug Fixes
+
+- **input-number, input:** reset validity when input event is prevented ([#15845](https://github.com/Esri/calcite-design-system/issues/15845)), closes [#15777](https://github.com/Esri/calcite-design-system/issues/15777)
+
+## [6.0.0-next.75](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.74...@esri/calcite-components@6.0.0-next.75) (2026-12-09)
+
+### Features
+
+- **block:** add heading and description slots ([#15760](https://github.com/Esri/calcite-design-system/issues/15760)), closes [#12769](https://github.com/Esri/calcite-design-system/issues/12769)
+
+## [6.0.0-next.74](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.73...@esri/calcite-components@6.0.0-next.74) (2026-12-09)
+
+### ⚠ BREAKING CHANGES
+
+- **segmented-control, segmented-control-item:** Segmented Control's
+  `--calcite-segmented-control-border-color` token is removed, as it no
+  longer has any effect. Existing customizations of Segmented Control's
+  `--calcite-segmented-control-background-color` will now target the
+  Segmented Control itself, not the Segmented Control Item, resulting in
+  some visual differences. A new
+  `--calcite-segmented-control-item-background-color` is provided for the
+  prior customization capabilities.
+
+Migration:
+
+Use `--calcite-segmented-control-item-background-color` in place of
+`--calcite-segmented-control-background-color` to retain customization
+of the Segmented Control Item background directly in varying states. Use
+`--calcite-segmented-control-background-color` to adjust the Segmented
+Control background and utilize the Segmented Control Item's new
+transparent design.
+
+### Features
+
+- **segmented-control, segmented-control-item:** restructure tokens to support new appearance design ([#15819](https://github.com/Esri/calcite-design-system/issues/15819)), closes [#10774](https://github.com/Esri/calcite-design-system/issues/10774)
+
+## [6.0.0-next.73](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.72...@esri/calcite-components@6.0.0-next.73) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **sheet, shell-panel:** Sheet and Shell Panel now wrap default content in a
+  built-in Panel to align their composition with Dialog. Existing nested
+  Panels may produce an extra wrapper; remove them and move supported
+  properties and slots to the host, or use `custom-content` to retain
+  custom composition. Shell Panel’s `header` slot is removed. Expanded
+  Shell Panels also trap focus and collapse on Escape by default.
+
+Migration:
+
+- To retain a custom Panel or Flow, add `slot="custom-content"` to it as
+  a direct child. Forwarded Panel slots apply only to the built-in Panel.
+- Replace Shell Panel’s `header` slot with `header-top` or
+  `header-content` for the built-in Panel, or move the header inside
+  custom content.
+- Set `focus-trap-disabled` to disable Shell Panel’s focus trap. Shell
+  Panel’s built-in Panel Close action sets `collapsed`; set
+  `collapse-disabled` to disable that action, Escape collapse, and focus
+  trapping. Shell Panel does not add independent `closed` or `beforeClose`
+  APIs.
+- Set Sheet’s `close-disabled` to hide its new close button; this
+  attribute does not apply to Shell Panel.
+- Move applicable `--calcite-panel-*` styles to `--calcite-sheet-*` or
+  `--calcite-shell-panel-*` when using the built-in Panel. Replace Panel
+  scroll listeners with `calciteSheetScroll` or `calciteShellPanelScroll`,
+  and use host close/collapse events.
+
+For example:
+
+```html
+<!-- Before -->
+<calcite-sheet label="Layers" open>
+  <calcite-panel heading="Layers">
+    <p>Layer list</p>
+  </calcite-panel>
+</calcite-sheet>
+
+<!-- After: use the built-in Panel without adding a close button -->
+<calcite-sheet label="Layers" heading="Layers" close-disabled open>
+  <p>Layer list</p>
+</calcite-sheet>
+```
+
+### Features
+
+- **sheet, shell-panel:** render built-in panels ([#13151](https://github.com/Esri/calcite-design-system/issues/13151)), closes [#9828](https://github.com/Esri/calcite-design-system/issues/9828)
+
 ## [6.0.0-next.72](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.71...@esri/calcite-components@6.0.0-next.72) (2026-12-08)
 
 ### ⚠ BREAKING CHANGES

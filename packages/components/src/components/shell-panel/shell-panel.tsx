@@ -4,17 +4,32 @@ import { type PropertyValues } from "lit";
 import { createEvent, h, JsxNode, LitElement, method, property, state } from "@arcgis/lumina";
 import { createRef } from "lit/directives/ref.js";
 import { useDirection } from "@arcgis/lumina/controllers";
+import { Panel } from "../panel/panel";
+import { HeadingLevel } from "../functional/Heading";
+import { CSS_UTILITY, resizeShiftStep, resizeStep } from "../../utils/resources";
 import {
+  defaultEndMenuPlacement,
+  FlipPlacement,
+  LogicalPlacement,
+  OverlayPositioning,
+} from "../../utils/floating-ui";
+import { SLOTS as PANEL_SLOTS } from "../panel/resources";
+import {
+  getHost,
+  getRootNode,
+  getSlotAssignedElements,
   getStylePixelValue,
   slotChangeGetAssignedElements,
-  slotChangeHasAssignedElement,
 } from "../../utils/dom";
+import { createObserver } from "../../utils/observers";
 import { getDimensionClass } from "../../utils/dynamicClasses";
+import { useInteractive } from "../../controllers/useInteractive";
 import type { Height, Layout, Position, ResizeValues, Scale, Width } from "../types";
-import { CSS_UTILITY, resizeShiftStep, resizeStep } from "../../utils/resources";
 import { ariaValueFromSize } from "../../utils/aria";
 import { useT9n } from "../../controllers/useT9n";
 import { useSizeOverride } from "../../controllers/useSizeOverride";
+import { type FocusTrapOptions, useFocusTrap } from "../../controllers/useFocusTrap";
+import { useFocusable } from "../../controllers/useFocusable";
 import type { ActionBar } from "../action-bar/action-bar";
 import { isActionBar } from "../action-bar/resources";
 import type { IconName } from "../icon/types";
@@ -45,19 +60,121 @@ declare module "@arcgis/lumina" {
      */
     "--calcite-shell-panel-background-color": "*";
     /**
-     * When `displayMode` is `"float-all"`, specifies the component's border color.
+     * Specifies the component's border color.
      *
      * @public
      */
     "--calcite-shell-panel-border-color": "*";
     /**
-     * When `displayMode` is `"float-all"`, specifies the component's corner radius.
+     * Specifies the component's corner radius.
      *
      * @public
      */
     "--calcite-shell-panel-corner-radius": "*";
     /**
-     * When `layout` is `horizontal`, or `layout` is `vertical` and `displayMode` is `float-content` or `float-all`, specifies the component's height.
+     * Specifies the border color of the component's action menu and slotted `calcite-popover`s.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-action-menu-border-color": "*";
+    /**
+     * Specifies the padding of the component's `"content-top"` slot.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-content-top-space": "*";
+    /**
+     * Specifies the padding of the component's `"content-bottom"` slot.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-content-bottom-space": "*";
+    /**
+     * Specifies the text color of the component's `description`.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-description-text-color": "*";
+    /**
+     * Specifies the background color of the component's footer.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-footer-background-color": "*";
+    /**
+     * Specifies the padding of the component's footer.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-footer-space": "*";
+    /**
+     * Specifies the background color of the component's header actions.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-header-action-background-color": "*";
+    /**
+     * Specifies the background color of the component's header actions when hovered.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-header-action-background-color-hover": "*";
+    /**
+     * Specifies the background color of the component's header actions when pressed.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-header-action-background-color-press": "*";
+    /**
+     * Specifies the text color of the component's header actions.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-header-action-text-color": "*";
+    /**
+     * Specifies the text color of the component's header actions when pressed or hovered.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-header-action-text-color-press": "*";
+    /**
+     * Specifies the background color of the component's header.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-header-background-color": "*";
+    /**
+     * Specifies the padding of the component's `"header-content"` slot.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-header-content-space": "*";
+    /**
+     * Specifies the padding of the component's `"header-top"` slot.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-header-top-space": "*";
+    /**
+     * Specifies the text color of the component's `heading`.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-heading-text-color": "*";
+    /**
+     * Specifies the component's icon color.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-icon-color": "*";
+    /**
+     * Specifies the padding of the component's unnamed (default) slot.
+     *
+     * @public
+     */
+    "--calcite-shell-panel-space": "*";
+    /**
+     * When `layout` is `"horizontal"`, or `layout` is `"vertical"` and `displayMode` is `"float-content"` or `"float-all"`, specifies the component's height.
      *
      * @public
      */
@@ -127,6 +244,96 @@ interface ShellPanelSlots {
    * @public
    */
   "action-bar": Node[];
+  /**
+   * A slot for displaying custom content in place of the built-in panel.
+   *
+   * @public
+   */
+  "custom-content": Node[];
+  /**
+   * A slot for adding `calcite-alert`s to the component.
+   *
+   * @public
+   */
+  alerts: Node[];
+  /**
+   * A slot for adding content below the unnamed (default) slot and, if populated, the `"footer"` slot.
+   *
+   * @public
+   */
+  "content-bottom": Node[];
+  /**
+   * A slot for adding content above the unnamed (default) slot.
+   *
+   * @public
+   */
+  "content-top": Node[];
+  /**
+   * A slot for adding actions or content to the starting side of the component's header.
+   *
+   * @public
+   */
+  "header-actions-start": Node[];
+  /**
+   * A slot for adding actions or content to the ending side of the component's header.
+   *
+   * @public
+   */
+  "header-actions-end": Node[];
+  /**
+   * A slot for adding custom content to the component's header.
+   *
+   * @public
+   */
+  "header-content": Node[];
+  /**
+   * A slot for adding custom content above the header actions and content.
+   *
+   * @public
+   */
+  "header-top": Node[];
+  /**
+   * A slot for adding an overflow menu with `calcite-action`s within a `calcite-dropdown`.
+   *
+   * @public
+   */
+  "header-menu-actions": Node[];
+  /**
+   * A slot for adding a `calcite-fab` (floating action button) to perform an action.
+   *
+   * @public
+   */
+  fab: Node[];
+  /**
+   * A slot for adding content to the heading area of the default header. Takes precedence over the `heading` property.
+   *
+   * @public
+   */
+  heading: Node[];
+  /**
+   * A slot for adding content to the description area of the default header. Takes precedence over the `description` property.
+   *
+   * @public
+   */
+  description: Node[];
+  /**
+   * A slot for adding custom content to the component's footer. Should not be used with the `"footer-start"` or `"footer-end"` slots.
+   *
+   * @public
+   */
+  footer: Node[];
+  /**
+   * A slot for adding a trailing footer custom content. Should not be used with the `"footer"` slot.
+   *
+   * @public
+   */
+  "footer-end": Node[];
+  /**
+   * A slot for adding a leading footer custom content. Should not be used with the `"footer"` slot.
+   *
+   * @public
+   */
+  "footer-start": Node[];
 }
 
 /**
@@ -156,13 +363,86 @@ export class ShellPanel extends LitElement {
 
   private interaction?: Interactable;
 
+  private interactiveContainer = useInteractive(this);
+
   private actionBars: ActionBar["el"][] = [];
 
   private actionBarContainerEl?: HTMLDivElement;
 
   private contentRef = createRef<HTMLDivElement>();
 
+  private panelRef = createRef<Panel["el"]>();
+
   private containerRef = createRef<HTMLDivElement>();
+
+  private focusTrapVisible = false;
+
+  private focusTrapExtraContainers?: (HTMLElement | SVGElement | string)[];
+
+  private focusTrapContainers?: (HTMLElement | SVGElement)[];
+
+  private visibilityResizeObserver = createObserver("resize", () =>
+    this.updateFocusTrapVisibility(),
+  );
+
+  private visibilityMutationObserver?: MutationObserver;
+
+  private headingSlotRef = createRef<HTMLSlotElement>();
+
+  private focusTrap = useFocusTrap<this>({
+    focusTrapOptions: {
+      fallbackFocus: () => this.containerRef.value!,
+      checkCanFocusTrap: async () => {
+        await this.updateComplete;
+      },
+      clickOutsideDeactivates: (event) => {
+        const path = event.composedPath();
+        const target = path[0] ?? event.target;
+
+        for (const panel of activeShellPanels) {
+          if (
+            panel.el !== this.el &&
+            !panel.focusTrapContainers!.some(
+              (container) =>
+                path.includes(container) || (target instanceof Node && container.contains(target)),
+            )
+          ) {
+            panel.focusTrap.deactivateTrap({ returnFocus: false });
+          }
+        }
+
+        return true;
+      },
+      onActivate: () => {
+        this.focusTrapContainers ??= this.resolveFocusTrapContainers();
+        activeShellPanels.add(this);
+      },
+      onDeactivate: () => {
+        activeShellPanels.delete(this);
+      },
+      escapeDeactivates: (event) => {
+        this.keyDownHandler(event);
+        return false;
+      },
+    },
+  })(this);
+
+  private focusSetter = useFocusable<this>()(this).setFocus;
+
+  private keyDownHandler = (event: KeyboardEvent): void => {
+    if (
+      event.key !== "Escape" ||
+      event.defaultPrevented ||
+      this.collapsed ||
+      this.collapseDisabled ||
+      this.disabled
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    void this.collapseContent();
+  };
 
   /**
    * Made into a prop for testing purposes only
@@ -181,10 +461,39 @@ export class ShellPanel extends LitElement {
         max: this.getMaxBlockSize(),
       },
     }),
-    onResize: (resizeValues) => {
-      this.resizeValues = resizeValues;
-    },
+    onResize: () => this.updateResizeValues(),
   });
+
+  private get focusTrapDisabledByProps(): boolean {
+    return this.collapsed || this.collapseDisabled || this.disabled || this.focusTrapDisabled;
+  }
+
+  private observeFocusTrapVisibility = (): void => {
+    this.visibilityMutationObserver?.disconnect();
+    this.visibilityMutationObserver = createObserver("mutation", (records) => {
+      if (
+        records.some(({ attributeName }) => attributeName === "slot" || attributeName === "name")
+      ) {
+        this.observeFocusTrapVisibility();
+      } else {
+        this.updateFocusTrapVisibility();
+      }
+    });
+
+    for (
+      let element: Element | null = this.containerRef.value!;
+      element;
+      element =
+        (element instanceof HTMLElement ? element.assignedSlot : null) ||
+        element.parentElement ||
+        getHost(getRootNode(element))
+    ) {
+      this.visibilityMutationObserver?.observe(element, { attributes: true });
+    }
+
+    this.visibilityResizeObserver?.observe(this.containerRef.value!);
+    this.updateFocusTrapVisibility();
+  };
 
   //#endregion
 
@@ -199,11 +508,114 @@ export class ShellPanel extends LitElement {
     maxBlockSize: null,
   };
 
-  @state() hasHeader = false;
+  @state() headingSlotElements: HTMLElement[] = [];
 
   //#endregion
 
   //#region Public Properties
+
+  /**
+   * When `true`, disables focus trapping and the internal panel's close button, which collapses the component's content area.
+   *
+   * @public
+   */
+  @property({ reflect: true }) collapseDisabled = false;
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property() description?: string;
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true }) disabled = false;
+
+  /**
+   * When `true`, prevents focus trapping.
+   *
+   * @public
+   */
+  @property({ reflect: true }) focusTrapDisabled = false;
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property() focusTrapOptions?: Partial<FocusTrapOptions>;
+
+  /**
+   * @public
+   * @copyDoc
+   * @remarks A non-empty value provides the dialog's accessible name and takes precedence over a slotted heading for accessible naming. When this property is blank or omitted, ensure slotted headings have meaningful accessible names.
+   */
+  @property() heading?: string;
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
+
+  /**
+   * Specifies an icon to display.
+   *
+   * @public
+   */
+  @property({ reflect: true, type: String }) icon?: IconName;
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true }) iconFlipRtl = false;
+
+  /**
+   * When `true`, a busy indicator is displayed.
+   *
+   * @public
+   */
+  @property({ reflect: true }) loading = false;
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property() menuFlipPlacements?: FlipPlacement[];
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true }) menuOpen = false;
+
+  /**
+   * Determines where the action menu will be positioned.
+   *
+   * @public
+   */
+  @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true }) scale: Scale = "m";
+
+  /**
+   * @public
+   * @copyDoc
+   * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
+   */
+  @property({ reflect: true }) topLayerDisabled = false;
 
   /**
    * @public
@@ -272,6 +684,49 @@ export class ShellPanel extends LitElement {
   //#region Public Methods
 
   /**
+   * @public
+   * @copyDoc
+   * @param options
+   */
+  @method()
+  async scrollContentTo(options?: ScrollToOptions): Promise<void> {
+    await this.panelRef.value?.scrollContentTo(options);
+  }
+
+  /**
+   * Sets focus on the component's first focusable element.
+   *
+   * @public
+   * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
+   * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
+   */
+  @method()
+  async setFocus(options?: FocusOptions): Promise<void> {
+    return this.focusSetter(() => this.el, options);
+  }
+
+  /**
+   * Updates the element(s) that are included in the focus trap.
+   *
+   * @public
+   * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
+   */
+  @method()
+  async updateFocusTrapElements(
+    extraContainers?: FocusTrapOptions["extraContainers"],
+  ): Promise<void> {
+    this.focusTrap.setExtraContainers(extraContainers);
+    this.focusTrap.updateContainerElements();
+    this.focusTrapExtraContainers = [
+      this.focusTrapOptions?.extraContainers ?? [],
+      extraContainers ?? [],
+    ].flat();
+    if (this.focusTrapContainers) {
+      this.focusTrapContainers = this.resolveFocusTrapContainers();
+    }
+  }
+
+  /**
    * Updates the component's size by setting its inline and/or block dimensions.
    *
    * Use this method to programmatically override the component's width (inline) and/or height (block).
@@ -307,13 +762,27 @@ export class ShellPanel extends LitElement {
    */
   calciteShellPanelExpand = createEvent({ cancelable: false });
 
+  /**
+   * Fires when the content is scrolled.
+   *
+   * @public
+   */
+  calciteShellPanelScroll = createEvent({ cancelable: false });
+
   //#endregion
 
   //#region Lifecycle
 
+  constructor() {
+    super();
+    this.listen("keydown", this.keyDownHandler);
+  }
+
   override connectedCallback(): void {
     if (this.hasUpdated) {
       this.refreshResize();
+      this.handleHeadingSlotChange();
+      this.observeFocusTrapVisibility();
     }
   }
 
@@ -343,9 +812,10 @@ export class ShellPanel extends LitElement {
 
     if (
       (changes.has("collapsed") && (this.hasUpdated || this.collapsed !== false)) ||
-      (changes.has("resizable") && (this.hasUpdated || this.resizable !== false))
+      (changes.has("resizable") && (this.hasUpdated || this.resizable !== false)) ||
+      changes.has("disabled")
     ) {
-      shouldRefreshResize = this.resizable && !this.collapsed;
+      shouldRefreshResize = !this.disabled && this.resizable && !this.collapsed;
 
       if (!shouldRefreshResize) {
         this.cleanUpInteractions();
@@ -365,13 +835,125 @@ export class ShellPanel extends LitElement {
     }
   }
 
+  override firstUpdated(): void {
+    this.observeFocusTrapVisibility();
+  }
+
+  override updated(changes: PropertyValues<this>): void {
+    if (changes.has("collapsed") || changes.has("collapseDisabled") || changes.has("disabled")) {
+      this.updateFocusTrap();
+    }
+  }
+
   override disconnectedCallback(): void {
     this.cleanUpInteractions();
+    this.visibilityResizeObserver?.disconnect();
+    this.visibilityMutationObserver?.disconnect();
+    this.visibilityMutationObserver = undefined;
+    this.focusTrapVisible = false;
   }
 
   //#endregion
 
   //#region Private Methods
+
+  focusTrapDisabledOverride(): boolean {
+    return this.focusTrapDisabledByProps || !this.focusTrapVisible;
+  }
+
+  private resolveFocusTrapContainers(): (HTMLElement | SVGElement)[] {
+    const extraContainers =
+      this.focusTrapExtraContainers ?? [this.focusTrapOptions?.extraContainers ?? []].flat();
+
+    return [this.el, ...extraContainers].map((container) =>
+      typeof container === "string"
+        ? this.el.ownerDocument.querySelector<HTMLElement | SVGElement>(container)!
+        : container,
+    );
+  }
+
+  private updateFocusTrapVisibility(): void {
+    let visible = this.containerRef.value!.checkVisibility({ visibilityProperty: true });
+
+    for (
+      let element: Element | null = this.containerRef.value!;
+      visible && element;
+      element =
+        (element instanceof HTMLElement ? element.assignedSlot : null) ||
+        element.parentElement ||
+        getHost(getRootNode(element))
+    ) {
+      visible = !element.hasAttribute("inert");
+    }
+
+    if (visible !== this.focusTrapVisible) {
+      this.focusTrapVisible = visible;
+      this.updateFocusTrap();
+    }
+  }
+
+  private updateFocusTrap(): void {
+    // Leave focusTrapDisabled to the controller so it can resume a requested trap.
+    if (this.collapsed || this.collapseDisabled || this.disabled || !this.focusTrapVisible) {
+      this.focusTrap.deactivate();
+    } else {
+      this.focusTrap.activate();
+    }
+  }
+
+  private handleHeadingSlotChange(): void {
+    const headingSlot = this.headingSlotRef.value;
+
+    if (!headingSlot) {
+      this.headingSlotElements = [];
+      return;
+    }
+
+    this.headingSlotElements = getSlotAssignedElements<HTMLElement>(headingSlot);
+  }
+
+  private async collapseContent(): Promise<void> {
+    this.collapsed = true;
+
+    await this.updateComplete;
+
+    if (!this.collapsed) {
+      return;
+    }
+
+    const rootNode = getRootNode(this.el);
+    const activeElement = rootNode.activeElement;
+    if (
+      activeElement === this.el ||
+      this.el.ownerDocument.activeElement === this.el.ownerDocument.body
+    ) {
+      this.containerRef.value!.focus();
+    }
+  }
+
+  private async handleInternalPanelCloseClick(event: CustomEvent<void>): Promise<void> {
+    if (event.target !== this.panelRef.value) {
+      return;
+    }
+
+    event.stopPropagation();
+
+    if (event.defaultPrevented) {
+      return;
+    }
+
+    event.preventDefault();
+    await this.collapseContent();
+  }
+
+  private handleInternalPanelScroll(event: CustomEvent<void>): void {
+    if (event.target !== this.panelRef.value) {
+      return;
+    }
+
+    event.stopPropagation();
+    this.calciteShellPanelScroll.emit();
+  }
 
   private handleWindowResize(): void {
     if (this.resizable && !this.collapsed) {
@@ -402,7 +984,13 @@ export class ShellPanel extends LitElement {
 
     const keys = [...arrowKeys, "Home", "End"];
 
-    if (!resizable || !contentRef.value || defaultPrevented || !keys.includes(key)) {
+    if (
+      this.disabled ||
+      !resizable ||
+      !contentRef.value ||
+      defaultPrevented ||
+      !keys.includes(key)
+    ) {
       return;
     }
 
@@ -618,7 +1206,7 @@ export class ShellPanel extends LitElement {
     const { el, contentRef, resizable, position, collapsed, resizeHandleRef, layout } = this;
     const resizeHandle = resizeHandleRef.value;
 
-    if (!contentRef.value || collapsed || !resizable || !resizeHandle) {
+    if (!contentRef.value || collapsed || this.disabled || !resizable || !resizeHandle) {
       return;
     }
 
@@ -668,10 +1256,6 @@ export class ShellPanel extends LitElement {
     this.setActionBarsLayout(actionBars);
   }
 
-  private handleHeaderSlotChange(event: Event): void {
-    this.hasHeader = slotChangeHasAssignedElement(event);
-  }
-
   private getResizeIcon(): IconName {
     const { layout } = this;
 
@@ -682,16 +1266,17 @@ export class ShellPanel extends LitElement {
 
   //#region Rendering
 
-  private renderHeader(): JsxNode {
-    return (
-      <div class={CSS.contentHeader} hidden={!this.hasHeader} key="header">
-        <slot name={SLOTS.header} onSlotChange={this.handleHeaderSlotChange} />
-      </div>
-    );
-  }
-
   override render(): JsxNode {
     const { collapsed, position, resizable, layout, displayMode, resizeValues } = this;
+    const focusTrapEnabled = !this.focusTrapDisabledByProps;
+    const headingSlotElements = this.headingSlotElements;
+    const hasSlottedHeading = headingSlotElements.length > 0;
+    const hasTextSlottedHeading = headingSlotElements.some(
+      (element) => !!element.textContent?.trim(),
+    );
+    const heading = this.heading ?? "";
+    const accessibleHeading = heading.trim();
+    const hasDialogName = hasTextSlottedHeading || accessibleHeading.length > 0;
 
     const dir = this.direction;
     const isBlockPosition = layout === "horizontal";
@@ -758,10 +1343,52 @@ export class ShellPanel extends LitElement {
           key="content"
           ref={this.contentRef}
         >
-          {this.renderHeader()}
-          <div class={CSS.contentBody}>
-            <slot />
-          </div>
+          <slot name={SLOTS.customContent}>
+            <calcite-panel
+              class={CSS.panel}
+              closable={!this.collapseDisabled}
+              closed={collapsed}
+              description={this.description}
+              disabled={this.disabled}
+              focusTrapDisabled={true}
+              heading={this.heading}
+              headingLevel={this.headingLevel}
+              icon={this.icon}
+              iconFlipRtl={this.iconFlipRtl}
+              loading={this.loading}
+              menuFlipPlacements={this.menuFlipPlacements}
+              menuOpen={this.menuOpen}
+              menuPlacement={this.menuPlacement}
+              messageOverrides={this.messageOverrides}
+              oncalcitePanelClose={this.handleInternalPanelCloseClick}
+              oncalcitePanelScroll={this.handleInternalPanelScroll}
+              overlayPositioning={this.overlayPositioning}
+              ref={this.panelRef}
+              scale={this.scale}
+              topLayerDisabled={this.topLayerDisabled}
+            >
+              <slot name={SLOTS.alerts} slot={PANEL_SLOTS.alerts} />
+              <slot name={SLOTS.headerActionsStart} slot={PANEL_SLOTS.headerActionsStart} />
+              <slot name={SLOTS.headerActionsEnd} slot={PANEL_SLOTS.headerActionsEnd} />
+              <slot name={SLOTS.headerTop} slot={PANEL_SLOTS.headerTop} />
+              <slot name={SLOTS.description} slot={PANEL_SLOTS.description} />
+              <slot
+                name={SLOTS.heading}
+                onSlotChange={this.handleHeadingSlotChange}
+                ref={this.headingSlotRef}
+                slot={PANEL_SLOTS.heading}
+              />
+              <slot name={SLOTS.headerContent} slot={PANEL_SLOTS.headerContent} />
+              <slot name={SLOTS.headerMenuActions} slot={PANEL_SLOTS.headerMenuActions} />
+              <slot name={SLOTS.fab} slot={PANEL_SLOTS.fab} />
+              <slot name={SLOTS.contentTop} slot={PANEL_SLOTS.contentTop} />
+              <slot name={SLOTS.contentBottom} slot={PANEL_SLOTS.contentBottom} />
+              <slot name={SLOTS.footerStart} slot={PANEL_SLOTS.footerStart} />
+              <slot name={SLOTS.footer} slot={PANEL_SLOTS.footer} />
+              <slot name={SLOTS.footerEnd} slot={PANEL_SLOTS.footerEnd} />
+              <slot />
+            </calcite-panel>
+          </slot>
           {separatorNode}
         </div>
       </div>
@@ -780,17 +1407,26 @@ export class ShellPanel extends LitElement {
     }
 
     return (
-      <div
-        class={{
-          [CSS.container]: true,
-          [CSS.floatAll]: displayMode === "float-all",
-        }}
-        ref={this.containerRef}
-      >
-        {mainNodes}
-      </div>
+      <this.interactiveContainer disabled={this.disabled}>
+        <div
+          ariaLabel={focusTrapEnabled && accessibleHeading ? accessibleHeading : undefined}
+          ariaLabelledByElements={
+            focusTrapEnabled && !accessibleHeading && hasSlottedHeading
+              ? headingSlotElements
+              : undefined
+          }
+          class={{ [CSS.container]: true, [CSS.floatAll]: displayMode === "float-all" }}
+          ref={this.containerRef}
+          role={focusTrapEnabled && hasDialogName ? "dialog" : undefined}
+          tabIndex={-1}
+        >
+          {mainNodes}
+        </div>
+      </this.interactiveContainer>
     );
   }
 
   //#endregion
 }
+
+const activeShellPanels = new Set<ShellPanel>();
