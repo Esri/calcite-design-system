@@ -48,8 +48,6 @@ const actionContentModes = [
   },
 ];
 
-const focusWithin = page.getBySelector(":focus-within");
-
 class ActionBarTestWrapper extends LitElement {
   static tagName = "action-bar-test-wrapper";
 
@@ -66,6 +64,7 @@ class ActionBarTestWrapper extends LitElement {
 
 describe("wrapped actions", () => {
   const focusedButton = page.getByRole("button").and(page.getBySelector(":focus"));
+  const focusedItem = page.getByRole("menuitem").and(page.getBySelector(":focus"));
 
   it("overflows single-action wrappers without moving their actions out of their shadow roots", async () => {
     const wrappers = ["First", "Save", "Delete", "Last"].map((text) =>
@@ -86,12 +85,10 @@ describe("wrapped actions", () => {
     await userEvent.keyboard("{Tab}{End}");
     await expect.element(focusedButton).toHaveAccessibleName("More");
     await userEvent.keyboard("{ArrowLeft}");
-    await expect.element(page.getByRole("menuitem").and(focusWithin)).toHaveAccessibleName("Last");
+    await expect.element(focusedItem).toHaveAccessibleName("Last");
     await expect.element(lastAction).toHaveProperty("textEnabled", true);
     await userEvent.keyboard("{ArrowUp}");
-    await expect
-      .element(page.getByRole("menuitem").and(focusWithin))
-      .toHaveAccessibleName("Delete");
+    await expect.element(focusedItem).toHaveAccessibleName("Delete");
     await userEvent.keyboard("{Escape}");
     await expect.element(focusedButton).toHaveAccessibleName("More");
 
@@ -165,27 +162,6 @@ describe("wrapped actions", () => {
     authoredWrapper.remove();
     await expect.element(page.getByRole("button", { name: "More", exact: true })).not.toBeVisible();
     await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
-  });
-
-  it("preserves active state when activating an automatically overflowed action", async () => {
-    await mount(
-      <calcite-action-bar style={{ height: "120px" }}>
-        {wrapActionContent(
-          <calcite-action-group selection-mode="none">
-            <calcite-action icon="plus" text="Add" />
-            <calcite-action icon="trash" text="Delete" />
-            <calcite-action data-testid="save" icon="save" text="Save" />
-          </calcite-action-group>,
-        )}
-      </calcite-action-bar>,
-    );
-    const save = page.getByTestId("save");
-
-    await expect.element(save).toHaveAttribute("slot", "menu-actions");
-    await page.getByRole("button", { name: "More", exact: true }).click();
-    await save.click();
-
-    await expect.element(save).toHaveProperty("active", false);
   });
 
   it("skips inactive slot fallback and unassigned actions", async () => {
@@ -470,11 +446,7 @@ describe("wrapped actions", () => {
   });
 
   it("reassigns wrapped actions between bars through forwarded slots", async () => {
-    const layout = document.createElement("div");
-    document.body.append(layout);
-    onTestFinished(() => layout.remove());
-
-    await mount(
+    const layout = wrapActionContent(
       <>
         <calcite-action-bar expand-toggle-disabled overflow-mode="none">
           <calcite-action text="First" />
@@ -485,12 +457,14 @@ describe("wrapped actions", () => {
           <slot name="second" />
         </calcite-action-bar>
       </>,
-      { parent: layout.attachShadow({ mode: "open" }) },
     );
-    const wrapper = wrapActionContent(<calcite-action text="Home" />);
+    await mount(<div>{layout}</div>);
+    const wrapper = wrapActionContent(
+      <calcite-action data-testid="forwarded-action" text="Home" />,
+    );
     wrapper.slot = "first";
     layout.append(wrapper);
-    const action = page.getBySelector("test-action-content-wrapper calcite-action");
+    const action = page.getByTestId("forwarded-action");
     const secondBar = page.getBySelector("#second-bar").element() as ActionBar["el"];
 
     await userEvent.keyboard("{Tab}{ArrowDown}");
@@ -735,20 +709,20 @@ describe.each(actionContentModes)("selection-mode ($name)", (mountOptions) => {
     group.addEventListener("calciteActionGroupChange", change);
 
     await userEvent.keyboard("{Tab}{Space}");
-    await expect.element(action1.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action1).toHaveFocus();
     await expect.element(action1).toBeChecked();
 
     await userEvent.keyboard("{ArrowRight}");
-    await expect.element(action2.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action2).toHaveFocus();
 
     await userEvent.keyboard("{ArrowLeft}");
-    await expect.element(action1.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action1).toHaveFocus();
 
     await userEvent.keyboard("{End}");
-    await expect.element(action3.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action3).toHaveFocus();
 
     await userEvent.keyboard("{Home}");
-    await expect.element(action1.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action1).toHaveFocus();
 
     await userEvent.keyboard("{ArrowRight}{Enter}");
     await expect.element(action2).toBeChecked();
@@ -776,16 +750,16 @@ describe.each(actionContentModes)("selection-mode ($name)", (mountOptions) => {
     await userEvent.click(action1);
 
     await userEvent.keyboard("{ArrowRight}");
-    await expect.element(action2.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action2).toHaveFocus();
 
     await userEvent.keyboard("{ArrowLeft}");
-    await expect.element(action1.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action1).toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(action2.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action2).toHaveFocus();
 
     await userEvent.keyboard("{ArrowUp}");
-    await expect.element(action1.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action1).toHaveFocus();
   });
 
   it("cycles secondary-arrow navigation within a selectable group's actions", async () => {
@@ -805,13 +779,13 @@ describe.each(actionContentModes)("selection-mode ($name)", (mountOptions) => {
     const secondAction = page.getByTestId("second-action");
 
     await userEvent.keyboard("{Tab}{ArrowRight}");
-    await expect.element(secondAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(secondAction).toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(firstAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(firstAction).toHaveFocus();
 
     await userEvent.keyboard("{ArrowUp}");
-    await expect.element(secondAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(secondAction).toHaveFocus();
 
     await userEvent.keyboard("{ArrowRight}");
     expect(actionGroup.actionMenu?.matches(":focus-within")).toBe(true);
@@ -837,16 +811,16 @@ describe.each(actionContentModes)("selection-mode ($name)", (mountOptions) => {
     const action1 = page.getByTestId("secondary-nav-add");
 
     await userEvent.click(action1);
-    await expect.element(action1.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action1).toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(action1.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action1).toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(action1.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action1).toHaveFocus();
 
     await userEvent.keyboard("{ArrowUp}");
-    await expect.element(action1.and(focusWithin)).toBeInTheDocument();
+    await expect.element(action1).toHaveFocus();
   });
 
   it("has single-persist and multiple selection modes", async () => {
@@ -1317,28 +1291,35 @@ describe("overflowing actions", () => {
     "does not select overflow actions in a selection-mode none group ($name)",
     async (options) => {
       await mount(
-        <calcite-action-bar overflow-mode="none">
+        <calcite-action-bar style={{ height: "120px" }}>
           <calcite-action-group data-testid="selection-none-group" selection-mode="none">
             <calcite-action icon="plus" text="Add" />
+            <calcite-action icon="trash" text="Delete" />
+            <calcite-action data-testid="automatic" icon="save" text="Save" />
             <calcite-action
-              data-testid="overflow-action"
-              icon="save"
+              data-testid="authored"
+              icon="export"
               slot="menu-actions"
-              text="Save"
+              text="Export"
             />
           </calcite-action-group>
         </calcite-action-bar>,
         options,
       );
 
-      const actionGroup = page.getByTestId("selection-none-group").element() as ActionGroup["el"];
-      const overflowAction = page.getByTestId("overflow-action");
+      const actionGroup = page.getByTestId("selection-none-group");
+      const automatic = page.getByTestId("automatic");
+      const authored = page.getByTestId("authored");
 
-      actionGroup.menuOpen = true;
-      await userEvent.click(overflowAction);
+      await expect.element(automatic).toHaveAttribute("slot", "menu-actions");
 
-      await expect.element(overflowAction).toHaveProperty("active", false);
-      await expect.element(actionGroup).toHaveProperty("menuOpen", false);
+      for (const action of [automatic, authored]) {
+        await page.getByRole("button", { name: "More", exact: true }).click();
+        await action.click();
+
+        await expect.element(action).toHaveProperty("active", false);
+        await expect.element(actionGroup).toHaveProperty("menuOpen", false);
+      }
     },
   );
 
@@ -1754,19 +1735,19 @@ describe.each(actionContentModes)("keyboard navigation ($name)", (mountOptions) 
     const thirdAction = page.getByRole("button", { name: "third" });
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(firstAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(firstAction).toHaveFocus();
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(thirdAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(thirdAction).toHaveFocus();
 
     await userEvent.keyboard("{Tab}");
     await expect.element(document.body).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
-    await expect.element(thirdAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(thirdAction).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
-    await expect.element(firstAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(firstAction).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
     await expect.element(document.body).toHaveFocus();
@@ -1794,14 +1775,14 @@ describe.each(actionContentModes)("keyboard navigation ($name)", (mountOptions) 
 
     await userEvent.keyboard("{Tab}{ArrowRight}");
 
-    await expect.element(secondAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(secondAction).toHaveFocus();
     await expect.element(firstAction).toHaveAttribute("tabindex", "-1");
     await expect.element(secondAction).not.toHaveAttribute("tabindex");
     await expect.element(actionMenu).toHaveAttribute("tabindex", "-1");
 
     await userEvent.keyboard("{ArrowRight}");
 
-    await expect.element(actionMenu.and(focusWithin)).toBeInTheDocument();
+    await expect.element(actionMenu).toHaveFocus();
     await expect.element(firstAction).toHaveAttribute("tabindex", "-1");
     await expect.element(secondAction).toHaveAttribute("tabindex", "-1");
     await expect.element(actionMenu).not.toHaveAttribute("tabindex");
@@ -1853,7 +1834,7 @@ describe.each(actionContentModes)("keyboard navigation ($name)", (mountOptions) 
 
     for (const item of navigationItems.slice(1)) {
       await userEvent.keyboard("{ArrowRight}");
-      await expect.element(item.and(focusWithin)).toBeInTheDocument();
+      await expect.element(item).toHaveFocus();
     }
   });
 
@@ -1884,10 +1865,10 @@ describe.each(actionContentModes)("keyboard navigation ($name)", (mountOptions) 
 
     await userEvent.keyboard("{Tab}");
     await userEvent.keyboard("{Tab}");
-    await expect.element(secondAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(secondAction).toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(secondNextAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(secondNextAction).toHaveFocus();
   });
 
   it("tabs backward from the current action when multiple action bars are present", async () => {
@@ -1922,16 +1903,16 @@ describe.each(actionContentModes)("keyboard navigation ($name)", (mountOptions) 
     const secondAction = page.getByTestId("second-bar-action");
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(firstAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(firstAction).toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(firstNextAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(firstNextAction).toHaveFocus();
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(secondAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(secondAction).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
-    await expect.element(firstNextAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(firstNextAction).toHaveFocus();
   });
 
   it("opens a focused action menu with Enter", async () => {
@@ -1951,10 +1932,10 @@ describe.each(actionContentModes)("keyboard navigation ($name)", (mountOptions) 
     const actionMenu = page.getByTestId("action-menu");
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(firstAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(firstAction).toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(actionMenu.and(focusWithin)).toBeInTheDocument();
+    await expect.element(actionMenu).toHaveFocus();
 
     await userEvent.keyboard("{Enter}");
     await expect.element(actionMenu).toHaveProperty("open", true);
@@ -1977,14 +1958,14 @@ describe.each(actionContentModes)("keyboard navigation ($name)", (mountOptions) 
     const menuAction = page.getByTestId("menu-action");
 
     await userEvent.keyboard("{Tab}{ArrowDown}");
-    await expect.element(actionMenu.and(focusWithin)).toBeInTheDocument();
+    await expect.element(actionMenu).toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(lastAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(lastAction).toHaveFocus();
     await expect.element(actionMenu).not.toHaveAttribute("open");
 
     await userEvent.keyboard("{ArrowUp}{ArrowRight}");
-    await expect.element(menuAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(menuAction).toHaveFocus();
   });
 
   it("opens a focused overflow action menu at its last item in a vertical action bar", async () => {
@@ -2015,25 +1996,21 @@ describe.each(actionContentModes)("keyboard navigation ($name)", (mountOptions) 
     const thirdAction = page.getByTestId("third-action");
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(firstAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(firstAction).toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
     await userEvent.keyboard("{ArrowLeft}");
 
     await expect.element(overflowMenu).toBeVisible();
-    await expect.element(thirdAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(thirdAction).toHaveFocus();
     await expect.element(thirdAction).toHaveAttribute("tabindex", "0");
 
     await userEvent.keyboard("{ArrowUp}");
-    await expect
-      .element(page.getByRole("menuitem").and(focusWithin))
-      .toHaveAccessibleName("second");
+    await expect.element(page.getByRole("menuitem", { name: "second" })).toHaveFocus();
 
     await userEvent.keyboard("{Escape}");
     await expect.element(overflowMenu).not.toBeInTheDocument();
-    await expect
-      .element(page.getByRole("button", { name: "More" }).and(focusWithin))
-      .toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "More" })).toHaveFocus();
 
     await page.getByRole("button", { name: "More" }).click();
     await expect.element(thirdAction).toBeVisible();
@@ -2067,20 +2044,20 @@ describe.each(actionContentModes)("keyboard navigation ($name)", (mountOptions) 
     const secondAction = page.getByTestId("second-action");
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(firstAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(firstAction).toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
     await userEvent.keyboard("{ArrowRight}");
 
     await expect.element(overflowMenu).toBeVisible();
-    await expect.element(secondAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(secondAction).toHaveFocus();
     await expect.element(secondAction).toHaveAttribute("tabindex", "0");
 
     await userEvent.keyboard("{Escape}");
     await expect.element(overflowMenu).not.toBeInTheDocument();
 
     await userEvent.keyboard("{ArrowUp}");
-    await expect.element(firstAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(firstAction).toHaveFocus();
   });
 
   it("tabs backward to the previous action menu when multiple action bars are present", async () => {
@@ -2114,19 +2091,19 @@ describe.each(actionContentModes)("keyboard navigation ($name)", (mountOptions) 
     const thirdAction = page.getByTestId("third-bar-action");
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(firstAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(firstAction).toHaveFocus();
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(secondAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(secondAction).toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(actionMenu.and(focusWithin)).toBeInTheDocument();
+    await expect.element(actionMenu).toHaveFocus();
 
     await userEvent.keyboard("{Tab}");
-    await expect.element(thirdAction.and(focusWithin)).toBeInTheDocument();
+    await expect.element(thirdAction).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{Shift/}");
-    await expect.element(actionMenu.and(focusWithin)).toBeInTheDocument();
+    await expect.element(actionMenu).toHaveFocus();
   });
 });
 

@@ -266,7 +266,7 @@ it("uses a wrapped trigger for opening, positioning, and restoring focus", async
   await userEvent.keyboard("{ArrowDown}");
   await expect.element(focusedItem).toHaveAccessibleName("Delete");
   await userEvent.keyboard("{Escape}");
-  await expect.element(trigger.and(page.getBySelector(":focus"))).toBeInTheDocument();
+  await expect.element(trigger).toHaveFocus();
   await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
   await expect.element(tooltip).toHaveProperty("referenceElement", action);
 
@@ -311,7 +311,7 @@ it("updates wrapped triggers and ignores the detached trigger", async () => {
     .element(page.getByRole("menuitem").and(page.getBySelector(":focus")))
     .toHaveAccessibleName("Save");
   await userEvent.keyboard("{Escape}");
-  await expect.element(replacementButton.and(page.getBySelector(":focus"))).toBeInTheDocument();
+  await expect.element(replacementButton).toHaveFocus();
 
   // The detached trigger must no longer toggle this menu.
   originalTrigger.click();
@@ -768,36 +768,29 @@ describe("accessibility", () => {
   });
 
   it("does not steal focus from a sibling in the same shadow root when closing", async () => {
-    class ShadowActionMenu extends LitElement {
-      static tagName = "test-shadow-action-menu";
-
-      override render(): JsxNode {
-        return (
+    await mount(
+      <div>
+        {wrapActionContent(
           <>
             <calcite-action-menu>
               <calcite-action text="Add" />
               <calcite-action text="Save" />
             </calcite-action-menu>
             <button type="button">Outside</button>
-          </>
-        );
-      }
-    }
-
-    await mount(ShadowActionMenu);
-    const menu = page.getBySelector("test-shadow-action-menu calcite-action-menu");
+          </>,
+        )}
+      </div>,
+    );
+    const menu = page.getBySelector("calcite-action-menu");
     const outside = page.getByRole("button", { name: "Outside", exact: true });
 
     await userEvent.keyboard("{Tab}{Enter}");
-    await expect.element(page.getByRole("menuitem", { name: "Add" })).toBeVisible();
-    await expect
-      .element(page.getByRole("menuitem").and(page.getBySelector(":focus")))
-      .toHaveAccessibleName("Add");
+    await expect.element(page.getByRole("menuitem", { name: "Add" })).toHaveFocus();
 
     (outside.element() as HTMLButtonElement).focus();
     (menu.element() as ActionMenu["el"]).open = false;
 
     await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
-    await expect.element(outside.and(page.getBySelector(":focus"))).toBeInTheDocument();
+    await expect.element(outside).toHaveFocus();
   });
 });
