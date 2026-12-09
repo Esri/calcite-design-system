@@ -153,6 +153,7 @@ const outsideClickDeactivated = new WeakSet<HTMLElement | SVGElement>();
 interface ActivationRequest {
   waitingForRender: boolean;
   startWhenReady: () => boolean;
+  reportError: (error: unknown) => void;
 }
 
 interface ActivationQueue {
@@ -179,8 +180,12 @@ function drainActivationQueue(queue: ActivationQueue): void {
   queue.draining = true;
   try {
     for (const request of queue.requests) {
-      if (!request.startWhenReady()) {
-        break;
+      try {
+        if (!request.startWhenReady()) {
+          break;
+        }
+      } catch (error) {
+        request.reportError(error);
       }
     }
   } finally {
@@ -348,10 +353,14 @@ export const useFocusTrap = <T extends FocusTrapComponent>(
         return;
       }
 
-      clearPendingActivation();
+      if (pendingActivation) {
+        return;
+      }
+
       const opener = getDeepActiveElement(targetEl.ownerDocument);
       const activation: ActivationRequest = {
         waitingForRender: component.isUpdatePending,
+        reportError: (error) => logger.error(`[${component.el.localName}] Focus trap activation failed.`, error),
         startWhenReady: () => {
           if (activation.waitingForRender) {
             return false;

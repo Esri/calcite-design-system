@@ -129,7 +129,7 @@ describe("activation readiness", () => {
     expect(target()).toHaveFocus();
   });
 
-  it("keeps the later trap on top when an earlier trap is waiting for a render", async () => {
+  it("keeps the later trap on top when an earlier trap is activated again while waiting for a render", async () => {
     const first = await mount(ReadinessTest);
     const second = await mount(ReadinessTest);
     const secondTarget = page
@@ -142,6 +142,7 @@ describe("activation readiness", () => {
     first.el.open = true;
     first.component.focusTrap.activate();
     second.component.focusTrap.activate();
+    first.component.focusTrap.activate();
     await first.component.updateComplete;
 
     await expect.element(secondTarget).toHaveFocus();
@@ -151,6 +152,40 @@ describe("activation readiness", () => {
     second.component.focusTrap.deactivate();
     await expect
       .element(page.elementLocator(first.el).getByRole("button", { name: "inside trap" }))
+      .toHaveFocus();
+  });
+
+  it("reports a failed queued activation and continues to the next trap", async ({
+    onTestFinished,
+  }) => {
+    const error = new Error("failed to select initial focus");
+    const log = vi.spyOn(logger, "error").mockImplementation(() => {});
+    onTestFinished(() => log.mockRestore());
+    const first = await mount(ReadinessTest);
+    const failing = await mount(ReadinessTest);
+    const last = await mount(ReadinessTest);
+    failing.component.focusTrapOptions = {
+      initialFocus: () => {
+        throw error;
+      },
+    };
+    first.el.open = true;
+    failing.el.open = true;
+    last.el.open = true;
+
+    first.component.focusTrap.activate();
+    failing.component.focusTrap.activate();
+    last.component.focusTrap.activate();
+    await first.component.updateComplete;
+
+    await vi.waitFor(() =>
+      expect(log).toHaveBeenCalledWith(
+        `[${failing.el.localName}] Focus trap activation failed.`,
+        error,
+      ),
+    );
+    await expect
+      .element(page.elementLocator(last.el).getByRole("button", { name: "inside trap" }))
       .toHaveFocus();
   });
 
