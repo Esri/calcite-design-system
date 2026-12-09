@@ -669,7 +669,7 @@ export class Dialog extends LitElement {
   /**
    * @public
    * @copyDoc
-   * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
+   * @param extraContainers
    */
   @method()
   async updateFocusTrapElements(
