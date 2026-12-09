@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Yeniden boyutlandırma etkinleştirildi. İletişim penceresini yeniden boyutlandırmak için shift ve ok tuşlarını kullanın."
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }

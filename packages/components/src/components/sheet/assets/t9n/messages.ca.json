@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "El canvi de mida està habilitat. Utilitzeu la tecla Maj i les tecles de fletxa per canviar la mida d'un diàleg."
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }
