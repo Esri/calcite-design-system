@@ -565,7 +565,7 @@ export class Autocomplete
   /**
    * @public
    * @copyDoc
-   * @param delayed - `true` if the placement should be updated after the component is finished rendering.
+   * @param delayed
    */
   @method()
   async reposition(delayed = false): Promise<void> {

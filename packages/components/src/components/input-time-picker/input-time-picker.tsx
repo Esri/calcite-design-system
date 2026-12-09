@@ -460,7 +460,7 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
   /**
    * @public
    * @copyDoc
-   * @param delayed If true, delay the repositioning.
+   * @param delayed
    */
   @method()
   async reposition(delayed = false): Promise<void> {

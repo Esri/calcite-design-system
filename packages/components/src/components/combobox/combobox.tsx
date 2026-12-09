@@ -709,7 +709,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   /**
    * @public
    * @copyDoc
-   * @param delayed Reposition the component after a delay
+   * @param delayed
    * @returns Promise
    */
   @method()

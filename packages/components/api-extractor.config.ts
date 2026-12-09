@@ -422,8 +422,16 @@ The component should not be placed within its own \`referenceElement\` to avoid 
         },
       },
       methods: {
-        reposition: {
-          description: "Updates the component's position.",
+        reposition(apiMethod) {
+          setMethodParameterDescription(
+            apiMethod,
+            "delayed",
+            "When `true`, delays repositioning using a debounce. This is useful when multiple property changes trigger repositioning. Defaults to `false`.",
+          );
+
+          return {
+            description: "Updates the component's position.",
+          };
         },
         scrollContentTo(apiMethod) {
           setMethodParameterDescription(
