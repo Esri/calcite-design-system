@@ -447,9 +447,8 @@ export class FlowItem extends LitElement {
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * When `true`, the component is displayed within a parent `calcite-flow`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) selected = false;
 

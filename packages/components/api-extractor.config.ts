@@ -337,6 +337,25 @@ The component should not be placed within its own \`referenceElement\` to avoid 
               : baseDescription,
           };
         },
+        selected(_apiProperty, apiClass) {
+          const descriptionOverrides: Record<string, string> = {
+            AutocompleteItem:
+              "When `true`, the component is selected. The parent `calcite-autocomplete` synchronizes this property with its non-empty `value`; declarative selection is preserved when no initial value is provided, but is cleared when a controlled value is explicitly reset.",
+            Card:
+              "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
+            FlowItem: "When `true`, the component is displayed within a parent `calcite-flow`.",
+            ListItem:
+              'When `true` and the parent `calcite-list`\'s `selectionMode` is `"single"`, `"single-persist"`, or `"multiple"`, the component is selected.',
+            Tab: "When `true`, the component is selected.\n\nOnly one tab can be selected within the `calcite-tabs` parent.",
+            TabTitle:
+              "When `true`, the component and its respective `calcite-tab` contents are selected.\n\nOnly one tab can be selected within the `calcite-tabs` parent.",
+            Tile: 'When `true` and the parent\'s `selectionMode` is `"single"`, `"single-persist"`, or `"multiple"`, the component is selected.',
+          };
+
+          return {
+            description: descriptionOverrides[apiClass.name] ?? "When `true`, the component is selected.",
+          };
+        },
         selectedItem: {
           description: "Specifies the component's selected item.",
         },

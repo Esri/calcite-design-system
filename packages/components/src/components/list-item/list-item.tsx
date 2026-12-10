@@ -331,9 +331,8 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * When `true` and the parent `calcite-list`'s `selectionMode` is `"single"`, `"single-persist"', or `"multiple"`, the component is selected.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) selected = false;
 

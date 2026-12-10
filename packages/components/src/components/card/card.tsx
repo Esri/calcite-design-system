@@ -200,11 +200,8 @@ export class Card extends LitElement {
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * When `true`, the component is selected.
-   *
-   * Use a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) selected = false;
 
