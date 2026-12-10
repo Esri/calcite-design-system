@@ -126,15 +126,26 @@ export const config: ApiExtractorConfig = {
         },
         icon(apiProperty, apiClass) {
           const descriptionOverrides: Record<string, string> = {
+            Alert:
+              "When `true`, displays a default icon based on `kind`.\n\nAlternatively, pass a Calcite UI Icon name to display a specific icon.",
             Autocomplete:
-              "When `true` or not set, shows a default recommended icon. Alternatively, pass a Calcite UI Icon name to display a specific icon.\n\nTo hide the default icon, set the property to `false` using JavaScript.",
+              "When `true` or not set, shows a default recommended icon.\n\nAlternatively, pass a Calcite UI Icon name to display a specific icon.\n\nTo hide the default icon, set the property to `false` using JavaScript.",
+            Input:
+              'When `true`, displays a default icon for `"date"`, `"email"`, `"password"`, `"search"`, `"tel"`, and `"time"` `type`s. Other `type`s have no default icon.\n\nAlternatively, pass a Calcite UI Icon name to display a specific icon.',
+            InputNumber: "Specifies an icon to display.",
+            InputText: "Specifies an icon to display.",
+            Notice:
+              'When `true`, displays a default icon based on `kind`. `kind="neutral"` has no default icon.\n\nAlternatively, pass a Calcite UI Icon name to display a specific icon.',
+            Stepper: "When `true`, displays a status icon in the `calcite-stepper-item` heading.",
+            StepperItem:
+              "When `true`, displays a status icon in the `calcite-stepper-item` heading inherited from parent `calcite-stepper`.",
           };
 
           return {
             description:
               descriptionOverrides[apiClass.name] ??
               (apiProperty.type.text.includes("boolean")
-                ? "When `true`, shows a default recommended icon. Alternatively, pass a Calcite UI Icon name to display a specific icon."
+                ? "When `true`, shows a default recommended icon.\n\nAlternatively, pass a Calcite UI Icon name to display a specific icon."
                 : "Specifies an icon to display."),
           };
         },

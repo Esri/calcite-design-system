@@ -118,9 +118,8 @@ export class Stepper extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, displays a status icon in the `calcite-stepper-item` heading.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon = false;
 
