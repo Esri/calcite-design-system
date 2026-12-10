@@ -271,7 +271,7 @@ When \`"controls-disabled"\` is specified, edits are saved on blur.`,
         },
         pattern: {
           description:
-            "When the component resides in a form, specifies a regular expression (regex) pattern the component's `value` must match for validation. Read the native attribute's documentation on MDN for more info.",
+            "When the component resides in a form, specifies a regular expression (regex) pattern the component's `value` must match for validation.\n\nRead the native attribute's documentation on MDN for more info.",
           docsTags: [
             {
               name: "see",
