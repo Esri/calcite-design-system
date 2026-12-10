@@ -69,7 +69,6 @@ export type Width = Scale | "auto" | "half" | "full";
 export type IconType = "chevron" | "caret" | "ellipsis" | "overflow" | "plus-minus";
 /** @public */
 export type CollapseDirection = "down" | "up";
-export type Dir = "ltr" | "rtl";
 /** @public */
 export type InteractionMode = "interactive" | "static";
 

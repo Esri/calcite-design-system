@@ -1,4 +1,5 @@
 import { Fragment, h, JsxNode, LitElement } from "@arcgis/lumina";
+import type { Direction } from "@arcgis/lumina/controllers";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { assert, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -17,7 +18,6 @@ import {
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
 import { waitForEvent } from "../../tests/common/utils";
-import { Dir } from "../types";
 import { CSS, SLOTS } from "./resources";
 import type { ShellPanel } from "./shell-panel";
 import type { Shell } from "../shell/shell";
@@ -1466,7 +1466,7 @@ describe("shell-panel updateSize public method", () => {
   type RectDimensionProp = "width" | "height";
 
   type TestCase = {
-    dir: Dir;
+    dir: Direction;
     changeAfterMount?: "dir" | "slot" | "position";
     slot: PanelSlot;
     position: ShellPanel["position"];

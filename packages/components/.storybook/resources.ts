@@ -1,4 +1,5 @@
 import { supportedLocales, type SupportedLocale } from "@arcgis/toolkit/intl";
+import type { Direction } from "@arcgis/lumina/controllers";
 import type {
   Alignment,
   Appearance,
@@ -10,7 +11,6 @@ import type {
   Width,
   SelectionMode,
   Layout,
-  Dir,
   IconType,
   CollapseDirection,
   SelectionAppearance,
@@ -59,7 +59,7 @@ interface CommonAttributes {
   displayMode: AttributeMetadata<DisplayMode>;
   toggleDisplay: AttributeMetadata<BlockSectionToggleDisplay>;
   layout: AttributeMetadata<Layout>;
-  dir: AttributeMetadata<Dir>;
+  dir: AttributeMetadata<Direction>;
   interactionMode: AttributeMetadata<TableInteractionMode>;
   iconType: AttributeMetadata<IconType>;
   determinateType: AttributeMetadata<DeterminateType>;
@@ -129,7 +129,7 @@ const layoutOptions: Layout[] = [
   "horizontal-single",
 ];
 const numberingSystems = ["arab", "arabext", "latn"];
-const dirOptions: Dir[] = ["ltr", "rtl"];
+const dirOptions: Direction[] = ["ltr", "rtl"];
 const interactionModeOptions: TableInteractionMode[] = ["interactive", "static"];
 const iconTypeOptions: IconType[] = ["chevron", "caret", "ellipsis", "overflow", "plus-minus"];
 const determinateTypeOptions: DeterminateType[] = ["determinate", "determinate-value", "indeterminate"];

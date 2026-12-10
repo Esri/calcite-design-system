@@ -9,9 +9,9 @@ import {
   state,
   JsxNode,
 } from "@arcgis/lumina";
-import { useDirection } from "@arcgis/lumina/controllers";
+import { useDirection, type Direction } from "@arcgis/lumina/controllers";
 import { FlipContext, Layout, Scale } from "../types";
-import { Direction, slotChangeGetAssignedElements } from "../../utils/dom";
+import { slotChangeGetAssignedElements } from "../../utils/dom";
 import { getIconScale } from "../../utils/component";
 import { CSS_UTILITY } from "../../utils/resources";
 import { IconName } from "../icon/types";

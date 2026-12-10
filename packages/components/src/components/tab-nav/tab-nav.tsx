@@ -1,8 +1,7 @@
 import { PropertyValues } from "lit";
 import { LitElement, property, createEvent, h, state, JsxNode, ToEvents } from "@arcgis/lumina";
-import { useDirection } from "@arcgis/lumina/controllers";
+import { useDirection, type Direction } from "@arcgis/lumina/controllers";
 import {
-  Direction,
   filterDirectChildren,
   focusElement,
   focusElementInGroup,

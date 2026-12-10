@@ -1,4 +1,4 @@
-import type { Dir } from "../types";
+import type { Direction } from "@arcgis/lumina/controllers";
 
 export type ActiveSliderProperty = "minValue" | "maxValue" | "value" | "minMaxValue";
 export type SetValueProperty = Exclude<ActiveSliderProperty, "minMaxValue">;
@@ -40,7 +40,7 @@ export interface TickLabelMeasurement extends Pick<DOMRectReadOnly, "left" | "ri
 /** Cached measurements and visible tick values for one rendered slider layout. */
 export interface TickLabelLayout {
   /** Text direction when the layout was measured. */
-  direction: Dir;
+  direction: Direction;
   /** Rendered labels, including labels whose formatter returned no text. */
   labels: {
     element: HTMLSpanElement;
