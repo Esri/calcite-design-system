@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { Fragment, h } from "@arcgis/lumina";
+import type { Direction } from "@arcgis/lumina/controllers";
 import { page, userEvent } from "vitest/browser";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { commands } from "../../tests/utils/commands";
@@ -17,7 +18,6 @@ import {
   themed,
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
-import { Dir } from "../types";
 import { CSS, IDS } from "./resources";
 import { Sheet } from "./sheet";
 import { waitForEvent } from "../../tests/common/utils";
@@ -1211,7 +1211,7 @@ describe("sheet updateSize public method", () => {
   type Axis = "inline" | "block";
   type TestCase = {
     axis: Axis;
-    dir: Dir;
+    dir: Direction;
     changeDirAfterMount: boolean;
   };
 

@@ -1,5 +1,6 @@
 import { focusable, tabbable } from "tabbable";
 import { LitElement } from "@arcgis/lumina";
+import type { Direction } from "@arcgis/lumina/controllers";
 import { IconName } from "../components/icon/types";
 import { guid } from "./guid";
 
@@ -37,8 +38,6 @@ export function ensureId(el: Element | undefined): string {
 export function nodeListToArray<T extends Element>(nodeList: HTMLCollectionOf<T> | NodeListOf<T> | T[]): T[] {
   return Array.isArray(nodeList) ? nodeList : Array.from(nodeList);
 }
-
-export type Direction = "ltr" | "rtl";
 
 /**
  * This helper returns the Calcite "mode" of an element.

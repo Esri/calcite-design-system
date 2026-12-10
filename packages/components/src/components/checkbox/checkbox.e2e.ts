@@ -1,8 +1,8 @@
 import { newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
+import type { Direction } from "@arcgis/lumina/controllers";
 import { describe, expect, it } from "vitest";
 import { html } from "../../../support/formatting";
 import { Scale } from "../types";
-import { Direction } from "../../utils/dom";
 import { findAll } from "../../tests/utils/puppeteer";
 
 it("renders with correct default attributes", async () => {
@@ -131,7 +131,7 @@ it("resets to initial value when form reset event is triggered", async () => {
 });
 
 describe("WCAG AA recommended minimum 24px click area", () => {
-  const testCheckboxClick = async (scale: Scale, maxExtraPixels: number, direction: "ltr" | "rtl"): Promise<void> => {
+  const testCheckboxClick = async (scale: Scale, maxExtraPixels: number, direction: Direction): Promise<void> => {
     const page = await newE2EPage();
     await page.setContent(html`<calcite-checkbox dir="${direction}" scale="${scale}"></calcite-checkbox>`);
     const checkbox = await page.find("calcite-checkbox");

@@ -1,10 +1,11 @@
+import type { Direction } from "@arcgis/lumina/controllers";
 import { Locale as LocaleCode, NumberingSystem } from "../../utils/locale";
 import { HourFormat } from "../../utils/time";
 
 interface Locale {
   name: string;
   code: LocaleCode;
-  dir?: "ltr" | "rtl";
+  dir?: Direction;
   numberingSystem?: NumberingSystem;
   /*
    * Hour formats below are based on:

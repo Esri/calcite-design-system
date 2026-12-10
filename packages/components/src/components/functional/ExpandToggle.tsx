@@ -1,4 +1,5 @@
 import { h } from "@arcgis/lumina";
+import type { Direction } from "@arcgis/lumina/controllers";
 import { TemplateResult } from "lit";
 import { SLOTS as ACTION_GROUP_SLOTS } from "../action-group/resources";
 import { Position, Scale } from "../types";
@@ -6,7 +7,6 @@ import type { Action } from "../action/action";
 import type { Tooltip } from "../tooltip/tooltip";
 import type { ActionGroup } from "../action-group/action-group";
 import type { ActionMenu } from "../action-menu/action-menu";
-import type { Direction } from "../../utils/dom";
 
 interface ExpandToggleProps {
   expanded: boolean;
