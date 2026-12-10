@@ -171,6 +171,15 @@ When \`"controls-disabled"\` is specified, edits are saved on blur.`,
         labelText: {
           description: "Specifies the component's label text.",
         },
+        loading(_apiProperty, apiClass) {
+          const descriptionOverrides: Record<string, string> = {
+            SplitButton: "When `true`, a busy indicator is displayed on the primary button.",
+          };
+
+          return {
+            description: descriptionOverrides[apiClass.name] ?? "When `true`, a busy indicator is displayed.",
+          };
+        },
         menuFlipPlacements: {
           description:
             "Specifies the component's fallback `menuPlacement` when its initial or specified `menuPlacement` has insufficient space available.",

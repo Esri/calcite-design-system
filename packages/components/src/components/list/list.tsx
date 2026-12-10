@@ -357,9 +357,8 @@ export class List extends LitElement {
   @property() label!: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
