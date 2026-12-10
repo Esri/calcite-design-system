@@ -257,13 +257,13 @@ export class MenuItem extends LitElement {
     this.listen("focus", this.focusHandler);
   }
 
-  override connectedCallback(): void {
-    this.internalMessages = undefined;
-    this.internalMessageOverrides = undefined;
-  }
-
   load(): void {
     this.listenOn(document, "click", this.handleClickOut);
+  }
+
+  override disconnectedCallback(): void {
+    this.internalMessages = undefined;
+    this.internalMessageOverrides = undefined;
   }
 
   //#endregion

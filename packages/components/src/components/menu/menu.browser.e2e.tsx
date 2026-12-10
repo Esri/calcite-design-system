@@ -205,6 +205,36 @@ describe("translation support", () => {
     await expect.element(parentButton).toHaveAccessibleName(arabicMessages.open);
     await expect.element(childButton).toHaveAccessibleName(arabicMessages.open);
   });
+
+  it("preserves inherited overrides when reconnecting a menu", async () => {
+    const { el } = await mount<Menu>(
+      <calcite-menu lang="en">
+        <calcite-menu-item data-testid="parent" href="#parent" label="Parent">
+          <calcite-menu-item data-testid="child" href="#child" label="Child" slot="submenu-item">
+            <calcite-menu-item label="Grandchild" slot="submenu-item" />
+          </calcite-menu-item>
+        </calcite-menu-item>
+      </calcite-menu>,
+    );
+    const container = el.parentElement!;
+    const parentButton = page.getByTestId("parent").getByRole("button", { name: "Show" });
+    const childButton = page.getByTestId("child").getByRole("button", { name: "Show" });
+    el.messageOverrides = { open: "Show", submenu: "Children" };
+
+    await userEvent.click(parentButton);
+    await expect.element(page.getByRole("menu", { name: "Children" }).first()).toBeVisible();
+    await userEvent.click(childButton);
+    await expect.element(page.getByRole("menu", { name: "Children" }).nth(1)).toBeVisible();
+
+    el.remove();
+    container.append(el);
+
+    await expect.element(parentButton).toBeVisible();
+    await userEvent.click(parentButton);
+    await expect.element(childButton).toBeVisible();
+    await userEvent.click(childButton);
+    await expect.element(page.getByRole("menu", { name: "Children" }).nth(1)).toBeVisible();
+  });
 });
 
 describe("global props", () => {
