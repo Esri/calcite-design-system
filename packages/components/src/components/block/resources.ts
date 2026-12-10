@@ -24,8 +24,7 @@ export const CSS = {
   iconStart: "icon--start",
   iconEnd: "icon--end",
   iconEndContainer: "icon-end-container",
-  invalid: "invalid",
-  statusIcon: "status-icon",
+  loadingScrim: "loading-scrim",
   summary: "summary",
   title: "title",
   toggle: "toggle",
@@ -38,14 +37,14 @@ export const SLOTS = {
   contentEnd: "content-end",
   contentStart: "content-start",
   children: "children",
+  description: "description",
   headerMenuActions: "header-menu-actions",
+  heading: "heading",
 };
 
 export const ICONS: Record<string, IconName> = {
   expanded: "chevron-up",
   collapsed: "chevron-down",
-  valid: "check-circle",
-  invalid: "exclamation-mark-triangle",
 };
 
 /**

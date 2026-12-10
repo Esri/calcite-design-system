@@ -26,18 +26,13 @@ describe("theme", () => {
       shadowSelector: `.${CSS.label}`,
       targetProp: "color",
     },
-    "--calcite-segmented-control-background-color": {
+    "--calcite-segmented-control-item-background-color": {
       shadowSelector: `.${CSS.label}`,
       targetProp: "backgroundColor",
     },
     "--calcite-segmented-control-corner-radius": {
       shadowSelector: `.${CSS.label}`,
       targetProp: "borderRadius",
-      expectedValue: "40px",
-    },
-    "--calcite-segmented-control-shadow": {
-      shadowSelector: `.${CSS.label}`,
-      targetProp: "boxShadow",
     },
   });
   themed(
@@ -52,4 +47,12 @@ describe("theme", () => {
       },
     },
   );
+  describe("checked", () => {
+    themed(() => mount(<calcite-segmented-control-item checked />), {
+      "--calcite-segmented-control-item-border-color": {
+        shadowSelector: `.${CSS.label}`,
+        targetProp: "borderColor",
+      },
+    });
+  });
 });

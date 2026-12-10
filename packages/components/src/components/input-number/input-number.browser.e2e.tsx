@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { h } from "@arcgis/lumina";
+import { Fragment, h } from "@arcgis/lumina";
 import { createControlledPromise } from "../../tests/utils/promises";
+import { afterNextFrame } from "../../tests/utils/timing";
+import { supportedLocales } from "@arcgis/toolkit/intl";
 import { Locator, page, userEvent } from "vitest/browser";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { commands } from "../../tests/utils/commands";
@@ -20,11 +22,17 @@ import {
   t9n,
   themed,
 } from "../../tests/common";
-import { supportedNlsLocales } from "../date-picker/utils";
 import { numberStringFormatter } from "../../utils/locale";
 import { CSS as ClearButtonCSS } from "../functional/ClearButton";
 import { CSS as InlineEditControlsCSS } from "../functional/InlineEditControls";
-import { defaultValidity } from "../../tests/common/defaults";
+import { CSS as ActionCSS } from "../action/resources";
+import {
+  badInputOptionalValidity,
+  badInputRequiredValidity,
+  createValidity,
+  valueMissingValidity,
+  validValidity,
+} from "../../tests/utils/validity";
 import { CSS, DIRECTION, NUDGE_DELAY_IN_MS } from "./resources";
 import type { InputNumber } from "./input-number";
 
@@ -89,7 +97,7 @@ describe("defaults", () => {
       },
       {
         propertyName: "validity",
-        defaultValue: defaultValidity,
+        defaultValue: validValidity,
       },
     ],
   );
@@ -164,6 +172,51 @@ describe("disabled", () => {
 });
 
 describe("inline edit", () => {
+  it("preserves the caret position when editing is enabled by clicking the input", async () => {
+    await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
+    const input = page.getBySelector("calcite-input-number input");
+
+    await userEvent.click(input, {
+      position: { x: 10, y: input.element().clientHeight / 2 },
+    });
+    await afterNextFrame();
+
+    await expect.element(input).toHaveFocus();
+    await userEvent.keyboard("4");
+
+    await expect.element(input).toHaveValue("1423");
+  });
+
+  it("places the caret at the end when editing is enabled with the edit button", async () => {
+    await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
+    const input = page.getBySelector("calcite-input-number input");
+
+    await userEvent.click(
+      page.getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`),
+    );
+
+    await expect.element(input).toHaveFocus();
+    await userEvent.keyboard("4");
+
+    await expect.element(input).toHaveValue("1234");
+  });
+
+  it("restores the starting value when externally controlled inline editing is cancelled", async () => {
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number inline-edit inline-editing value="123" />,
+    );
+    const input = page.getBySelector("calcite-input-number input");
+
+    await userEvent.click(input);
+    await userEvent.keyboard("4");
+    await userEvent.click(
+      page.getBySelector(`calcite-input-number .${InlineEditControlsCSS.cancelEditing}`),
+    );
+
+    await expect.element(el).toHaveProperty("value", "123");
+    await expect.element(input).toHaveValue("123");
+  });
+
   it.each([true, "controls-disabled"] as const)(
     "allows decimal entry when inlineEdit is %s",
     async (inlineEdit) => {
@@ -174,11 +227,11 @@ describe("inline edit", () => {
       await userEvent.keyboard("1.5");
 
       await expect.element(input).toHaveValue("1.5");
-      expect(el.value).toBe("");
+      await expect.element(el).toHaveProperty("value", "");
 
       await userEvent.keyboard("{Enter}");
 
-      expect(el.value).toBe("1.5");
+      await expect.element(el).toHaveProperty("value", "1.5");
     },
   );
 
@@ -192,7 +245,7 @@ describe("inline edit", () => {
     await userEvent.click(page.getBySelector(`.${ClearButtonCSS.container} calcite-action`));
 
     await expect.element(input).toHaveValue("");
-    expect(el.value).toBe("123");
+    await expect.element(el).toHaveProperty("value", "123");
   });
 
   it("clears value on first Escape when clearable is set", async () => {
@@ -210,8 +263,8 @@ describe("inline edit", () => {
     await userEvent.keyboard("{Escape}");
 
     await expect.element(input).toHaveValue("");
-    expect(el.value).toBe("123");
-    expect(el.inlineEditing).toBe(true);
+    await expect.element(el).toHaveProperty("value", "123");
+    await expect.element(el).toHaveProperty("inlineEditing", true);
   });
 
   it("cancels editing on first Escape when clearable is not set", async () => {
@@ -226,97 +279,108 @@ describe("inline edit", () => {
 
     await userEvent.keyboard("4");
     await expect.element(input).toHaveValue("1234");
-    expect(el.value).toBe("123");
+    await expect.element(el).toHaveProperty("value", "123");
 
     await userEvent.keyboard("{Escape}");
 
-    expect(el.value).toBe("123");
-    expect(el.inlineEditing).toBe(false);
+    await expect.element(el).toHaveProperty("value", "123");
+    await expect.element(el).toHaveProperty("inlineEditing", false);
   });
 
   it("emits a change only when inline editing is saved", async () => {
+    const changeSpy = vi.fn();
     const { el } = await mount<InputNumber>(
-      <calcite-input-number clearable inline-edit value="123" />,
+      <calcite-input-number
+        clearable
+        inline-edit
+        oncalciteInputNumberChange={changeSpy}
+        value="123"
+      />,
     );
     const input = page.getBySelector("calcite-input-number input");
-    const changeSpy = vi.fn();
-    el.addEventListener("calciteInputNumberChange", changeSpy);
 
     await userEvent.click(input);
     await userEvent.keyboard("4");
 
-    expect(el.value).toBe("123");
+    await expect.element(el).toHaveProperty("value", "123");
     expect(changeSpy).not.toHaveBeenCalled();
 
     await userEvent.click(
       page.getBySelector(`calcite-input-number .${InlineEditControlsCSS.confirmChanges}`),
     );
 
-    expect(el.value).toBe("1234");
+    await expect.element(el).toHaveProperty("value", "1234");
     expect(changeSpy).toHaveBeenCalledTimes(1);
   });
 
   it("commits inline editing on Enter when controls are present", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
-    const input = page.getBySelector("calcite-input-number input");
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputNumberChange", changeSpy);
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number inline-edit oncalciteInputNumberChange={changeSpy} value="123" />,
+    );
+    const input = page.getBySelector("calcite-input-number input");
 
     await userEvent.click(input);
     await userEvent.keyboard("4");
     await userEvent.keyboard("{Enter}");
 
-    expect(el.value).toBe("1234");
+    await expect.element(el).toHaveProperty("value", "1234");
     expect(changeSpy).toHaveBeenCalledTimes(1);
-    expect(el.inlineEditing).toBe(false);
+    await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect.element(input).not.toHaveFocus();
-    expect(el.shadowRoot.activeElement).toBe(
-      el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`),
-    );
+    await expect
+      .element(page.getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`))
+      .toHaveFocus();
   });
 
   it("commits inline editing on Enter when controls are not present", async () => {
+    const confirmSpy = vi.fn();
+    const changeSpy = vi.fn();
     const { el } = await mount<InputNumber>(
-      <calcite-input-number inline-edit="controls-disabled" value="123" />,
+      <calcite-input-number
+        inline-edit="controls-disabled"
+        oncalciteInputNumberChange={changeSpy}
+        oncalciteInputNumberInlineEditingConfirm={confirmSpy}
+        value="123"
+      />,
     );
     const input = page.getBySelector("calcite-input-number input");
-    const changeSpy = vi.fn();
-    const confirmSpy = vi.fn();
+
     el.inlineEditingBeforeConfirm = vi.fn().mockResolvedValue(undefined);
-    el.addEventListener("calciteInputNumberChange", changeSpy);
-    el.addEventListener("calciteInputNumberInlineEditingConfirm", confirmSpy);
 
     await userEvent.click(input);
     await userEvent.keyboard("4");
     await userEvent.keyboard("{Enter}");
 
-    expect(el.value).toBe("1234");
+    await expect.element(el).toHaveProperty("value", "1234");
     expect(changeSpy).toHaveBeenCalledTimes(1);
     expect(confirmSpy).not.toHaveBeenCalled();
     expect(el.inlineEditingBeforeConfirm).not.toHaveBeenCalled();
-    expect(el.inlineEditing).toBe(false);
+    await expect.element(el).toHaveProperty("inlineEditing", false);
     await expect.element(input).not.toHaveFocus();
   });
 
   it("does not emit a change when inline editing is cancelled", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
-    const input = page.getBySelector("calcite-input-number input");
     const changeSpy = vi.fn();
-    el.addEventListener("calciteInputNumberChange", changeSpy);
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number inline-edit oncalciteInputNumberChange={changeSpy} value="123" />,
+    );
+    const input = page.getBySelector("calcite-input-number input");
 
     await userEvent.click(input);
     await userEvent.keyboard("4");
     await userEvent.keyboard("{Escape}");
 
-    expect(el.value).toBe("123");
+    await expect.element(el).toHaveProperty("value", "123");
     expect(changeSpy).not.toHaveBeenCalled();
   });
 
   it("does not emit input while built-in inline editing is active", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
-    const input = page.getBySelector("calcite-input-number input");
     const inputSpy = vi.fn();
-    el.addEventListener("calciteInputNumberInput", inputSpy);
+    await mount<InputNumber>(
+      <calcite-input-number inline-edit oncalciteInputNumberInput={inputSpy} value="123" />,
+    );
+    const input = page.getBySelector("calcite-input-number input");
 
     await userEvent.click(input);
     await userEvent.keyboard("4");
@@ -325,36 +389,46 @@ describe("inline edit", () => {
   });
 
   it("emits enable editing change when built-in inline edit is activated", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
     const enableEditingSpy = vi.fn();
-    el.addEventListener("calciteInputNumberInlineEditingChange", enableEditingSpy);
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number
+        inline-edit
+        oncalciteInputNumberInlineEditingChange={enableEditingSpy}
+        value="123"
+      />,
+    );
 
     const input = page.getBySelector("calcite-input-number input");
     await userEvent.click(input);
 
     expect(enableEditingSpy).toHaveBeenCalledTimes(1);
-    expect(el.inlineEditing).toBe(true);
+    await expect.element(el).toHaveProperty("inlineEditing", true);
   });
 
   it("emits confirm when save is clicked without inlineEditingBeforeConfirm", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number inline-edit value="123" />);
     const confirmSpy = vi.fn();
-    el.addEventListener("calciteInputNumberInlineEditingConfirm", confirmSpy);
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number
+        inline-edit
+        oncalciteInputNumberInlineEditingConfirm={confirmSpy}
+        value="123"
+      />,
+    );
 
     const input = page.getBySelector("calcite-input-number input");
     await userEvent.click(input);
     await userEvent.keyboard("4");
-    expect(el.value).toBe("123");
+    await expect.element(el).toHaveProperty("value", "123");
     await userEvent.click(
       page.getBySelector(`calcite-input-number .${InlineEditControlsCSS.confirmChanges}`),
     );
 
     expect(confirmSpy).toHaveBeenCalledTimes(1);
-    expect(el.value).toBe("1234");
-    expect(el.inlineEditing).toBe(false);
-    expect(el.shadowRoot.activeElement).toBe(
-      el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`),
-    );
+    await expect.element(el).toHaveProperty("value", "1234");
+    await expect.element(el).toHaveProperty("inlineEditing", false);
+    await expect
+      .element(page.getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`))
+      .toHaveFocus();
   });
 
   it("focuses enable editing action after cancel is clicked", async () => {
@@ -368,11 +442,11 @@ describe("inline edit", () => {
     await userEvent.keyboard("4");
     await userEvent.click(cancelButton);
 
-    expect(el.value).toBe("123");
-    expect(el.inlineEditing).toBe(false);
-    expect(el.shadowRoot.activeElement).toBe(
-      el.shadowRoot.querySelector(`.${InlineEditControlsCSS.enableEditing}`),
-    );
+    await expect.element(el).toHaveProperty("value", "123");
+    await expect.element(el).toHaveProperty("inlineEditing", false);
+    await expect
+      .element(page.getBySelector(`calcite-input-number .${InlineEditControlsCSS.enableEditing}`))
+      .toHaveFocus();
   });
 
   it("disables editing when inlineEditingBeforeConfirm resolves successfully", async () => {
@@ -386,7 +460,7 @@ describe("inline edit", () => {
     );
 
     expect(el.inlineEditingBeforeConfirm).toHaveBeenCalledTimes(1);
-    expect(el.inlineEditing).toBe(false);
+    await expect.element(el).toHaveProperty("inlineEditing", false);
   });
 
   it("disables inline editing controls while inlineEditingBeforeConfirm is pending", async () => {
@@ -427,8 +501,8 @@ describe("inline edit", () => {
     await userEvent.keyboard("4");
     await userEvent.tab();
 
-    expect(el.value).toBe("1234");
-    expect(el.inlineEditing).toBe(false);
+    await expect.element(el).toHaveProperty("value", "1234");
+    await expect.element(el).toHaveProperty("inlineEditing", false);
   });
 
   it("nudges repeatedly from staged value while inline editing", async () => {
@@ -445,17 +519,17 @@ describe("inline edit", () => {
 
     await userEvent.click(upButton, { clickCount: 3 });
     await expect.element(input).toHaveValue("3");
-    expect(el.value).toBe("0");
+    await expect.element(el).toHaveProperty("value", "0");
 
     await userEvent.click(downButton, { clickCount: 2 });
     await expect.element(input).toHaveValue("1");
-    expect(el.value).toBe("0");
+    await expect.element(el).toHaveProperty("value", "0");
 
     await userEvent.click(
       page.getBySelector(`calcite-input-number .${InlineEditControlsCSS.confirmChanges}`),
     );
 
-    expect(el.value).toBe("1");
+    await expect.element(el).toHaveProperty("value", "1");
   });
 });
 
@@ -490,7 +564,7 @@ describe("clearable", () => {
     await userEvent.click(input);
     await userEvent.click(clearButton);
 
-    expect(el.value).toBe("");
+    await expect.element(el).toHaveProperty("value", "");
   });
 
   it("clears value on escape key press", async () => {
@@ -500,27 +574,29 @@ describe("clearable", () => {
     await userEvent.click(input);
     await userEvent.keyboard("{Escape}");
 
-    expect(el.value).toBe("");
+    await expect.element(el).toHaveProperty("value", "");
   });
 
   it("receives event when clear button is clicked", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number clearable value="123" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputNumberInput", inputEventHandler);
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number clearable oncalciteInputNumberInput={inputEventHandler} value="123" />,
+    );
 
     const clearButton = page.getBySelector(`.${ClearButtonCSS.container} calcite-action`);
 
     await userEvent.click(clearButton);
 
-    expect(el.value).toBe("");
+    await expect.element(el).toHaveProperty("value", "");
     expect(inputEventHandler).toHaveBeenCalledTimes(1);
   });
 
   it("receives event when input is cleared via escape key", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number clearable value="123" />);
-    const input = page.getBySelector("calcite-input-number input");
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputNumberInput", inputEventHandler);
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number clearable oncalciteInputNumberInput={inputEventHandler} value="123" />,
+    );
+    const input = page.getBySelector("calcite-input-number input");
 
     await userEvent.click(input);
 
@@ -528,15 +604,16 @@ describe("clearable", () => {
 
     await userEvent.keyboard("{Escape}");
 
-    expect(el.value).toBe("");
+    await expect.element(el).toHaveProperty("value", "");
     expect(inputEventHandler).toHaveBeenCalledTimes(1);
   });
 
   it("does not receive event when clearable is not requested and input is cleared via escape key", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number value="123" />);
-    const input = page.getBySelector("calcite-input-number input");
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputNumberInput", inputEventHandler);
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number oncalciteInputNumberInput={inputEventHandler} value="123" />,
+    );
+    const input = page.getBySelector("calcite-input-number input");
 
     await userEvent.click(input);
 
@@ -544,24 +621,30 @@ describe("clearable", () => {
 
     await userEvent.keyboard("{Escape}");
 
-    expect(el.value).toBe("123");
+    await expect.element(el).toHaveProperty("value", "123");
     expect(inputEventHandler).toHaveBeenCalledTimes(0);
   });
 
   it("emits change event when value set directly and then cleared in 'de' locale", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number clearable lang="de" value="0" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputNumberChange", inputEventHandler);
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number
+        clearable
+        lang="de"
+        oncalciteInputNumberChange={inputEventHandler}
+        value="0"
+      />,
+    );
 
     el.value = "49.173126";
 
-    expect(el.value).toBe("49.173126");
+    await expect.element(el).toHaveProperty("value", "49.173126");
 
     const clearButton = page.getBySelector(`.${ClearButtonCSS.container} calcite-action`);
 
     await userEvent.click(clearButton);
 
-    expect(el.value).toBe("");
+    await expect.element(el).toHaveProperty("value", "");
     expect(inputEventHandler).toHaveBeenCalledTimes(1);
   });
 
@@ -690,166 +773,178 @@ describe("increment/decrement functionality", () => {
       />,
     );
 
-    expect(el.value).toBe("100000000000000000000000000000000000000000000000000");
+    await expect
+      .element(el)
+      .toHaveProperty("value", "100000000000000000000000000000000000000000000000000");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("100000000000000000000000000000000000000000000000010");
+    await expect
+      .element(el)
+      .toHaveProperty("value", "100000000000000000000000000000000000000000000000010");
 
     el.step = 0.1;
     await userEvent.click(downButton, { clickCount: 10 });
 
-    expect(el.value).toBe("100000000000000000000000000000000000000000000000009");
+    await expect
+      .element(el)
+      .toHaveProperty("value", "100000000000000000000000000000000000000000000000009");
   });
 
   it("correctly increments/decrements exponential notation numbers without losing precision", async () => {
     const { el } = await mount("calcite-input-number");
     el.value = "1.23e-60";
 
-    expect(el.value).toBe("1.23e-60");
+    await expect.element(el).toHaveProperty("value", "1.23e-60");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("1.00000000000000000000000000000000000000000000000000000000000123");
+    await expect
+      .element(el)
+      .toHaveProperty("value", "1.00000000000000000000000000000000000000000000000000000000000123");
 
     el.step = 0.1;
     await userEvent.click(downButton, { clickCount: 5 });
 
-    expect(el.value).toBe("0.50000000000000000000000000000000000000000000000000000000000123");
+    await expect
+      .element(el)
+      .toHaveProperty("value", "0.50000000000000000000000000000000000000000000000000000000000123");
   });
 
   it("correctly increments and decrements decimal value when step precision matches initial value precision", async () => {
     const { el } = await mount<InputNumber>(<calcite-input-number step={0.001} value="3.123" />);
 
-    expect(el.value).toBe("3.123");
+    await expect.element(el).toHaveProperty("value", "3.123");
 
     await userEvent.click(downButton);
-    expect(el.value).toBe("3.122");
+    await expect.element(el).toHaveProperty("value", "3.122");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("3.123");
+    await expect.element(el).toHaveProperty("value", "3.123");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("3.124");
+    await expect.element(el).toHaveProperty("value", "3.124");
 
     await userEvent.click(upButton, { clickCount: 10 });
-    expect(el.value).toBe("3.134");
+    await expect.element(el).toHaveProperty("value", "3.134");
   });
 
   it("correctly increments and decrements initial decimal value by 1 when step is default", async () => {
     const { el } = await mount<InputNumber>(<calcite-input-number value="3.123" />);
 
-    expect(el.value).toBe("3.123");
+    await expect.element(el).toHaveProperty("value", "3.123");
 
     await userEvent.click(downButton);
-    expect(el.value).toBe("2.123");
+    await expect.element(el).toHaveProperty("value", "2.123");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("3.123");
+    await expect.element(el).toHaveProperty("value", "3.123");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("4.123");
+    await expect.element(el).toHaveProperty("value", "4.123");
 
     await userEvent.click(upButton, { clickCount: 10 });
-    expect(el.value).toBe("14.123");
+    await expect.element(el).toHaveProperty("value", "14.123");
   });
 
   it("correctly increments and decrements value when step is an integer", async () => {
     const { el } = await mount<InputNumber>(<calcite-input-number step={10} value="15" />);
 
     await userEvent.click(downButton);
-    expect(el.value).toBe("5");
+    await expect.element(el).toHaveProperty("value", "5");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("15");
+    await expect.element(el).toHaveProperty("value", "15");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("25");
+    await expect.element(el).toHaveProperty("value", "25");
   });
 
   it("correctly increments and decrements on long hold on mousedown when step is decimal", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number step={0.01} value="0" />);
     const inputEventSpy = vi.fn();
-    el.addEventListener("calciteInputNumberInput", inputEventSpy);
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number oncalciteInputNumberInput={inputEventSpy} step={0.01} value="0" />,
+    );
 
     await pressAndHold(upButton, NUDGE_DELAY_IN_MS * 4);
     const totalNudgesUp = inputEventSpy.mock.calls.length;
-    expect(el.value).toBe(`${totalNudgesUp * 0.01}`);
+    await expect.element(el).toHaveProperty("value", `${totalNudgesUp * 0.01}`);
 
     await pressAndHold(downButton, NUDGE_DELAY_IN_MS * 4);
     const totalNudgesDown = inputEventSpy.mock.calls.length - totalNudgesUp;
     const finalNudgedValue = totalNudgesUp - totalNudgesDown;
-    expect(el.value).toBe(`${finalNudgedValue * 0.01}`);
+    await expect.element(el).toHaveProperty("value", `${finalNudgedValue * 0.01}`);
   });
 
   it("decrements to max when value is higher", async () => {
     const { el } = await mount<InputNumber>(<calcite-input-number max={10} value="20" />);
 
     await userEvent.click(downButton);
-    expect(el.value).toBe("10");
+    await expect.element(el).toHaveProperty("value", "10");
 
     await userEvent.click(downButton);
-    expect(el.value).toBe("9");
+    await expect.element(el).toHaveProperty("value", "9");
   });
 
   it("increments to min when value is lower", async () => {
     const { el } = await mount<InputNumber>(<calcite-input-number min={20} value="11" />);
 
     await userEvent.click(downButton);
-    expect(el.value).toBe("20");
+    await expect.element(el).toHaveProperty("value", "20");
 
     await userEvent.click(downButton);
-    expect(el.value).toBe("20");
+    await expect.element(el).toHaveProperty("value", "20");
   });
 
   it("correctly increments and decrements value by one when step is any", async () => {
     const { el } = await mount<InputNumber>(<calcite-input-number step="any" value="5.5" />);
 
     await userEvent.click(downButton);
-    expect(el.value).toBe("4.5");
+    await expect.element(el).toHaveProperty("value", "4.5");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("5.5");
+    await expect.element(el).toHaveProperty("value", "5.5");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("6.5");
+    await expect.element(el).toHaveProperty("value", "6.5");
   });
 
   it("correctly increments and decrements value by one when step is undefined", async () => {
     const { el } = await mount<InputNumber>(<calcite-input-number value="5" />);
 
     await userEvent.click(downButton);
-    expect(el.value).toBe("4");
+    await expect.element(el).toHaveProperty("value", "4");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("5");
+    await expect.element(el).toHaveProperty("value", "5");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("6");
+    await expect.element(el).toHaveProperty("value", "6");
   });
 
   it("correctly stops decrementing value when min is set", async () => {
     const { el } = await mount<InputNumber>(<calcite-input-number min={10} value="11" />);
 
     await userEvent.click(downButton);
-    expect(el.value).toBe("10");
+    await expect.element(el).toHaveProperty("value", "10");
 
     await userEvent.click(downButton);
-    expect(el.value).toBe("10");
+    await expect.element(el).toHaveProperty("value", "10");
   });
 
   it("correctly stops incrementing value when max is set", async () => {
     const { el } = await mount<InputNumber>(<calcite-input-number max={10} value="9" />);
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("10");
+    await expect.element(el).toHaveProperty("value", "10");
 
     await userEvent.click(upButton);
-    expect(el.value).toBe("10");
+    await expect.element(el).toHaveProperty("value", "10");
   });
 
   it("should emit event when up or down clicked", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number max={0} value="-2" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputNumberInput", inputEventHandler);
+    await mount<InputNumber>(
+      <calcite-input-number max={0} oncalciteInputNumberInput={inputEventHandler} value="-2" />,
+    );
 
     expect(inputEventHandler).toHaveBeenCalledTimes(0);
 
@@ -864,12 +959,16 @@ describe("increment/decrement functionality", () => {
   });
 
   it("should emit an event on an interval when ArrowUp/ArrowDown keys are down and stop on key up", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number value="0" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputNumberInput", inputEventHandler);
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number
+        oncalciteInputNumberInput={inputEventHandler}
+        onKeyDown={(event: KeyboardEvent) => keydownEvents.push(event)}
+        value="0"
+      />,
+    );
 
     const keydownEvents: KeyboardEvent[] = [];
-    el.addEventListener("keydown", (event: KeyboardEvent) => keydownEvents.push(event));
 
     await userEvent.keyboard("{Tab}");
 
@@ -879,7 +978,7 @@ describe("increment/decrement functionality", () => {
 
     const totalNudgesUp = inputEventHandler.mock.calls.length;
     expect(totalNudgesUp).toBeGreaterThan(0);
-    expect(el.value).toBe(`${totalNudgesUp}`);
+    await expect.element(el).toHaveProperty("value", `${totalNudgesUp}`);
 
     await userEvent.keyboard("{ArrowDown>}");
     await new Promise((resolve) => setTimeout(resolve, NUDGE_DELAY_IN_MS * 2));
@@ -887,7 +986,7 @@ describe("increment/decrement functionality", () => {
 
     const totalNudgesDown = inputEventHandler.mock.calls.length - totalNudgesUp;
     const finalNudgedValue = totalNudgesUp - totalNudgesDown;
-    expect(el.value).toBe(`${finalNudgedValue}`);
+    await expect.element(el).toHaveProperty("value", `${finalNudgedValue}`);
 
     expect(keydownEvents.length).toBeGreaterThanOrEqual(2);
     expect(keydownEvents.at(-1)?.defaultPrevented).toBe(true);
@@ -895,9 +994,10 @@ describe("increment/decrement functionality", () => {
 
   describe("mouse events on arrow buttons", () => {
     it("data-adjustment='up': should emit an event regularly on mousedown", async () => {
-      const { el } = await mount<InputNumber>(<calcite-input-number value="0" />);
       const inputEventHandler = vi.fn();
-      el.addEventListener("calciteInputNumberInput", inputEventHandler);
+      const { el } = await mount<InputNumber>(
+        <calcite-input-number oncalciteInputNumberInput={inputEventHandler} value="0" />,
+      );
 
       expect(inputEventHandler).toHaveBeenCalledTimes(0);
 
@@ -905,13 +1005,14 @@ describe("increment/decrement functionality", () => {
 
       const totalNudgesUp = inputEventHandler.mock.calls.length;
       expect(totalNudgesUp).toBeGreaterThan(0);
-      expect(el.value).toBe(`${totalNudgesUp}`);
+      await expect.element(el).toHaveProperty("value", `${totalNudgesUp}`);
     });
 
     it("data-adjustment='up': should stop emitting an event on mouseleave", async () => {
-      const { el } = await mount<InputNumber>(<calcite-input-number value="0" />);
       const inputEventHandler = vi.fn();
-      el.addEventListener("calciteInputNumberInput", inputEventHandler);
+      const { el } = await mount<InputNumber>(
+        <calcite-input-number oncalciteInputNumberInput={inputEventHandler} value="0" />,
+      );
 
       const rect = await upButton.element().getBoundingClientRect();
       await commands.mouseMove(rect.x + rect.width / 2, rect.y + rect.height / 2);
@@ -923,13 +1024,14 @@ describe("increment/decrement functionality", () => {
       await new Promise((resolve) => setTimeout(resolve, NUDGE_DELAY_IN_MS * 2));
       await commands.mouseUp();
 
-      expect(el.value).toBe(`${totalNudgesUp}`);
+      await expect.element(el).toHaveProperty("value", `${totalNudgesUp}`);
     });
 
     it("data-adjustment='down': should emit an event regularly on mousedown", async () => {
-      const { el } = await mount<InputNumber>(<calcite-input-number value="0" />);
       const inputEventHandler = vi.fn();
-      el.addEventListener("calciteInputNumberInput", inputEventHandler);
+      const { el } = await mount<InputNumber>(
+        <calcite-input-number oncalciteInputNumberInput={inputEventHandler} value="0" />,
+      );
 
       expect(inputEventHandler).toHaveBeenCalledTimes(0);
 
@@ -937,13 +1039,14 @@ describe("increment/decrement functionality", () => {
 
       const totalNudgesDown = inputEventHandler.mock.calls.length;
       expect(totalNudgesDown).toBeGreaterThan(0);
-      expect(el.value).toBe(`-${totalNudgesDown}`);
+      await expect.element(el).toHaveProperty("value", `-${totalNudgesDown}`);
     });
 
     it("data-adjustment='down': should stop emitting an event on mouseleave", async () => {
-      const { el } = await mount<InputNumber>(<calcite-input-number value="0" />);
       const inputEventHandler = vi.fn();
-      el.addEventListener("calciteInputNumberInput", inputEventHandler);
+      const { el } = await mount<InputNumber>(
+        <calcite-input-number oncalciteInputNumberInput={inputEventHandler} value="0" />,
+      );
 
       const rect = await downButton.element().getBoundingClientRect();
       await commands.mouseMove(rect.x + rect.width / 2, rect.y + rect.height / 2);
@@ -955,7 +1058,7 @@ describe("increment/decrement functionality", () => {
       await new Promise((resolve) => setTimeout(resolve, NUDGE_DELAY_IN_MS * 2));
       await commands.mouseUp();
 
-      expect(el.value).toBe(`-${totalNudgesDown}`);
+      await expect.element(el).toHaveProperty("value", `-${totalNudgesDown}`);
     });
   });
 
@@ -966,13 +1069,14 @@ describe("increment/decrement functionality", () => {
     await Promise.all([userEvent.keyboard("{ArrowUp}"), userEvent.keyboard("{ArrowDown}")]);
     await new Promise((resolve) => setTimeout(resolve, NUDGE_DELAY_IN_MS * 2));
 
-    expect(el.value).toBe("0");
+    await expect.element(el).toHaveProperty("value", "0");
   });
 
   it("should emit event only twice when toggled fast between up/down arrows", async () => {
-    const { el } = await mount<InputNumber>(<calcite-input-number value="0" />);
     const inputEventHandler = vi.fn();
-    el.addEventListener("calciteInputNumberInput", inputEventHandler);
+    await mount<InputNumber>(
+      <calcite-input-number oncalciteInputNumberInput={inputEventHandler} value="0" />,
+    );
 
     await userEvent.keyboard("{Tab}");
     await Promise.all([
@@ -987,32 +1091,32 @@ describe("increment/decrement functionality", () => {
     const { el } = await mount<InputNumber>(<calcite-input-number step={0.1} />);
 
     await userEvent.keyboard("{Tab}{ArrowUp}");
-    expect(el.value).toBe("0.1");
+    await expect.element(el).toHaveProperty("value", "0.1");
 
     await userEvent.keyboard("{ArrowUp}");
-    expect(el.value).toBe("0.2");
+    await expect.element(el).toHaveProperty("value", "0.2");
 
     await userEvent.keyboard("{ArrowDown}");
-    expect(el.value).toBe("0.1");
+    await expect.element(el).toHaveProperty("value", "0.1");
 
     await userEvent.keyboard("{ArrowDown}");
-    expect(el.value).toBe("0");
+    await expect.element(el).toHaveProperty("value", "0");
   });
 
   it("up/down arrow keys increments and decrements correctly when the step is an integer and the value is a decimal", async () => {
     const { el } = await mount<InputNumber>(<calcite-input-number step={5} value="1.008" />);
 
     await userEvent.keyboard("{Tab}{ArrowUp}");
-    expect(el.value).toBe("6.008");
+    await expect.element(el).toHaveProperty("value", "6.008");
 
     await userEvent.keyboard("{ArrowUp}");
-    expect(el.value).toBe("11.008");
+    await expect.element(el).toHaveProperty("value", "11.008");
 
     await userEvent.keyboard("{ArrowDown}");
-    expect(el.value).toBe("6.008");
+    await expect.element(el).toHaveProperty("value", "6.008");
 
     await userEvent.keyboard("{ArrowDown}");
-    expect(el.value).toBe("1.008");
+    await expect.element(el).toHaveProperty("value", "1.008");
   });
 });
 
@@ -1045,7 +1149,7 @@ describe("nudging", () => {
     await userEvent.click(nudgeUpButton);
     await nudgeUpReadOnlyToggle;
 
-    expect(el).toHaveProperty("value", "1");
+    await expect.element(el).toHaveProperty("value", "1");
 
     const nudgeDownReadOnlyToggle = nudgeReadOnlyToggle(el);
 
@@ -1053,7 +1157,7 @@ describe("nudging", () => {
     await userEvent.click(nudgeDownButton);
     await nudgeDownReadOnlyToggle;
 
-    expect(el).toHaveProperty("value", "0");
+    await expect.element(el).toHaveProperty("value", "0");
   });
 
   it("should stop increasing the value when pointer is moved away from the increment button", async () => {
@@ -1063,39 +1167,40 @@ describe("nudging", () => {
 
     vi.useFakeTimers();
 
-    expect(el.value).toBe("");
+    await expect.element(el).toHaveProperty("value", "");
 
     await userEvent.hover(nudgeUpButton);
     await commands.mouseDown();
     vi.advanceTimersByTime(NUDGE_DELAY_IN_MS * 4);
 
-    expect(el.value).not.toBe("");
+    await expect.element(el).not.toHaveProperty("value", "");
 
     const value = el.value;
     await commands.mouseMove(nudgeUpButtonRect.x - 1, nudgeUpButtonRect.y);
     vi.advanceTimersByTime(NUDGE_DELAY_IN_MS * 4);
 
-    expect(el.value).toBe(value);
+    await expect.element(el).toHaveProperty("value", value);
 
     await commands.mouseUp();
     vi.advanceTimersByTime(NUDGE_DELAY_IN_MS * 2);
-    expect(el.value).toBe(value);
+    await expect.element(el).toHaveProperty("value", value);
   });
 });
 
 it("input event fires when number ends with a decimal", async () => {
-  const { el } = await mount<InputNumber>(<calcite-input-number value="1.2" />);
   const inputEventHandler = vi.fn();
-  el.addEventListener("calciteInputNumberInput", inputEventHandler);
+  const { el } = await mount<InputNumber>(
+    <calcite-input-number oncalciteInputNumberInput={inputEventHandler} value="1.2" />,
+  );
 
   await userEvent.keyboard("{Tab}{ArrowRight}{Backspace}");
 
-  expect(el).toHaveProperty("value", "1.");
+  await expect.element(el).toHaveProperty("value", "1");
   expect(inputEventHandler).toHaveBeenCalledTimes(1);
 });
 
 describe("number locale support", () => {
-  supportedNlsLocales.forEach((locale) => {
+  supportedLocales.forEach((locale) => {
     it(`displays decimal separator on initial load for ${locale} locale`, async () => {
       const expectedValue = "1234.56";
       numberStringFormatter.numberFormatOptions = {
@@ -1109,7 +1214,7 @@ describe("number locale support", () => {
       );
       const input = page.getBySelector("calcite-input-number input");
 
-      expect(el).toHaveProperty("value", expectedValue);
+      await expect.element(el).toHaveProperty("value", expectedValue);
       await expect.element(input).toHaveProperty("value", expectedFormattedValue);
     });
 
@@ -1126,7 +1231,7 @@ describe("number locale support", () => {
       );
       const input = page.getBySelector("calcite-input-number input");
 
-      expect(el).toHaveProperty("value", expectedValue);
+      await expect.element(el).toHaveProperty("value", expectedValue);
       await expect.element(input).toHaveProperty("value", expectedFormattedValue);
     });
 
@@ -1145,7 +1250,7 @@ describe("number locale support", () => {
       await userEvent.keyboard(`{Tab}`);
       await userEvent.keyboard(`1234${decimalSeparator}56`);
 
-      expect(el).toHaveProperty("value", expectedValue);
+      await expect.element(el).toHaveProperty("value", expectedValue);
       await expect.element(input).toHaveProperty("value", expectedFormattedValue);
     });
 
@@ -1163,7 +1268,7 @@ describe("number locale support", () => {
 
       await userEvent.keyboard(`{Tab}1${decimalSeparator}5e-6`);
 
-      expect(el).toHaveProperty("value", expectedValue);
+      await expect.element(el).toHaveProperty("value", expectedValue);
       await expect.element(input).toHaveProperty("value", expectedFormattedValue);
     });
 
@@ -1175,26 +1280,26 @@ describe("number locale support", () => {
         useGrouping: false,
       };
       const expectedFormattedValue = numberStringFormatter.localize(expectedValue);
-      const { el } = await mount<InputNumber>(
-        <div>
-          <calcite-input-number lang={locale} />
-          <input id="external" />
-        </div>,
-      );
-      const external = page.getBySelector("#external");
-      external.element().addEventListener("input", (event) => {
+      const handleExternalInput = (event: InputEvent): void => {
         const value = (event.target as HTMLInputElement).value;
         if (value.endsWith(".")) {
           return;
         }
         el.value = value;
-      });
+      };
+      const { el } = await mount<InputNumber>(
+        <div>
+          <calcite-input-number lang={locale} />
+          <input id="external" onInput={handleExternalInput} />
+        </div>,
+      );
+      const external = page.getBySelector("#external");
       const internalInput = page.getBySelector("calcite-input-number input");
 
       await userEvent.click(external);
       await userEvent.keyboard(expectedValue);
 
-      expect(el).toHaveProperty("value", expectedValue);
+      await expect.element(el).toHaveProperty("value", expectedValue);
       await expect.element(internalInput).toHaveProperty("value", expectedFormattedValue);
     });
 
@@ -1227,23 +1332,27 @@ describe("number locale support", () => {
         useGrouping: false,
       };
       const decimalSeparator = numberStringFormatter.decimal;
-      await mount<InputNumber>(<calcite-input-number lang={locale} />);
+      const { el } = await mount<InputNumber>(<calcite-input-number lang={locale} />);
       const input = page.getBySelector("calcite-input-number input");
 
       await userEvent.keyboard(`{Tab}0${decimalSeparator}01`);
 
+      await expect.element(el).toHaveProperty("value", "0.01");
       await expect.element(input).toHaveProperty("value", `0${decimalSeparator}01`);
 
       await userEvent.keyboard("{Backspace}");
 
+      await expect.element(el).toHaveProperty("value", "0.0");
       await expect.element(input).toHaveProperty("value", `0${decimalSeparator}0`);
 
       await userEvent.keyboard("{Backspace}");
 
+      await expect.element(el).toHaveProperty("value", "0");
       await expect.element(input).toHaveProperty("value", `0${decimalSeparator}`);
 
       await userEvent.keyboard("01");
 
+      await expect.element(el).toHaveProperty("value", "0.01");
       await expect.element(input).toHaveProperty("value", `0${decimalSeparator}01`);
     });
 
@@ -1253,6 +1362,211 @@ describe("number locale support", () => {
 
       await expect.element(input).toHaveProperty("value", "0");
     });
+
+    describe.each([false, true])("group-separator=%s", (useGrouping) => {
+      it.each([
+        "12345",
+        "-12345",
+        "12.34",
+        "-12345.67",
+        "1234e5",
+        "-1234e5",
+        "12.34e5",
+        "-12.34e5",
+      ])(
+        `replaces entire selection of "%s" with localized decimal for ${locale} locale with group-separator=${useGrouping}`,
+        async (value) => {
+          numberStringFormatter.numberFormatOptions = {
+            locale,
+            numberingSystem: "latn",
+            useGrouping,
+          };
+          const decimalSeparator = numberStringFormatter.decimal;
+          const localizedValue = numberStringFormatter.localize(value);
+          const { el } = await mount<InputNumber>(
+            <calcite-input-number groupSeparator={useGrouping} lang={locale} value={value} />,
+          );
+          const input = page.getByRole("textbox");
+
+          await expect.element(el).toHaveProperty("value", value);
+          await expect.element(input).toHaveValue(localizedValue);
+
+          await el.selectText();
+          await userEvent.keyboard(decimalSeparator);
+
+          await expect.element(el).toHaveProperty("value", "");
+          await expect.element(input).toHaveValue(decimalSeparator);
+
+          await userEvent.keyboard("5");
+
+          await expect.element(el).toHaveProperty("value", "0.5");
+          await expect.element(input).toHaveValue(`0${decimalSeparator}5`);
+        },
+      );
+
+      it(`replaces selection of last integer digit with localized decimal for ${locale} locale with group-separator=${useGrouping}`, async () => {
+        numberStringFormatter.numberFormatOptions = {
+          locale,
+          numberingSystem: "latn",
+          useGrouping,
+        };
+        const groupSeparator = useGrouping ? numberStringFormatter.group : "";
+        const decimalSeparator = numberStringFormatter.decimal;
+        const minusSign = numberStringFormatter.minusSign;
+        const integerValue = "12345";
+        const localizedInteger = numberStringFormatter.localize(integerValue);
+        const localizedNegativeInteger = `${minusSign}${localizedInteger}`;
+
+        const { el } = await mount(
+          <calcite-input-number groupSeparator={useGrouping} lang={locale} value={integerValue} />,
+        );
+        const input = page.getByRole("textbox");
+
+        await expect.element(input).toHaveDisplayValue(`12${groupSeparator}345`);
+
+        await userEvent.keyboard(`{Tab}{ArrowRight}{Shift>}{ArrowLeft}{Shift/}${decimalSeparator}`);
+
+        await expect.element(el).toHaveProperty("value", "1234");
+        await expect.element(input).toHaveDisplayValue(`1${groupSeparator}234${decimalSeparator}`);
+
+        await userEvent.fill(input, localizedNegativeInteger);
+        await userEvent.keyboard(`{Shift>}{ArrowLeft}{Shift/}${decimalSeparator}`);
+
+        await expect.element(el).toHaveProperty("value", "-1234");
+        await expect
+          .element(input)
+          .toHaveDisplayValue(`${minusSign}1${groupSeparator}234${decimalSeparator}`);
+      });
+
+      it(`replaces a decimal-including partial selection of a decimal with localized decimal for ${locale} locale with group-separator=${useGrouping}`, async () => {
+        numberStringFormatter.numberFormatOptions = {
+          locale,
+          numberingSystem: "latn",
+          useGrouping,
+        };
+        const groupSeparator = useGrouping ? numberStringFormatter.group : "";
+        const decimalSeparator = numberStringFormatter.decimal;
+
+        const { el } = await mount<InputNumber>(
+          <calcite-input-number groupSeparator={useGrouping} lang={locale} value="12345.67" />,
+        );
+        const input = page.getByRole("textbox");
+
+        await userEvent.keyboard(
+          `{Tab}{End}{ArrowLeft}{Shift>}{ArrowLeft}{ArrowLeft}{ArrowLeft}{Shift/}${decimalSeparator}`,
+        );
+
+        await expect.element(el).toHaveProperty("value", "1234.7");
+        await expect.element(input).toHaveDisplayValue(`1${groupSeparator}234${decimalSeparator}7`);
+      });
+
+      it(`replaces a decimal-including partial selection of a negative decimal with localized decimal for ${locale} locale with group-separator=${useGrouping}`, async () => {
+        numberStringFormatter.numberFormatOptions = {
+          locale,
+          numberingSystem: "latn",
+          useGrouping,
+        };
+        const groupSeparator = useGrouping ? numberStringFormatter.group : "";
+        const decimalSeparator = numberStringFormatter.decimal;
+        const minusSign = numberStringFormatter.minusSign;
+
+        const { el } = await mount<InputNumber>(
+          <calcite-input-number groupSeparator={useGrouping} lang={locale} value="-12345.67" />,
+        );
+        const input = page.getByRole("textbox");
+
+        await userEvent.keyboard(
+          `{Tab}{End}{ArrowLeft}{Shift>}{ArrowLeft}{ArrowLeft}{ArrowLeft}{Shift/}${decimalSeparator}`,
+        );
+
+        await expect.element(el).toHaveProperty("value", "-1234.7");
+        await expect
+          .element(input)
+          .toHaveDisplayValue(`${minusSign}1${groupSeparator}234${decimalSeparator}7`);
+      });
+
+      it(`does not replace selection if a decimal resides outside the selection for ${locale} locale with group-separator=${useGrouping}`, async () => {
+        numberStringFormatter.numberFormatOptions = {
+          locale,
+          numberingSystem: "latn",
+          useGrouping,
+        };
+        const groupSeparator = useGrouping ? numberStringFormatter.group : "";
+        const decimalSeparator = numberStringFormatter.decimal;
+        const minusSign = numberStringFormatter.minusSign;
+        const value = "-12345.67";
+        const localizedValue = `${minusSign}12${groupSeparator}345${decimalSeparator}67`;
+
+        const { el } = await mount<InputNumber>(
+          <calcite-input-number groupSeparator={useGrouping} lang={locale} value={value} />,
+        );
+        const input = page.getByRole("textbox");
+
+        await expect.element(el).toHaveProperty("value", value);
+        await expect.element(input).toHaveDisplayValue(localizedValue);
+
+        await userEvent.keyboard(
+          `{Tab}{Home}{ArrowRight}{Shift>}{ArrowRight}{ArrowRight}{ArrowRight}{Shift/}${decimalSeparator}`,
+        );
+
+        await expect.element(el).toHaveProperty("value", value);
+        await expect.element(input).toHaveDisplayValue(localizedValue);
+
+        await userEvent.keyboard(
+          `{ArrowRight}{ArrowRight}{Shift>}{ArrowRight}{Shift/}${decimalSeparator}`,
+        );
+
+        await expect.element(el).toHaveProperty("value", value);
+        await expect.element(input).toHaveDisplayValue(localizedValue);
+
+        await userEvent.keyboard(`{ArrowRight}${decimalSeparator}`);
+
+        await expect.element(el).toHaveProperty("value", value);
+        await expect.element(input).toHaveDisplayValue(localizedValue);
+      });
+    });
+
+    it(`preserves grouping when deleting the final fractional digit for ${locale} locale`, async () => {
+      numberStringFormatter.numberFormatOptions = {
+        locale,
+        numberingSystem: "latn",
+        useGrouping: true,
+      };
+      const groupSeparator = numberStringFormatter.group;
+      const decimalSeparator = numberStringFormatter.decimal;
+
+      await mount(<calcite-input-number group-separator lang={locale} value="12345.6" />);
+
+      const input = page.getByRole("textbox");
+
+      await expect.element(input).toHaveValue(`12${groupSeparator}345${decimalSeparator}6`);
+
+      await userEvent.keyboard("{Tab}{ArrowRight}{Backspace}");
+
+      await expect.element(input).toHaveValue(`12${groupSeparator}345${decimalSeparator}`);
+    });
+
+    it.each(["", "123.4"])(
+      `prevents typing disallowed latin letters and symbols for ${locale} locale when starting from %j`,
+      async (value) => {
+        const numberingSystem = locale.startsWith("ar") ? "arab" : "latn";
+        numberStringFormatter.numberFormatOptions = {
+          locale,
+          numberingSystem,
+          useGrouping: false,
+        };
+        const expectedDisplayValue = numberStringFormatter.localize(value);
+        const { el } = await mount<InputNumber>(
+          <calcite-input-number lang={locale} numbering-system={numberingSystem} value={value} />,
+        );
+        const input = page.getByRole("textbox").element();
+
+        await userEvent.keyboard(`{Tab}abcdfghijklmnopqrstuvwxyz~!@#$%^&*()_+=|"':;?`);
+
+        await expect.element(el).toHaveProperty("value", value);
+        await expect.element(input).toHaveDisplayValue(expectedDisplayValue);
+      },
+    );
   });
 
   it(`allows negative, decimal numbers for ar locale`, async () => {
@@ -1261,43 +1575,60 @@ describe("number locale support", () => {
 
     await userEvent.keyboard(`{Tab}${value}{Tab}`);
 
-    expect(el).toHaveProperty("value", "-1.0001");
+    await expect.element(el).toHaveProperty("value", "-1.0001");
   });
 });
 
 it("integer property prevents decimals and exponential notation", async () => {
   const { el } = await mount<InputNumber>(<calcite-input-number integer step={0.01} value="1.2" />);
+  const input = page.getByRole("textbox");
   const numberHorizontalItemUp = page.getBySelector(
     `calcite-input-number .${CSS.numberButtonItem}[data-adjustment='${DIRECTION.up}']`,
   );
 
   await userEvent.click(el);
 
-  expect(el).toHaveProperty("value", "12"); // test initial value
+  await expect.element(el).toHaveProperty("value", "12"); // test initial value
 
+  await userEvent.keyboard("3.4e5");
+
+  await expect.element(el).toHaveProperty("value", "12345"); // test user input
+
+  await userEvent.fill(input, "");
   await userEvent.keyboard("3.4e-5");
-  expect(el).toHaveProperty("value", "12345"); // test user input
+
+  await expect.element(el).toHaveProperty("value", ""); // test user input
+  await expect.element(input).toHaveDisplayValue("34-5"); // test user input
 
   el.value = "-9.8e-7";
-  expect(el).toHaveProperty("value", "-987"); // test directly setting value
+  await expect.element(el).toHaveProperty("value", "-987"); // test directly setting value
 
   await userEvent.click(numberHorizontalItemUp);
-  expect(el).toHaveProperty("value", "-986"); // test incrementing
+  await expect.element(el).toHaveProperty("value", "-986"); // test incrementing
 });
 
 it("emits events when value is modified", async () => {
-  const { el } = await mount("calcite-input-number");
-
-  const calciteInputNumberInput = vi.fn();
-  el.addEventListener("calciteInputNumberInput", calciteInputNumberInput);
   const calciteInputNumberChange = vi.fn();
-  el.addEventListener("calciteInputNumberChange", calciteInputNumberChange);
+  const calciteInputNumberInput = vi.fn();
+  const { el } = await mount<InputNumber>(
+    <>
+      <calcite-input-number
+        oncalciteInputNumberChange={calciteInputNumberChange}
+        oncalciteInputNumberInput={calciteInputNumberInput}
+      />
+      <button type="button">Next field</button>
+    </>,
+  );
+  const input = page.getByRole("textbox");
+  const nextField = page.getByRole("button", { name: "Next field" });
+
+  await userEvent.tab();
+  await expect.element(input).toHaveFocus();
 
   const inputFirstPart = "12345";
-
-  await userEvent.keyboard("{Tab}");
   await userEvent.keyboard(inputFirstPart);
-  expect(el.value).toBe(inputFirstPart);
+
+  await expect.element(el).toHaveProperty("value", inputFirstPart);
   expect(calciteInputNumberInput).toHaveBeenCalledTimes(5);
   expect(calciteInputNumberChange).toHaveBeenCalledTimes(0);
 
@@ -1312,33 +1643,61 @@ it("emits events when value is modified", async () => {
   const textSecondPart = "67890";
   await userEvent.keyboard("{Enter}");
   await userEvent.keyboard(textSecondPart);
+
+  await expect.element(el).toHaveProperty("value", `${inputFirstPart}${textSecondPart}`);
   expect(calciteInputNumberInput).toHaveBeenCalledTimes(10);
   expect(calciteInputNumberChange).toHaveBeenCalledTimes(1);
 
   await userEvent.keyboard("{Enter}");
   expect(calciteInputNumberInput).toHaveBeenCalledTimes(10);
   expect(calciteInputNumberChange).toHaveBeenCalledTimes(2);
-  expect(el.value).toBe(`${inputFirstPart}${textSecondPart}`);
+  await expect.element(el).toHaveProperty("value", `${inputFirstPart}${textSecondPart}`);
 
-  await userEvent.keyboard("{Tab}");
+  await userEvent.tab();
+  await expect.element(nextField).toHaveFocus();
+
   expect(calciteInputNumberInput).toHaveBeenCalledTimes(10);
   expect(calciteInputNumberChange).toHaveBeenCalledTimes(2);
-  expect(el.value).toBe(`${inputFirstPart}${textSecondPart}`);
+  await expect.element(el).toHaveProperty("value", `${inputFirstPart}${textSecondPart}`);
 
   const programmaticSetValue = "1337";
   el.value = programmaticSetValue;
 
-  expect(el.value).toBe(programmaticSetValue);
+  await expect.element(el).toHaveProperty("value", programmaticSetValue);
+  await expect.element(input).toHaveValue(programmaticSetValue);
   expect(calciteInputNumberInput).toHaveBeenCalledTimes(10);
   expect(calciteInputNumberChange).toHaveBeenCalledTimes(2);
 
-  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
-  await userEvent.keyboard("{selectall}");
-  await userEvent.keyboard("{Backspace}{Tab}");
+  await userEvent.tab({ shift: true });
+  await expect.element(input).toHaveFocus();
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}{Backspace}");
+  await userEvent.tab();
+  await expect.element(nextField).toHaveFocus();
 
-  expect(el.value).toBe("");
+  await expect.element(el).toHaveProperty("value", "");
   expect(calciteInputNumberInput).toHaveBeenCalledTimes(11);
   expect(calciteInputNumberChange).toHaveBeenCalledTimes(3);
+});
+
+describe("prefix and suffix", () => {
+  it("does not apply an inline affix width when used standalone", async () => {
+    const { el } = await mount<InputNumber>(
+      <calcite-input-number prefix-text="prefix" suffix-text="suffix" />,
+    );
+    const prefix = page.getBySelector(`.${CSS.prefix}`);
+    const suffix = page.getBySelector(`.${CSS.suffix}`);
+
+    await expect.element(prefix).toBeInTheDocument();
+    await expect.element(suffix).toBeInTheDocument();
+    await expect.element(prefix).toHaveProperty("style.width", "");
+    await expect.element(suffix).toHaveProperty("style.width", "");
+
+    el.prefixText = undefined;
+    el.suffixText = undefined;
+
+    await expect.element(prefix).not.toBeInTheDocument();
+    await expect.element(suffix).not.toBeInTheDocument();
+  });
 });
 
 describe("theme", () => {
@@ -1450,6 +1809,10 @@ describe("theme", () => {
         shadowSelector: `.${CSS.prefix}`,
         targetProp: "inlineSize",
       },
+      "--calcite-input-suffix-size": {
+        shadowSelector: `.${CSS.suffix}`,
+        targetProp: "inlineSize",
+      },
       "--calcite-input-prefix-text-color": {
         shadowSelector: `.${CSS.prefix}`,
         targetProp: "color",
@@ -1457,10 +1820,6 @@ describe("theme", () => {
       "--calcite-input-suffix-text-color": {
         shadowSelector: `.${CSS.suffix}`,
         targetProp: "color",
-      },
-      "--calcite-input-suffix-size": {
-        shadowSelector: `.${CSS.suffix}`,
-        targetProp: "inlineSize",
       },
     });
   });
@@ -1540,36 +1899,38 @@ describe("theme", () => {
     themed(() => mount(<calcite-input-number clearable value="2" />), {
       "--calcite-input-actions-background-color": [
         {
-          shadowSelector: `.${CSS.numberButtonItem} >>> .button`,
+          shadowSelector: `.${CSS.numberButtonItem} >>> .${ActionCSS.button}`,
           targetProp: "backgroundColor",
         },
         {
-          shadowSelector: `.${CSS.clearButton} >>> .button`,
+          shadowSelector: `.${CSS.clearButton} >>> .${ActionCSS.button}`,
           targetProp: "backgroundColor",
         },
       ],
       "--calcite-input-actions-background-color-hover": [
         {
-          shadowSelector: `.${CSS.numberButtonItem} >>> .button`,
+          shadowSelector: `.${CSS.numberButtonItem} >>> .${ActionCSS.button}`,
           targetProp: "backgroundColor",
           state: "hover",
         },
         {
-          shadowSelector: `.${CSS.clearButton} >>> .button`,
+          shadowSelector: `.${CSS.clearButton} >>> .${ActionCSS.button}`,
           targetProp: "backgroundColor",
           state: "hover",
         },
       ],
       "--calcite-input-actions-background-color-press": [
         {
-          shadowSelector: `.${CSS.numberButtonItem} >>> .button`,
+          shadowSelector: `.${CSS.numberButtonItem} >>> .${ActionCSS.button}`,
           targetProp: "backgroundColor",
-          state: { press: `calcite-input-number >>> .${CSS.numberButtonItem} >>> .button` },
+          state: {
+            press: `calcite-input-number >>> .${CSS.numberButtonItem} >>> .${ActionCSS.button}`,
+          },
         },
         {
-          shadowSelector: `.${CSS.clearButton} >>> .button`,
+          shadowSelector: `.${CSS.clearButton} >>> .${ActionCSS.button}`,
           targetProp: "backgroundColor",
-          state: { press: `calcite-input-number >>> .${CSS.clearButton} >>> .button` },
+          state: { press: `calcite-input-number >>> .${CSS.clearButton} >>> .${ActionCSS.button}` },
         },
       ],
       "--calcite-input-actions-icon-color": [
@@ -1612,8 +1973,8 @@ describe("theme", () => {
   describe("with icon", () => {
     themed(() => mount(<calcite-input-number icon="layers" />), {
       "--calcite-input-number-icon-color": {
-        shadowSelector: `.${CSS.inputIcon}`,
-        targetProp: "--calcite-icon-color",
+        shadowSelector: `calcite-icon`,
+        targetProp: "color",
       },
     });
   });
@@ -1640,15 +2001,6 @@ describe("theme", () => {
       },
     });
   });
-
-  describe("deprecated", () => {
-    themed(() => mount(<calcite-input-number icon="layers" value="42" />), {
-      "--calcite-ui-icon-color": {
-        shadowSelector: `.${CSS.inputIcon}`,
-        targetProp: "--calcite-icon-color",
-      },
-    });
-  });
 });
 
 it("renders an icon when explicit Calcite UI is requested, and is a type without a default icon", async () => {
@@ -1661,4 +2013,341 @@ it("does not render an icon when requested without an explicit Calcite UI, and i
   await mount(<calcite-input-number icon />);
   const icon = page.getBySelector(`calcite-input-number .${CSS.inputIcon}`);
   await expect.element(icon).not.toBeInTheDocument();
+});
+
+describe("validation", () => {
+  it("should not focus when clicking validation message", async () => {
+    await mount(
+      <form>
+        <calcite-input-number required />
+        <button type="submit">Submit</button>
+      </form>,
+    );
+    const el = page.getBySelector("calcite-input-number");
+    const button = page.getByRole("button");
+    const inputMessage = page.getBySelector("calcite-input-message");
+
+    await expect.element(el).not.toHaveFocus();
+
+    await button.click();
+    await userEvent.click(inputMessage);
+
+    await expect.element(el).not.toHaveFocus();
+
+    await userEvent.keyboard("{Shift>}{Tab}");
+
+    await expect.element(el).toHaveFocus();
+  });
+
+  it("typed expressions with trailing e triggers valid:false", async () => {
+    const { el } = await mount(<calcite-input-number required />);
+
+    await expect.element(el).toHaveValidity(valueMissingValidity);
+
+    await userEvent.keyboard("{Tab}");
+    await userEvent.keyboard("2");
+
+    await expect.element(el).toHaveValidity(validValidity);
+
+    await userEvent.keyboard("e");
+
+    await expect.element(el).toHaveValidity(badInputRequiredValidity);
+
+    await userEvent.keyboard("2");
+
+    await expect.element(el).toHaveValidity(validValidity);
+
+    await userEvent.keyboard("{Backspace}");
+
+    await expect.element(el).toHaveValidity(badInputRequiredValidity);
+
+    await userEvent.keyboard("{Backspace}");
+
+    await expect.element(el).toHaveValidity(validValidity);
+  });
+
+  it("allows deleting exponential number from decimal and adding trailing zeros", async () => {
+    const { el } = await mount(<calcite-input-number required />);
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}");
+    await userEvent.keyboard("2.100e10");
+
+    await expect.element(el).toHaveProperty("value", "2.1e10");
+    await expect.element(input).toHaveDisplayValue("2.1e10");
+
+    await userEvent.keyboard("{Backspace}");
+
+    await expect.element(el).toHaveProperty("value", "2.1e1");
+    await expect.element(input).toHaveDisplayValue("2.1e1");
+
+    await userEvent.keyboard("{Backspace}");
+
+    await expect.element(el).toHaveProperty("value", "");
+    await expect.element(input).toHaveDisplayValue("2.1e");
+
+    await userEvent.keyboard("000");
+
+    await expect.element(el).toHaveProperty("value", "2.1e0");
+    await expect.element(input).toHaveDisplayValue("2.1e000");
+  });
+
+  it("user-entered invalid minus sign expressions trigger valid:false", async () => {
+    await mount(
+      <form>
+        <calcite-input-number required />
+        <button type="submit">Submit</button>
+      </form>,
+    );
+    const el = page.getBySelector("calcite-input-number");
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}");
+    await userEvent.keyboard("1-");
+
+    await expect.element(input).toHaveDisplayValue("1-");
+    await expect.element(el).toHaveProperty("value", "");
+
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(el).toHaveValidity(badInputRequiredValidity);
+    await expect.element(el).toHaveProperty("value", "");
+    await expect.element(input).toHaveDisplayValue("1-");
+
+    await userEvent.keyboard("-");
+
+    await expect.element(el).toHaveValidity(badInputRequiredValidity);
+    await expect.element(input).toHaveDisplayValue("1--");
+    await expect.element(el).toHaveProperty("value", "");
+
+    await userEvent.keyboard("{Backspace}2");
+
+    await expect.element(el).toHaveValidity(badInputRequiredValidity);
+    await expect.element(input).toHaveDisplayValue("1-2");
+    await expect.element(el).toHaveProperty("value", "");
+
+    await userEvent.fill(input, "-1-");
+
+    await expect.element(el).toHaveValidity(badInputRequiredValidity);
+    await expect.element(input).toHaveDisplayValue("-1-");
+    await expect.element(el).toHaveProperty("value", "");
+  });
+
+  it("sanitizes numbers when using exponential format", async () => {
+    const { el } = await mount<InputNumber>(<calcite-input-number />);
+
+    await userEvent.keyboard("{Tab}-000005eeee00005");
+    await expect.element(el).toHaveProperty("value", "-5e5");
+  });
+
+  it.each(["", "4"])("clears invalid text on form reset to %j", async (defaultValue) => {
+    await mount(
+      <form>
+        <calcite-input-number value={defaultValue} />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const el = page.getBySelector("calcite-input-number");
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}");
+    await input.fill("1e");
+
+    await expect.element(input).toHaveDisplayValue("1e");
+    await expect.element(el).toHaveProperty("value", "");
+    await expect.element(el).toHaveValidity(badInputOptionalValidity);
+
+    await page.getByRole("button").click();
+
+    await expect.element(input).toHaveDisplayValue(defaultValue);
+    await expect.element(el).toHaveProperty("value", defaultValue);
+    await expect.element(el).toHaveValidity(validValidity);
+  });
+
+  it("filters unsupported characters but preserves invalid numeric expressions", async () => {
+    const { el } = await mount(<calcite-input-number />);
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}12是3");
+
+    await expect.element(input).toHaveDisplayValue("123");
+    await expect.element(el).toHaveProperty("value", "123");
+    await expect.element(el).toHaveValidity(validValidity);
+
+    await userEvent.fill(input, "1--2");
+
+    await expect.element(input).toHaveDisplayValue("1--2");
+    await expect.element(el).toHaveProperty("value", "");
+    await expect.element(el).toHaveValidity(badInputOptionalValidity);
+  });
+
+  it("clears numeric errors when built-in inline editing is cancelled", async () => {
+    const { el } = await mount(<calcite-input-number inline-edit value="4" />);
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}");
+    await input.click();
+    await input.fill("1e");
+    await expect.element(el).toHaveValidity(badInputOptionalValidity);
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(input).toHaveDisplayValue("4");
+    await expect.element(el).toHaveProperty("value", "4");
+    await expect.element(el).toHaveValidity(validValidity);
+  });
+
+  it("preserves custom and range errors when correcting invalid numeric text", async () => {
+    const { component, el } = await mount<InputNumber>(<calcite-input-number min={5} />);
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}1e");
+    await expect.element(el).toHaveValidity(badInputOptionalValidity);
+    component.formSupport.setCustomValidity("Application error.");
+
+    await input.fill("2");
+    await expect.element(el).toHaveProperty("value", "2");
+    await expect
+      .element(el)
+      .toHaveValidity(createValidity({ rangeUnderflow: true, customError: true, valid: false }));
+
+    component.formSupport.setCustomValidity("");
+    await expect.element(el).toHaveValidity(createValidity({ rangeUnderflow: true, valid: false }));
+  });
+
+  it("exposes correct validity in the input handler", async () => {
+    const inputSpy = vi.fn(({ target }: Event) => {
+      const el = target as InputNumber["el"];
+      return {
+        value: el.value,
+        valid: el.validity.valid,
+        valueMissing: el.validity.valueMissing,
+        customError: el.validity.customError,
+        badInput: el.validity.badInput,
+      };
+    });
+    const { el } = await mount(
+      <calcite-input-number oncalciteInputNumberInput={inputSpy} required />,
+    );
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}1");
+
+    await expect.element(el).toHaveValidity(validValidity);
+    expect(inputSpy).toHaveReturnedWith({
+      value: "1",
+      valid: true,
+      valueMissing: false,
+      customError: false,
+      badInput: false,
+    });
+
+    await userEvent.keyboard("-");
+
+    await expect.element(el).toHaveValidity(badInputRequiredValidity);
+    expect(inputSpy).toHaveReturnedWith({
+      value: "",
+      valid: false,
+      valueMissing: true,
+      customError: false,
+      badInput: true,
+    });
+
+    inputSpy.mockClear();
+
+    await input.fill("2");
+
+    expect(inputSpy).toHaveReturnedWith({
+      value: "2",
+      valid: true,
+      valueMissing: false,
+      customError: false,
+      badInput: false,
+    });
+  });
+
+  it("exposes correct validity in the change handler", async () => {
+    const changeSpy = vi.fn(({ target }: Event) => {
+      const el = target as InputNumber["el"];
+      return {
+        value: el.value,
+        valid: el.validity.valid,
+        valueMissing: el.validity.valueMissing,
+        customError: el.validity.customError,
+        badInput: el.validity.badInput,
+      };
+    });
+    const { el } = await mount(
+      <calcite-input-number oncalciteInputNumberChange={changeSpy} required />,
+    );
+    const input = page.getByRole("textbox");
+
+    await userEvent.keyboard("{Tab}1{Enter}");
+
+    await expect.element(el).toHaveValidity(validValidity);
+    expect(changeSpy).toHaveReturnedWith({
+      value: "1",
+      valid: true,
+      valueMissing: false,
+      customError: false,
+      badInput: false,
+    });
+
+    await userEvent.keyboard("-{Enter}");
+
+    await expect.element(el).toHaveValidity(badInputRequiredValidity);
+    expect(changeSpy).toHaveReturnedWith({
+      value: "",
+      valid: false,
+      valueMissing: true,
+      customError: false,
+      badInput: true,
+    });
+
+    changeSpy.mockClear();
+
+    await input.fill("2");
+    await userEvent.keyboard("{Enter}");
+
+    expect(changeSpy).toHaveReturnedWith({
+      value: "2",
+      valid: true,
+      valueMissing: false,
+      customError: false,
+      badInput: false,
+    });
+  });
+
+  it.each(["-", ".", ",", "+", "e", "1.", "1.3e", "2-"])(
+    "resets validity for invalid value %s when default input event is prevented and input is optional",
+    async (value) => {
+      const inputSpy = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      const { el } = await mount(<calcite-input-number oncalciteInputNumberInput={inputSpy} />);
+
+      await expect.element(el).toHaveProperty("value", "");
+      await expect.element(el).toHaveValidity(validValidity);
+
+      await userEvent.keyboard(`{Tab}${value}`);
+
+      await expect.element(el).toHaveProperty("value", "");
+      await expect.element(el).toHaveValidity(validValidity);
+    },
+  );
+});
+
+it("doesn't restrict where minus signs can be typed, but caps them at 2 in the input", async () => {
+  const { el } = await mount(<calcite-input-number />);
+  const input = await page.getByRole("textbox");
+
+  await userEvent.keyboard("{Tab}1--2---3");
+
+  await expect.element(el).toHaveProperty("value", "");
+  await expect.element(input).toHaveDisplayValue("1--23");
+
+  await userEvent.keyboard("{Home}");
+  await userEvent.keyboard("----");
+
+  await expect.element(el).toHaveProperty("value", "");
+  await expect.element(input).toHaveDisplayValue("1--23");
 });

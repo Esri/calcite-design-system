@@ -9,40 +9,46 @@
 @use "../../styles/shared";
 
 .scale--s {
-  @apply text-n2h;
-  --calcite-internal-autocomplete-item-spacing-unit-l: theme("spacing.2");
-  --calcite-internal-autocomplete-item-spacing-unit-s: theme("spacing.1");
+  @include shared.text-n2h();
+
+  --calcite-internal-autocomplete-item-spacing-unit-l: var(--calcite-space-sm);
+  --calcite-internal-autocomplete-item-spacing-unit-s: var(--calcite-space-2xs);
   --calcite-internal-autocomplete-item-description-font-size: var(--calcite-font-size-xs);
 }
 
 .scale--m {
-  @apply text-n1h;
-  --calcite-internal-autocomplete-item-spacing-unit-l: theme("spacing.3");
-  --calcite-internal-autocomplete-item-spacing-unit-s: theme("spacing[1.5]");
+  @include shared.text-n1h();
+
+  --calcite-internal-autocomplete-item-spacing-unit-l: var(--calcite-space-md);
+  --calcite-internal-autocomplete-item-spacing-unit-s: var(--calcite-space-xs);
   --calcite-internal-autocomplete-item-description-font-size: var(--calcite-font-size-sm);
 }
 
 .scale--l {
-  @apply text-0h;
-  --calcite-internal-autocomplete-item-spacing-unit-l: theme("spacing.4");
-  --calcite-internal-autocomplete-item-spacing-unit-s: theme("spacing[2.5]");
+  @include shared.text-0h();
+
+  --calcite-internal-autocomplete-item-spacing-unit-l: var(--calcite-space-lg);
+  --calcite-internal-autocomplete-item-spacing-unit-s: var(--calcite-space-sm-plus);
   --calcite-internal-autocomplete-item-description-font-size: var(--calcite-font-size);
 }
 
 :host {
-  @apply flex;
+  display: flex;
 }
 
 .container {
-  @apply flex
-    w-full
-    min-w-full
-    cursor-pointer
-    focus-base
-    relative
-    box-border
-    items-center;
-  background-color: var(--calcite-autocomplete-background-color, var(--calcite-color-foreground-1));
+  display: flex;
+  inline-size: 100%;
+  min-inline-size: 100%;
+  cursor: pointer;
+  outline-color: var(--calcite-color-transparent);
+  position: relative;
+  box-sizing: border-box;
+  align-items: center;
+  background-color: var(
+    --calcite-autocomplete-background-color,
+    var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
+  );
   color: var(--calcite-autocomplete-text-color, var(--calcite-color-text-3));
   gap: var(--calcite-internal-autocomplete-item-spacing-unit-l);
   padding-inline: var(--calcite-internal-autocomplete-item-spacing-unit-l);
@@ -65,6 +71,21 @@
   line-height: var(--calcite-font-line-height-relative-snug);
 }
 
+:host([selected]) .heading {
+  font-weight: var(--calcite-font-weight-medium);
+}
+
+:host(:hover:not([disabled]):not([selected])) .container {
+  background-color: var(
+    --calcite-autocomplete-background-color,
+    var(--calcite-theme-color-surface-3, var(--calcite-color-foreground-2))
+  );
+
+  .description {
+    color: var(--calcite-autocomplete-description-text-color, var(--calcite-color-text-2));
+  }
+}
+
 :host([selected]) .container {
   color: var(--calcite-color-text-1);
   background-color: var(--calcite-color-surface-highlight);
@@ -74,20 +95,8 @@
   }
 }
 
-:host([selected]) .heading {
-  @apply font-medium;
-}
-
-:host(:hover:not([disabled])) .container {
-  background-color: var(--calcite-autocomplete-background-color, var(--calcite-color-foreground-2));
-
-  .description {
-    color: var(--calcite-autocomplete-description-text-color, var(--calcite-color-text-2));
-  }
-}
-
 .container--active {
-  @apply focus-inset;
+  @include shared.focus-inset();
 }
 
 .content-center {

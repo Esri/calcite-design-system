@@ -21,7 +21,7 @@
 }
 
 :host(:is([scale="s"], [scale="m"])) {
-  --calcite-internal-tree-item-action-spacing: var(--calcite-spacing-xxs);
+  --calcite-internal-tree-item-action-spacing: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
 }
 
 :host([scale="m"]) {
@@ -34,7 +34,7 @@
 }
 
 :host([scale="l"]) {
-  --calcite-internal-tree-item-action-spacing: var(--calcite-spacing-xs);
+  --calcite-internal-tree-item-action-spacing: var(--calcite-theme-space-xs, var(--calcite-spacing-xs));
   --calcite-internal-tree-item-spacing-unit: 0.75rem;
   --calcite-internal-tree-item-padding-block: 0.625rem;
   --calcite-internal-tree-item-children-container-padding: 2.25rem;
@@ -262,6 +262,30 @@
 :host([has-children][indeterminate]) {
   .checkbox {
     color: var(--calcite-tree-selected-icon-color, var(--calcite-color-brand));
+  }
+}
+
+@media (forced-colors: active) {
+  :host {
+    outline-width: 0;
+    &:focus,
+    &:active {
+      .node-container {
+        outline-width: 0;
+      }
+    }
+  }
+  :host(:focus:not([disabled])) {
+    .node-container {
+      outline-width: var(--calcite-border-width-sm);
+      outline-color: Highlight;
+      outline-offset: -1px;
+    }
+  }
+  :host([lines]) {
+    .children-container::after {
+      border-inline-start: var(--calcite-border-width-sm) solid CanvasText;
+    }
   }
 }
 

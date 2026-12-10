@@ -2,7 +2,7 @@ import { h, JsxNode } from "@arcgis/lumina";
 import { describe, expect, it } from "vitest";
 import { CSS as HEADER_CSS } from "../table-header/resources";
 import { CSS as CELL_CSS } from "../table-cell/resources";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import {
   defaults,
@@ -19,6 +19,8 @@ import type { TableHeader } from "../table-header/table-header";
 import type { TableRow } from "../table-row/table-row";
 import type { Table } from "./table";
 import { CSS, SLOTS } from "./resources";
+import englishMessages from "./assets/t9n/messages.en.json";
+import frenchMessages from "./assets/t9n/messages.fr.json";
 
 type SimpleTableRowConfig = {
   id?: string;
@@ -60,10 +62,6 @@ function getTableRowElement(row: Element): HTMLTableRowElement {
 
 function getTableCellElement(cell: Element): HTMLTableCellElement {
   return cell.shadowRoot!.querySelector<HTMLTableCellElement>("td, th")!;
-}
-
-function getFocusedElementId(): string | null {
-  return document.activeElement?.id || null;
 }
 
 describe("accessible", () => {
@@ -447,6 +445,68 @@ describe("propagates", () => {
   );
 });
 
+describe("messages", () => {
+  it.for(["messageOverrides", "lang"] as const)(
+    "updates existing selection header and cell text when %s changes",
+    async (property) => {
+      const { el } = await mount<Table>(
+        <calcite-table caption="Selection messages" lang="en" selectionMode="multiple">
+          <calcite-table-row slot={SLOTS.tableHeader}>
+            <calcite-table-header heading="Heading" />
+          </calcite-table-row>
+          <calcite-table-row selected>
+            <calcite-table-cell>Selected row</calcite-table-cell>
+          </calcite-table-row>
+          <calcite-table-row>
+            <calcite-table-cell>Unselected row</calcite-table-cell>
+          </calcite-table-row>
+        </calcite-table>,
+      );
+      const headerText = page.getByText(
+        `${englishMessages.selectionColumn}. 1 ${englishMessages.selectedRows} ${englishMessages.keyboardSelectAll}`,
+        { exact: true },
+      );
+      const selectedText = page.getByText(
+        `${englishMessages.selectionRow} 1 ${englishMessages.selectionSelected} ${englishMessages.keyboardDeselect}`,
+        { exact: true },
+      );
+      const unselectedText = page.getByText(
+        `${englishMessages.selectionRow} 2 ${englishMessages.unselected} ${englishMessages.keyboardSelect}`,
+        { exact: true },
+      );
+      await expect.element(headerText).toBeInTheDocument();
+      await expect.element(selectedText).toBeInTheDocument();
+      await expect.element(unselectedText).toBeInTheDocument();
+
+      const header = headerText.element();
+      const selectedCell = selectedText.element();
+      const unselectedCell = unselectedText.element();
+
+      if (property === "messageOverrides") {
+        el.messageOverrides = frenchMessages;
+      } else {
+        el.lang = "fr";
+      }
+
+      await expect
+        .element(header)
+        .toHaveTextContent(
+          `${frenchMessages.selectionColumn}. 1 ${frenchMessages.selectedRows} ${frenchMessages.keyboardSelectAll}`,
+        );
+      await expect
+        .element(selectedCell)
+        .toHaveTextContent(
+          `${frenchMessages.selectionRow} 1 ${frenchMessages.selectionSelected} ${frenchMessages.keyboardDeselect}`,
+        );
+      await expect
+        .element(unselectedCell)
+        .toHaveTextContent(
+          `${frenchMessages.selectionRow} 2 ${frenchMessages.unselected} ${frenchMessages.keyboardSelect}`,
+        );
+    },
+  );
+});
+
 describe("theme", () => {
   describe("themed table", () => {
     themed(
@@ -761,11 +821,6 @@ describe("theme", () => {
 
   describe("themed table cell", () => {
     themed(() => mount(<calcite-table-cell>cell</calcite-table-cell>), {
-      // `--calcite-table-cell-background` is deprecated
-      "--calcite-table-cell-background": {
-        shadowSelector: "td",
-        targetProp: "backgroundColor",
-      },
       "--calcite-table-cell-background-color": {
         shadowSelector: "td",
         targetProp: "backgroundColor",
@@ -783,11 +838,6 @@ describe("theme", () => {
 
   describe("themed table header", () => {
     themed(() => mount(<calcite-table-header description="Description" heading="Heading" />), {
-      // `--calcite-table-header-background` is deprecated
-      "--calcite-table-header-background": {
-        shadowSelector: "th",
-        targetProp: "backgroundColor",
-      },
       "--calcite-table-header-background-color": {
         shadowSelector: "th",
         targetProp: "backgroundColor",
@@ -836,12 +886,6 @@ describe("theme", () => {
           </calcite-table>,
         ),
       {
-        // `--calcite-table-row-background` is deprecated
-        "--calcite-table-row-background": {
-          selector: "#row-1",
-          shadowSelector: "tr",
-          targetProp: "backgroundColor",
-        },
         "--calcite-table-row-background-color": {
           selector: "#row-1",
           shadowSelector: "tr",
@@ -1013,10 +1057,10 @@ describe("sticky header", () => {
     await afterNextFrame();
 
     await userEvent.keyboard("{Tab}");
-    expect(getFocusedElementId()).toBe("head-1b");
+    await expect.element(page.getBySelector("#head-1b")).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
-    expect(getFocusedElementId()).toBe("head-1a");
+    await expect.element(page.getBySelector("#head-1a")).toHaveFocus();
   });
 
   it("does not paint an extra bottom separator on rowspan body cells that reach the table bottom", async () => {
@@ -1100,8 +1144,7 @@ describe("sticky header", () => {
     )!;
 
     firstSelectionCell.click();
-    await afterNextFrame();
-    expect(firstBodyRow.selected).toBe(true);
+    await expect.element(firstBodyRow).toHaveProperty("selected", true);
   });
 });
 
@@ -1123,11 +1166,11 @@ describe("keyboard navigation", () => {
     );
 
     await userEvent.keyboard("{Tab}");
-    expect(getFocusedElementId()).toBe("head-1a");
+    await expect.element(page.getBySelector("#head-1a")).toHaveFocus();
 
     for (let rowIndex = 1; rowIndex <= 8; rowIndex++) {
       await userEvent.keyboard("{ArrowDown}");
-      expect(getFocusedElementId()).toBe(`cell-${rowIndex}a`);
+      await expect.element(page.getBySelector(`#cell-${rowIndex}a`)).toHaveFocus();
 
       const scrollContainer = getTableContainer(el);
       const activeCell = document.activeElement as HTMLElement;
@@ -1143,7 +1186,7 @@ describe("keyboard navigation", () => {
     }
 
     await userEvent.keyboard("{ArrowDown}");
-    expect(getFocusedElementId()).toBe("cell-8a");
+    await expect.element(page.getBySelector("#cell-8a")).toHaveFocus();
   });
 
   it("keeps focus on the last visible row while navigating downward in a non-sticky overflowing table with selection", async () => {
@@ -1175,14 +1218,14 @@ describe("keyboard navigation", () => {
 
     await firstCell.setFocus();
     await afterNextFrame();
-    expect(getFocusedElementId()).toBe("cell-1a");
+    await expect.element(page.getBySelector("#cell-1a")).toHaveFocus();
 
     for (let rowIndex = 2; rowIndex <= 12; rowIndex++) {
       await userEvent.keyboard("{ArrowDown}");
-      expect(getFocusedElementId()).toBe(`cell-${rowIndex}a`);
+      await expect.element(page.getBySelector(`#cell-${rowIndex}a`)).toHaveFocus();
     }
 
     await userEvent.keyboard("{ArrowDown}");
-    expect(getFocusedElementId()).toBe("cell-12a");
+    await expect.element(page.getBySelector("#cell-12a")).toHaveFocus();
   });
 });

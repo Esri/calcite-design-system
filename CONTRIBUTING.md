@@ -33,7 +33,7 @@ To become a contributor, you must:
 - Be a member of the [Calcite Core Contributors GitHub team](https://github.com/orgs/Esri/teams/calcite-core-contributors)
   - For access, reach out to [Kitty Hurley](https://github.com/geospatialem) and/or [Juan Carlos Franco](https://github.com/jcfranco)
 
-Once access is granted to the [Calcite Core Contributors GitHub team](https://github.com/orgs/Esri/teams/calcite-core-contributors), contributors can [clone the calcite-design-system](https://github.com/Esri/calcite-design-system) repo using an SSH key on their machine, which is the required Git workflow with Calcite's Chromatic test integration suite. Explore the [getting a development environment](#getting-a-development-environment-set-up) section to setup your local environment. Contributors should also review the [visual snapshots](#visual-snapshots) section before submitting a PR to familiarize themselves with the Chromatic test integration suite.
+Once access is granted to the [Calcite Core Contributors GitHub team](https://github.com/orgs/Esri/teams/calcite-core-contributors), contributors can [clone the calcite-design-system](https://github.com/Esri/calcite-design-system) repo using an SSH key on their machine, which is the required Git workflow with Calcite's Chromatic test integration suite. Explore the [getting a development environment](#getting-a-development-environment-set-up) section to setup your local environment. Contributors should also review the [pull-requests](#pull-requests) and [visual snapshots](https://github.com/Esri/calcite-design-system/wiki/PR-Guidelines#visual-changes--snapshots) documetation before submitting a PR to familiarize themselves with the process and Chromatic test integration suite.
 
 #### I want to contribute, what should I work on?
 
@@ -231,13 +231,33 @@ pnpm test
 
 ## Running the tests
 
-`pnpm test` will run the test suites.
+`pnpm test` will run the test suites. For Calcite Components, `test`, `test:watch`, and `test:ci` all include the Node/Puppeteer, Vitest browser-mode, and timezone browser suites.
 
 Calcite Components include [Vitest](https://vitest.dev)-based testing tools that use [Puppeteer](https://github.com/GoogleChrome/puppeteer) and [Playwright](https://playwright.dev/), including Playwright for Vitest browser mode.
 
 If you're working on writing tests for a particular component, it can be helpful to use `pnpm --filter @esri/calcite-components test:watch` to retest on file changes. If you need to run tests in interactive watch mode, you can use `pnpm --filter @esri/calcite-components test:watch:node` or `pnpm --filter @esri/calcite-components test:watch:browser`. In interactive watch mode, once the initial tests run, typing `o` at the prompt will run tests only on changed files, allowing you to quickly iterate on tests for a specific component. You can also add a pattern to the end of the command to match for a test's file path.
 
 Please refer to Calcite's [testing conventions](https://github.com/Esri/calcite-design-system/wiki/testing-conventions) for more information.
+
+### Timezone-dependent browser tests
+
+Tests requiring a specific browser timezone run separately from ordinary browser and Node tests. Name them `*.time-zone.browser.e2e.tsx` and register their include pattern and required IANA timezone names in `packages/components/src/tests/time-zone.ts`. The dedicated configuration creates named Chromium instances with those timezones and verifies the actual browser timezone before tests run. Keep component-specific expectations in the component's test fixtures.
+
+When expected values differ by timezone, keep a fixture for each registered zone and select it using `inject("timeZone")` from `vitest`. Run the same assertions against that fixture in each instance instead of scattering timezone conditionals through the tests. Throw if the fixture is missing so newly registered zones cannot silently lose coverage. Use fixed dates for date-sensitive expectations, including daylight saving time, and avoid computing expected values with the implementation being tested.
+
+For an existing example, see the [input-time-zone suite](packages/components/src/components/input-time-zone/input-time-zone.time-zone.browser.e2e.tsx) and its [timezone fixtures](packages/components/src/components/input-time-zone/time-zone-fixtures.ts). That suite selects its fixture using the browser's resolved timezone and checks the corresponding offset and label; new suites can use the injected timezone directly because the shared setup already verifies it against the browser.
+
+```sh
+# Run all registered timezone suites, or filter by component.
+pnpm --filter @esri/calcite-components test:browser:time-zone
+pnpm --filter @esri/calcite-components test:browser:time-zone src/components/input-time-zone/
+
+# Select a timezone instance, including in watch mode.
+pnpm --filter @esri/calcite-components test:browser:time-zone --project 'time-zone:America/Phoenix'
+pnpm --filter @esri/calcite-components test:watch:browser:time-zone --project 'time-zone:America/Phoenix'
+```
+
+`BROWSER_TIME_ZONE` can also select a registered timezone. These commands are optional tools for focused debugging; normal local testing with `test` or `test:watch` already includes every registered timezone suite. Component filters are forwarded to all three lanes, and aggregate commands allow lanes without matching files. Dedicated timezone and CI runs fail if no timezone tests match.
 
 ## Adding a new component
 
@@ -370,6 +390,9 @@ BREAKING CHANGE: <What the breaking change includes, why it is proposed, and mig
 
 When adding a `BREAKING CHANGE:` note to the summary block right before confirming a squash merge, remove all the info except the `BREAKING CHANGE:` note itself, or else everything ends up being added to the changelog.
 
+> [!NOTE]
+> The required Semantic PR check enforces both markers on the PR title and description: using either requires the other. Use the literal uppercase `BREAKING CHANGE:` spelling with an explanation on the same line or the next line. The declaration does not have to be the final paragraph. Examples in fenced code blocks, quoted text, and HTML comments do not count. Individual commits are not checked.
+
 ### Breaking change contribution example
 
 For instance, if adding a refactored breaking change to the Modal component, you could use the following conventional commit:
@@ -395,16 +418,4 @@ You can update the PR title at any time prior to merging. This is useful if the 
 
 By default, the PR body is used as the commit message when squash merging, so include any relevant details there.
 
-See the [PR review guidelines](https://github.com/Esri/calcite-design-system/wiki/PR-Review-Guidelines) wiki page for detailed information on how pull requests are reviewed.
-
-### Visual snapshots
-
-If the PR's linked issue contains the `visual changes` label **or** the PR contains [visual changes](#visual-changes), once you are ready to run Chromatic to create visual snapshots, add the `pr ready for visual snapshots` label to the PR. Removing and re-adding the label is required to re-run snapshots, e.g. when pushing additional updates.
-
-If visual snapshots are not necessary for the PR (e.g. changes to doc, ci, storybook, etc.), you can add the `skip visual snapshots` label instead. The `skip visual snapshots` label can also be used to prevent re-running Chromatic after pushing minor cleanup changes before merging.
-
-#### Visual changes
-
-Visual changes include issues and/or PR's that introduce a visual alteration that is not backwards compatible. If the change could prevent a visual test from passing, the change should be considered a visual change. Visual changes should be coordinated with designers and have consistency across the design system in mind.
-
-Visual changes can be a standalone change, or be introduced with breaking changes. For instance, [Split button consistent divider across appearances](https://github.com/Esri/calcite-design-system/issues/8142) and [List scales, padding, spacing, and font sizes](https://github.com/Esri/calcite-design-system/issues/7100).
+See the [PR guidelines](https://github.com/Esri/calcite-design-system/wiki/PR-Guidelines) wiki page for detailed information on the pull request process, including visual snapshot tests.

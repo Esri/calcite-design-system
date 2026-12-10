@@ -8,7 +8,7 @@ import { expandTypesMap as sdTypes } from "@tokens-studio/sd-transforms";
 import type { Config } from "../types.ts";
 import { preprocessors, transformers, filters, headers, formats } from "../build/registry/index.ts";
 import { isBreakpointExpand } from "../build/utils/token-types.ts";
-import { stylesheetOutputReferences } from "../build/utils/output-references.ts";
+import { primitiveValueOutputReferences } from "../build/utils/output-references.ts";
 
 const commonExpand = {
   typesMap: {
@@ -30,14 +30,6 @@ const config: Config = {
       buildPath: "dist/scss/",
       prefix: "calcite",
       files: [
-        {
-          destination: "global.scss",
-          format: sdFormats.scssVariables,
-          filter: filters.FilterGlobalTokens,
-          options: {
-            fileHeader: headers.HeaderDeprecate,
-          },
-        },
         {
           destination: "semantic.scss",
           format: sdFormats.scssVariables,
@@ -82,7 +74,7 @@ const config: Config = {
         platform: "scss",
         fileExtension: ".scss",
         fileHeader: headers.HeaderDefault,
-        outputReferences: stylesheetOutputReferences,
+        outputReferences: primitiveValueOutputReferences,
       },
     },
     css: {
@@ -91,14 +83,6 @@ const config: Config = {
       buildPath: "dist/css/",
       prefix: "calcite",
       files: [
-        {
-          destination: "global.css",
-          format: sdFormats.cssVariables,
-          filter: filters.FilterGlobalTokens,
-          options: {
-            fileHeader: headers.HeaderDeprecate,
-          },
-        },
         {
           destination: "semantic.css",
           format: formats.FormatSemanticDensity,
@@ -143,7 +127,7 @@ const config: Config = {
         platform: "css",
         fileExtension: ".css",
         fileHeader: headers.HeaderDefault,
-        outputReferences: stylesheetOutputReferences,
+        outputReferences: primitiveValueOutputReferences,
       },
     },
     es6: {
@@ -168,22 +152,6 @@ const config: Config = {
         fileHeader: headers.HeaderDefault,
       },
       files: [
-        {
-          destination: "global.js",
-          format: sdFormats.javascriptEs6,
-          filter: filters.FilterGlobalTokensJs,
-          options: {
-            fileHeader: headers.HeaderDeprecate,
-          },
-        },
-        {
-          destination: "global.d.ts",
-          format: sdFormats.typescriptEs6Declarations,
-          filter: filters.FilterGlobalTokensJs,
-          options: {
-            fileHeader: headers.HeaderDeprecate,
-          },
-        },
         {
           destination: "semantic.js",
           format: sdFormats.javascriptEs6,
@@ -238,11 +206,6 @@ const config: Config = {
         fileHeader: headers.HeaderDefault,
       },
       files: [
-        {
-          destination: "global.json",
-          format: formats.FormatCalciteDocs,
-          filter: filters.FilterGlobalTokensJs,
-        },
         {
           destination: "semantic.json",
           format: formats.FormatCalciteDocs,

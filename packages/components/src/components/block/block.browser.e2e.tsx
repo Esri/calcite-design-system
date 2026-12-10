@@ -2,6 +2,7 @@ import { h } from "@arcgis/lumina";
 import { describe, it, expect } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { page, userEvent } from "vitest/browser";
+import type { Block } from "./block";
 
 import {
   defaults,
@@ -14,17 +15,15 @@ import {
   handlesActionMenuPlacements,
   t9n,
   disabled,
-  openClose,
   accessible,
   scalePropagates,
   topLayer,
   themed,
 } from "../../tests/common";
-import { defaultEndMenuPlacement } from "../../utils/floating-ui";
+import { defaultEndMenuPlacement } from "../../controllers/useFloatingUi";
 import { mockConsole } from "../../tests/utils/logging";
 import { CSS as DropdownCSS } from "../dropdown/resources";
 import { CSS, SLOTS } from "./resources";
-import type { Block } from "./block";
 
 mockConsole();
 
@@ -57,10 +56,6 @@ describe("defaults", () => {
       {
         propertyName: "headingLevel",
         defaultValue: undefined,
-      },
-      {
-        propertyName: "open",
-        defaultValue: false,
       },
       {
         propertyName: "expanded",
@@ -133,10 +128,6 @@ describe("setFocus", () => {
       },
     );
   });
-
-  describe("openClose", () => {
-    openClose((mountOptions) => mount("calcite-block", mountOptions));
-  });
 });
 
 describe("reflects", () => {
@@ -154,10 +145,6 @@ describe("reflects", () => {
       {
         propertyName: "headingLevel",
         value: 2,
-      },
-      {
-        propertyName: "open",
-        value: true,
       },
       {
         propertyName: "expanded",
@@ -242,7 +229,7 @@ describe("translation support", () => {
 });
 
 describe("top layer placement", () => {
-  topLayer(() => mount(<calcite-block drag-handle heading="heading" />), {
+  topLayer(() => mount(<calcite-block dragHandle heading="heading" />), {
     openProp: "sortHandleOpen",
     openEventName: "calciteBlockSortHandleOpen",
     closeEventName: "calciteBlockSortHandleClose",
@@ -268,16 +255,49 @@ describe("a11y attributes", () => {
   });
 
   it("should omit aria-busy on sortable blocks when not loading and set it when loading", async () => {
-    const { reRender, el } = await mount<Block>(<calcite-block drag-handle heading="heading" />);
+    const { el, reRender } = await mount(
+      <calcite-block-group drag-enabled label="Group">
+        <calcite-block heading="heading" />
+      </calcite-block-group>,
+    );
+    const block = el.querySelector<Block["el"]>("calcite-block")!;
     const container = page.getByRole("article");
 
     await expect.element(container).not.toHaveAttribute("aria-busy");
 
-    el.loading = true;
+    block.loading = true;
     await reRender();
 
     await expect.element(container).toHaveAttribute("aria-busy", "true");
   });
+});
+
+it("slotted heading precedes heading property", async () => {
+  await mount(
+    <calcite-block heading="heading">
+      <div slot="heading">slotted heading</div>
+    </calcite-block>,
+  );
+
+  const heading = page.getByText("heading", { exact: true });
+  const slottedHeading = page.getByText("slotted heading", { exact: true });
+  await expect.element(slottedHeading).toBeVisible();
+  await expect.element(slottedHeading).toHaveTextContent("slotted heading");
+  await expect.element(heading).not.toBeVisible();
+});
+
+it("slotted description precedes description property", async () => {
+  await mount(
+    <calcite-block description="description">
+      <div slot="description">slotted description</div>
+    </calcite-block>,
+  );
+
+  const description = page.getByText("description", { exact: true });
+  const slottedDescription = page.getByText("slotted description", { exact: true });
+  await expect.element(slottedDescription).toBeVisible();
+  await expect.element(slottedDescription).toHaveTextContent("slotted description");
+  await expect.element(description).not.toBeVisible();
 });
 
 describe("theme", () => {
@@ -364,6 +384,22 @@ describe("theme", () => {
     });
   });
 
+  describe("toggleDisplay", () => {
+    it("should toggle the expanded state when the toggleDisplay is switch", async () => {
+      const { el } = await mount(
+        <calcite-block expandable heading="heading" toggle-display="switch">
+          <div>content</div>
+        </calcite-block>,
+      );
+      await expect.element(el).toHaveProperty("expanded", false);
+
+      await userEvent.click(el);
+      await expect.element(el).toHaveProperty("expanded", true);
+      const slottedEl = page.getByText("content");
+      await expect.element(slottedEl).toBeVisible();
+    });
+  });
+
   describe("deprecated", () => {
     themed(
       () =>
@@ -385,25 +421,6 @@ describe("theme", () => {
         "--calcite-block-header-background-color": {
           shadowSelector: `.${CSS.toggle}`,
           targetProp: "backgroundColor",
-        },
-        "--calcite-block-padding": [
-          {
-            shadowSelector: `section.${CSS.content}`,
-            targetProp: "paddingBlock",
-          },
-          {
-            shadowSelector: `section.${CSS.content}`,
-            targetProp: "paddingInline",
-          },
-        ],
-        "--calcite-block-text-color": {
-          shadowSelector: `.${CSS.contentStart}`,
-          targetProp: "color",
-        },
-        "--calcite-block-heading-text-color-press": {
-          shadowSelector: `.${CSS.heading}`,
-          targetProp: "color",
-          state: { press: { attribute: "class", value: CSS.heading } },
         },
         "--calcite-block-icon-color": [
           {
@@ -435,21 +452,5 @@ describe("theme", () => {
         },
       },
     );
-  });
-
-  describe("toggleDisplay", () => {
-    it("should toggle the expanded state when the toggleDisplay is switch", async () => {
-      const { el } = await mount(
-        <calcite-block expandable heading="heading" toggle-display="switch">
-          <div>content</div>
-        </calcite-block>,
-      );
-      expect(el).toHaveProperty("expanded", false);
-
-      await userEvent.click(el);
-      expect(el).toHaveProperty("expanded", true);
-      const slottedEl = page.getByText("content");
-      await expect.element(slottedEl).toBeVisible();
-    });
   });
 });

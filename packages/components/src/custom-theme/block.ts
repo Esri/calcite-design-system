@@ -8,9 +8,7 @@ export const blockTokens = {
   calciteBlockBackgroundColor: "",
   calciteBlockHeaderBackgroundColor: "",
   calciteBlockHeaderBackgroundColorHover: "",
-  calciteBlockTextColor: "",
   calciteBlockHeadingTextColor: "",
-  calciteBlockHeadingTextColorPress: "",
   calciteBlockDescriptionTextColor: "",
   calciteBlockIconColor: "",
   calciteBlockIconColorHover: "",
@@ -23,7 +21,7 @@ export const blockTokens = {
 export const block = html` <calcite-block
   heading="heading"
   description="description"
-  open
+  expanded
   expandable
   icon-end="pen"
   icon-start="pen"

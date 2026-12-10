@@ -22,36 +22,36 @@
 :host([scale="s"]) {
   font-size: var(--calcite-font-size-relative-sm);
 
-  --calcite-internal-combobox-spacing-unit-l: theme("spacing.2");
-  --calcite-internal-combobox-spacing-unit-s: theme("spacing.1");
+  --calcite-internal-combobox-spacing-unit-l: var(--calcite-space-sm);
+  --calcite-internal-combobox-spacing-unit-s: var(--calcite-space-2xs);
   --calcite-internal-combobox-padding-inline-end: var(--calcite-space-2xs);
-  --calcite-internal-combobox-no-matches-spacing-unit-s: theme("spacing.1");
-  --calcite-combobox-input-height: theme("spacing.4");
-  --calcite-internal-combobox-input-margin-block: calc(theme("spacing.1") - theme("borderWidth.DEFAULT"));
+  --calcite-internal-combobox-no-matches-spacing-unit-s: var(--calcite-space-2xs);
+  --calcite-combobox-input-height: var(--calcite-size-xs);
+  --calcite-internal-combobox-input-margin-block: calc(var(--calcite-space-2xs) - var(--calcite-space-px));
   --calcite-internal-close-size: 1rem;
 }
 
 :host([scale="m"]) {
   font-size: var(--calcite-font-size-relative-base);
 
-  --calcite-internal-combobox-spacing-unit-l: theme("spacing.3");
-  --calcite-internal-combobox-spacing-unit-s: theme("spacing.2");
+  --calcite-internal-combobox-spacing-unit-l: var(--calcite-space-md);
+  --calcite-internal-combobox-spacing-unit-s: var(--calcite-space-sm);
   --calcite-internal-combobox-padding-inline-end: var(--calcite-space-sm);
-  --calcite-internal-combobox-no-matches-spacing-unit-s: theme("spacing[1.5]");
-  --calcite-combobox-input-height: theme("spacing.4");
-  --calcite-internal-combobox-input-margin-block: calc(theme("spacing.2") - theme("borderWidth.DEFAULT"));
+  --calcite-internal-combobox-no-matches-spacing-unit-s: var(--calcite-space-xs);
+  --calcite-combobox-input-height: var(--calcite-size-xs);
+  --calcite-internal-combobox-input-margin-block: calc(var(--calcite-space-sm) - var(--calcite-space-px));
   --calcite-internal-close-size: 1.5rem;
 }
 
 :host([scale="l"]) {
   font-size: var(--calcite-font-size-relative-md);
 
-  --calcite-internal-combobox-spacing-unit-l: theme("spacing.4");
-  --calcite-internal-combobox-spacing-unit-s: theme("spacing.3");
+  --calcite-internal-combobox-spacing-unit-l: var(--calcite-space-lg);
+  --calcite-internal-combobox-spacing-unit-s: var(--calcite-space-md);
   --calcite-internal-combobox-padding-inline-end: var(--calcite-space-sm-plus);
-  --calcite-internal-combobox-no-matches-spacing-unit-s: theme("spacing[2.5]");
-  --calcite-combobox-input-height: theme("spacing.6");
-  --calcite-internal-combobox-input-margin-block: calc(theme("spacing[2.5]") - theme("borderWidth.DEFAULT"));
+  --calcite-internal-combobox-no-matches-spacing-unit-s: var(--calcite-space-sm-plus);
+  --calcite-combobox-input-height: var(--calcite-size-sm);
+  --calcite-internal-combobox-input-margin-block: calc(var(--calcite-space-sm-plus) - var(--calcite-space-px));
   --calcite-internal-close-size: 2rem;
 }
 
@@ -63,7 +63,10 @@
   padding-block: calc(var(--calcite-internal-combobox-spacing-unit-s) / 4);
   padding-inline: var(--calcite-internal-combobox-spacing-unit-l) var(--calcite-internal-combobox-padding-inline-end);
   border-radius: var(--calcite-combobox-corner-radius, var(--calcite-corner-radius));
-  background-color: var(--calcite-combobox-input-background-color, var(--calcite-color-foreground-1));
+  background-color: var(
+    --calcite-combobox-input-background-color,
+    var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
+  );
   color: var(--calcite-combobox-input-text-color, var(--calcite-color-text-1));
   border-color: var(--calcite-combobox-input-border-color, var(--calcite-color-border-input));
 
@@ -81,7 +84,7 @@
 
 :host([read-only]) {
   .wrapper {
-    background-color: var(--calcite-color-background);
+    background-color: var(--calcite-theme-color-surface-1, var(--calcite-color-background));
   }
 
   .label {
@@ -192,7 +195,7 @@
   max-inline-size: 100%;
   flex: 1 1 auto;
   padding: 0;
-  font-weight: var(--calcite-font-weight-normal);
+  font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-normal));
   block-size: var(--calcite-combobox-input-height);
   line-height: var(--calcite-combobox-input-height);
 }
@@ -241,7 +244,10 @@
   max-block-size: var(--calcite-internal-combobox-max-block-size);
   overflow-y: auto;
   inline-size: var(--calcite-dropdown-width, 100%);
-  background-color: var(--calcite-combobox-background-color, var(--calcite-color-foreground-1));
+  background-color: var(
+    --calcite-combobox-background-color,
+    var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
+  );
 }
 
 .list {
@@ -275,11 +281,11 @@ calcite-chip {
 }
 
 .select-all {
-  background-color: var(--calcite-combobox-item-background-color-active, var(--calcite-color-foreground-1));
-  border-block-end-color: var(
-    --calcite-combobox-divider-color,
-    var(--calcite-combobox-item-border-color, var(--calcite-color-border-3))
+  background-color: var(
+    --calcite-combobox-item-background-color-active,
+    var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
   );
+  border-block-end-color: var(--calcite-combobox-divider-color, var(--calcite-color-border-3));
   border-block-end-style: solid;
   border-block-end-width: var(--calcite-border-width-sm);
   inset-block-start: 0;
@@ -292,7 +298,10 @@ calcite-chip {
   padding-inline: var(--calcite-internal-combobox-spacing-unit-l);
 
   color: var(--calcite-combobox-input-text-color, var(--calcite-color-text-1));
-  background: var(--calcite-combobox-background-color, var(--calcite-color-foreground-1));
+  background: var(
+    --calcite-combobox-background-color,
+    var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
+  );
   cursor: pointer;
 }
 

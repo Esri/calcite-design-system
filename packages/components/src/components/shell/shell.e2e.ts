@@ -6,6 +6,8 @@ import { getFocusedElementProp } from "../../tests/utils/puppeteer";
 import { mockConsole } from "../../tests/utils/logging";
 import { CSS, SLOTS } from "./resources";
 
+mockConsole();
+
 it("content node should always be present", async () => {
   const page = await newE2EPage();
 
@@ -53,72 +55,6 @@ it("should set 'layout' and 'position' on slotted panels", async () => {
   const topPanel = await page.find(`[slot="${SLOTS.panelTop}"]`);
   expect(await topPanel.getProperty("position")).toBe("start");
   expect(await topPanel.getProperty("layout")).toBe("horizontal");
-});
-
-describe("action bar position panel", () => {
-  mockConsole();
-
-  it("should reflect when a slotted shell panel has an action bar position", async () => {
-    const page = await newE2EPage();
-
-    await page.setContent(
-      html`<calcite-shell>
-        <calcite-panel heading="Content"></calcite-panel>
-        <calcite-shell-panel action-bar-position="bottom" slot="${SLOTS.panelBottom}">
-          <p>Bottom Content</p>
-        </calcite-shell-panel>
-      </calcite-shell>`,
-    );
-
-    await page.waitForChanges();
-
-    const shellPanel = await page.find("calcite-shell-panel");
-
-    expect(await page.find(`calcite-shell >>> .${CSS.main}.${CSS.hasActionBarPositionPanel}`)).not.toBeNull();
-
-    await shellPanel.setProperty("actionBarPosition", undefined);
-    await page.waitForChanges();
-
-    expect(await page.find(`calcite-shell >>> .${CSS.main}.${CSS.hasActionBarPositionPanel}`)).toBeNull();
-
-    await shellPanel.setProperty("actionBarPosition", "top");
-    await page.waitForChanges();
-
-    expect(await page.find(`calcite-shell >>> .${CSS.main}.${CSS.hasActionBarPositionPanel}`)).not.toBeNull();
-  });
-});
-
-it("should apply resizable panel classes to the main container", async () => {
-  const page = await newE2EPage();
-
-  await page.setContent(
-    html`<calcite-shell>
-      <calcite-shell-panel slot="${SLOTS.panelTop}">
-        <p>Top content</p>
-      </calcite-shell-panel>
-      <calcite-shell-panel slot="${SLOTS.panelBottom}">
-        <p>Bottom content</p>
-      </calcite-shell-panel>
-    </calcite-shell>`,
-  );
-
-  await page.waitForChanges();
-
-  const topPanel = await page.find(`[slot="${SLOTS.panelTop}"]`);
-  const bottomPanel = await page.find(`[slot="${SLOTS.panelBottom}"]`);
-
-  await topPanel.setProperty("resizable", true);
-  await bottomPanel.setProperty("resizable", true);
-  await page.waitForChanges();
-
-  expect(await page.find(`calcite-shell >>> .${CSS.main}.${CSS.hasResizablePanelTop}`)).not.toBeNull();
-  expect(await page.find(`calcite-shell >>> .${CSS.main}.${CSS.hasResizablePanelBottom}`)).not.toBeNull();
-
-  await topPanel.setProperty("resizable", false);
-  await page.waitForChanges();
-
-  expect(await page.find(`calcite-shell >>> .${CSS.main}.${CSS.hasResizablePanelTop}`)).toBeNull();
-  expect(await page.find(`calcite-shell >>> .${CSS.main}.${CSS.hasResizablePanelBottom}`)).not.toBeNull();
 });
 
 it("should place content behind", async () => {
@@ -209,7 +145,7 @@ it("should position panel-bottom slot at content's bottom when no other panels e
 
   await page.setContent(
     html`<calcite-shell>
-      <calcite-shell-panel slot="${SLOTS.panelBottom}" display-mode="float" layout="horizontal">
+      <calcite-shell-panel slot="${SLOTS.panelBottom}" display-mode="float-content" layout="horizontal">
         <p>Primary Content</p>
       </calcite-shell-panel>
     </calcite-shell>`,
@@ -223,36 +159,6 @@ it("should position panel-bottom slot at content's bottom when no other panels e
 });
 
 describe("embedded", () => {
-  mockConsole();
-
-  it("sheet embedded in shell slot does not prevent interaction with page content outside slot", async () => {
-    const page = await newE2EPage();
-    await page.setContent(
-      html` <calcite-shell>
-        <calcite-shell-panel slot="panel-start">
-          <calcite-panel heading="Example">
-            <calcite-block heading="Example" expandable id="example-block"></calcite-block>
-          </calcite-panel>
-        </calcite-shell-panel>
-        <calcite-panel heading="Content">
-          <calcite-shell style="position:relative">
-            <calcite-sheet slot="sheets" open>
-              <calcite-panel heading="Sheet"></calcite-panel>
-            </calcite-sheet>
-          </calcite-shell>
-        </calcite-panel>
-      </calcite-shell>`,
-    );
-    const block = await page.find("calcite-block");
-
-    const openEventSpy = await block.spyOnEvent("calciteBlockOpen");
-    await block.click();
-    await openEventSpy.next();
-
-    expect(await block.getProperty("expanded")).toBe(true);
-    expect(await getFocusedElementProp(page, "id")).toEqual(block.id);
-  });
-
   it("modal dialog embedded in shell slot does not prevent interaction with page content outside slot", async () => {
     const page = await newE2EPage();
     await page.setContent(
@@ -271,11 +177,11 @@ describe("embedded", () => {
     );
     const block = await page.find("calcite-block");
 
-    const openEventSpy = await block.spyOnEvent("calciteBlockOpen");
+    const expandEventSpy = await block.spyOnEvent("calciteBlockExpand");
     await block.click();
-    await openEventSpy.next();
+    await expandEventSpy.next();
 
     expect(await block.getProperty("expanded")).toBe(true);
-    expect(await getFocusedElementProp(page, "id")).toEqual(block.id);
+    expect(await getFocusedElementProp(page, "tagName")).toEqual(block.tagName);
   });
 });

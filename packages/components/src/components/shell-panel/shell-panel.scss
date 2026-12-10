@@ -2,60 +2,54 @@
 //
 // Internal CSS custom properties for component use only. Overwriting is not recommended.
 //
-// --calcite-internal-shell-panel-action-bar-border-block-end
-// --calcite-internal-shell-panel-action-bar-border-block-start
-// --calcite-internal-shell-panel-action-bar-border-inline-end
-// --calcite-internal-shell-panel-action-bar-border-inline-start
-// --calcite-internal-shell-panel-action-bar-container-border-inline-end
-// --calcite-internal-shell-panel-action-bar-container-border-inline-start
-// --calcite-internal-shell-panel-border
-// --calcite-internal-shell-panel-container-flex-direction
-// --calcite-internal-shell-panel-container-padding-block-end
-// --calcite-internal-shell-panel-container-padding-block-start
-// --calcite-internal-shell-panel-container-padding-inline-end
-// --calcite-internal-shell-panel-container-padding-inline-start
-// --calcite-internal-shell-panel-content-padding-block-end
-// --calcite-internal-shell-panel-content-padding-block-start
-// --calcite-internal-shell-panel-content-padding-inline-end
-// --calcite-internal-shell-panel-content-padding-inline-start
 // --calcite-internal-shell-panel-height
 // --calcite-internal-shell-panel-max-height
 // --calcite-internal-shell-panel-max-width
 // --calcite-internal-shell-panel-min-height
 // --calcite-internal-shell-panel-min-width
-// --calcite-internal-shell-panel-resize-handle-bar-border-block-end
-// --calcite-internal-shell-panel-resize-handle-bar-border-block-start
-// --calcite-internal-shell-panel-resize-handle-bar-border-inline-end
-// --calcite-internal-shell-panel-resize-handle-bar-border-inline-start
-// --calcite-internal-shell-panel-resize-handle-bar-thickness
-// --calcite-internal-shell-panel-resize-handle-block-size
-// --calcite-internal-shell-panel-resize-handle-inline-size
-// --calcite-internal-shell-panel-resize-handle-inset-block-end
-// --calcite-internal-shell-panel-resize-handle-inset-block-start
-// --calcite-internal-shell-panel-resize-handle-inset-inline-end
-// --calcite-internal-shell-panel-resize-handle-inset-inline-start
 // --calcite-internal-shell-panel-resize-handle-offset
-// --calcite-internal-shell-panel-resize-handle-side-thickness
-// --calcite-internal-shell-panel-resize-handle-thickness
 // --calcite-internal-shell-panel-shadow-block-end
 // --calcite-internal-shell-panel-shadow-block-start
 // --calcite-internal-shell-panel-shadow-inline-end
 // --calcite-internal-shell-panel-shadow-inline-start
-// --calcite-internal-shell-panel-slotted-panel-border-block-end
-// --calcite-internal-shell-panel-slotted-panel-border-block-start
-// --calcite-internal-shell-panel-slotted-panel-border-inline-end
-// --calcite-internal-shell-panel-slotted-panel-border-inline-start
 // --calcite-internal-shell-panel-width
 
 @use "../../styles/shared";
 
+calcite-panel {
+  --calcite-panel-corner-radius: var(--calcite-shell-panel-corner-radius);
+  --calcite-panel-heading-text-color: var(--calcite-shell-panel-heading-text-color);
+  --calcite-panel-icon-color: var(--calcite-shell-panel-icon-color);
+  --calcite-panel-description-text-color: var(--calcite-shell-panel-description-text-color);
+  --calcite-panel-border-color: var(--calcite-shell-panel-border-color);
+  --calcite-panel-background-color: var(--calcite-shell-panel-background-color);
+  --calcite-panel-content-top-space: var(--calcite-shell-panel-content-top-space);
+  --calcite-panel-content-bottom-space: var(--calcite-shell-panel-content-bottom-space);
+  --calcite-panel-header-top-space: var(--calcite-shell-panel-header-top-space);
+  --calcite-panel-header-background-color: var(--calcite-shell-panel-header-background-color);
+  --calcite-panel-header-action-background-color: var(--calcite-shell-panel-header-action-background-color);
+  --calcite-panel-header-action-background-color-hover: var(--calcite-shell-panel-header-action-background-color-hover);
+  --calcite-panel-header-action-background-color-press: var(--calcite-shell-panel-header-action-background-color-press);
+  --calcite-panel-header-action-text-color: var(--calcite-shell-panel-header-action-text-color);
+  --calcite-panel-header-action-text-color-press: var(--calcite-shell-panel-header-action-text-color-press);
+  --calcite-panel-footer-background-color: var(--calcite-shell-panel-footer-background-color);
+  --calcite-panel-space: var(--calcite-shell-panel-space);
+  --calcite-panel-header-content-space: var(--calcite-shell-panel-header-content-space);
+  --calcite-panel-footer-space: var(--calcite-shell-panel-footer-space);
+  --calcite-popover-border-color: var(--calcite-shell-panel-action-menu-border-color, var(--calcite-color-border-1));
+}
+
+slot:not([name]) {
+  color: var(--calcite-shell-panel-text-color, var(--calcite-color-text-2));
+}
+
 :host {
-  @apply relative
-    pointer-events-none
-    flex
-    flex-initial
-    items-stretch;
-  z-index: var(--calcite-shell-panel-z-index, theme("zIndex.default"));
+  position: relative;
+  pointer-events: none;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: stretch;
+  z-index: var(--calcite-shell-panel-z-index, var(--calcite-z-index));
   --calcite-shell-panel-max-height: unset;
   --calcite-internal-shell-panel-shadow-block-start:
     0 4px 8px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
@@ -65,16 +59,6 @@
     4px 0 8px -1px rgba(0, 0, 0, 0.08), 2px 0 4px -1px rgba(0, 0, 0, 0.04);
   --calcite-internal-shell-panel-shadow-inline-end:
     -4px 0 8px -1px rgba(0, 0, 0, 0.08), -2px 0 4px -1px rgba(0, 0, 0, 0.04);
-  --calcite-internal-shell-panel-border: var(--calcite-border-width-sm) solid
-    var(--calcite-shell-border-color, var(--calcite-color-border-3));
-  --calcite-internal-shell-panel-resize-handle-thickness: var(--calcite-size-fixed-xxl);
-  --calcite-internal-shell-panel-resize-handle-bar-thickness: var(--calcite-size-4xs);
-  --calcite-internal-shell-panel-resize-handle-side-thickness: calc(
-      var(--calcite-internal-shell-panel-resize-handle-thickness) - var(
-          --calcite-internal-shell-panel-resize-handle-bar-thickness
-        )
-    ) /
-    2;
 }
 
 .calcite--rtl.content--overlay {
@@ -85,11 +69,11 @@
 }
 
 :host([layout="vertical"]) {
-  z-index: var(--calcite-shell-panel-z-index, calc(theme("zIndex.default") + 1));
+  z-index: var(--calcite-shell-panel-z-index, calc(var(--calcite-z-index) + 1));
 }
 
 :host([layout="vertical"][display-mode="overlay"]) {
-  z-index: var(--calcite-shell-panel-z-index, calc(theme("zIndex.header") + 1));
+  z-index: var(--calcite-shell-panel-z-index, calc(var(--calcite-z-index-header) + 1));
 }
 
 :host([layout="vertical"][display-mode="float-all"]) .content {
@@ -147,55 +131,46 @@
   --calcite-internal-shell-panel-max-height: var(--calcite-shell-panel-max-height, 40vh);
 }
 
-:host([display-mode="float-all"][height="s"]),
-:host([display-mode="float-all"][height-scale="s"]) .content {
+:host([display-mode="float-all"][height="s"]) .content {
   min-block-size: var(--calcite-shell-panel-height, 20vh);
 }
 
-:host([display-mode="float-all"][height="m"]),
-:host([display-mode="float-all"][height-scale="m"]) .content {
+:host([display-mode="float-all"][height="m"]) .content {
   min-block-size: var(--calcite-shell-panel-height, 30vh);
 }
 
-:host([display-mode="float-all"][height="l"]),
-:host([display-mode="float-all"][height-scale="l"]) .content {
+:host([display-mode="float-all"][height="l"]) .content {
   min-block-size: var(--calcite-shell-panel-height, 40vh);
 }
 
 .container {
-  @apply text-n1
-  pointer-events-none
-  box-border
-  flex
-  flex-auto
-  items-stretch
-  bg-transparent
-  h-full;
-
+  font-size: var(--calcite-font-size-relative-base);
+  pointer-events: none;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  background-color: var(--calcite-color-transparent);
+  block-size: 100%;
   color: var(--calcite-shell-panel-text-color, var(--calcite-color-text-2));
 
   * {
-    @apply box-border;
+    box-sizing: border-box;
   }
 
   &.float-all {
-    margin-block: var(--calcite-spacing-sm);
-    margin-inline: var(--calcite-spacing-sm);
-  }
-
-  :host([action-bar-position]) & {
-    flex-direction: var(--calcite-internal-shell-panel-container-flex-direction);
-    padding-inline-start: var(--calcite-internal-shell-panel-container-padding-inline-start);
-    padding-inline-end: var(--calcite-internal-shell-panel-container-padding-inline-end);
-    padding-block-start: var(--calcite-internal-shell-panel-container-padding-block-start);
-    padding-block-end: var(--calcite-internal-shell-panel-container-padding-block-end);
+    margin-block: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
+    margin-inline: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
   }
 }
 
 .float-all {
   max-block-size: var(--calcite-internal-shell-panel-max-height, calc(100% - 1rem));
   box-shadow: var(--calcite-shell-panel-shadow, var(--calcite-shadow-sm));
-  border-radius: var(--calcite-shell-panel-corner-radius, var(--calcite-corner-radius-round));
+  border-radius: var(
+    --calcite-shell-panel-corner-radius,
+    var(--calcite-theme-corner-radius-sm, var(--calcite-corner-radius-round))
+  );
   overflow: hidden;
 }
 
@@ -214,26 +189,44 @@
     var(--calcite-shell-border-color, var(--calcite-shell-panel-border-color, var(--calcite-color-border-3)));
 }
 
-:host([layout="horizontal"]) {
-  .container {
-    @apply w-full h-auto;
-    flex-direction: column;
+:host([layout="horizontal"]) .container {
+  inline-size: 100%;
+  block-size: auto;
+  flex-direction: column;
+}
+
+@include shared.disabled() {
+  opacity: var(--calcite-opacity-full);
+
+  .content-container {
+    opacity: var(--calcite-opacity-disabled);
   }
 
-  &:host([action-bar-position]) .container {
-    flex-direction: var(--calcite-internal-shell-panel-container-flex-direction, column);
+  .action-bar-container {
+    background-color: var(
+      --calcite-action-bar-background-color,
+      var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
+    );
+
+    slot[name="action-bar"]::slotted(*) {
+      opacity: var(--calcite-opacity-disabled);
+    }
   }
 }
 
 .resize-handle {
-  @apply absolute flex justify-center items-center select-none box-border outline-none;
+  @include shared.outline-none();
+
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+  box-sizing: border-box;
+
   --calcite-internal-shell-panel-resize-handle-offset: calc(
     (var(--calcite-size-fixed-xxl) - var(--calcite-size-fixed-sm-plus)) / 2 * -1
   );
-  inset-inline-start: var(--calcite-internal-shell-panel-resize-handle-inset-inline-start);
-  inset-inline-end: var(--calcite-internal-shell-panel-resize-handle-inset-inline-end);
-  inset-block-start: var(--calcite-internal-shell-panel-resize-handle-inset-block-start);
-  inset-block-end: var(--calcite-internal-shell-panel-resize-handle-inset-block-end);
   z-index: var(--calcite-z-index-header);
   touch-action: none;
 }
@@ -242,69 +235,52 @@
 .resize-handle:hover {
   .resize-handle-bar {
     color: var(--calcite-shell-panel-resize-icon-color, var(--calcite-color-text-1));
-    background-color: var(--calcite-shell-panel-resize-background-color, var(--calcite-color-foreground-3));
+    background-color: var(
+      --calcite-shell-panel-resize-background-color,
+      var(--calcite-theme-color-surface-4, var(--calcite-color-foreground-3))
+    );
   }
 }
 
 .resize-handle-bar {
-  @apply flex justify-center items-center pointer-events-none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
   color: var(--calcite-shell-panel-resize-icon-color, var(--calcite-color-border-input));
-  background-color: var(--calcite-shell-panel-resize-background-color, var(--calcite-color-background));
+  background-color: var(
+    --calcite-shell-panel-resize-background-color,
+    var(--calcite-theme-color-surface-1, var(--calcite-color-background))
+  );
 }
 
 .resize-handle:focus .resize-handle-bar {
-  @apply focus-base focus-normal;
+  @include shared.focus-normal();
 }
 
 :host([position="start"][layout="vertical"]) {
   .resize-handle {
     inline-size: var(--calcite-size-fixed-xxl);
+    inset-inline-end: var(--calcite-internal-shell-panel-resize-handle-offset);
     block-size: 100%;
-    inset-inline-end: var(
-      --calcite-internal-shell-panel-resize-handle-inset-inline-end,
-      var(--calcite-internal-shell-panel-resize-handle-offset)
-    );
   }
 
   .resize-handle-bar {
     block-size: 100%;
     inline-size: var(--calcite-size-fixed-sm-plus);
-    border-inline-start: var(--calcite-internal-shell-panel-border);
+    border-inline-start: var(--calcite-border-width-sm) solid
+      var(--calcite-shell-border-color, var(--calcite-color-border-3));
   }
 
   &:host([display-mode^="float"]) .resize-handle-bar {
-    border-start-end-radius: var(--calcite-shell-panel-corner-radius, var(--calcite-corner-radius-round));
-    border-end-end-radius: var(--calcite-shell-panel-corner-radius, var(--calcite-corner-radius-round));
-  }
-
-  &:host([action-bar-position]) {
-    .resize-handle {
-      inline-size: var(--calcite-internal-shell-panel-resize-handle-inline-size, var(--calcite-size-fixed-sm-plus));
-      block-size: var(--calcite-internal-shell-panel-resize-handle-block-size, 100%);
-    }
-
-    .resize-handle-bar {
-      border-inline-start: var(
-        --calcite-internal-shell-panel-resize-handle-bar-border-inline-start,
-        var(--calcite-internal-shell-panel-border)
-      );
-    }
-  }
-
-  &:host([action-bar-position="top"]) {
-    --calcite-internal-shell-panel-resize-handle-inset-block-start: calc(
-      var(--calcite-internal-shell-panel-action-bar-height) * -1
+    border-start-end-radius: var(
+      --calcite-shell-panel-corner-radius,
+      var(--calcite-theme-corner-radius-sm, var(--calcite-corner-radius-round))
     );
-
-    .resize-handle {
-      block-size: calc(100% + var(--calcite-internal-shell-panel-action-bar-height));
-    }
-  }
-
-  &:host([action-bar-position="bottom"]) {
-    .resize-handle {
-      block-size: calc(100% + var(--calcite-internal-shell-panel-action-bar-height));
-    }
+    border-end-end-radius: var(
+      --calcite-shell-panel-corner-radius,
+      var(--calcite-theme-corner-radius-sm, var(--calcite-corner-radius-round))
+    );
   }
 }
 
@@ -318,39 +294,19 @@
   .resize-handle-bar {
     block-size: 100%;
     inline-size: var(--calcite-size-fixed-sm-plus);
-    border-inline-end: var(--calcite-internal-shell-panel-border);
+    border-inline-end: var(--calcite-border-width-sm) solid
+      var(--calcite-shell-border-color, var(--calcite-color-border-3));
   }
 
   &:host([display-mode^="float"]) .resize-handle-bar {
-    border-start-start-radius: var(--calcite-shell-panel-corner-radius, var(--calcite-corner-radius-round));
-    border-end-start-radius: var(--calcite-shell-panel-corner-radius, var(--calcite-corner-radius-round));
-  }
-
-  &:host([action-bar-position]) {
-    .resize-handle {
-      inline-size: var(--calcite-internal-shell-panel-resize-handle-inline-size, var(--calcite-size-fixed-sm-plus));
-      block-size: var(--calcite-internal-shell-panel-resize-handle-block-size, 100%);
-      inset-inline-start: var(
-        --calcite-internal-shell-panel-resize-handle-inset-inline-start,
-        var(--calcite-internal-shell-panel-resize-handle-offset)
-      );
-    }
-  }
-
-  &:host([action-bar-position="top"]) {
-    --calcite-internal-shell-panel-resize-handle-inset-block-start: calc(
-      var(--calcite-internal-shell-panel-action-bar-height) * -1
+    border-start-start-radius: var(
+      --calcite-shell-panel-corner-radius,
+      var(--calcite-theme-corner-radius-sm, var(--calcite-corner-radius-round))
     );
-
-    .resize-handle {
-      block-size: calc(100% + var(--calcite-internal-shell-panel-action-bar-height));
-    }
-  }
-
-  &:host([action-bar-position="bottom"]) {
-    .resize-handle {
-      block-size: calc(100% + var(--calcite-internal-shell-panel-action-bar-height));
-    }
+    border-end-start-radius: var(
+      --calcite-shell-panel-corner-radius,
+      var(--calcite-theme-corner-radius-sm, var(--calcite-corner-radius-round))
+    );
   }
 }
 
@@ -364,19 +320,18 @@
   .resize-handle-bar {
     inline-size: 100%;
     block-size: var(--calcite-size-fixed-sm-plus);
-    border-block-start: var(--calcite-internal-shell-panel-border);
+    border-block-start: var(--calcite-border-width-sm) solid
+      var(--calcite-shell-border-color, var(--calcite-color-border-3));
   }
 
   &:host([display-mode^="float"]) .resize-handle-bar {
-    border-end-end-radius: var(--calcite-shell-panel-corner-radius, var(--calcite-corner-radius-round));
-    border-end-start-radius: var(--calcite-shell-panel-corner-radius, var(--calcite-corner-radius-round));
-  }
-
-  &:host([action-bar-position]) .resize-handle {
-    inline-size: var(--calcite-internal-shell-panel-resize-handle-inline-size, 100%);
-    inset-block-end: var(
-      --calcite-internal-shell-panel-resize-handle-inset-block-end,
-      var(--calcite-internal-shell-panel-resize-handle-offset)
+    border-end-end-radius: var(
+      --calcite-shell-panel-corner-radius,
+      var(--calcite-theme-corner-radius-sm, var(--calcite-corner-radius-round))
+    );
+    border-end-start-radius: var(
+      --calcite-shell-panel-corner-radius,
+      var(--calcite-theme-corner-radius-sm, var(--calcite-corner-radius-round))
     );
   }
 }
@@ -391,49 +346,47 @@
   .resize-handle-bar {
     inline-size: 100%;
     block-size: var(--calcite-size-fixed-sm-plus);
-    border-block-end: var(--calcite-internal-shell-panel-border);
+    border-block-end: var(--calcite-border-width-sm) solid
+      var(--calcite-shell-border-color, var(--calcite-color-border-3));
   }
 
   &:host([display-mode^="float"]) .resize-handle-bar {
-    border-start-start-radius: var(--calcite-shell-panel-corner-radius, var(--calcite-corner-radius-round));
-    border-start-end-radius: var(--calcite-shell-panel-corner-radius, var(--calcite-corner-radius-round));
-  }
-
-  &:host([action-bar-position]) {
-    .resize-handle {
-      inline-size: var(--calcite-internal-shell-panel-resize-handle-inline-size, 100%);
-      block-size: var(--calcite-internal-shell-panel-resize-handle-block-size, var(--calcite-size-fixed-xxl));
-      inset-block-start: var(
-        --calcite-internal-shell-panel-resize-handle-inset-block-start,
-        var(--calcite-internal-shell-panel-resize-handle-offset)
-      );
-    }
+    border-start-start-radius: var(
+      --calcite-shell-panel-corner-radius,
+      var(--calcite-theme-corner-radius-sm, var(--calcite-corner-radius-round))
+    );
+    border-start-end-radius: var(
+      --calcite-shell-panel-corner-radius,
+      var(--calcite-theme-corner-radius-sm, var(--calcite-corner-radius-round))
+    );
   }
 }
 
 ::slotted(calcite-panel),
 ::slotted(calcite-flow) {
-  @apply h-full w-full flex-auto;
+  block-size: 100%;
+  inline-size: 100%;
+  flex: 1 1 auto;
   max-block-size: unset;
   max-inline-size: unset;
 }
 
 .action-bar-container {
-  @apply pointer-events-auto
-  flex
-  flex-auto
-  box-border;
+  pointer-events: auto;
+  display: flex;
+  flex: 1 1 auto;
+  box-sizing: border-box;
 }
 
 .content-container {
-  @apply flex
-  flex-auto
-  items-stretch
-  self-stretch
-  relative
-  box-border
-  w-full
-  h-full;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  align-self: stretch;
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
 :host([layout="horizontal"]) .action-bar-container,
@@ -442,31 +395,23 @@
 }
 
 .content {
-  @apply pointer-events-auto
-  flex
-  flex-col
-  flex-nowrap
-  items-stretch
-  self-stretch
-  p-0
-  relative
-  box-border
-  flex-auto;
-  background-color: var(--calcite-shell-panel-background-color, var(--calcite-color-background));
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  align-self: stretch;
+  padding: var(--calcite-space-none);
+  position: relative;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  background-color: var(
+    --calcite-shell-panel-background-color,
+    var(--calcite-theme-color-surface-1, var(--calcite-color-background))
+  );
   transition:
     max-block-size var(--calcite-animation-timing),
     max-inline-size var(--calcite-animation-timing);
-
-  :host([action-bar-position]) & {
-    padding-inline-start: var(--calcite-internal-shell-panel-content-padding-inline-start);
-    padding-inline-end: var(--calcite-internal-shell-panel-content-padding-inline-end);
-    padding-block-start: var(--calcite-internal-shell-panel-content-padding-block-start);
-    padding-block-end: var(--calcite-internal-shell-panel-content-padding-block-end);
-  }
-}
-
-.content--action-bar-expanded {
-  --calcite-internal-shell-panel-max-width: 100%;
 }
 
 :host([layout="vertical"]:not([display-mode="float-all"])) .content {
@@ -488,10 +433,7 @@
 
 :host([resizable][layout="vertical"][position="start"]) {
   .content {
-    padding-inline-end: var(
-      --calcite-internal-shell-panel-content-padding-inline-end,
-      var(--calcite-size-fixed-sm-plus)
-    );
+    padding-inline-end: var(--calcite-size-fixed-sm-plus);
   }
 }
 
@@ -499,22 +441,11 @@
   .content {
     padding-inline-start: var(--calcite-size-fixed-sm-plus);
   }
-
-  &:host([action-bar-position]) .content {
-    padding-inline-start: var(
-      --calcite-internal-shell-panel-content-padding-inline-start,
-      var(--calcite-size-fixed-sm-plus)
-    );
-  }
 }
 
 :host([resizable][layout="horizontal"][position="start"]) {
   .content {
     padding-block-end: var(--calcite-size-fixed-sm-plus);
-  }
-
-  &:host([action-bar-position]) .content {
-    padding-block-end: var(--calcite-internal-shell-panel-content-padding-block-end, var(--calcite-size-fixed-sm-plus));
   }
 }
 
@@ -522,41 +453,21 @@
   .content {
     padding-block-start: var(--calcite-size-fixed-sm-plus);
   }
-
-  &:host([action-bar-position]) .content {
-    padding-block-start: var(
-      --calcite-internal-shell-panel-content-padding-block-start,
-      var(--calcite-size-fixed-sm-plus)
-    );
-  }
-}
-
-.content__header {
-  @apply flex
-  flex-initial
-  flex-col
-  flex-nowrap
-  items-stretch;
-}
-
-.content__body {
-  @apply flex
-  flex-auto
-  flex-col
-  overflow-hidden;
 }
 
 .content--overlay {
-  @apply absolute;
+  position: absolute;
   box-shadow: var(--calcite-shell-panel-shadow, var(--calcite-shadow-sm));
 }
 
 :host([layout="vertical"]) .content--overlay {
-  @apply top-0 h-full;
+  inset-block-start: var(--calcite-space-none);
+  block-size: 100%;
 }
 
 :host([layout="horizontal"]) .content--overlay {
-  @apply start-0 w-full;
+  inset-inline-start: var(--calcite-space-none);
+  inline-size: 100%;
 }
 
 :host([layout="vertical"][position="start"]) .content--overlay {
@@ -580,15 +491,16 @@
 }
 
 .float--content {
-  @apply mb-auto
-  h-auto
-  overflow-hidden;
-
+  margin-block-end: auto;
+  block-size: auto;
+  overflow: hidden;
   box-shadow: var(--calcite-shell-panel-shadow, var(--calcite-shadow-sm));
-
-  border-radius: var(--calcite-shell-panel-corner-radius, var(--calcite-corner-radius-round));
-  margin-inline: var(--calcite-spacing-sm);
-  margin-block-start: var(--calcite-spacing-sm);
+  border-radius: var(
+    --calcite-shell-panel-corner-radius,
+    var(--calcite-theme-corner-radius-sm, var(--calcite-corner-radius-round))
+  );
+  margin-inline: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
+  margin-block-start: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
   max-block-size: var(--calcite-internal-shell-panel-max-height, calc(100% - 1rem));
   ::slotted(calcite-panel),
   ::slotted(calcite-flow) {
@@ -597,99 +509,50 @@
 }
 
 :host([layout="horizontal"]) .float--content {
-  margin-block: var(--calcite-spacing-sm);
+  margin-block: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
 }
 
 :host([position="start"]) .float--content,
 :host([position="end"]) .float--content {
+  .panel,
   ::slotted(calcite-panel),
   ::slotted(calcite-flow) {
-    @apply border-none;
+    border-style: none;
   }
 }
 
 slot[name="action-bar"]::slotted(calcite-action-bar),
 .content ::slotted(calcite-flow),
-.content ::slotted(calcite-panel:not([closed])) {
+.content ::slotted(calcite-panel:not([closed])),
+.content .panel:not([closed]) {
   border: var(--calcite-border-width-sm) solid var(--calcite-shell-border-color, var(--calcite-color-border-3));
-}
-
-.content ::slotted(calcite-flow),
-.content ::slotted(calcite-panel:not([closed])) {
-  :host([action-bar-position]) & {
-    border-inline-start: var(
-      --calcite-internal-shell-panel-slotted-panel-border-inline-start,
-      var(--calcite-internal-shell-panel-border)
-    );
-    border-inline-end: var(
-      --calcite-internal-shell-panel-slotted-panel-border-inline-end,
-      var(--calcite-internal-shell-panel-border)
-    );
-    border-block-start: var(
-      --calcite-internal-shell-panel-slotted-panel-border-block-start,
-      var(--calcite-internal-shell-panel-border)
-    );
-    border-block-end: var(
-      --calcite-internal-shell-panel-slotted-panel-border-block-end,
-      var(--calcite-internal-shell-panel-border)
-    );
-  }
-}
-
-slot[name="action-bar"]::slotted(calcite-action-bar) {
-  :host([action-bar-position]) & {
-    border-block-start: var(--calcite-internal-shell-panel-action-bar-border-block-start);
-    border-block-end: var(--calcite-internal-shell-panel-action-bar-border-block-end);
-  }
 }
 
 :host([position="start"]:not([slot="panel-end"])),
 :host([position="end"][slot="panel-start"]) {
   slot[name="action-bar"]::slotted(calcite-action-bar),
   .content ::slotted(calcite-flow),
-  .content ::slotted(calcite-panel) {
+  .content ::slotted(calcite-panel),
+  .content .panel {
     border-inline-start: none;
-  }
-
-  &:host([action-bar-position]) {
-    slot[name="action-bar"]::slotted(calcite-action-bar) {
-      border-inline-start: var(--calcite-internal-shell-panel-action-bar-border-inline-start, none);
-      border-inline-end: var(--calcite-internal-shell-panel-action-bar-border-inline-end);
-      border-block-start: var(--calcite-internal-shell-panel-action-bar-border-block-start);
-      border-block-end: var(--calcite-internal-shell-panel-action-bar-border-block-end);
-    }
   }
 }
 
 :host([resizable][layout="vertical"]) {
   .content ::slotted(calcite-flow),
-  .content ::slotted(calcite-panel) {
+  .content ::slotted(calcite-panel),
+  .content .panel {
     border-inline-start: none;
     border-inline-end: none;
-  }
-
-  &:host([action-bar-position]) {
-    .content ::slotted(calcite-flow),
-    .content ::slotted(calcite-panel) {
-      border-inline-start: var(--calcite-internal-shell-panel-slotted-panel-border-inline-start, none);
-      border-inline-end: var(--calcite-internal-shell-panel-slotted-panel-border-inline-end, none);
-    }
   }
 }
 
 :host([resizable][layout="horizontal"]) {
   .content ::slotted(calcite-flow),
-  .content ::slotted(calcite-panel) {
+  .content ::slotted(calcite-panel),
+  .content .panel {
     border-block-start: none;
     border-block-end: none;
-  }
-
-  &:host([action-bar-position]) {
-    .content ::slotted(calcite-flow),
-    .content ::slotted(calcite-panel) {
-      border-block-start: var(--calcite-internal-shell-panel-slotted-panel-border-block-start, none);
-      border-block-end: var(--calcite-internal-shell-panel-slotted-panel-border-block-end, none);
-    }
   }
 }
 
@@ -697,21 +560,9 @@ slot[name="action-bar"]::slotted(calcite-action-bar) {
 :host([position="start"][slot="panel-end"]) {
   slot[name="action-bar"]::slotted(calcite-action-bar),
   .content ::slotted(calcite-flow),
-  .content ::slotted(calcite-panel) {
+  .content ::slotted(calcite-panel),
+  .content .panel {
     border-inline-end: none;
-  }
-
-  &:host([action-bar-position]) {
-    slot[name="action-bar"]::slotted(calcite-action-bar) {
-      border-inline-start: var(--calcite-internal-shell-panel-action-bar-border-inline-start);
-      border-inline-end: var(--calcite-internal-shell-panel-action-bar-border-inline-end, none);
-    }
-
-    .content ::slotted(calcite-flow),
-    .content ::slotted(calcite-panel) {
-      border-inline-start: var(--calcite-internal-shell-panel-slotted-panel-border-inline-start);
-      border-inline-end: var(--calcite-internal-shell-panel-slotted-panel-border-inline-end, none);
-    }
   }
 }
 
@@ -720,13 +571,15 @@ slot[name="action-bar"]::slotted(calcite-action-bar) {
 }
 
 :host([layout="horizontal"][position="start"]) .content ::slotted(calcite-flow),
-:host([layout="horizontal"][position="start"]) .content ::slotted(calcite-panel) {
+:host([layout="horizontal"][position="start"]) .content ::slotted(calcite-panel),
+:host([layout="horizontal"][position="start"]) .content .panel {
   border-inline: 0;
   border-block-start: 0;
 }
 
 :host([layout="horizontal"][position="end"]) .content ::slotted(calcite-flow),
-:host([layout="horizontal"][position="end"]) .content ::slotted(calcite-panel) {
+:host([layout="horizontal"][position="end"]) .content ::slotted(calcite-panel),
+:host([layout="horizontal"][position="end"]) .content .panel {
   border-inline: 0;
   border-block-end: 0;
 }
@@ -738,607 +591,6 @@ slot[name="action-bar"]::slotted(calcite-action-bar) {
     border-block-start: var(--calcite-border-width-sm) solid var(--calcite-color-border-3);
     border-inline-end: var(--calcite-border-width-sm) solid var(--calcite-color-border-3);
     border-block-end: var(--calcite-border-width-sm) solid var(--calcite-color-border-3);
-  }
-
-  &:host([action-bar-position]) .resize-handle-bar {
-    border-inline-end: var(
-      --calcite-internal-shell-panel-resize-handle-bar-border-inline-end,
-      var(--calcite-border-width-sm) solid var(--calcite-color-border-3)
-    );
-    border-block-start: var(
-      --calcite-internal-shell-panel-resize-handle-bar-border-block-start,
-      var(--calcite-border-width-sm) solid var(--calcite-color-border-3)
-    );
-    border-block-end: var(
-      --calcite-internal-shell-panel-resize-handle-bar-border-block-end,
-      var(--calcite-border-width-sm) solid var(--calcite-color-border-3)
-    );
-  }
-}
-
-:host([action-bar-position]) {
-  ::slotted(calcite-action-bar) {
-    display: flex;
-    flex: 1 1 0;
-  }
-}
-
-:host([action-bar-position="top"][slot="panel-start"]),
-:host([action-bar-position="bottom"][slot="panel-start"]),
-:host([action-bar-position="top"][slot="panel-end"]),
-:host([action-bar-position="bottom"][slot="panel-end"]) {
-  .container {
-    inline-size: 100%;
-    min-inline-size: 0;
-  }
-
-  .action-bar-container {
-    flex: none;
-    border-inline-start: var(--calcite-internal-shell-panel-action-bar-container-border-inline-start, 0);
-    border-inline-end: var(--calcite-internal-shell-panel-action-bar-container-border-inline-end, 0);
-    contain: inline-size;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    overflow-x: auto;
-  }
-
-  ::slotted(calcite-action-bar) {
-    flex: 0 0 100%;
-    inline-size: 100%;
-    min-inline-size: max-content;
-    max-inline-size: 100%;
-  }
-}
-
-:host([action-bar-position="start"][slot="panel-start"]) {
-  // border
-  --calcite-internal-shell-panel-action-bar-border-inline-start: 0;
-  --calcite-internal-shell-panel-action-bar-border-inline-end: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-action-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-action-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-slotted-panel-border-inline-end: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-slotted-panel-border-block-start: 0;
-  --calcite-internal-shell-panel-slotted-panel-border-block-end: 0;
-
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-inline-end: calc(
-    var(--calcite-internal-shell-panel-resize-handle-side-thickness) * -1
-  );
-
-  // size
-  --calcite-internal-shell-panel-resize-handle-inline-size: var(--calcite-size-fixed-xxl);
-}
-
-:host([action-bar-position="start"][slot="panel-end"]) {
-  // border
-  --calcite-internal-shell-panel-action-bar-border-inline-start: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-action-bar-border-inline-end: 0;
-
-  --calcite-internal-shell-panel-slotted-panel-border-inline-start: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-slotted-panel-border-block-start: 0;
-  --calcite-internal-shell-panel-slotted-panel-border-block-end: 0;
-
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-inline-start: calc(
-    calc(
-        var(--calcite-internal-shell-panel-action-bar-width) +
-          var(--calcite-internal-shell-panel-resize-handle-bar-thickness) +
-          var(--calcite-internal-shell-panel-resize-handle-side-thickness)
-      ) *
-      -1
-  );
-  --calcite-internal-shell-panel-resize-handle-inset-inline-end: auto;
-
-  // padding
-  --calcite-internal-shell-panel-content-padding-inline-start: 0;
-
-  // size
-  --calcite-internal-shell-panel-resize-handle-inline-size: var(--calcite-size-fixed-xxl);
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-container-padding-inline-start: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
-  }
-}
-
-:host([action-bar-position="end"][slot="panel-start"]) {
-  // border
-  --calcite-internal-shell-panel-action-bar-border-inline-end: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-slotted-panel-border-inline-end: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-slotted-panel-border-block-start: 0;
-  --calcite-internal-shell-panel-slotted-panel-border-block-end: 0;
-
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-inline-start: auto;
-  --calcite-internal-shell-panel-resize-handle-inset-inline-end: calc(
-    calc(
-        var(--calcite-internal-shell-panel-action-bar-width) +
-          var(--calcite-internal-shell-panel-resize-handle-bar-thickness) +
-          var(--calcite-internal-shell-panel-resize-handle-side-thickness)
-      ) *
-      -1
-  );
-
-  // padding
-  --calcite-internal-shell-panel-container-padding-inline-end: 0;
-  --calcite-internal-shell-panel-content-padding-inline-end: 0;
-
-  // size
-  --calcite-internal-shell-panel-resize-handle-inline-size: var(--calcite-size-fixed-xxl);
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-container-padding-inline-end: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
-  }
-}
-
-:host([action-bar-position="end"][slot="panel-end"]) {
-  // borders
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-action-bar-border-inline-start: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-slotted-panel-border-inline-start: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-slotted-panel-border-block-start: 0;
-  --calcite-internal-shell-panel-slotted-panel-border-block-end: 0;
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-inline-start: calc(
-    var(--calcite-internal-shell-panel-resize-handle-side-thickness) * -1
-  );
-
-  // padding
-  --calcite-internal-shell-panel-content-padding-inline-start: 0;
-
-  // size
-  --calcite-internal-shell-panel-resize-handle-inline-size: var(--calcite-size-fixed-xxl);
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-content-padding-inline-start: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
-  }
-}
-
-:host([action-bar-position="top"][slot="panel-start"]) {
-  // border
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-action-bar-container-border-inline-end: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-action-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-action-bar-border-block-end: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-slotted-panel-border-inline-end: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-slotted-panel-border-block-start: 0;
-  --calcite-internal-shell-panel-slotted-panel-border-block-end: 0;
-
-  // flex-direction
-  --calcite-internal-shell-panel-container-flex-direction: column;
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-inline-end: calc(
-    calc(
-        var(--calcite-internal-shell-panel-resize-handle-bar-thickness) +
-          var(--calcite-internal-shell-panel-resize-handle-side-thickness)
-      ) *
-      -1
-  );
-
-  // size
-  --calcite-internal-shell-panel-resize-handle-inline-size: var(--calcite-size-fixed-xxl);
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-container-padding-inline-end: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
-
-    --calcite-internal-shell-panel-content-padding-inline-end: 0;
-  }
-}
-
-:host([action-bar-position="top"][slot="panel-end"]) {
-  // border
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-action-bar-container-border-inline-start: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-action-bar-border-inline-start: 0;
-  --calcite-internal-shell-panel-action-bar-border-block-end: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-slotted-panel-border-inline-start: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-slotted-panel-border-block-start: 0;
-  --calcite-internal-shell-panel-slotted-panel-border-block-end: 0;
-
-  // flex-direction
-  --calcite-internal-shell-panel-container-flex-direction: column;
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-inline-start: calc(
-    calc(
-        var(--calcite-internal-shell-panel-resize-handle-bar-thickness) +
-          var(--calcite-internal-shell-panel-resize-handle-side-thickness)
-      ) *
-      -1
-  );
-
-  // size
-  --calcite-internal-shell-panel-resize-handle-inline-size: var(--calcite-size-fixed-xxl);
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-container-padding-inline-start: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
-
-    --calcite-internal-shell-panel-content-padding-inline-start: 0;
-  }
-}
-
-:host([action-bar-position="bottom"][slot="panel-start"]) {
-  // border
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-slotted-panel-border-inline-end: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-slotted-panel-border-block-start: 0;
-  --calcite-internal-shell-panel-slotted-panel-border-block-end: 0;
-
-  --calcite-internal-shell-panel-action-bar-container-border-inline-end: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-action-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-action-bar-border-block-start: var(--calcite-internal-shell-panel-border);
-
-  // flex-direction
-  --calcite-internal-shell-panel-container-flex-direction: column;
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-inline-end: calc(
-    calc(
-        var(--calcite-internal-shell-panel-resize-handle-bar-thickness) +
-          var(--calcite-internal-shell-panel-resize-handle-side-thickness)
-      ) *
-      -1
-  );
-
-  // padding
-  --calcite-internal-shell-panel-content-padding-inline-end: 0;
-
-  // size
-  --calcite-internal-shell-panel-resize-handle-inline-size: var(--calcite-size-fixed-xxl);
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-container-padding-inline-end: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
-  }
-}
-
-:host([action-bar-position="bottom"][slot="panel-end"]) {
-  // border
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-slotted-panel-border-inline-start: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-slotted-panel-border-block-start: 0;
-  --calcite-internal-shell-panel-slotted-panel-border-block-end: 0;
-
-  --calcite-internal-shell-panel-action-bar-container-border-inline-start: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-action-bar-border-inline-start: 0;
-  --calcite-internal-shell-panel-action-bar-border-block-start: var(--calcite-internal-shell-panel-border);
-
-  // flex-direction
-  --calcite-internal-shell-panel-container-flex-direction: column;
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-inline-start: calc(
-    calc(
-        var(--calcite-internal-shell-panel-resize-handle-bar-thickness) +
-          var(--calcite-internal-shell-panel-resize-handle-side-thickness)
-      ) *
-      -1
-  );
-
-  // size
-  --calcite-internal-shell-panel-resize-handle-inline-size: var(--calcite-size-fixed-xxl);
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-container-padding-inline-start: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
-
-    --calcite-internal-shell-panel-content-padding-inline-start: 0;
-  }
-}
-
-:host([action-bar-position="top"][slot="panel-top"]) {
-  // border
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-slotted-panel-border-block-end: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-action-bar-border-block-end: var(--calcite-internal-shell-panel-border);
-
-  // z-index
-  --calcite-shell-panel-z-index: var(--calcite-z-index-sticky);
-}
-
-:host([action-bar-position="top"][slot="panel-bottom"]) {
-  // border
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-slotted-panel-border-block-start: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-action-bar-border-block-start: var(--calcite-internal-shell-panel-border);
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-block-start: calc(
-    calc(
-        var(--calcite-internal-shell-panel-action-bar-height) +
-          var(--calcite-internal-shell-panel-resize-handle-bar-thickness) +
-          var(--calcite-internal-shell-panel-resize-handle-side-thickness)
-      ) *
-      -1
-  );
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-container-padding-block-start: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
-    --calcite-internal-shell-panel-content-padding-block-start: 0;
-  }
-}
-
-:host([action-bar-position="bottom"][slot="panel-top"]) {
-  // border
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-slotted-panel-border-block-end: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-action-bar-border-block-end: var(--calcite-internal-shell-panel-border);
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-block-end: calc(
-    calc(
-        var(--calcite-internal-shell-panel-action-bar-height) +
-          var(--calcite-internal-shell-panel-resize-handle-bar-thickness) +
-          var(--calcite-internal-shell-panel-resize-handle-side-thickness)
-      ) *
-      -1
-  );
-
-  // padding
-  --calcite-internal-shell-panel-content-padding-block-end: 0;
-
-  // z-index
-  --calcite-shell-panel-z-index: var(--calcite-z-index-sticky);
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-container-padding-block-end: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
-  }
-}
-
-:host([action-bar-position="bottom"][slot="panel-bottom"]) {
-  // border
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-slotted-panel-border-block-start: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-action-bar-border-block-start: var(--calcite-internal-shell-panel-border);
-}
-
-:host([action-bar-position="start"][slot="panel-top"]) {
-  // border
-  --calcite-internal-shell-panel-action-bar-border-inline-end: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-action-bar-border-block-end: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-slotted-panel-border-block-end: var(--calcite-internal-shell-panel-border);
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-inline-start: calc(
-    var(--calcite-internal-shell-panel-action-bar-width) * -1
-  );
-  --calcite-internal-shell-panel-resize-handle-inset-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-inset-block-end: calc(
-    calc(
-        var(--calcite-internal-shell-panel-resize-handle-bar-thickness) +
-          var(--calcite-internal-shell-panel-resize-handle-side-thickness)
-      ) *
-      -1
-  );
-
-  // flex-direction
-  --calcite-internal-shell-panel-container-flex-direction: row;
-
-  // padding
-  --calcite-internal-shell-panel-content-padding-block-end: 0;
-
-  // size
-  --calcite-internal-shell-panel-resize-handle-inline-size: auto;
-
-  // z-index
-  --calcite-shell-panel-z-index: var(--calcite-z-index-sticky);
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-container-padding-block-end: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
-  }
-}
-
-:host([action-bar-position="end"][slot="panel-top"]) {
-  // border
-  --calcite-internal-shell-panel-action-bar-border-inline-start: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-action-bar-border-block-end: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-slotted-panel-border-block-end: var(--calcite-internal-shell-panel-border);
-
-  // flex-direction
-  --calcite-internal-shell-panel-container-flex-direction: row;
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-inline-start: 0;
-  --calcite-internal-shell-panel-resize-handle-inset-inline-end: calc(
-    var(--calcite-internal-shell-panel-action-bar-width) * -1
-  );
-  --calcite-internal-shell-panel-resize-handle-inset-block-end: calc(
-    calc(
-        var(--calcite-internal-shell-panel-resize-handle-bar-thickness) +
-          var(--calcite-internal-shell-panel-resize-handle-side-thickness)
-      ) *
-      -1
-  );
-
-  // padding
-  --calcite-internal-shell-panel-content-padding-block-end: 0;
-
-  // size
-  --calcite-internal-shell-panel-resize-handle-inline-size: auto;
-
-  // z-index
-  --calcite-shell-panel-z-index: var(--calcite-z-index-sticky);
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-container-padding-block-end: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
-  }
-}
-
-:host([action-bar-position="start"][slot="panel-bottom"]) {
-  // border
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-action-bar-border-inline-end: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-action-bar-border-block-start: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-slotted-panel-border-block-start: var(--calcite-internal-shell-panel-border);
-
-  // flex-direction
-  --calcite-internal-shell-panel-container-flex-direction: row;
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-inline-start: calc(
-    var(--calcite-internal-shell-panel-action-bar-width) * -1
-  );
-  --calcite-internal-shell-panel-resize-handle-inset-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-inset-block-start: calc(
-    calc(
-        var(--calcite-internal-shell-panel-resize-handle-bar-thickness) +
-          var(--calcite-internal-shell-panel-resize-handle-side-thickness)
-      ) *
-      -1
-  );
-
-  // size
-  --calcite-internal-shell-panel-resize-handle-inline-size: auto;
-  --calcite-internal-shell-panel-resize-handle-block-size: var(--calcite-size-fixed-xxl);
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-content-padding-block-start: 0;
-    --calcite-internal-shell-panel-container-padding-block-start: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
-  }
-}
-
-:host([action-bar-position="end"][slot="panel-bottom"]) {
-  // border
-  --calcite-internal-shell-panel-resize-handle-bar-border-inline-end: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-start: 0;
-  --calcite-internal-shell-panel-resize-handle-bar-border-block-end: 0;
-
-  --calcite-internal-shell-panel-action-bar-border-inline-start: var(--calcite-internal-shell-panel-border);
-  --calcite-internal-shell-panel-action-bar-border-block-start: var(--calcite-internal-shell-panel-border);
-
-  --calcite-internal-shell-panel-slotted-panel-border-block-start: var(--calcite-internal-shell-panel-border);
-
-  // flex-direction
-  --calcite-internal-shell-panel-container-flex-direction: row;
-
-  // inset
-  --calcite-internal-shell-panel-resize-handle-inset-inline-start: 0;
-  --calcite-internal-shell-panel-resize-handle-inset-inline-end: calc(
-    var(--calcite-internal-shell-panel-action-bar-width) * -1
-  );
-  --calcite-internal-shell-panel-resize-handle-inset-block-start: calc(
-    calc(
-        var(--calcite-internal-shell-panel-resize-handle-bar-thickness) +
-          var(--calcite-internal-shell-panel-resize-handle-side-thickness)
-      ) *
-      -1
-  );
-
-  // size
-  --calcite-internal-shell-panel-resize-handle-inline-size: auto;
-  --calcite-internal-shell-panel-resize-handle-block-size: var(--calcite-size-fixed-xxl);
-
-  &:host([resizable]) {
-    // padding
-    --calcite-internal-shell-panel-content-padding-block-start: 0;
-    --calcite-internal-shell-panel-container-padding-block-start: var(
-      --calcite-internal-shell-panel-resize-handle-bar-thickness
-    );
   }
 }
 

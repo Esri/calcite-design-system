@@ -162,44 +162,47 @@ describe("top layer placement", () => {
 
 describe("actions have no ARIA attributes when selectionMode is 'none'", () => {
   it("does not activate actions or set ARIA attributes", async () => {
-    const { el } = await mount<"calcite-action-group">(
+    await mount<"calcite-action-group">(
       <calcite-action-group selection-mode="none">
         <calcite-action icon="plus" text="Add" />
         <calcite-action icon="save" text="Save" />
       </calcite-action-group>,
     );
 
-    const [action1, action2] = el.querySelectorAll("calcite-action");
+    const actions = page.getBySelector("calcite-action-group > calcite-action");
+    const action1 = actions.nth(0);
+    const action2 = actions.nth(1);
 
     await userEvent.click(action1);
-    expect(action1.active).toBe(false);
-    expect(action2.active).toBe(false);
+    await expect.element(action1).toHaveProperty("active", false);
+    await expect.element(action2).toHaveProperty("active", false);
 
     await userEvent.click(action2);
-    expect(action1.active).toBe(false);
-    expect(action2.active).toBe(false);
+    await expect.element(action1).toHaveProperty("active", false);
+    await expect.element(action2).toHaveProperty("active", false);
 
-    expect(action1.getAttribute("aria-checked")).toBeNull();
-    expect(action1.getAttribute("role")).toBeNull();
+    await expect.element(action1).not.toHaveAttribute("aria-checked");
+    await expect.element(action1).not.toHaveAttribute("role");
 
-    expect(action2.getAttribute("aria-checked")).toBeNull();
-    expect(action2.getAttribute("role")).toBeNull();
+    await expect.element(action2).not.toHaveAttribute("aria-checked");
+    await expect.element(action2).not.toHaveAttribute("role");
   });
 });
 
 describe("selection change event and selectedActions state", () => {
   it("fires when selection changes", async () => {
+    let changeCount = 0;
     const { el } = await mount<"calcite-action-group">(
-      <calcite-action-group selection-mode="single">
+      <calcite-action-group
+        oncalciteActionGroupChange={() => {
+          changeCount += 1;
+        }}
+        selection-mode="single"
+      >
         <calcite-action icon="plus" text="Add" />
         <calcite-action icon="save" text="Save" />
       </calcite-action-group>,
     );
-
-    let changeCount = 0;
-    el.addEventListener("calciteActionGroupChange", () => {
-      changeCount += 1;
-    });
 
     const [action1, action2] = el.querySelectorAll("calcite-action");
 
@@ -218,18 +221,20 @@ describe("selection change event and selectedActions state", () => {
       </calcite-action-group>,
     );
 
-    const [action1, action2] = el.querySelectorAll("calcite-action");
+    const actions = page.getBySelector("calcite-action-group > calcite-action");
+    const action1 = actions.nth(0);
+    const action2 = actions.nth(1);
 
     await userEvent.click(action1);
-    expect(el.selectedActions).toHaveLength(1);
-    expect(el.selectedActions[0]).toBe(action1);
+    await expect.element(el).toHaveProperty("selectedActions.length", 1);
+    await expect.element(el).toHaveProperty("selectedActions.0", action1.element());
 
     await userEvent.click(action2);
-    expect(el.selectedActions).toHaveLength(1);
-    expect(el.selectedActions[0]).toBe(action2);
+    await expect.element(el).toHaveProperty("selectedActions.length", 1);
+    await expect.element(el).toHaveProperty("selectedActions.0", action2.element());
 
     await userEvent.click(action2);
-    expect(el.selectedActions).toHaveLength(0);
+    await expect.element(el).toHaveProperty("selectedActions.length", 0);
   });
 });
 
@@ -239,6 +244,13 @@ describe("propagates", () => {
   });
 });
 
+it("should set side flip placements on vertical action menu", async () => {
+  await mount(renderActionGroup);
+  const menu = page.getByRole("dialog", { includeHidden: true, name: "More" });
+
+  await expect.element(menu).toHaveProperty("flipPlacements", ["left", "right"]);
+});
+
 it("should honor overlayPositioning", async () => {
   await mount(
     <calcite-action-group overlay-positioning="fixed" scale="l">
@@ -246,7 +258,7 @@ it("should honor overlayPositioning", async () => {
       <calcite-action icon="banana" id="banana" slot="menu-actions" text="Banana" />
     </calcite-action-group>,
   );
-  const menu = page.getBySelector(`calcite-action-group calcite-action-menu`);
+  const menu = page.getByRole("dialog", { includeHidden: true, name: "More" });
 
   await expect.element(menu).toHaveProperty("overlayPositioning", "fixed");
 });
@@ -263,12 +275,43 @@ it("should honor label", async () => {
   await expect.element(menu).toBeVisible();
 });
 
+it("preserves explicitly slotted menu actions when selection mode is enabled", async () => {
+  await mount(
+    <calcite-action-group selection-mode="multiple">
+      <calcite-action
+        data-testid="menu-action"
+        icon="plus"
+        id="plus"
+        slot="menu-actions"
+        text="Add"
+      />
+      <calcite-action icon="banana" id="banana" slot="menu-actions" text="Banana" />
+      <calcite-action icon="save" text="Save" />
+    </calcite-action-group>,
+  );
+
+  const menu = page.getByRole("button", { name: "More" });
+  const menuAction = page.getByTestId("menu-action");
+
+  await expect.element(menu).not.toHaveAttribute("hidden");
+
+  await userEvent.click(menu);
+  await expect.element(menuAction).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+
+  await expect.element(menuAction).toHaveProperty("active", true);
+});
+
 it("should emit expanded/collapsed events when toggled", async () => {
-  const { el, reRender } = await mount<ActionGroup>(<calcite-action-group label="Test" />);
-  const expandEventHandler = vi.fn();
   const collapseEventHandler = vi.fn();
-  el.addEventListener("calciteActionGroupExpand", expandEventHandler);
-  el.addEventListener("calciteActionGroupCollapse", collapseEventHandler);
+  const expandEventHandler = vi.fn();
+  const { el, reRender } = await mount<ActionGroup>(
+    <calcite-action-group
+      label="Test"
+      oncalciteActionGroupCollapse={collapseEventHandler}
+      oncalciteActionGroupExpand={expandEventHandler}
+    />,
+  );
 
   el.expanded = true;
   await reRender();
@@ -290,7 +333,7 @@ it("stores slotted actions and emits an actions change event without detail", as
     <calcite-action-group label="Test" oncalciteInternalActionGroupActionsChange={actionsChange} />,
   );
 
-  expect(el.actions).toEqual([]);
+  await expect.element(el).toHaveProperty("actions", []);
 
   el.innerHTML = `
     <calcite-action icon="plus" text="Add"></calcite-action>
@@ -299,9 +342,9 @@ it("stores slotted actions and emits an actions change event without detail", as
 
   await component.updateComplete;
 
-  expect(el.actions).toHaveLength(2);
-  expect(el.actions[0].text).toBe("Add");
-  expect(el.actions[1].text).toBe("Save");
+  await expect.element(el).toHaveProperty("actions.length", 2);
+  await expect.element(el).toHaveProperty("actions.0.text", "Add");
+  await expect.element(el).toHaveProperty("actions.1.text", "Save");
   expect(actionsChange).toHaveBeenCalled();
 });
 
@@ -312,8 +355,8 @@ it("reapplies selection ARIA state and selectedActions when slotted actions chan
 
   const { component, el } = await mount<ActionGroup>(
     <calcite-action-group
-      oncalciteInternalActionGroupActionsChange={() => {
-        actionFromEvent.current = el.actions[0];
+      oncalciteInternalActionGroupActionsChange={(event) => {
+        actionFromEvent.current = (event.currentTarget as ActionGroup["el"]).actions[0];
       }}
       selection-mode="single"
     />,
@@ -327,11 +370,11 @@ it("reapplies selection ARIA state and selectedActions when slotted actions chan
 
   expect(actionFromEvent.current).not.toBeNull();
   expect(actionFromEvent.current).toBe(action);
-  expect(action.aria).toEqual({
+  await expect.element(action).toHaveProperty("aria", {
     checked: "true",
     role: "radio",
   });
-  expect(el.selectedActions).toEqual([action]);
+  await expect.element(el).toHaveProperty("selectedActions", [action]);
 });
 
 describe("theme", () => {
@@ -353,5 +396,47 @@ describe("theme", () => {
         },
       },
     );
+  });
+});
+
+describe("overflowActionsDisabled semantics", () => {
+  it("honors overflowActionsDisabled when selectionMode is none", async () => {
+    const { el, reRender } = await mount<ActionGroup>(
+      <calcite-action-group label="Overflow test">
+        <calcite-action icon="plus" slot="menu-actions" text="Add" />
+        <calcite-action icon="save" slot="menu-actions" text="Save" />
+        <calcite-action icon="trash" text="Delete" />
+      </calcite-action-group>,
+    );
+
+    const menu = page.getByRole("button", { name: "More" });
+
+    el.overflowActionsDisabled = true;
+    await reRender();
+    await expect.element(el).toHaveProperty("overflowActionsDisabled", true);
+    await expect.element(menu).toBeVisible();
+
+    el.overflowActionsDisabled = false;
+    await reRender();
+    await expect.element(el).toHaveProperty("overflowActionsDisabled", false);
+    await expect.element(menu).toBeVisible();
+  });
+
+  it("forces overflowActionsDisabled when selectionMode is not none", async () => {
+    const { el, reRender } = await mount<ActionGroup>(
+      <calcite-action-group label="Overflow test" selection-mode="multiple">
+        <calcite-action icon="plus" slot="menu-actions" text="Add" />
+        <calcite-action icon="save" slot="menu-actions" text="Save" />
+        <calcite-action icon="trash" text="Delete" />
+      </calcite-action-group>,
+    );
+
+    const menu = page.getByRole("button", { name: "More" });
+
+    el.overflowActionsDisabled = false;
+    await reRender();
+
+    await expect.element(el).toHaveProperty("overflowActionsDisabled", true);
+    await expect.element(menu).toBeVisible();
   });
 });

@@ -1,14 +1,13 @@
 import { html } from "../support/formatting";
 import { allModes } from "../.storybook/modes";
-import { setCSSVariables } from "./tests/utils/cssTokenValues";
+import { setCSSVariables } from "./tests/utils/css-token-values";
 import {
   actionBar,
+  floatingActionBar,
   actionMenu,
-  actionPad,
   actionTokens,
   actionBarTokens,
   actionMenuTokens,
-  actionPadTokens,
   actionGroupTokens,
 } from "./custom-theme/action";
 import { alertTokens, alert } from "./custom-theme/alert";
@@ -29,8 +28,8 @@ import { fab, fabLoading, fabTokens } from "./custom-theme/fab";
 import { filter, filterTokens } from "./custom-theme/filter";
 import { flow, flowTokens } from "./custom-theme/flow";
 import { graph, graphTokens } from "./custom-theme/graph";
-import { handle, handleTokens } from "./custom-theme/handle";
 import { icon } from "./custom-theme/icon";
+import { sortHandle } from "./custom-theme/sort-handle";
 import { inlineEditable, inlineEditableTokens } from "./custom-theme/inline-editable"; // `calcite-inline-editable` deprecated in v5.2.0, removal target v7.0.0
 import { input, inputTokens } from "./custom-theme/input";
 import {
@@ -71,7 +70,11 @@ import { notice, noticeTokens } from "./custom-theme/notice";
 import { pagination, paginationTokens } from "./custom-theme/pagination";
 import { popover, popoverTokens } from "./custom-theme/popover";
 import { progress, progressTokens } from "./custom-theme/progress";
-import { segmentedControl, segmentedControlTokens } from "./custom-theme/segmented-control";
+import {
+  segmentedControl,
+  segmentedControlBackgroundOnly,
+  segmentedControlTokens,
+} from "./custom-theme/segmented-control";
 import { select, selectTokens } from "./custom-theme/select";
 import { stepperItem, stepperItemVertical, stepperItemTokens } from "./custom-theme/stepper-item";
 import { radioButton, radioButtonTokens } from "./custom-theme/radio-button";
@@ -98,6 +101,7 @@ import {
   singleSelectCombobox,
 } from "./custom-theme/combobox";
 import { panel, panelTokens } from "./custom-theme/panel";
+import { sheetTokens } from "./custom-theme/sheet";
 import { shellPanel, shellPanelTokens } from "./custom-theme/shell-panel";
 import { meter, meterTokens } from "./custom-theme/meter";
 import { table, tableTokens } from "./custom-theme/table";
@@ -108,7 +112,7 @@ import { swatch, swatchTokens } from "./custom-theme/swatch";
 import { splitButton, splitButtonTokens } from "./custom-theme/split-button";
 import { inputTimePicker, inputTimePickerTokens } from "./custom-theme/input-time-picker";
 import { inputTimeZone, inputTimeZoneTokens } from "./custom-theme/input-time-zone";
-import { colorPicker, colorPickerTokens } from "./custom-theme/color-picker";
+import { colorPicker, colorPickerFieldDisabled, colorPickerTokens } from "./custom-theme/color-picker";
 
 const globalTokens = {
   calciteColorBrand: "#007ac2",
@@ -133,7 +137,7 @@ const globalTokens = {
   calciteColorBorder2: "#d4d4d4",
   calciteColorBorder3: "#dfdfdf",
   calciteColorBorderInput: "#949494",
-  calciteUiIconColor: "currentColor",
+  calciteIconColor: "currentColor",
 };
 
 function convertToParamCase(str: string): string {
@@ -180,9 +184,9 @@ const kitchenSink = (args: Record<string, string>, useTestValues = false) =>
     </style>
     <div class="demo">
       <div class="demo-column">
-        ${accordion} ${actionBar} ${autocomplete} ${notice} ${segmentedControl}
+        ${accordion} ${actionBar} ${floatingActionBar} ${autocomplete} ${notice} ${segmentedControl}
+        ${segmentedControlBackgroundOnly}
         <div style="display: flex">
-          ${actionPad}
           <div style="width: 40px; height: 40px;">${actionMenu}</div>
           ${icon}
         </div>
@@ -202,7 +206,7 @@ const kitchenSink = (args: Record<string, string>, useTestValues = false) =>
       </div>
       <div class="demo-column">
         ${tabs} ${tabsBordered} ${label} ${link} ${list} ${loader} ${calciteSwitch} ${avatarIcon} ${avatarInitials}
-        ${avatarThumbnail} ${progress} ${handle} ${graph} ${textArea} ${popover} ${tile} ${timePicker} ${tooltip}
+        ${avatarThumbnail} ${progress} ${sortHandle} ${graph} ${textArea} ${popover} ${tile} ${timePicker} ${tooltip}
         ${comboboxItem} ${selectedComboboxItem}
       </div>
       <div class="demo-column">
@@ -265,7 +269,7 @@ const kitchenSink = (args: Record<string, string>, useTestValues = false) =>
       <div class="demo-column">${splitButton}</div>
     </div>
     <div class="demo-row">
-      <div class="demo-column">${colorPicker}</div>
+      <div class="demo-column">${colorPicker} ${colorPickerFieldDisabled}</div>
     </div>
   </div>`;
 
@@ -276,7 +280,6 @@ const componentTokens = {
   ...actionBarTokens,
   ...actionGroupTokens,
   ...actionMenuTokens,
-  ...actionPadTokens,
   ...actionTokens,
   ...alertTokens,
   ...autocompleteTokens,
@@ -296,7 +299,6 @@ const componentTokens = {
   ...fabTokens,
   ...filterTokens,
   ...flowTokens,
-  ...handleTokens,
   ...inlineEditableTokens,
   ...inputNumberTokens,
   ...graphTokens,
@@ -331,6 +333,7 @@ const componentTokens = {
   ...tooltipTokens,
   ...treeTokens,
   ...menuItemTokens,
+  ...sheetTokens,
   ...shellPanelTokens,
   ...meterTokens,
   ...stepperTokens,

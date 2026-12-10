@@ -19,21 +19,28 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the component's background color.
+     *
+     * @public
      */
     "--calcite-scrim-background": "*";
   }
 }
 
+/** @public */
 interface ScrimSlots {
   /**
    * A slot for adding custom content, primarily loading information.
+   *
+   * @public
    */
   "": Node[];
 }
 
+/** @public */
 export class Scrim extends LitElement {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: ScrimSlots;
 
   //#endregion
@@ -52,8 +59,6 @@ export class Scrim extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>();
 
@@ -63,16 +68,37 @@ export class Scrim extends LitElement {
 
   @state() hasContent = false;
 
-  @state() loaderScale?: Scale;
+  @state() autoLoaderScale?: Scale;
 
   //#endregion
 
   //#region Public Properties
 
-  /** When `true`, a busy indicator is displayed. */
+  /**
+   * Specifies the size of the loader. When omitted, the size adapts to the component's dimensions.
+   *
+   * @public
+   */
+  @property() loaderScale?: Scale;
+
+  /**
+   * Specifies the text displayed by the loader.
+   *
+   * @public
+   */
+  @property() loaderText?: string;
+
+  /**
+   * When `true`, a busy indicator is displayed.
+   *
+   * @public
+   */
   @property({ reflect: true }) loading = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
   //#endregion
@@ -108,7 +134,7 @@ export class Scrim extends LitElement {
   private handleResize(): void {
     const { el } = this;
 
-    this.loaderScale = this.getScale(Math.min(el.clientHeight, el.clientWidth) ?? 0);
+    this.autoLoaderScale = this.getScale(Math.min(el.clientHeight, el.clientWidth) ?? 0);
   }
 
   //#endregion
@@ -116,12 +142,18 @@ export class Scrim extends LitElement {
   //#region Rendering
 
   override render(): JsxNode {
-    const { hasContent, loading, loaderScale, messages } = this;
+    const { hasContent, loading, loaderText, messages } = this;
+    const loaderScale = this.loaderScale ?? this.autoLoaderScale;
 
     return (
       <div class={CSS.scrim}>
         {loading && loaderScale ? (
-          <calcite-loader label={messages.loading} ref={this.loaderRef} scale={loaderScale} />
+          <calcite-loader
+            label={messages.loading}
+            ref={this.loaderRef}
+            scale={loaderScale}
+            text={loaderText}
+          />
         ) : null}
         <div class={CSS.content} hidden={!hasContent}>
           <slot onSlotChange={this.handleDefaultSlotChange} />

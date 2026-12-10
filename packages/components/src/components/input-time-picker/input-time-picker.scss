@@ -30,12 +30,11 @@ calcite-time-picker {
 }
 
 .container {
-  --calcite-icon-color: var(
-    --calcite-input-time-picker-icon-color,
-    var(--calcite-ui-icon-color, var(--calcite-color-text-3))
-  );
   align-items: center;
-  background-color: var(--calcite-input-time-picker-input-background-color, var(--calcite-color-foreground-1));
+  background-color: var(
+    --calcite-input-time-picker-input-background-color,
+    var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
+  );
   border: 1px solid var(--calcite-input-time-picker-input-border-color, var(--calcite-color-border-input));
   border-radius: var(--calcite-input-time-picker-input-corner-radius, var(--calcite-corner-radius));
   box-shadow: var(--calcite-input-time-picker-input-shadow, var(--calcite-shadow-none));
@@ -43,18 +42,18 @@ calcite-time-picker {
   display: flex;
   color: var(--calcite-input-time-picker-input-text-color, var(--calcite-color-text-1));
   flex-wrap: nowrap;
-  font-weight: var(--calcite-font-weight-normal);
+  font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-normal));
   inline-size: 100%;
-  padding-block: var(--calcite-spacing-base);
+  padding-block: var(--calcite-theme-space-base, var(--calcite-spacing-base));
   user-select: none;
 
   &:focus-within {
     border-color: var(--calcite-color-brand);
-    @apply focus-inset;
+    @include shared.focus-inset();
   }
 
   &.read-only {
-    background-color: var(--calcite-color-background);
+    background-color: var(--calcite-theme-color-surface-1, var(--calcite-color-background));
     font-weight: var(--calcite-font-weight-medium);
   }
 }
@@ -74,10 +73,7 @@ calcite-time-picker {
 }
 
 .clock-icon {
-  --calcite-icon-color: var(
-    --calcite-input-time-picker-icon-color,
-    var(--calcite-ui-icon-color, var(--calcite-color-text-3))
-  );
+  color: var(--calcite-input-time-picker-icon-color, var(--calcite-icon-color, var(--calcite-color-text-3)));
 }
 
 .hour-suffix,
@@ -105,7 +101,7 @@ calcite-time-picker {
   justify-content: center;
   min-inline-size: max-content;
   &.empty {
-    inline-size: var(--calcite-spacing-xl);
+    inline-size: var(--calcite-theme-space-xl, var(--calcite-spacing-xl));
   }
   &:focus,
   &:hover:focus {
@@ -158,9 +154,9 @@ calcite-time-picker {
   .container {
     block-size: 1.5rem;
     font-size: var(--calcite-font-size-sm);
-    gap: var(--calcite-spacing-sm);
-    padding-inline-start: var(--calcite-spacing-sm);
-    padding-inline-end: var(--calcite-spacing-xxs);
+    gap: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
+    padding-inline-start: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
+    padding-inline-end: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
   }
   .input-container,
   .placeholder {
@@ -176,9 +172,9 @@ calcite-time-picker {
   .container {
     block-size: 2rem;
     font-size: var(--calcite-font-size);
-    gap: var(--calcite-spacing-md);
-    padding-inline-start: var(--calcite-spacing-md);
-    padding-inline-end: var(--calcite-spacing-sm);
+    gap: var(--calcite-theme-space-md, var(--calcite-spacing-md));
+    padding-inline-start: var(--calcite-theme-space-md, var(--calcite-spacing-md));
+    padding-inline-end: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
   }
   .input-container,
   .placeholder {
@@ -197,8 +193,8 @@ calcite-time-picker {
   .container {
     block-size: 2.75rem;
     font-size: var(--calcite-font-size-md);
-    gap: var(--calcite-spacing-lg);
-    padding-inline: var(--calcite-spacing-lg);
+    gap: var(--calcite-theme-space-lg, var(--calcite-spacing-lg));
+    padding-inline: var(--calcite-theme-space-lg, var(--calcite-spacing-lg));
   }
   .input-container,
   .placeholder {
@@ -213,7 +209,7 @@ calcite-time-picker {
   .container {
     border-color: var(--calcite-color-status-danger);
     &:focus-within {
-      @apply focus-inset-danger;
+      @include shared.focus-inset-danger();
     }
   }
 }
@@ -225,7 +221,10 @@ calcite-time-picker {
 }
 
 calcite-popover {
-  --calcite-popover-corner-radius: var(--calcite-input-time-picker-corner-radius, var(--calcite-corner-radius-round));
+  --calcite-popover-corner-radius: var(
+    --calcite-input-time-picker-corner-radius,
+    var(--calcite-theme-corner-radius-sm, var(--calcite-corner-radius-round))
+  );
 }
 
 @include shared.form-internal-label();
@@ -240,7 +239,6 @@ calcite-popover {
   $icon-color-press: "--calcite-input-time-picker-input-action-icon-color-press"
 );
 
-// Keep .container icon token support for deprecated tests without leaking it into clear-button icon color.
 .clear-button--container calcite-action {
   --calcite-icon-color: currentColor;
 }

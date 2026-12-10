@@ -1,6 +1,7 @@
 @use "../../styles/shared";
 :host {
-  @apply text-color-icon inline-flex;
+  color: var(--calcite-icon-color, currentColor);
+  display: inline-flex;
 }
 
 $icon-size-s: round(16px * var(--calcite-icon-scale, 1), 1px);
@@ -33,7 +34,7 @@ $icon-size-l: round(32px * var(--calcite-icon-scale, 1), 1px);
 }
 
 .svg {
-  @apply block;
+  display: block;
 }
 
 @include shared.base-component();

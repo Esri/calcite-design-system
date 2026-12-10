@@ -26,7 +26,6 @@ import {
   t9n,
   themed,
 } from "../../tests/common";
-import { toBeInteger, toBeNumber } from "../../tests/utils/matchers";
 import { mockConsole } from "../../tests/utils/logging";
 import type { ColorValue, HSV } from "./types";
 import {
@@ -1305,9 +1304,9 @@ describe("color inputs", () => {
         await updateColorWithAllInputs((value: ColorValue) => {
           expect(value).not.toMatchObject(rgbObject);
           expect(value).toMatchObject({
-            r: toBeInteger(),
-            g: toBeInteger(),
-            b: toBeInteger(),
+            r: expect.toBeInteger(),
+            g: expect.toBeInteger(),
+            b: expect.toBeInteger(),
           });
         });
 
@@ -1322,9 +1321,9 @@ describe("color inputs", () => {
         await updateColorWithAllInputs((value: ColorValue) => {
           expect(value).not.toMatchObject(hslObject);
           expect(value).toMatchObject({
-            h: toBeInteger(),
-            s: toBeInteger(),
-            l: toBeInteger(),
+            h: expect.toBeInteger(),
+            s: expect.toBeInteger(),
+            l: expect.toBeInteger(),
           });
         });
 
@@ -1339,9 +1338,9 @@ describe("color inputs", () => {
         await updateColorWithAllInputs((value: ColorValue) => {
           expect(value).not.toMatchObject(hsvObject);
           expect(value).toMatchObject({
-            h: toBeInteger(),
-            s: toBeInteger(),
-            v: toBeInteger(),
+            h: expect.toBeInteger(),
+            s: expect.toBeInteger(),
+            v: expect.toBeInteger(),
           });
         });
 
@@ -1813,10 +1812,10 @@ describe("color inputs", () => {
         await updateColorWithAllInputs(async (value: ColorValue) => {
           expect(value).not.toMatchObject(rgbObject);
           expect(value).toMatchObject({
-            r: toBeInteger(),
-            g: toBeInteger(),
-            b: toBeInteger(),
-            a: toBeNumber(),
+            r: expect.toBeInteger(),
+            g: expect.toBeInteger(),
+            b: expect.toBeInteger(),
+            a: expect.toBeNumber(),
           });
         });
 
@@ -1831,10 +1830,10 @@ describe("color inputs", () => {
         await updateColorWithAllInputs(async (value: ColorValue) => {
           expect(value).not.toMatchObject(rgbaObject);
           expect(value).toMatchObject({
-            r: toBeInteger(),
-            g: toBeInteger(),
-            b: toBeInteger(),
-            a: toBeNumber(),
+            r: expect.toBeInteger(),
+            g: expect.toBeInteger(),
+            b: expect.toBeInteger(),
+            a: expect.toBeNumber(),
           });
         });
 
@@ -1849,10 +1848,10 @@ describe("color inputs", () => {
         await updateColorWithAllInputs(async (value: ColorValue) => {
           expect(value).not.toMatchObject(hslObject);
           expect(value).toMatchObject({
-            h: toBeInteger(),
-            s: toBeInteger(),
-            l: toBeInteger(),
-            a: toBeNumber(),
+            h: expect.toBeInteger(),
+            s: expect.toBeInteger(),
+            l: expect.toBeInteger(),
+            a: expect.toBeNumber(),
           });
         });
 
@@ -1867,10 +1866,10 @@ describe("color inputs", () => {
         await updateColorWithAllInputs(async (value: ColorValue) => {
           expect(value).not.toMatchObject(hslaObject);
           expect(value).toMatchObject({
-            h: toBeInteger(),
-            s: toBeInteger(),
-            l: toBeInteger(),
-            a: toBeNumber(),
+            h: expect.toBeInteger(),
+            s: expect.toBeInteger(),
+            l: expect.toBeInteger(),
+            a: expect.toBeNumber(),
           });
         });
 
@@ -1885,9 +1884,9 @@ describe("color inputs", () => {
         await updateColorWithAllInputs(async (value: ColorValue) => {
           expect(value).not.toMatchObject(hsvObject);
           expect(value).toMatchObject({
-            h: toBeInteger(),
-            s: toBeInteger(),
-            v: toBeInteger(),
+            h: expect.toBeInteger(),
+            s: expect.toBeInteger(),
+            v: expect.toBeInteger(),
           });
         });
 
@@ -1902,10 +1901,10 @@ describe("color inputs", () => {
         await updateColorWithAllInputs(async (value: ColorValue) => {
           expect(value).not.toMatchObject(hsvaObject);
           expect(value).toMatchObject({
-            h: toBeInteger(),
-            s: toBeInteger(),
-            v: toBeInteger(),
-            a: toBeNumber(),
+            h: expect.toBeInteger(),
+            s: expect.toBeInteger(),
+            v: expect.toBeInteger(),
+            a: expect.toBeNumber(),
           });
         });
 
@@ -2582,10 +2581,26 @@ describe("themed", () => {
         shadowSelector: `.${CSS.container}`,
         targetProp: "borderColor",
       },
-      "--calcite-color-picker-corner-radius": {
-        shadowSelector: `.${CSS.container}`,
-        targetProp: "borderRadius",
-      },
+      "--calcite-color-picker-corner-radius": [
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderTopLeftRadius",
+          expectedValue: "0px",
+        },
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderTopRightRadius",
+          expectedValue: "0px",
+        },
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderBottomLeftRadius",
+        },
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderBottomRightRadius",
+        },
+      ],
       "--calcite-color-picker-shadow": {
         shadowSelector: `.${CSS.container}`,
         targetProp: "boxShadow",
@@ -2630,6 +2645,29 @@ describe("themed", () => {
         shadowSelector: `.${CSS.container} >>> calcite-button`,
         targetProp: "--calcite-button-text-color",
       },
+    });
+  });
+
+  describe("field disabled", () => {
+    themed(() => mount(<calcite-color-picker alpha-channel fieldDisabled />), {
+      "--calcite-color-picker-corner-radius": [
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderTopLeftRadius",
+        },
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderTopRightRadius",
+        },
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderBottomLeftRadius",
+        },
+        {
+          shadowSelector: `.${CSS.container}`,
+          targetProp: "borderBottomRightRadius",
+        },
+      ],
     });
   });
 });

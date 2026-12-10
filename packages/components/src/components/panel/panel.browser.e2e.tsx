@@ -18,11 +18,11 @@ import {
   topLayer,
   themed,
 } from "../../tests/common";
-import { defaultEndMenuPlacement } from "../../utils/floating-ui";
+import { defaultEndMenuPlacement } from "../../controllers/useFloatingUi";
 import { mockConsole } from "../../tests/utils/logging";
 import { scrolling } from "../../tests/utils/content";
 import type { Panel } from "./panel";
-import { CSS, SLOTS } from "./resources";
+import { CSS, IDS, SLOTS } from "./resources";
 
 export const scrollingHeightStyle = "height: 200px;";
 
@@ -100,6 +100,20 @@ describe("accessible", () => {
       </calcite-panel>,
     ),
   );
+
+  it("labels a closable dialog with a slotted heading", async () => {
+    await mount(
+      <calcite-panel closable>
+        <span slot={SLOTS.heading}>Slotted heading</span>
+      </calcite-panel>,
+    );
+
+    const dialog = page.getByRole("dialog", { name: "Slotted heading" });
+
+    await expect.element(dialog).not.toHaveAttribute("aria-label");
+    await expect.element(dialog).toHaveAttribute("aria-labelledby", IDS.heading);
+    await expect.element(page.getByRole("dialog", { name: "Slotted heading" })).toBeVisible();
+  });
 });
 
 describe("defaults", () => {
@@ -151,7 +165,7 @@ describe("defaults", () => {
         defaultValue: false,
       },
       {
-        propertyName: "focusTrapEnabled",
+        propertyName: "focusTrapEnabledByParent",
         defaultValue: false,
       },
     ],
@@ -234,10 +248,6 @@ describe("reflects", () => {
         propertyName: "iconFlipRtl",
         value: "true",
       },
-      {
-        propertyName: "focusTrapEnabled",
-        value: true,
-      },
     ],
   );
 });
@@ -258,6 +268,65 @@ describe("renders", () => {
 
 describe("slots", () => {
   slots(() => mount("calcite-panel"), SLOTS);
+
+  it.each([
+    { slot: SLOTS.actionBar, space: 0 },
+    { slot: SLOTS.actionBar, space: 12 },
+    { slot: SLOTS.contentTop, space: 0 },
+    { slot: SLOTS.contentTop, space: 12 },
+  ])(
+    "renders an interactive horizontal Action Bar in $slot with $space px content-top padding",
+    async ({ slot, space }) => {
+      const onAction = vi.fn();
+      const { el } = await mount(
+        <calcite-panel
+          heading="Panel"
+          style={`inline-size: 320px; --calcite-panel-content-top-space: ${space}px;`}
+        >
+          <calcite-action-bar
+            layout={slot === SLOTS.contentTop ? "horizontal" : undefined}
+            slot={slot}
+          >
+            <calcite-action icon="plus" onClick={onAction} text="Add" />
+          </calcite-action-bar>
+          <div>Content</div>
+        </calcite-panel>,
+      );
+      const actionBar = page.getBySelector("calcite-action-bar");
+
+      await expect.element(page.getByRole("button", { name: "Add" })).toBeVisible();
+      await expect.element(actionBar).toHaveAttribute("layout", "horizontal");
+      expect(actionBar.element().getBoundingClientRect().width).toBe(
+        el.getBoundingClientRect().width - (slot === SLOTS.contentTop ? space * 2 : 0),
+      );
+      await page.getByRole("button", { name: "Add" }).click();
+      expect(onAction).toHaveBeenCalledOnce();
+    },
+  );
+});
+
+it("updates the nested loader scale and visible text while loading", async () => {
+  const { el } = await mount("calcite-panel");
+  el.style.width = "240px";
+  el.style.height = "240px";
+  el.loading = true;
+  el.loaderScale = "l";
+  el.loaderText = "Loading layers";
+
+  const loader = page.getBySelector("calcite-panel calcite-loader");
+  await expect.element(loader).toHaveProperty("scale", "l");
+  await expect.element(loader.getByText("Loading layers")).toBeVisible();
+
+  el.loaderScale = "s";
+  el.loaderText = "Loading features";
+  await expect.element(loader).toHaveProperty("scale", "s");
+  await expect.element(loader.getByText("Loading features")).toBeVisible();
+  await expect.element(loader.getByText("Loading layers")).not.toBeInTheDocument();
+
+  el.loaderScale = undefined;
+  el.loaderText = undefined;
+  await expect.element(loader).toHaveProperty("scale", "m");
+  await expect.element(loader.getByText("Loading features")).not.toBeInTheDocument();
 });
 
 describe("a11y attributes", () => {
@@ -275,6 +344,56 @@ describe("a11y attributes", () => {
 });
 
 describe("header slots", () => {
+  it.each([SLOTS.actionBar, SLOTS.contentTop])(
+    "omits the leading separator when %s contains an Action Bar without other header content",
+    async (slot) => {
+      const { el } = await mount(
+        <calcite-panel style="--calcite-panel-content-top-space: 0;">
+          <calcite-action-bar
+            layout={slot === SLOTS.contentTop ? "horizontal" : undefined}
+            slot={slot}
+          >
+            <calcite-action icon="plus" text="Add" />
+          </calcite-action-bar>
+        </calcite-panel>,
+      );
+      const actionBar = page.getBySelector("calcite-action-bar");
+
+      await expect.element(page.getByRole("button", { name: "Add" })).toBeVisible();
+      expect(actionBar.element().getBoundingClientRect().top).toBe(el.getBoundingClientRect().top);
+    },
+  );
+
+  it("updates the leading separator when content-top is replaced", async () => {
+    const { el } = await mount(
+      <calcite-panel style="--calcite-panel-content-top-space: 0;">
+        <calcite-action-bar layout="horizontal" slot={SLOTS.contentTop}>
+          <calcite-action icon="plus" text="Add" />
+        </calcite-action-bar>
+      </calcite-panel>,
+    );
+
+    await expect.element(page.getByRole("button", { name: "Add" })).toBeVisible();
+    const contentTop = el.ownerDocument.createElement("div");
+    contentTop.slot = SLOTS.contentTop;
+    contentTop.textContent = "Content top";
+    page.getBySelector("calcite-action-bar").element().replaceWith(contentTop);
+
+    const contentTopLocator = page.getByText("Content top");
+    await expect
+      .poll(() => contentTopLocator.element().getBoundingClientRect().top)
+      .toBe(el.getBoundingClientRect().top + 1);
+
+    const actionBar = el.ownerDocument.createElement("calcite-action-bar");
+    actionBar.layout = "horizontal";
+    actionBar.slot = SLOTS.contentTop;
+    contentTopLocator.element().replaceWith(actionBar);
+
+    await expect
+      .poll(() => page.getBySelector("calcite-action-bar").element().getBoundingClientRect().top)
+      .toBe(el.getBoundingClientRect().top);
+  });
+
   it("renders one border when header-top is the only header content", async () => {
     const { component } = await mount(
       <calcite-panel>
@@ -423,16 +542,51 @@ describe("header slots", () => {
     expect(getComputedStyle(headerTop).borderBlockEndWidth).toBe("1px");
   });
 
-  it("renders heading and description properties when heading/description slots are empty", async () => {
-    await mount(
+  it("uses header-content instead of heading and description properties", async () => {
+    const { component } = await mount<Panel>(
       <calcite-panel description="test description" heading="test heading">
-        <span slot="heading" />
-        <span slot="description" />
+        <div slot={SLOTS.headerContent}>custom header content</div>
       </calcite-panel>,
     );
+    const panel = page.elementLocator(component.el);
+
+    await expect.element(panel.getByText("custom header content")).toBeVisible();
+    await expect.element(panel.getByText("test heading")).not.toBeVisible();
+    await expect.element(panel.getByText("test description")).not.toBeVisible();
+  });
+
+  it("renders heading and description properties when their slots are unassigned", async () => {
+    await mount(<calcite-panel description="test description" heading="test heading" />);
 
     await expect.element(page.getByText("test heading")).toBeVisible();
     await expect.element(page.getByText("test description")).toBeVisible();
+  });
+
+  it.each(["", " \n "])(
+    "uses the heading property when the assigned heading contains only %j",
+    async (content) => {
+      await mount(
+        <calcite-panel closable heading="Tools">
+          <span slot="heading">{content}</span>
+        </calcite-panel>,
+      );
+
+      await expect.element(page.getByText("Tools")).toBeVisible();
+      await expect.element(page.getByRole("dialog", { name: "Tools" })).toBeVisible();
+    },
+  );
+
+  it("uses non-text assigned heading content instead of the heading property", async () => {
+    await mount(
+      <calcite-panel heading="test heading">
+        <span slot="heading">
+          <img alt="Layer tools" />
+        </span>
+      </calcite-panel>,
+    );
+
+    await expect.element(page.getByText("test heading")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("img", { name: "Layer tools" })).toBeVisible();
   });
 
   it("renders slotted header heading and description in the default header with precedence over properties", async () => {
@@ -638,7 +792,7 @@ describe("theme", () => {
       },
       "--calcite-panel-icon-color": {
         shadowSelector: `.${CSS.icon}`,
-        targetProp: "--calcite-icon-color",
+        targetProp: "color",
       },
       "--calcite-panel-background-color": {
         shadowSelector: `.${CSS.contentWrapper}`,
@@ -701,10 +855,6 @@ describe("theme", () => {
         shadowSelector: `.${CSS.footer}`,
         targetProp: "padding",
       },
-      "--calcite-panel-content-space": {
-        shadowSelector: `.${CSS.contentWrapper}`,
-        targetProp: "padding",
-      },
       "--calcite-panel-content-top-space": {
         shadowSelector: `.${CSS.contentTop}`,
         targetProp: "padding",
@@ -750,25 +900,9 @@ describe("theme", () => {
   );
 });
 
-describe("deprecated", () => {
-  themed(() => mount(<calcite-panel heading="Hello World" icon="smile" />), {
-    "--calcite-ui-icon-color": {
-      shadowSelector: `.${CSS.icon}`,
-      targetProp: "--calcite-icon-color",
-    },
-  });
-});
-
 describe("focus trap", () => {
-  it("applies dialog semantics only when focus trap is enabled", async () => {
-    const { component } = await mount<Panel>(<calcite-panel closable heading="Panel heading" />);
-
-    await expect
-      .element(page.getByRole("dialog", { name: "Panel heading" }))
-      .not.toBeInTheDocument();
-
-    component.el.focusTrapEnabled = true;
-
+  it("applies dialog semantics when closable", async () => {
+    await mount<Panel>(<calcite-panel closable heading="Panel heading" />);
     await expect.element(page.getByRole("dialog", { name: "Panel heading" })).toBeInTheDocument();
   });
 
@@ -782,28 +916,26 @@ describe("focus trap", () => {
   });
 
   it("does not close or emit close on Escape when not closable", async () => {
+    const closeSpy = vi.fn();
     const { component } = await mount<Panel>(
-      <calcite-panel heading="Panel heading">
+      <calcite-panel heading="Panel heading" oncalcitePanelClose={closeSpy}>
         <button type="button">inside one</button>
       </calcite-panel>,
     );
-
-    let closeEventCount = 0;
-    component.el.addEventListener("calcitePanelClose", () => closeEventCount++);
 
     await expect(component.el.setFocus()).resolves.toBeUndefined();
     await expect.element(page.getByRole("article")).toBeInTheDocument();
 
     await userEvent.keyboard("{Escape}");
 
-    expect(component.el.closed).toBe(false);
-    expect(closeEventCount).toBe(0);
+    await expect.element(component.el).toHaveProperty("closed", false);
+    expect(closeSpy).not.toHaveBeenCalled();
   });
 
-  it("deactivates focus trap and dialog semantics when focusTrapEnabled is set to false", async () => {
+  it("deactivates focus trap and dialog semantics when closable is set to false", async () => {
     const { component } = await mount<Panel>(
       <>
-        <calcite-panel closable focusTrapEnabled heading="Panel heading">
+        <calcite-panel closable heading="Panel heading">
           <button type="button">inside one</button>
           <button type="button">inside two</button>
         </calcite-panel>
@@ -816,7 +948,7 @@ describe("focus trap", () => {
 
     await expect.element(page.getByRole("dialog", { name: "Panel heading" })).toBeInTheDocument();
 
-    component.el.focusTrapEnabled = false;
+    component.el.closable = false;
 
     await expect
       .element(page.getByRole("dialog", { name: "Panel heading" }))
@@ -825,7 +957,6 @@ describe("focus trap", () => {
 
     await expect(component.el.setFocus()).resolves.toBeUndefined();
 
-    await userEvent.tab();
     await userEvent.tab();
     await expect.element(insideTwo).toHaveFocus();
 
@@ -836,7 +967,7 @@ describe("focus trap", () => {
   it("accepts focusTrapOptions.extraContainers when updateFocusTrapElements is called", async () => {
     const { component } = await mount<Panel>(
       <>
-        <calcite-panel closable focusTrapEnabled heading="Panel heading">
+        <calcite-panel closable heading="Panel heading">
           <button type="button">inside one</button>
           <button type="button">inside two</button>
         </calcite-panel>
@@ -853,24 +984,48 @@ describe("focus trap", () => {
 
     component.el.focusTrapOptions = { extraContainers: [outsideControlEl] };
     await expect(component.el.updateFocusTrapElements()).resolves.toBeUndefined();
-    await expect(outsideControl).toBeInTheDocument();
+    await expect.element(outsideControl).toBeInTheDocument();
   });
 });
 
+it("updates rendering and reflection after an asynchronous close", async () => {
+  const { promise, resolve } = Promise.withResolvers<void>();
+  const { component } = await mount<Panel>(
+    <calcite-panel beforeClose={() => promise} closable heading="Tools">
+      <button type="button">Panel content</button>
+    </calcite-panel>,
+  );
+  const content = page.getByRole("button", { name: "Panel content", includeHidden: true });
+
+  await userEvent.click(page.getByRole("button", { name: "Close", exact: true }));
+
+  expect(component.el.closed).toBe(false);
+  await expect.element(content).toBeVisible();
+
+  resolve();
+
+  await expect.element(component.el).toHaveAttribute("closed");
+  expect(component.el.closed).toBe(true);
+  await expect.element(content).not.toBeVisible();
+
+  component.el.closed = false;
+
+  await expect.element(component.el).not.toHaveAttribute("closed");
+  await expect.element(content).toBeVisible();
+});
+
 it("closes on Escape through keyboard interaction when closable", async () => {
+  const closeHandler = vi.fn();
   const { el } = await mount<Panel>(
-    <calcite-panel closable heading="Panel heading">
+    <calcite-panel closable heading="Panel heading" oncalcitePanelClose={closeHandler}>
       <button type="button">inside one</button>
     </calcite-panel>,
   );
-
-  const closeHandler = vi.fn();
-  el.addEventListener("calcitePanelClose", closeHandler);
 
   await expect(el.setFocus()).resolves.toBeUndefined();
 
   await userEvent.keyboard("{Escape}");
 
-  expect(el.closed).toBe(true);
+  await expect.element(el).toHaveProperty("closed", true);
   expect(closeHandler).toHaveBeenCalledTimes(1);
 });
