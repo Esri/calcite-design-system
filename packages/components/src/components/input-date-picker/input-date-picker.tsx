@@ -708,10 +708,9 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   //#region Public Methods
 
   /**
-   * Updates the component's position.
-   *
    * @public
-   * @param delayed If true, the repositioning is delayed.
+   * @copyDoc
+   * @param delayed
    * @returns void
    */
   @method()

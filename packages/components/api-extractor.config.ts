@@ -1,4 +1,28 @@
 import type { ApiExtractorConfig } from "@arcgis/api-extractor/extractor/config";
+import type { ApiClassMethod } from "@arcgis/api-extractor/apiJson";
+
+/**
+ * Sets descriptions for method parameters in the API extractor config.
+ */
+function setMethodParameterDescriptions(
+  apiMethod: ApiClassMethod,
+  parameterDescriptions: { name: string; description: string }[],
+): void {
+  const { parameters } = apiMethod;
+
+  // Check for params, as Lumina's minimal extraction used in CI tests omits method parameters.
+  if (parameters === undefined) {
+    return;
+  }
+
+  parameterDescriptions.forEach(({ name, description }) => {
+    const parameter = parameters.find((param) => param.name === name);
+    if (!parameter) {
+      throw Error(`Expected parameter named '${name}'`);
+    }
+    parameter.description = description;
+  });
+}
 
 export const config: ApiExtractorConfig = {
   strict: true,
@@ -403,18 +427,26 @@ The component should not be placed within its own \`referenceElement\` to avoid 
         },
       },
       methods: {
+        reposition(apiMethod) {
+          setMethodParameterDescriptions(apiMethod, [
+            {
+              name: "delayed",
+              description:
+                "When `true`, delays repositioning using a debounce. This is useful when multiple property changes trigger repositioning. Defaults to `false`.",
+            },
+          ]);
+
+          return {
+            description: "Updates the component's position.",
+          };
+        },
         scrollContentTo(apiMethod) {
-          // Check for params, as Lumina's minimal extraction
-          // used in CI tests omits method parameters.
-          if (apiMethod.parameters !== undefined) {
-            const [options] = apiMethod.parameters;
-
-            if (apiMethod.parameters.length !== 1 || options.name !== "options") {
-              throw Error("Expected only parameter to be named 'options'");
-            }
-
-            options.description = "When specified, an optional object customizes the component's scrolling process.";
-          }
+          setMethodParameterDescriptions(apiMethod, [
+            {
+              name: "options",
+              description: "When specified, an optional object customizes the component's scrolling process.",
+            },
+          ]);
 
           return {
             description: "Scrolls the component's content to a specified set of coordinates.",
@@ -435,6 +467,26 @@ myCalciteFlowItem.scrollContentTo({
               },
             ],
           };
+        },
+        selectText: {
+          description: "Selects the text of the component's `value`.",
+        },
+        updateFocusTrapElements(apiMethod) {
+          setMethodParameterDescriptions(apiMethod, [
+            {
+              name: "extraContainers",
+              description:
+                "Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus-trapping element.",
+            },
+          ]);
+
+          return {
+            description: "Updates the element(s) that are included in the component’s focus-trap.",
+          };
+        },
+        updateSize: {
+          description:
+            "Updates the component's size by setting its inline and/or block dimensions.\n\nUse this method to programmatically override the component's width (inline) and/or height (block).\nPass `null` to clear the override and revert to the default or CSS variable size.",
         },
       },
     },

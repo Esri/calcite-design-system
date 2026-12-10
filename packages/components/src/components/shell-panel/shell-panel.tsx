@@ -706,10 +706,9 @@ export class ShellPanel extends LitElement {
   }
 
   /**
-   * Updates the element(s) that are included in the focus trap.
-   *
    * @public
-   * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
+   * @copyDoc
+   * @param extraContainers
    */
   @method()
   async updateFocusTrapElements(
@@ -727,12 +726,8 @@ export class ShellPanel extends LitElement {
   }
 
   /**
-   * Updates the component's size by setting its inline and/or block dimensions.
-   *
-   * Use this method to programmatically override the component's width (inline) and/or height (block).
-   * Pass `null` to clear the override and revert to the default or CSS variable size.
-   *
    * @public
+   * @copyDoc
    * @param size
    */
   @method()
