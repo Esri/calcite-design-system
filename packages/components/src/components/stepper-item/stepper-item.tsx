@@ -244,7 +244,6 @@ export class StepperItem extends LitElement {
   @property() heading?: string;
 
   /**
-   * @public
    * @copyDoc
    */
   @property() icon = false;
