@@ -1,8 +1,11 @@
 import { PropertyValues } from "lit";
 import { LitElement, property, h, method, JsxNode, LuminaJsx } from "@arcgis/lumina";
 import { useWatchAttributes } from "@arcgis/lumina/controllers";
+import { getElementLocale, startLocaleObserver } from "@arcgis/toolkit/intl/dom";
 import { focusElement, focusElementInGroup, slotChangeGetAssignedElements } from "../../utils/dom";
 import { useT9n } from "../../controllers/useT9n";
+import { getAssetPath } from "../../runtime";
+import { createObserver } from "../../utils/observers";
 import { Scale } from "../types";
 import type { MenuItem } from "../menu-item/menu-item";
 import { useFocusable } from "../../controllers/useFocusable";
@@ -18,6 +21,16 @@ declare global {
 
 /** @public */
 type Layout = "horizontal" | "vertical";
+
+type ItemMessages = Pick<typeof T9nStrings, "open" | "submenu">;
+
+interface ItemLocale {
+  stop: () => void;
+  parent: Node | null;
+  slot: HTMLSlotElement | null;
+  lang: string;
+  messages?: ItemMessages;
+}
 
 /**
  * @public
@@ -38,7 +51,18 @@ export class Menu extends LitElement {
 
   private menuItems: MenuItem["el"][] = [];
 
-  private propagatedMessages?: typeof this.messages;
+  private itemLocales = new Map<MenuItem["el"], ItemLocale>();
+
+  private shadowLocaleObserver?: MutationObserver;
+
+  private handleShadowLocaleChange = (): void => {
+    for (const [item, locale] of this.itemLocales) {
+      if (getElementLocale(item).lang !== locale.lang) {
+        locale.stop();
+        this.itemLocales.set(item, this.observeItemLocale(item));
+      }
+    }
+  };
 
   /**
    * Made into a prop for testing purposes only.
@@ -102,6 +126,20 @@ export class Menu extends LitElement {
     this.listen("keydown", this.calciteInternalNavMenuItemKeyEvent);
   }
 
+  override connectedCallback(): void {
+    this.updateItemLocales();
+    this.setMenuItemProperties(this.menuItems);
+  }
+
+  override disconnectedCallback(): void {
+    this.shadowLocaleObserver?.disconnect();
+    this.shadowLocaleObserver = undefined;
+    for (const locale of this.itemLocales.values()) {
+      locale.stop();
+    }
+    this.itemLocales.clear();
+  }
+
   override willUpdate(changes: PropertyValues<this>): void {
     /* TODO: [MIGRATION] First time Lit calls willUpdate(), changes will include not just properties provided by the user, but also any default values your component set.
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
@@ -109,19 +147,11 @@ export class Menu extends LitElement {
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
     if (
       (changes.has("layout") && (this.hasUpdated || this.layout !== "horizontal")) ||
-      (changes.has("scale") && (this.hasUpdated || this.scale !== "m"))
+      (changes.has("scale") && (this.hasUpdated || this.scale !== "m")) ||
+      changes.has("messageOverrides")
     ) {
       this.setMenuItemProperties(this.menuItems);
     }
-  }
-
-  override updated(): void {
-    if (this.messages._loading || this.messages === this.propagatedMessages) {
-      return;
-    }
-
-    this.propagatedMessages = this.messages;
-    this.setMenuItemProperties(this.menuItems);
   }
 
   //#endregion
@@ -205,7 +235,77 @@ export class Menu extends LitElement {
 
   private handleMenuSlotChange(event: Event): void {
     this.menuItems = slotChangeGetAssignedElements<MenuItem["el"]>(event);
+    this.updateItemLocales();
     this.setMenuItemProperties(this.menuItems);
+  }
+
+  private updateItemLocales(): void {
+    const items = new Set(this.menuItems);
+    for (const [item, locale] of this.itemLocales) {
+      if (!items.has(item)) {
+        locale.stop();
+        this.itemLocales.delete(item);
+      }
+    }
+
+    for (const item of items) {
+      const previous = this.itemLocales.get(item);
+      if (previous && previous.parent === item.parentNode && previous.slot === item.assignedSlot) {
+        continue;
+      }
+      if (previous) {
+        previous.stop();
+      }
+      this.itemLocales.set(item, this.observeItemLocale(item));
+    }
+
+    this.shadowLocaleObserver?.disconnect();
+    this.shadowLocaleObserver = undefined;
+    const observed = new Set<ShadowRoot>();
+    for (const item of items) {
+      let root = item.getRootNode();
+      while (root instanceof ShadowRoot) {
+        if (!observed.has(root)) {
+          this.shadowLocaleObserver ??= createObserver("mutation", this.handleShadowLocaleChange);
+          this.shadowLocaleObserver?.observe(root, {
+            attributes: true,
+            attributeFilter: ["lang"],
+            subtree: true,
+          });
+          observed.add(root);
+        }
+        root = root.host.getRootNode();
+      }
+    }
+  }
+
+  private observeItemLocale(item: MenuItem["el"]): ItemLocale {
+    const locale: ItemLocale = {
+      parent: item.parentNode,
+      slot: item.assignedSlot,
+      lang: getElementLocale(item).lang,
+      stop: startLocaleObserver<typeof T9nStrings>(
+        item,
+        () => getAssetPath("./assets"),
+        ({ lang, t9nStrings }) => {
+          if (
+            this.itemLocales.get(item) !== locale ||
+            !item.isConnected ||
+            item.parentNode !== locale.parent ||
+            item.assignedSlot !== locale.slot ||
+            getElementLocale(item).lang !== lang
+          ) {
+            return;
+          }
+
+          locale.lang = lang;
+          locale.messages = t9nStrings;
+          item.internalMessages = t9nStrings;
+        },
+        "menu",
+      ),
+    };
+    return locale;
   }
 
   private focusParentElement(el: MenuItem["el"]): void {
@@ -218,9 +318,11 @@ export class Menu extends LitElement {
 
   private setMenuItemProperties(items: MenuItem["el"][]): void {
     items.forEach((item) => {
-      if (!this.messages._loading) {
-        item.internalMessages = this.messages;
+      const messages = this.itemLocales.get(item)?.messages;
+      if (messages) {
+        item.internalMessages = messages;
       }
+      item.internalMessageOverrides = this.messageOverrides;
       item.layout = this.layout;
       item.scale = this.scale;
       if (this.getEffectiveRole() === "menubar") {

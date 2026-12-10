@@ -176,6 +176,11 @@ export class MenuItem extends LitElement {
     Pick<typeof T9nStrings, "open" | "submenu">
   >;
 
+  /** @internal */
+  @property({ attribute: false }) internalMessageOverrides?: Partial<
+    Pick<typeof T9nStrings, "open" | "submenu">
+  >;
+
   /**
    * When `true`, the component will display any slotted `calcite-menu-item` in an open overflow menu.
    *
@@ -254,6 +259,7 @@ export class MenuItem extends LitElement {
 
   override connectedCallback(): void {
     this.internalMessages = undefined;
+    this.internalMessageOverrides = undefined;
   }
 
   load(): void {
@@ -421,7 +427,11 @@ export class MenuItem extends LitElement {
 
   private renderDropdownAction(dir: Direction): JsxNode {
     const dirChevron = dir === "rtl" ? "chevron-left" : "chevron-right";
-    const open = this.messageOverrides?.open ?? this.internalMessages?.open ?? T9nStrings.open;
+    const open =
+      this.messageOverrides?.open ??
+      (this.internalMessages && this.internalMessageOverrides?.open) ??
+      this.internalMessages?.open ??
+      T9nStrings.open;
     return (
       <calcite-action
         aria={{ expanded: this.open }}
@@ -445,11 +455,10 @@ export class MenuItem extends LitElement {
 
   private renderSubmenuItems(dir: Direction): JsxNode {
     const submenu =
-      this.messageOverrides?.submenu ?? this.internalMessages?.submenu ?? T9nStrings.submenu;
-    const inheritedMessages = this.internalMessages && {
-      open: this.internalMessages.open,
-      submenu: this.internalMessages.submenu,
-    };
+      this.messageOverrides?.submenu ??
+      (this.internalMessages && this.internalMessageOverrides?.submenu) ??
+      this.internalMessages?.submenu ??
+      T9nStrings.submenu;
     return (
       <calcite-menu
         class={{
@@ -461,7 +470,7 @@ export class MenuItem extends LitElement {
         }}
         label={submenu}
         layout="vertical"
-        messageOverrides={inheritedMessages}
+        messageOverrides={this.internalMessageOverrides}
         role="menu"
         scale={this.scale}
       >
