@@ -310,7 +310,7 @@ The component should not be placed within its own \`referenceElement\` to avoid 
           description: "Specifies the component's selected item.",
         },
         status: {
-          description: "Specifies the input field's status, which determines message and icons.",
+          description: "Specifies the form control's status, which determines message and icons.",
         },
         suffixText: {
           description: "Specifies text to display at the end of the component.",
