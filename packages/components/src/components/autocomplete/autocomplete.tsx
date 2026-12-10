@@ -519,9 +519,8 @@ export class Autocomplete
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * Specifies the status of the input field, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 

@@ -309,6 +309,9 @@ The component should not be placed within its own \`referenceElement\` to avoid 
         selectedItem: {
           description: "Specifies the component's selected item.",
         },
+        status: {
+          description: "Specifies the form control's status, which determines message and icons.",
+        },
         suffixText: {
           description: "Specifies text to display at the end of the component.",
         },

@@ -398,9 +398,8 @@ export class TextArea
   @property({ reflect: true }) scale: "l" | "m" | "s" = "m";
 
   /**
-   * Specifies the status of the input field, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 
