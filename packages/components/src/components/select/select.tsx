@@ -142,6 +142,8 @@ export class Select extends LitElement implements LabelableComponent {
 
   private selectRef = createRef<HTMLSelectElement>();
 
+  private selectionCleared = false;
+
   /**
    * Made into a prop for testing purposes only
    */
@@ -307,7 +309,12 @@ export class Select extends LitElement implements LabelableComponent {
     Please refactor your code to reduce the need for this check.
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
     if (changes.has("value") && (this.hasUpdated || this.value !== undefined)) {
-      this.updateItemsFromValue(this.value);
+      if (this.value === undefined) {
+        this.setSelectedOption(undefined);
+        this.keepNativeSelectionCleared();
+      } else {
+        this.updateItemsFromValue(this.value);
+      }
     }
 
     if (changes.has("selectedOption")) {
@@ -353,20 +360,47 @@ export class Select extends LitElement implements LabelableComponent {
 
     this.updateNativeElement(optionOrGroup, nativeEl);
 
-    if (isOption(optionOrGroup) && optionOrGroup.selected) {
-      this.deselectAllExcept(optionOrGroup);
-      this.selectedOption = optionOrGroup;
+    if (isOption(optionOrGroup)) {
+      if (optionOrGroup.selected) {
+        this.setSelectedOption(optionOrGroup);
+      } else if (
+        optionOrGroup === this.selectedOption &&
+        this.value === optionOrGroup.value &&
+        !Array.from(this.componentToNativeEl.keys()).some(
+          (option) => isOption(option) && option.selected,
+        )
+      ) {
+        this.setSelectedOption(undefined);
+      }
     }
+
+    this.keepNativeSelectionCleared();
   }
 
   onLabelClick(): void {
     this.setFocus();
   }
 
-  private updateItemsFromValue(value: string | undefined): void {
+  private updateItemsFromValue(value: string): void {
     this.el
       .querySelectorAll("calcite-option")
       .forEach((item) => (item.selected = item.value === value));
+  }
+
+  private setSelectedOption(selectedOption: Option["el"] | undefined): void {
+    this.selectionCleared = selectedOption === undefined;
+    this.el.querySelectorAll("calcite-option").forEach((option) => {
+      option.selected = option === selectedOption;
+    });
+    this.selectedOption = selectedOption;
+  }
+
+  private keepNativeSelectionCleared(): void {
+    const select = this.selectRef.value;
+    if (select && this.selectionCleared) {
+      // Updating options can make a native single-select pick the first available option again.
+      select.selectedIndex = -1;
+    }
   }
 
   private updateNativeElement(
@@ -397,6 +431,7 @@ export class Select extends LitElement implements LabelableComponent {
     optionsAndGroups.forEach((optionOrGroup) =>
       this.selectRef.value?.append(this.toNativeElement(optionOrGroup)),
     );
+    this.keepNativeSelectionCleared();
   }
 
   private clearInternalSelect(): void {
@@ -409,18 +444,11 @@ export class Select extends LitElement implements LabelableComponent {
       return;
     }
 
-    let futureSelected: Option["el"] | undefined;
-
-    this.componentToNativeEl.forEach((nativeOptionOrGroup, optionOrGroup) => {
+    for (const [optionOrGroup, nativeOptionOrGroup] of this.componentToNativeEl) {
       if (isOption(optionOrGroup) && nativeOptionOrGroup === nativeOption) {
-        optionOrGroup.selected = true;
-        futureSelected = optionOrGroup;
-        this.deselectAllExcept(optionOrGroup);
+        this.setSelectedOption(optionOrGroup);
+        return;
       }
-    });
-
-    if (futureSelected) {
-      this.selectedOption = futureSelected;
     }
   }
 
@@ -449,16 +477,6 @@ export class Select extends LitElement implements LabelableComponent {
     }
 
     throw new Error("unsupported element child provided");
-  }
-
-  private deselectAllExcept(except: Option["el"]): void {
-    this.el.querySelectorAll<Option["el"]>("calcite-option").forEach((option) => {
-      if (option === except) {
-        return;
-      }
-
-      option.selected = false;
-    });
   }
 
   private emitChangeEvent(): void {
