@@ -244,7 +244,7 @@ export class StepperItem extends LitElement {
   @property() heading?: string;
 
   /**
-   * When `true`, displays a status icon in the `calcite-stepper-item` heading inherited from parent `calcite-stepper`.
+   * @copyDoc
    */
   @property() icon = false;
 

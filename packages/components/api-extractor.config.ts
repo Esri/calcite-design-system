@@ -124,6 +124,27 @@ export const config: ApiExtractorConfig = {
         height: {
           description: "Specifies the component's height.",
         },
+        icon(_apiProperty, apiClass) {
+          const descriptionOverrides: Record<string, string> = {
+            Alert:
+              "When `true`, displays a default icon based on `kind`.\n\nAlternatively, pass a Calcite UI Icon name to display a specific icon.",
+            Autocomplete:
+              "When `true` or not set, shows a default recommended icon.\n\nAlternatively, pass a Calcite UI Icon name to display a specific icon.\n\nTo hide the default icon, set the property to `false` using JavaScript.",
+            Input:
+              'When `true`, displays a default icon for `"date"`, `"email"`, `"password"`, `"search"`, `"tel"`, and `"time"` `type`s. Other `type`s have no default icon.\n\nAlternatively, pass a Calcite UI Icon name to display a specific icon.',
+            InputMessage:
+              "When `true`, displays a default icon based on `status`.\n\nAlternatively, pass a Calcite UI Icon name to display a specific icon.",
+            Notice:
+              'When `true`, displays a default icon based on `kind`. `kind="neutral"` has no default icon.\n\nAlternatively, pass a Calcite UI Icon name to display a specific icon.',
+            Stepper: "When `true`, displays a status icon in the `calcite-stepper-item` heading.",
+            StepperItem:
+              "When `true`, displays a status icon in the `calcite-stepper-item` heading inherited from parent `calcite-stepper`.",
+          };
+
+          return {
+            description: descriptionOverrides[apiClass.name] ?? "Specifies an icon to display.",
+          };
+        },
         iconEnd: {
           description: "Specifies an icon to display at the end of the component.",
         },

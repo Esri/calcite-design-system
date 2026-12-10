@@ -533,9 +533,8 @@ export class Dialog extends LitElement {
   >;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 
