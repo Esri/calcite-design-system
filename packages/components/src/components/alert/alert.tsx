@@ -227,9 +227,8 @@ export class Alert extends LitElement {
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 

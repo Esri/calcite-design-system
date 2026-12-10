@@ -358,9 +358,8 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
   @property() name?: string;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) numberingSystem!: NumberingSystem;
 

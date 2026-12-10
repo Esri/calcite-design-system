@@ -321,9 +321,8 @@ export class DatePicker extends LitElement {
   @property() monthStyle: "abbreviated" | "wide" = "wide";
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization. This property cannot be dynamically changed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 

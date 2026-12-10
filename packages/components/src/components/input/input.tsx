@@ -624,9 +624,8 @@ export class Input
   @property({ reflect: true }) numberButtonType: InputPlacement = "vertical";
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 
