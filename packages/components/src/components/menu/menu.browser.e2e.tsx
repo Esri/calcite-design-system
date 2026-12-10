@@ -173,7 +173,9 @@ describe("translation support", () => {
     await userEvent.click(parentButton);
     await expect.element(childButton).toHaveAccessibleName(arabicMessages.open);
     await userEvent.click(childButton);
-    await expect.element(page.getByRole("menu", { name: arabicMessages.submenu })).toBeVisible();
+    await expect
+      .element(page.getByTestId("child").getByRole("menu", { name: arabicMessages.submenu }))
+      .toBeVisible();
 
     el.messageOverrides = { open: "Show", submenu: "Children" };
     await expect.element(parentButton).toHaveAccessibleName("Show");
