@@ -26,9 +26,9 @@ import type { TextType } from "../src/components/input/types.ts";
 import type { TimeZoneMode } from "../src/components/input-time-zone/types.ts";
 import type { DisplayMode } from "../src/components/sheet/types.ts";
 import type { ShellDisplayMode } from "../src/components/shell/types.ts";
-import type { OverlayPositioning } from "../src/utils/floating-ui.ts";
+import type { OverlayPositioning } from "../src/controllers/useFloatingUi.ts";
 import type { AlertDuration, AlertQueue } from "../src/components/alert/types";
-import { defaultMenuPlacement, placements, menuPlacements } from "../src/utils/floating-ui";
+import { defaultMenuPlacement, placements, menuPlacements } from "../src/controllers/useFloatingUi";
 import { dialogPlacements } from "../src/components/dialog/resources";
 import { hourFormats } from "../src/utils/time";
 

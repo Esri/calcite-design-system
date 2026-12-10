@@ -31,10 +31,10 @@ import { Panel } from "../panel/panel";
 import { HeadingLevel } from "../functional/Heading";
 import {
   defaultEndMenuPlacement,
-  FlipPlacement,
-  LogicalPlacement,
-  OverlayPositioning,
-} from "../../utils/floating-ui";
+  type FlipPlacement,
+  type LogicalPlacement,
+  type OverlayPositioning,
+} from "../../controllers/useFloatingUi";
 import { useTopLayer } from "../../controllers/useTopLayer";
 import { CSS, ICONS, IDS, SLOTS } from "./resources";
 import { DisplayMode } from "./types";

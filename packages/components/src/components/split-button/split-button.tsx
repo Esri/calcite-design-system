@@ -7,7 +7,11 @@ import {
   JsxNode,
   stringOrBoolean,
 } from "@arcgis/lumina";
-import { FlipPlacement, LogicalPlacement, OverlayPositioning } from "../../utils/floating-ui";
+import type {
+  FlipPlacement,
+  LogicalPlacement,
+  OverlayPositioning,
+} from "../../controllers/useFloatingUi";
 import { DropdownIconType } from "../button/types";
 import { Appearance, FlipContext, Kind, Scale, Width } from "../types";
 import { IconName } from "../icon/types";

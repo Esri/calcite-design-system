@@ -4,7 +4,7 @@ import { boolean, optionalAttribute, modesDarkDefault } from "../../../.storyboo
 import { placeholderImage } from "../../../.storybook/placeholder-image";
 import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
-import { defaultEndMenuPlacement } from "../../utils/floating-ui";
+import { defaultEndMenuPlacement } from "../../controllers/useFloatingUi";
 import { Scale } from "../types";
 import { Block } from "./block";
 import "./block"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
