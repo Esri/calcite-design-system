@@ -1140,12 +1140,7 @@ describe(focusElementInGroup, () => {
 
     expect(focusElementInGroup(elements, elements[0], "next", true, false, true)).toBe(elements[1]);
     await expect.element(elements[1]).toHaveFocus();
-    await expect
-      .element(elements[1])
-      .toHaveProperty(
-        "shadowRoot.activeElement",
-        focusContextItems.nth(1).getByTestId("inner").element(),
-      );
+    await expect.element(focusContextItems.nth(1).getByTestId("inner")).toHaveFocus();
   });
 });
 

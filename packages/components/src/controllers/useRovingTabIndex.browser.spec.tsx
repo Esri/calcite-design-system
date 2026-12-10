@@ -2,7 +2,7 @@ import { Fragment, h, JsxNode, LitElement } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { focusFirstTabbable, getRootNode } from "../utils/dom";
+import { focusFirstTabbable } from "../utils/dom";
 import { useRovingTabIndex } from "./useRovingTabIndex";
 
 class Test extends LitElement {
@@ -52,9 +52,7 @@ describe("navigation", () => {
 
     controller.update(buttons, buttons[1]);
     expect(buttons.map((button) => button.tabIndex)).toEqual([-1, 0, -1]);
-    await expect
-      .poll(() => getRootNode(firstButton.element()).activeElement)
-      .toBe(firstButton.element());
+    await expect.element(firstButton).toHaveFocus();
 
     controller.update(buttons, buttons[2]);
     expect(buttons.map((button) => button.tabIndex)).toEqual([-1, -1, 0]);
@@ -74,7 +72,7 @@ describe("navigation", () => {
     expect(controller.navigate("next")).toBe(first);
     expect(controller.navigate("next")).toBe(second);
     expect([first.tabIndex, second.tabIndex]).toEqual([-1, 0]);
-    await expect.poll(() => getRootNode(first).activeElement).toBe(first);
+    await expect.element(first).toHaveFocus();
     expect(controller.navigate("next")).toBe(first);
   });
 
@@ -156,7 +154,7 @@ describe("navigation", () => {
     expect(controller.activeIndex).toBe(-1);
     await expect.element(first).toHaveAttribute("tabindex", "-1");
     await expect.element(second).toHaveAttribute("tabindex", "-1");
-    await expect.poll(() => getRootNode(first.element()).activeElement).toBe(first.element());
+    await expect.element(first).toHaveFocus();
   });
 
   it("activates items by index and clears the active tab stop for invalid indices", async () => {
@@ -221,7 +219,7 @@ describe("reconciliation", () => {
 
     expect(controller.reconcile()).toBe(secondElement);
     await expect.element(second).toHaveAttribute("tabindex", "0");
-    await expect.poll(() => getRootNode(first.element()).activeElement).toBe(first.element());
+    await expect.element(first).toHaveFocus();
   });
 
   it("reconciles to a focused survivor when the active item becomes unavailable", async () => {
@@ -240,7 +238,7 @@ describe("reconciliation", () => {
 
     expect(controller.reconcile()).toBe(firstElement);
     await expect.element(first).toHaveAttribute("tabindex", "0");
-    await expect.poll(() => getRootNode(first.element()).activeElement).toBe(first.element());
+    await expect.element(first).toHaveFocus();
   });
 
   it("reconciles to a clamped index and clears the active item when no items remain", async () => {
@@ -387,7 +385,7 @@ describe("focus and tabindex restoration", () => {
     expect(controller.shouldRecoverFocus).toBe(true);
 
     controller.restoreFocus("force");
-    expect(getRootNode(entry).activeElement).toBe(entry);
+    await expect.element(entry).toHaveFocus();
     expect(controller.shouldRecoverFocus).toBe(false);
   });
 
@@ -469,7 +467,7 @@ describe("focus and tabindex restoration", () => {
     controller.setActiveIndex(-1);
     controller.restoreFocus("recover");
 
-    await expect.poll(() => getRootNode(entry.element()).activeElement).toBe(entry.element());
+    await expect.element(entry).toHaveFocus();
   });
 
   it("restores entry focus when needed from a managed item", async () => {
@@ -484,7 +482,7 @@ describe("focus and tabindex restoration", () => {
     await userEvent.click(first);
     controller.restoreFocus("recover");
 
-    await expect.poll(() => getRootNode(entry.element()).activeElement).toBe(entry.element());
+    await expect.element(entry).toHaveFocus();
   });
 
   it("does not restore entry focus when an outside control is focused after item removal", async () => {
@@ -502,7 +500,7 @@ describe("focus and tabindex restoration", () => {
     await userEvent.click(outside);
     controller.restoreFocus("recover");
 
-    await expect.poll(() => getRootNode(outside.element()).activeElement).toBe(outside.element());
+    await expect.element(outside).toHaveFocus();
   });
 
   it("restores original attributes when elements are released", async () => {
@@ -541,7 +539,7 @@ describe("focus and tabindex restoration", () => {
     controller.setActiveIndex(-1);
     controller.restoreFocus();
 
-    await expect.element(host).toHaveProperty("shadowRoot.activeElement", entry);
+    await expect.element(entry).toHaveFocus();
   });
 
   it("manages the entry tab stop and restores focus to the entry control", async () => {
@@ -558,7 +556,7 @@ describe("focus and tabindex restoration", () => {
     await expect.element(entry).toHaveAttribute("tabindex", "-1");
     await userEvent.click(first);
     controller.restoreFocus();
-    await expect.poll(() => getRootNode(entry.element()).activeElement).toBe(entry.element());
+    await expect.element(entry).toHaveFocus();
 
     controller.update(items, null);
     await expect.element(entry).toHaveAttribute("tabindex", "0");
@@ -580,13 +578,13 @@ describe("focus and tabindex restoration", () => {
     controller.update([itemElement], itemElement);
     controller.update([itemElement], null);
     controller.restoreFocus();
-    await expect.poll(() => getRootNode(second.element()).activeElement).toBe(second.element());
+    await expect.element(second).toHaveFocus();
 
     await userEvent.click(first);
     controller.update([itemElement], itemElement);
     await userEvent.click(item);
     controller.restoreFocus("recover");
-    await expect.poll(() => getRootNode(first.element()).activeElement).toBe(first.element());
+    await expect.element(first).toHaveFocus();
   });
 
   it("restores a shared entry tab stop after the last controller disconnects", async () => {
@@ -634,7 +632,7 @@ describe("focus and tabindex restoration", () => {
     component.entryElement = first.element();
     controller.update([itemElement], null);
     controller.restoreFocus();
-    await expect.poll(() => getRootNode(first.element()).activeElement).toBe(first.element());
+    await expect.element(first).toHaveFocus();
   });
 
   it("returns focus to a non-tabbable entry without changing its tabindex", async () => {
@@ -649,7 +647,7 @@ describe("focus and tabindex restoration", () => {
     await userEvent.click(first);
     controller.update([firstElement], null);
     controller.restoreFocus();
-    await expect.poll(() => getRootNode(entry.element()).activeElement).toBe(entry.element());
+    await expect.element(entry).toHaveFocus();
     await expect.element(entry).toHaveAttribute("tabindex", "-1");
   });
 
@@ -665,7 +663,7 @@ describe("focus and tabindex restoration", () => {
     await userEvent.click(child);
     controller.restoreFocus();
 
-    await expect.poll(() => getRootNode(entry.element()).activeElement).toBe(entry.element());
+    await expect.element(entry).toHaveFocus();
   });
 
   it("restores entry focus when needed while a child control within a managed item is focused", async () => {
@@ -680,7 +678,7 @@ describe("focus and tabindex restoration", () => {
     await userEvent.click(child);
     controller.restoreFocus("recover");
 
-    await expect.poll(() => getRootNode(entry.element()).activeElement).toBe(entry.element());
+    await expect.element(entry).toHaveFocus();
   });
 
   it("restores focus when needed without stealing focus from outside the managed items", async () => {
@@ -695,12 +693,12 @@ describe("focus and tabindex restoration", () => {
     controller.update([firstElement], firstElement);
     await userEvent.click(outside);
     controller.restoreFocus("recover");
-    await expect.poll(() => getRootNode(outside.element()).activeElement).toBe(outside.element());
+    await expect.element(outside).toHaveFocus();
 
     await userEvent.click(first);
     controller.update([firstElement], null);
     controller.restoreFocus("recover");
-    await expect.poll(() => getRootNode(entry.element()).activeElement).toBe(entry.element());
+    await expect.element(entry).toHaveFocus();
   });
 
   it("does not restore focus after the user has moved focus away from the managed controls", async () => {
@@ -715,12 +713,12 @@ describe("focus and tabindex restoration", () => {
     controller.update([firstElement], firstElement);
     await userEvent.click(outside);
     controller.restoreFocus();
-    await expect.poll(() => getRootNode(outside.element()).activeElement).toBe(outside.element());
+    await expect.element(outside).toHaveFocus();
 
     await userEvent.click(first);
     controller.update([firstElement], null);
     controller.restoreFocus();
-    await expect.poll(() => getRootNode(entry.element()).activeElement).toBe(entry.element());
+    await expect.element(entry).toHaveFocus();
   });
 
   it("includes focusable SVG entry elements in tab-stop management", async () => {
@@ -757,7 +755,7 @@ describe("focus and tabindex restoration", () => {
     );
     expect(svg.tabIndex).toBe(0);
     controller.restoreFocus();
-    await expect.poll(() => getRootNode(svg).activeElement).toBe(svg);
+    await expect.element(svg).toHaveFocus();
   });
 
   it("restores original attributes on disconnect", async () => {

@@ -1,8 +1,8 @@
-import fsExtra from "fs-extra";
+import { readFile, writeFile } from "node:fs/promises";
+import type { SingleBar } from "cli-progress";
 import { globby } from "globby";
 import { optimize } from "svgo";
 import progress from "cli-progress";
-const { readFile, writeFile } = fsExtra;
 const options = {
   plugins: [
     {
@@ -14,7 +14,7 @@ const options = {
           mergePaths: false,
           removeUselessStrokeAndFill: false,
         },
-      }
+      },
     },
     {
       name: "cleanupIds",
@@ -29,14 +29,14 @@ const options = {
     "removeTitle",
   ],
   multipass: true,
-};
+} satisfies NonNullable<Parameters<typeof optimize>[1]>;
 /**
  * Reads an icon file off disk and optimizes it, saving to same location
  * @param {string[]}           filePaths  array of relative file paths
  * @param {SingleBar}          bar        progress bar instance
  * @return {Promise}
  */
-function optimizeIcons(filePaths, bar) {
+function optimizeIcons(filePaths: string[], bar: SingleBar) {
   let num = 0;
   return Promise.all(
     filePaths.map((path) =>
@@ -50,11 +50,7 @@ function optimizeIcons(filePaths, bar) {
     ),
   );
 }
-export default (function (files, remove = false) {
-  if (!files) {
-    return Promise.resolve(true);
-  }
-  options.plugins.find(({ name }) => name === "cleanupIds").remove = remove;
+export default (function (files: string | string[]) {
   return globby(files).then((iconPaths) => {
     const format = "  \x1b[32m {bar} {percentage}% | {value}/{total} \x1b[0m";
     const bar = new progress.SingleBar({ format }, progress.Presets.shades_classic);

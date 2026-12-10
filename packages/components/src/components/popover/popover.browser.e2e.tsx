@@ -18,7 +18,7 @@ import {
   themed,
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
-import { FloatingCSS } from "../../utils/floating-ui";
+import { FloatingCSS } from "../../controllers/useFloatingUi";
 import { CSS } from "./resources";
 import { Popover } from "./popover";
 import { logger } from "../../utils/logger";

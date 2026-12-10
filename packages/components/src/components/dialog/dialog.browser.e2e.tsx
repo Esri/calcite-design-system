@@ -22,6 +22,7 @@ import {
 import { mockConsole } from "../../tests/utils/logging";
 import { CSS, SLOTS } from "./resources";
 import { waitForEvent } from "../../tests/common/utils";
+import type { Dialog } from "./dialog";
 import { CSS_UTILITY } from "../../utils/resources";
 
 mockConsole();
@@ -280,6 +281,54 @@ describe("honors hidden attribute", () => {
 
 describe("openClose", () => {
   openClose((mountOptions) => mount("calcite-dialog", mountOptions));
+
+  it("keeps an enclosing Panel open when Escape is disabled and Dialog uses custom content", async () => {
+    const { el } = await mount(
+      <calcite-panel closable focusTrapDisabled heading="Tools">
+        <calcite-dialog escapeDisabled heading="Nested dialog" modal open>
+          <button slot="custom-content" type="button">
+            Dialog content
+          </button>
+        </calcite-dialog>
+      </calcite-panel>,
+    );
+    const content = page.getByRole("button", { name: "Dialog content" });
+
+    await content.click();
+    await expect.element(content).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+
+    expect(el).toHaveProperty("closed", false);
+    await expect.element(content).toBeVisible();
+  });
+
+  it.each([false, true])(
+    "shows and hides content through open/close cycles (initial open: %s)",
+    async (open) => {
+      const { el } = await mount<Dialog>(
+        <calcite-dialog heading="Tools" open={open}>
+          <button type="button">Dialog content</button>
+        </calcite-dialog>,
+      );
+      const dialog = page.getByRole("dialog", { name: "Tools", includeHidden: true });
+      const content = page.getByRole("button", { name: "Dialog content", includeHidden: true });
+
+      el.open = true;
+      await expect.element(content).toBeVisible();
+
+      await page.getByRole("button", { name: "Close", exact: true }).click();
+      await expect.element(el).toHaveProperty("open", false);
+      await expect.element(content).not.toBeVisible();
+      await expect.element(dialog).not.toBeVisible();
+
+      el.open = true;
+      await expect.element(content).toBeVisible();
+
+      el.open = false;
+      await expect.element(content).not.toBeVisible();
+      await expect.element(dialog).not.toBeVisible();
+    },
+  );
 });
 
 describe("renders", () => {

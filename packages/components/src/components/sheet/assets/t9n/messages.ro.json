@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Redimensionare activată. Utilizați tastele shift și săgeți pentru a redimensiona dialogul."
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }

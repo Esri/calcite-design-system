@@ -203,6 +203,8 @@ export class Card extends LitElement {
   /**
    * When `true`, the component is selected.
    *
+   * Use a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.
+   *
    * @public
    */
   @property({ reflect: true }) selected = false;
@@ -247,7 +249,10 @@ export class Card extends LitElement {
   //#region Events
 
   /**
-   * Fires when the component is selected.
+   * Fires when the component resides in a parent `calcite-card-group` with a `selectionMode` that is not `"none"`
+   * and its `selected` state changes.
+   *
+   * Setting `selected` directly on the component does not fire the event.
    *
    * @public
    */

@@ -1,7 +1,7 @@
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
 import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
-import { defaultEndMenuPlacement } from "../../utils/floating-ui";
+import { defaultEndMenuPlacement } from "../../controllers/useFloatingUi";
 import { Panel } from "./panel";
 import { SLOTS } from "./resources";
 import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
@@ -35,6 +35,24 @@ export const loadingNestedContent = (): string => html`
     <p>Parent content below the loading child</p>
     <calcite-button slot="footer" width="full">Footer action</calcite-button>
   </calcite-panel>
+`;
+
+export const loaderTextAndScale = (): string => html`
+  <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+    <section>
+      <h3>Automatic scale</h3>
+      <calcite-panel loading style="inline-size: 280px; block-size: 220px;"></calcite-panel>
+    </section>
+    <section>
+      <h3>Large scale with text</h3>
+      <calcite-panel
+        loading
+        loader-scale="l"
+        loader-text="Loading layers"
+        style="inline-size: 280px; block-size: 220px;"
+      ></calcite-panel>
+    </section>
+  </div>
 `;
 
 interface PanelStoryArgs extends Pick<
@@ -180,10 +198,19 @@ export const withDescriptionAndIcon = (): string => html`
 `;
 
 export const withRichHeaderSlots = (): string => html`
-  <calcite-panel heading="Plain heading fallback" description="Plain description fallback" style="width: 300px;">
+  <style>
+    .rich-header-panel {
+      width: 300px;
+    }
+  </style>
+  <calcite-panel class="rich-header-panel" heading="Plain heading fallback" description="Plain description fallback">
     <span slot="heading"><strong>Rich heading</strong> with <calcite-link href="#">markup</calcite-link></span>
     <span slot="description">Description with <em>inline emphasis</em> and <code>HTML</code>.</span>
     <p>Slotted content!</p>
+  </calcite-panel>
+  <calcite-panel class="rich-header-panel" heading="Tools">
+    <span slot="heading"></span>
+    <p>Empty heading slot uses the heading property.</p>
   </calcite-panel>
 `;
 

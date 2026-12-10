@@ -21628,5 +21628,22 @@
     "category": "Objects",
     "release": "4.7.0",
     "codepoint": 61964
+  },
+  "toggle-intermediate": {
+    "alias": [
+      "4.7.0",
+      "generic",
+      "data",
+      "setting",
+      "layer",
+      "variable",
+      "analysis",
+      "output",
+      "input",
+      "code"
+    ],
+    "category": "Generic",
+    "release": "4.7.0",
+    "codepoint": 61965
   }
 }

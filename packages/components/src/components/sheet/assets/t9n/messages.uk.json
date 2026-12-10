@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Зміну розміру активовано. Використовуйте Shift і клавіші зі стрілками для зміни розміру діалогового вікна."
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }

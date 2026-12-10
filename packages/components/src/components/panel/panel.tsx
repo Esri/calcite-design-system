@@ -25,7 +25,7 @@ import {
   FlipPlacement,
   LogicalPlacement,
   OverlayPositioning,
-} from "../../utils/floating-ui";
+} from "../../controllers/useFloatingUi";
 import { CollapseDirection, Scale } from "../types";
 import { useT9n } from "../../controllers/useT9n";
 import type { Alert } from "../alert/alert";
@@ -437,6 +437,7 @@ export class Panel extends LitElement {
   /**
    * @public
    * @copyDoc
+   * @remarks Nonempty content assigned to the `heading` slot takes precedence over this property for the rendered heading.
    */
   @property() heading?: string;
 
@@ -465,6 +466,20 @@ export class Panel extends LitElement {
    * @public
    */
   @property({ reflect: true }) loading = false;
+
+  /**
+   * Specifies the size of the loader. When omitted, the size adapts to the component's dimensions.
+   *
+   * @public
+   */
+  @property() loaderScale?: Scale;
+
+  /**
+   * Specifies the text displayed by the loader.
+   *
+   * @public
+   */
+  @property() loaderText?: string;
 
   /**
    * When `true`, enables focus trapping and dialog semantics on behalf of a parent component.
@@ -671,7 +686,9 @@ export class Panel extends LitElement {
       }
     }
 
+    const oldValue = this._closed;
     this._closed = value;
+    this.requestUpdate("closed", oldValue);
   }
 
   private resizeHandler(): void {
@@ -1055,7 +1072,7 @@ export class Panel extends LitElement {
     this.showHeaderContent = showHeaderContent;
 
     return (
-      <header
+      <div
         class={{
           [CSS.header]: true,
           [CSS.headerNoRow]: hasHeaderTop && !this.hasHeaderRow && !hasActionBar && !hasContentTop,
@@ -1077,7 +1094,7 @@ export class Panel extends LitElement {
         </div>
         {this.renderActionBar()}
         {this.renderContentTop()}
-      </header>
+      </div>
     );
   }
 
@@ -1176,7 +1193,13 @@ export class Panel extends LitElement {
     return (
       <this.interactiveContainer disabled={disabled}>
         {panelNode}
-        {loading ? <calcite-scrim loading={loading} /> : null}
+        {loading ? (
+          <calcite-scrim
+            loaderScale={this.loaderScale}
+            loaderText={this.loaderText}
+            loading={loading}
+          />
+        ) : null}
       </this.interactiveContainer>
     );
   }

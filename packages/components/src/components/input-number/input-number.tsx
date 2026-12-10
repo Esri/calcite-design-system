@@ -24,6 +24,7 @@ import {
   BigDecimal,
   isValidNumber,
   parseNumberString,
+  sanitizeNumberCharacters,
   sanitizeNumberString,
 } from "../../utils/number";
 import { CSS_UTILITY } from "../../utils/resources";
@@ -533,7 +534,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Omit<typeof this.messages._overrides, "invalidNumber">;
 
   /**
    * When the component resides in a form,
@@ -746,6 +747,11 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     useLabel(this);
     this.listen("click", this.clickHandler);
     this.listen("keydown", this.keyDownHandler);
+    this.listen("luminaFormResetCallback", () => {
+      if (this.defaultValue === "") {
+        this.setNumberValue({ origin: "direct", value: "" });
+      }
+    });
   }
 
   override connectedCallback(): void {
@@ -1086,8 +1092,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       return;
     }
 
+    const inputElement = event.currentTarget as HTMLInputElement;
     const value = this.valueForEditing;
-    const inputValue = this.childNumberRef.value;
 
     if (value === "Infinity" || value === "-Infinity") {
       event.preventDefault();
@@ -1126,14 +1132,13 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       if (event.key === "Enter") {
         if (this.isStagingInlineEditingValue) {
           event.preventDefault();
-          const input = event.currentTarget as HTMLInputElement;
           if (!this.inlineEditControlsDisabled) {
             await this.inlineEditManager.confirm(this.inlineEditingBeforeConfirm, (loading) => {
               this.inlineEditingLoading = loading;
             });
             this.focusEnableInlineEditingButton();
           } else {
-            input.blur();
+            inputElement.blur();
           }
           return;
         }
@@ -1149,8 +1154,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     };
 
     if (event.key === numberStringFormatter.decimal && !this.integer) {
-      const decimalIndex = inputValue?.value.indexOf(numberStringFormatter.decimal);
-      if (!value && !inputValue?.value) {
+      const decimalIndex = inputElement.value.indexOf(numberStringFormatter.decimal);
+      if (!value && !inputElement.value) {
         return;
       }
       if (value && decimalIndex === -1) {
@@ -1158,35 +1163,22 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       }
       if (
         value &&
-        inputValue?.selectionStart == 0 &&
-        inputValue?.selectionEnd == inputValue?.value.length
-      ) {
-        return;
-      }
-      if (
-        value &&
-        Number(decimalIndex) >= Number(inputValue?.selectionStart) &&
-        Number(decimalIndex) < Number(inputValue?.selectionEnd)
+        Number(decimalIndex) >= Number(inputElement.selectionStart) &&
+        Number(decimalIndex) < Number(inputElement.selectionEnd)
       ) {
         return;
       }
     }
     if (/[eE]/.test(event.key) && !this.integer) {
-      if (!value && !inputValue?.value) {
+      if (!value && !inputElement.value) {
         return;
       }
-      if (value && inputValue && !/[eE]/.test(inputValue.value)) {
+      if (value && !/[eE]/.test(inputElement.value)) {
         return;
       }
     }
-
-    if (event.key === "-") {
-      if (!value && !inputValue?.value) {
-        return;
-      }
-      if (value && inputValue && inputValue.value.split("-").length <= 2) {
-        return;
-      }
+    if (event.key === "-" && inputElement.value.split("-").length <= 2) {
+      return;
     }
     event.preventDefault();
   }
@@ -1285,6 +1277,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       useGrouping: this.groupSeparator,
     };
 
+    value = sanitizeNumberCharacters(value);
+
     const previousDraftValue = this.valueForEditing;
     const shouldStageValue = origin === "user" && this.isStagingInlineEditingValue;
 
@@ -1302,10 +1296,12 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
         ? isValidNumber(this.previousValue)
           ? this.previousValue
           : ""
-        : sanitizedValue;
+        : isValidNumber(value)
+          ? sanitizedValue
+          : "";
 
     let newLocalizedValue =
-      value === "." ? numberStringFormatter.decimal : numberStringFormatter.localize(newValue);
+      value === "." ? numberStringFormatter.decimal : numberStringFormatter.localize(value);
 
     if (origin !== "connected" && !hasTrailingDecimalSeparator) {
       newLocalizedValue = addLocalizedTrailingDecimalZeros(
@@ -1343,6 +1339,10 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       this.value = validNewValue;
     }
 
+    if (origin !== "connected") {
+      this.updateValidity(value);
+    }
+
     const localizedCharAllowlist = new Set([
       "e",
       "E",
@@ -1375,10 +1375,17 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       if (calciteInputNumberInputEvent.defaultPrevented) {
         this.value = this.previousValue;
         this.displayedValue = numberStringFormatter.localize(this.previousValue);
+        this.updateValidity();
       } else if (committing && !shouldStageValue) {
         this.emitChangeIfUserModified();
       }
     }
+  }
+
+  private updateValidity(value: string = this.value): void {
+    const badInput = !!value && !isValidNumber(value);
+    const message = badInput ? this.messages.invalidNumber : undefined;
+    this.formSupport.setValidity({ badInput }, message);
   }
 
   private inputNumberKeyUpHandler(): void {

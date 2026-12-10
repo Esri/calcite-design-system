@@ -3,6 +3,7 @@
   "clear": "Golire valoare",
   "confirmInlineEditingChanges": "Salvare",
   "enableInlineEditing": "Editare",
+  "invalidNumber": "Please enter a number.",
   "loading": "Se încarcă",
   "required": "Obligatoriu"
 }

@@ -12,7 +12,11 @@ import {
 import { createRef } from "lit/directives/ref.js";
 import { getRoundRobinIndex } from "../../utils/array";
 import { getSlotAssignedElements } from "../../utils/dom";
-import { FlipPlacement, LogicalPlacement, OverlayPositioning } from "../../utils/floating-ui";
+import type {
+  FlipPlacement,
+  LogicalPlacement,
+  OverlayPositioning,
+} from "../../controllers/useFloatingUi";
 import { guid } from "../../utils/guid";
 import { Appearance, Scale } from "../types";
 import type { Action } from "../action/action";

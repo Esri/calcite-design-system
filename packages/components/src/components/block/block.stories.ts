@@ -4,7 +4,7 @@ import { boolean, optionalAttribute, modesDarkDefault } from "../../../.storyboo
 import { placeholderImage } from "../../../.storybook/placeholder-image";
 import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
-import { defaultEndMenuPlacement } from "../../utils/floating-ui";
+import { defaultEndMenuPlacement } from "../../controllers/useFloatingUi";
 import { Scale } from "../types";
 import { Block } from "./block";
 import "./block"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
@@ -525,5 +525,59 @@ export const nestedBlockInChildrenSlot = (): string => html`
 export const nestedBlockGroupInChildrenSlot = (): string => html`
   <calcite-block heading="Transportation" description="Roads, rail, and transit overlays" expandable expanded>
     <calcite-block-group slot="children"> ${nestedBlockHTML(false)} </calcite-block-group>
+  </calcite-block>
+`;
+
+export const slottedTextInDescription = (): string => html`
+  <style>
+    calcite-block {
+      width: 400px;
+    }
+  </style>
+  <p>Slotted calcite-text in heading & description with truncate-position="end"</p>
+  <calcite-block>
+    <calcite-action icon="information" slot="content-start"></calcite-action>
+    <calcite-text slot="heading" truncate-position="end">
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
+    </calcite-text>
+    <calcite-text slot="description" truncate-position="end">
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
+    </calcite-text>
+  </calcite-block>
+  <br />
+  <p>Slotted calcite-text in heading & description with truncate-position="middle"</p>
+  <calcite-block>
+    <calcite-action icon="information" slot="content-start"></calcite-action>
+    <calcite-text slot="heading" truncate-position="middle">
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
+    </calcite-text>
+    <calcite-text slot="description" truncate-position="middle">
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
+    </calcite-text>
+  </calcite-block>
+  <br />
+  <p>Slotted calcite-text in heading & description with max-lines="2"</p>
+  <calcite-block>
+    <calcite-action icon="information" slot="content-start"></calcite-action>
+    <calcite-text slot="heading" max-lines="2">
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
+    </calcite-text>
+    <calcite-text slot="description" max-lines="2">
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.
+    </calcite-text>
+  </calcite-block>
+`;
+
+export const slottedHeadingWithoutDescription = (): string => html`
+  <calcite-block>
+    <div slot="heading">Slotted Heading</div>
+  </calcite-block>
+`;
+
+export const slottedDescriptionWithoutHeading = (): string => html`
+  <calcite-block>
+    <div slot="description">Slotted Description</div>
   </calcite-block>
 `;

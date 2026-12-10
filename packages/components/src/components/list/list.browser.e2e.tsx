@@ -790,15 +790,15 @@ describe("group filtering", () => {
     const group3 = page.getBySelector("#beaches");
     const group4 = page.getBySelector("#underwater");
 
-    expect(el.filteredItems).toHaveLength(8);
+    await expect.element(el).toHaveProperty("filteredItems.length", 8);
 
     const filterEvent = waitForEvent(el, "calciteListFilter");
     await userEvent.keyboard("Bui");
     vi.advanceTimersByTime(DEBOUNCE.filter + 1);
     await filterEvent;
 
-    expect(el).toHaveProperty("filterText", "Bui");
-    expect(el.filteredItems).toHaveLength(2);
+    await expect.element(el).toHaveProperty("filterText", "Bui");
+    await expect.element(el).toHaveProperty("filteredItems.length", 2);
 
     await expect.element(group1).not.toBeVisible();
     await assertDescendantItems("#recreation", false);
@@ -811,9 +811,9 @@ describe("group filtering", () => {
 
     await userEvent.keyboard("{Escape}");
     vi.advanceTimersByTime(DEBOUNCE.filter + 1);
-    expect(el).toHaveProperty("filterText", "");
+    await expect.element(el).toHaveProperty("filterText", "");
 
-    expect(el.filteredItems).toHaveLength(8);
+    await expect.element(el).toHaveProperty("filteredItems.length", 8);
 
     await expect.element(group1).toBeVisible();
     await assertDescendantItems("#recreation", true);
@@ -826,8 +826,8 @@ describe("group filtering", () => {
 
     await userEvent.keyboard("Bea");
     vi.advanceTimersByTime(DEBOUNCE.filter + 1);
-    expect(el).toHaveProperty("filterText", "Bea");
-    expect(el.filteredItems).toHaveLength(4);
+    await expect.element(el).toHaveProperty("filterText", "Bea");
+    await expect.element(el).toHaveProperty("filteredItems.length", 4);
 
     await expect.element(group1).toBeVisible();
     await assertDescendantItems("#recreation", false);
@@ -841,8 +841,8 @@ describe("group filtering", () => {
     await userEvent.keyboard("{Backspace}");
     vi.advanceTimersByTime(DEBOUNCE.filter + 1);
 
-    expect(el).toHaveProperty("filterText", "Be");
-    expect(el.filteredItems).toHaveLength(4);
+    await expect.element(el).toHaveProperty("filterText", "Be");
+    await expect.element(el).toHaveProperty("filteredItems.length", 4);
   });
 
   it("preserves filter input text through rerenders before debounced filterText updates", async () => {
@@ -859,8 +859,8 @@ describe("group filtering", () => {
     await el.setFocus();
     await userEvent.keyboard(typedValue);
 
-    expect(filterEl.value).toBe(typedValue);
-    expect(el.filterText).toBe("");
+    await expect.element(filterEl).toHaveProperty("value", typedValue);
+    await expect.element(el).toHaveProperty("filterText", "");
 
     // Trigger a rerender before the initial debounced filterText update settles.
     el.loading = true;
@@ -870,8 +870,8 @@ describe("group filtering", () => {
       .getBySelector("calcite-list calcite-filter")
       .element() as Filter["el"];
 
-    expect(rerenderedFilterEl.value).toBe(typedValue);
-    expect(el.filterText).toBe("");
+    await expect.element(rerenderedFilterEl).toHaveProperty("value", typedValue);
+    await expect.element(el).toHaveProperty("filterText", "");
   });
 
   it("preserves filter input text while items are loading before debounced filterText updates", async () => {
@@ -908,9 +908,7 @@ describe("group filtering", () => {
 
 describe("filter item data updates", () => {
   async function waitForFilteredLength(el: List["el"], expectedLength: number): Promise<void> {
-    await vi.waitUntil(() => el.filteredItems.length === expectedLength);
-
-    expect(el.filteredItems).toHaveLength(expectedLength);
+    await expect.element(el).toHaveProperty("filteredItems.length", expectedLength);
   }
 
   async function waitForFilterItemsMatch(
@@ -933,6 +931,8 @@ describe("filter item data updates", () => {
 
     const listItem = page.getBySelector("#prop-watch-item-label").element() as ListItem["el"];
     const filterEl = page.getBySelector("calcite-list calcite-filter").element() as Filter["el"];
+
+    await expect.element(el).toHaveProperty("filteredItems.0", listItem);
 
     el.filterProps = ["label"];
     el.filterText = labelToken;
@@ -958,6 +958,8 @@ describe("filter item data updates", () => {
 
     const listItem = page.getBySelector("#prop-watch-item-description").element() as ListItem["el"];
 
+    await expect.element(el).toHaveProperty("filteredItems.0", listItem);
+
     el.filterProps = ["description"];
     el.filterText = descriptionToken;
     await waitForFilteredLength(el, 0);
@@ -979,6 +981,8 @@ describe("filter item data updates", () => {
     );
 
     const listItem = page.getBySelector("#prop-watch-item-metadata").element() as ListItem["el"];
+
+    await expect.element(el).toHaveProperty("filteredItems.0", listItem);
 
     el.filterProps = ["metadata"];
     el.filterText = metadataToken;
@@ -1007,6 +1011,8 @@ describe("filter item data updates", () => {
       .element() as ListItemGroup["el"];
     const listItem = page.getBySelector("#prop-watch-item-heading").element() as ListItem["el"];
     const filterEl = page.getBySelector("calcite-list calcite-filter").element() as Filter["el"];
+
+    await expect.element(el).toHaveProperty("filteredItems.0", listItem);
 
     el.filterProps = ["heading"];
     el.filterText = headingToken;
@@ -1399,50 +1405,39 @@ describe("nested selection modes", () => {
     const nestedListNone = page.getByTestId("nested-list-none").element() as List["el"];
     const nestedListMultiple = page.getByTestId("nested-list-multiple").element() as List["el"];
 
-    const assertSelectionModes = (): void => {
-      expect(nestedNoneDragEnabledItem).toHaveProperty("selectionMode", "none");
-      expect(nestedNoneItem).toHaveProperty("selectionMode", "none");
-      expect(nestedMultipleItem).toHaveProperty("selectionMode", "multiple");
+    const assertListItemProperties = async (): Promise<void> => {
+      await afterNextTask();
+      await afterNextFrame();
+
+      await expect.element(nestedNoneDragEnabledItem).toHaveProperty("selectionMode", "none");
+      await expect.element(nestedNoneItem).toHaveProperty("selectionMode", "none");
+      await expect.element(nestedMultipleItem).toHaveProperty("selectionMode", "multiple");
+
+      await expect.element(rootListOneTopItem).toHaveProperty("setPosition", 1);
+      await expect.element(rootListOneTopItem).toHaveProperty("setSize", 1);
+      await expect.element(rootListTwoTopItem).toHaveProperty("setPosition", 1);
+      await expect.element(rootListTwoTopItem).toHaveProperty("setSize", 1);
+      await expect.element(rootListThreeTopItem).toHaveProperty("setPosition", 1);
+      await expect.element(rootListThreeTopItem).toHaveProperty("setSize", 1);
+
+      await expect.element(nestedNoneDragEnabledItem).toHaveProperty("scale", "s");
+      await expect.element(nestedNoneDragEnabledItem).toHaveProperty("setPosition", 1);
+      await expect.element(nestedNoneDragEnabledItem).toHaveProperty("setSize", 1);
+      await expect
+        .element(nestedNoneDragEnabledItem)
+        .toHaveProperty("selectionAppearance", "highlight");
+      await expect.element(nestedNoneDragEnabledItem).toHaveProperty("interactionMode", "static");
+
+      await expect.element(nestedNoneItem).toHaveProperty("scale", "s");
+      await expect.element(nestedNoneItem).toHaveProperty("selectionAppearance", "highlight");
+      await expect.element(nestedNoneItem).toHaveProperty("interactionMode", "interactive");
+
+      await expect.element(nestedMultipleItem).toHaveProperty("scale", "s");
+      await expect.element(nestedMultipleItem).toHaveProperty("selectionAppearance", "highlight");
+      await expect.element(nestedMultipleItem).toHaveProperty("interactionMode", "interactive");
     };
 
-    const assertRootItemSetProperties = (): void => {
-      expect(rootListOneTopItem).toHaveProperty("setPosition", 1);
-      expect(rootListOneTopItem).toHaveProperty("setSize", 1);
-      expect(rootListTwoTopItem).toHaveProperty("setPosition", 1);
-      expect(rootListTwoTopItem).toHaveProperty("setSize", 1);
-      expect(rootListThreeTopItem).toHaveProperty("setPosition", 1);
-      expect(rootListThreeTopItem).toHaveProperty("setSize", 1);
-    };
-
-    const assertAllNestedProperties = (): void => {
-      assertSelectionModes();
-      assertRootItemSetProperties();
-
-      expect(nestedNoneDragEnabledItem).toHaveProperty("scale", "s");
-      expect(nestedNoneDragEnabledItem).toHaveProperty("setPosition", 1);
-      expect(nestedNoneDragEnabledItem).toHaveProperty("setSize", 1);
-      expect(nestedNoneDragEnabledItem).toHaveProperty("selectionAppearance", "highlight");
-      expect(nestedNoneDragEnabledItem).toHaveProperty("interactionMode", "static");
-
-      expect(nestedNoneItem).toHaveProperty("scale", "s");
-      expect(nestedNoneItem).toHaveProperty("selectionAppearance", "highlight");
-      expect(nestedNoneItem).toHaveProperty("interactionMode", "interactive");
-
-      expect(nestedMultipleItem).toHaveProperty("scale", "s");
-      expect(nestedMultipleItem).toHaveProperty("selectionAppearance", "highlight");
-      expect(nestedMultipleItem).toHaveProperty("interactionMode", "interactive");
-    };
-
-    const waitForNestedProperties = async (): Promise<void> => {
-      await vi.waitFor(async () => {
-        await afterNextTask();
-        await afterNextFrame();
-        assertAllNestedProperties();
-      });
-    };
-
-    // Assert immediately after initial render.
-    await waitForNestedProperties();
+    await assertListItemProperties();
 
     // Establish nested list-item baselines from nested list updates.
     nestedListNoneDragEnabled.scale = "l";
@@ -1469,7 +1464,7 @@ describe("nested selection modes", () => {
     nestedListMultiple.selectionAppearance = "highlight";
     nestedListMultiple.interactionMode = "interactive";
 
-    await waitForNestedProperties();
+    await assertListItemProperties();
 
     // Trigger parent-list updates that should not overwrite nested-list item props.
     rootListOne.selectionMode = "single";
@@ -1487,7 +1482,7 @@ describe("nested selection modes", () => {
     rootListThree.selectionAppearance = "icon";
     rootListThree.interactionMode = "static";
 
-    await waitForNestedProperties();
+    await assertListItemProperties();
   });
 });
 

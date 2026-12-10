@@ -3,18 +3,15 @@ import { LitElement, property, createEvent, h, method, state, JsxNode } from "@a
 import { createRef } from "lit/directives/ref.js";
 import { useDirection } from "@arcgis/lumina/controllers";
 import {
-  connectFloatingUI,
   defaultOffsetDistance,
-  disconnectFloatingUI,
   FloatingCSS,
-  FloatingLayout,
-  FloatingUIComponent,
-  hideFloatingUI,
-  LogicalPlacement,
-  OverlayPositioning,
-  ReferenceElement,
-  reposition,
-} from "../../utils/floating-ui";
+  type FloatingLayout,
+  type FloatingUIComponent,
+  type LogicalPlacement,
+  type OverlayPositioning,
+  type ReferenceElement,
+  useFloatingUi,
+} from "../../controllers/useFloatingUi";
 import { toggleOpenClose } from "../../utils/openCloseComponent";
 import { FloatingArrow } from "../functional/FloatingArrow";
 import { Scale } from "../types";
@@ -98,11 +95,16 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
 
   //#region Private Properties
 
-  private arrowEl?: SVGSVGElement;
+  private arrowRef = createRef<SVGSVGElement>();
 
-  private direction = useDirection();
+  direction = useDirection();
 
   floatingEl?: HTMLDivElement;
+
+  private floatingUi = useFloatingUi<this>({
+    arrowEl: this.arrowRef,
+    type: "tooltip",
+  })(this);
 
   referenceElementType: ReferenceElementType = "hover";
 
@@ -208,31 +210,7 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
    */
   @method()
   async reposition(delayed = false): Promise<void> {
-    const {
-      referenceEl,
-      placement,
-      overlayPositioning,
-      offsetDistance,
-      offsetSkidding,
-      arrowEl,
-      floatingEl,
-    } = this;
-
-    return reposition(
-      this,
-      {
-        direction: this.direction,
-        floatingEl,
-        referenceEl: referenceEl,
-        overlayPositioning,
-        placement,
-        offsetDistance,
-        offsetSkidding,
-        arrowEl,
-        type: "tooltip",
-      },
-      delayed,
-    );
+    return this.floatingUi.reposition(delayed);
   }
 
   //#endregion
@@ -298,12 +276,8 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
 
   override updated(changes: PropertyValues<this>): void {
     if (changes.has("referenceEl")) {
-      connectFloatingUI(this);
+      this.floatingUi.connect();
     }
-  }
-
-  override disconnectedCallback(): void {
-    disconnectFloatingUI(this);
   }
 
   //#endregion
@@ -330,17 +304,12 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
 
   onClose(): void {
     this.calciteTooltipClose.emit();
-    hideFloatingUI(this);
+    this.floatingUi.hide();
     this.topLayer.hide();
   }
 
   private setFloatingEl(el: HTMLDivElement): void {
     this.floatingEl = el;
-  }
-
-  private setArrowEl(el: SVGSVGElement | undefined): void {
-    this.arrowEl = el;
-    this.reposition(true);
   }
 
   //#endregion
@@ -352,7 +321,7 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
     const displayed = referenceEl && open;
     const hidden = !displayed;
     const arrowNode = !pointerDisabled ? (
-      <FloatingArrow floatingLayout={floatingLayout} key="floating-arrow" ref={this.setArrowEl} />
+      <FloatingArrow floatingLayout={floatingLayout} key="floating-arrow" ref={this.arrowRef} />
     ) : null;
     /* TODO: [MIGRATION] This used <Host> before. In Stencil, <Host> props overwrite user-provided props. If you don't wish to overwrite user-values, replace "=" here with "??=" */
     this.el.inert = hidden;
