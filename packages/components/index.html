@@ -118,7 +118,14 @@
         data-calcite-font-scale="default"
         style="position: absolute; inset: 0; overflow: hidden"
       >
-        <calcite-shell-panel slot="panel-start" id="shell-panel-start" width="m" resizable>
+        <calcite-shell-panel
+          slot="panel-start"
+          id="shell-panel-start"
+          heading="Layers"
+          width="m"
+          resizable
+          focus-trap-disabled
+        >
           <calcite-action-bar slot="action-bar" expanded>
             <calcite-action-group>
               <calcite-action text="Add" icon="plus" text-enabled></calcite-action>
@@ -134,84 +141,82 @@
               <calcite-action text="Settings" indicator icon="gear" text-enabled></calcite-action>
             </calcite-action-group>
           </calcite-action-bar>
-          <calcite-panel heading="Layers" id="panel-start" closable>
-            <calcite-fab slot="fab" kind="inverse"></calcite-fab>
-            <calcite-block-group drag-enabled>
-              <calcite-block
-                collapsible
-                expanded
-                heading="Symbology"
-                description="Select type, color, and transparency"
-                icon-start="map-pin"
-              >
-                <calcite-notice open>
-                  <div slot="message">The viewers are going to love this</div>
-                </calcite-notice>
-                <div class="input-spacing">
-                  <calcite-input
-                    label-text="Region"
-                    placeholder="Enter your region"
-                    value="Southwest"
-                    clearable
-                  ></calcite-input>
-                  <calcite-slider label-text="Transparency" value="30"></calcite-slider>
-                  <calcite-input-number
-                    label-text="Offset distance"
-                    placeholder="Enter an offset distance"
-                    step="1"
-                    value="5"
-                    suffix-text="mi"
-                    clearable
+          <calcite-fab slot="fab" kind="inverse"></calcite-fab>
+          <calcite-block-group drag-enabled>
+            <calcite-block
+              collapsible
+              expanded
+              heading="Symbology"
+              description="Select type, color, and transparency"
+              icon-start="map-pin"
+            >
+              <calcite-notice open>
+                <div slot="message">The viewers are going to love this</div>
+              </calcite-notice>
+              <div class="input-spacing">
+                <calcite-input
+                  label-text="Region"
+                  placeholder="Enter your region"
+                  value="Southwest"
+                  clearable
+                ></calcite-input>
+                <calcite-slider label-text="Transparency" value="30"></calcite-slider>
+                <calcite-input-number
+                  label-text="Offset distance"
+                  placeholder="Enter an offset distance"
+                  step="1"
+                  value="5"
+                  suffix-text="mi"
+                  clearable
+                >
+                </calcite-input-number>
+                <calcite-input-date-picker label-text="Select a date" placeholder=""></calcite-input-date-picker>
+              </div>
+            </calcite-block>
+            <calcite-block
+              collapsible
+              expanded
+              heading="Additional Options"
+              description="More settings"
+              icon-start="gear"
+              toggle-display="switch"
+              class="block-content-flush"
+            >
+              <calcite-list label="Park features" display-mode="nested">
+                <calcite-list-item label="Destinations" value="destinations" expanded>
+                  <calcite-list-item
+                    label="Hiking trails"
+                    description="Designated routes for hikers to use."
+                    value="hiking-trails"
+                    closable
+                    expanded
                   >
-                  </calcite-input-number>
-                  <calcite-input-date-picker label-text="Select a date" placeholder=""></calcite-input-date-picker>
-                </div>
-              </calcite-block>
-              <calcite-block
-                collapsible
-                expanded
-                heading="Additional Options"
-                description="More settings"
-                icon-start="gear"
-                toggle-display="switch"
-                class="block-content-flush"
-              >
-                <calcite-list label="Park features" display-mode="nested">
-                  <calcite-list-item label="Destinations" value="destinations" expanded>
-                    <calcite-list-item
-                      label="Hiking trails"
-                      description="Designated routes for hikers to use."
-                      value="hiking-trails"
-                      closable
-                      expanded
-                    >
-                      <calcite-action slot="actions-end" icon="layer" text="Trails layer"></calcite-action>
-                      <calcite-list-item label="Mountain trails" value="mountain-trails" closable> </calcite-list-item>
-                      <calcite-list-item label="River trails" value="river-trails" closable> </calcite-list-item>
-                    </calcite-list-item>
-                    <calcite-list-item
-                      label="Waterfalls"
-                      description="Vertical drops from a river."
-                      closable
-                      value="waterfalls"
-                    >
-                      <calcite-action slot="actions-end" icon="layer" text="Waterfalls layer"></calcite-action>
-                    </calcite-list-item>
-                    <calcite-list-item
-                      label="Rivers"
-                      description="Large naturally flowing watercourses."
-                      closable
-                      value="rivers"
-                    >
-                      <calcite-action slot="actions-end" icon="layer" text="Rivers layer"></calcite-action>
-                    </calcite-list-item>
+                    <calcite-action slot="actions-end" icon="layer" text="Trails layer"></calcite-action>
+                    <calcite-list-item label="Mountain trails" value="mountain-trails" closable> </calcite-list-item>
+                    <calcite-list-item label="River trails" value="river-trails" closable> </calcite-list-item>
                   </calcite-list-item>
-                </calcite-list>
-              </calcite-block>
-            </calcite-block-group>
-            <calcite-button slot="footer-start" icon-start="plus" kind="neutral"></calcite-button>
-            <calcite-button slot="footer-end">Button</calcite-button>
-          </calcite-panel>
+                  <calcite-list-item
+                    label="Waterfalls"
+                    description="Vertical drops from a river."
+                    closable
+                    value="waterfalls"
+                  >
+                    <calcite-action slot="actions-end" icon="layer" text="Waterfalls layer"></calcite-action>
+                  </calcite-list-item>
+                  <calcite-list-item
+                    label="Rivers"
+                    description="Large naturally flowing watercourses."
+                    closable
+                    value="rivers"
+                  >
+                    <calcite-action slot="actions-end" icon="layer" text="Rivers layer"></calcite-action>
+                  </calcite-list-item>
+                </calcite-list-item>
+              </calcite-list>
+            </calcite-block>
+          </calcite-block-group>
+          <calcite-button slot="footer-start" icon-start="plus" kind="neutral"></calcite-button>
+          <calcite-button slot="footer-end">Button</calcite-button>
         </calcite-shell-panel>
         <calcite-panel heading="Content">
           <calcite-chip-group class="content-spacing" label="demo-group-label" selection-mode="multiple">
