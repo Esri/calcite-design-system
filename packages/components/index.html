@@ -113,7 +113,11 @@
 
   <body>
     <demo-dom-swapper>
-      <calcite-shell data-calcite-density="100%" data-calcite-font-scale="default">
+      <calcite-shell
+        data-calcite-density="100%"
+        data-calcite-font-scale="default"
+        style="position: absolute; inset: 0; overflow: hidden"
+      >
         <calcite-shell-panel slot="panel-start" id="shell-panel-start" width="m" resizable>
           <calcite-action-bar slot="action-bar" expanded>
             <calcite-action-group>
