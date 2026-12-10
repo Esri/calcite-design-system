@@ -227,16 +227,14 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
   @property({ reflect: true }) maxItems = 0;
 
   /**
-   * Specifies the distance to position the component away from the `referenceElement`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ type: Number, reflect: true }) offsetDistance = 0;
 
   /**
-   * Specifies the distance to position the component along the `referenceElement`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) offsetSkidding = 0;
 

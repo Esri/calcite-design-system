@@ -81,6 +81,16 @@ export const config: ApiExtractorConfig = {
             ],
           };
         },
+        download: {
+          description:
+            "Prompts the user to save the linked URL instead of navigating to it. Can be used with or without a value:\nWithout a value, the browser will suggest a filename/extension.",
+          docsTags: [
+            {
+              name: "see",
+              text: "[MDN - Global download attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#download).",
+            },
+          ],
+        },
         flipPlacements(_apiProperty, apiClass) {
           const description =
             "Specifies the component's fallback `placement` for slotted {{content}} when its initial or specified `placement` has insufficient space available.";
@@ -216,6 +226,9 @@ When \`"controls-disabled"\` is specified, edits are saved on blur.`,
               "When `true`, the action menu items in the `header-menu-actions` slot are open.",
           };
         },
+        menuPlacement: {
+          description: "Specifies the position of the action menu.",
+        },
         messageOverrides: {
           description: `Replace localized message strings with your own strings.\n\n_**Note**: Individual message keys may change between releases._`,
         },
@@ -246,9 +259,25 @@ When \`"controls-disabled"\` is specified, edits are saved on blur.`,
                 : description,
           };
         },
+        offsetDistance: {
+          description: "Specifies the distance to position the component away from the `referenceElement`.",
+        },
+        offsetSkidding: {
+          description: "Specifies the distance to position the component along the `referenceElement`.",
+        },
         overlayPositioning: {
           description:
             'Specifies the type of positioning to use for overlaid content.\n\n- `"absolute"` works for most cases - positioning the component inside of overflowing parent containers, which affects the container\'s layout.\n\n- `"fixed"` is used to escape an overflowing parent container, or when the reference element\'s `position` CSS property is `"fixed"`.',
+        },
+        pattern: {
+          description:
+            "When the component resides in a form, specifies a regular expression (regex) pattern the component's `value` must match for validation.\n\nRead the native attribute's documentation on MDN for more info.",
+          docsTags: [
+            {
+              name: "see",
+              text: "[MDN - pattern](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/pattern)",
+            },
+          ],
         },
         prefixText: {
           description: "Specifies text to display at the start of the component.",

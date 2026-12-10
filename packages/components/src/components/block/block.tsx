@@ -352,9 +352,8 @@ export class Block extends LitElement {
   @property() menuFlipPlacements?: FlipPlacement[];
 
   /**
-   * Determines where the action menu will be positioned.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
 
