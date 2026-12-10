@@ -21662,7 +21662,7 @@
     ],
     "category": "Generic",
     "release": "4.7.0",
-    "codepoint": null
+    "codepoint": 61967
   },
   "geometry-snapping": {
     "alias": [
@@ -21677,6 +21677,6 @@
     ],
     "category": "Generic",
     "release": "4.7.0",
-    "codepoint": null
+    "codepoint": 61966
   }
 }
