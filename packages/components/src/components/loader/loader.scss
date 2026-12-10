@@ -29,7 +29,7 @@
 
 :host([scale="s"]) {
   --calcite-internal-stroke-width: 3;
-  --calcite-internal-text-offset: var(--calcite-spacing-xxs);
+  --calcite-internal-text-offset: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
   --calcite-internal-loader-font-size: var(--calcite-font-size--3);
   --calcite-internal-loader-size: round(2rem * var(--calcite-font-scale, 1), 1px);
   --calcite-internal-loader-size-inline: round(0.75rem * var(--calcite-icon-scale, 1), 1px);
@@ -38,7 +38,7 @@
 
 :host([scale="m"]) {
   --calcite-internal-stroke-width: 6;
-  --calcite-internal-text-offset: var(--calcite-spacing-sm);
+  --calcite-internal-text-offset: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
   --calcite-internal-loader-font-size: var(--calcite-font-size-relative-md);
   --calcite-internal-loader-size: round(4rem * var(--calcite-font-scale, 1), 1px);
   --calcite-internal-loader-size-inline: round(1rem * var(--calcite-icon-scale, 1), 1px);
@@ -47,7 +47,7 @@
 
 :host([scale="l"]) {
   --calcite-internal-stroke-width: 8;
-  --calcite-internal-text-offset: var(--calcite-spacing-md);
+  --calcite-internal-text-offset: var(--calcite-theme-space-md, var(--calcite-spacing-md));
   --calcite-internal-loader-font-size: var(--calcite-font-size-relative-xl);
   --calcite-internal-loader-size: round(6rem * var(--calcite-font-scale, 1), 1px);
   --calcite-internal-loader-size-inline: round(1.5rem * var(--calcite-icon-scale, 1), 1px);

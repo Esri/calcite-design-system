@@ -46,7 +46,7 @@
     --calcite-input-number-height,
     calc(max(#{$icon}, var(--calcite-font-line-height-sm)) + 2 * var(--calcite-space-2xs))
   );
-  --calcite-internal-input-number-icon-padding-inline: var(--calcite-spacing-fixed-sm);
+  --calcite-internal-input-number-icon-padding-inline: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
 
   & input,
   & .prefix,
@@ -86,7 +86,7 @@
     --calcite-input-number-height,
     calc(max(#{$icon}, var(--calcite-font-line-height-base)) + 2 * var(--calcite-space-sm))
   );
-  --calcite-internal-input-number-icon-padding-inline: var(--calcite-spacing-fixed-md);
+  --calcite-internal-input-number-icon-padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-md));
 
   & input,
   & .prefix,
@@ -118,7 +118,7 @@
     --calcite-input-number-height,
     calc(max(#{$icon}, var(--calcite-font-line-height-md)) + 2 * var(--calcite-space-sm-plus))
   );
-  --calcite-internal-input-number-icon-padding-inline: var(--calcite-spacing-fixed-lg);
+  --calcite-internal-input-number-icon-padding-inline: var(--calcite-theme-space-lg, var(--calcite-spacing-lg));
 
   & input,
   & .prefix,
