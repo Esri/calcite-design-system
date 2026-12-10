@@ -55,6 +55,13 @@ export class Menu extends LitElement {
 
   private shadowLocaleObserver?: MutationObserver;
 
+  /**
+   * Made into a prop for testing purposes only.
+   */
+  messages = useT9n<typeof T9nStrings>();
+
+  private focusSetter = useFocusable<this>()(this).setFocus;
+
   private handleShadowLocaleChange = (): void => {
     for (const [item, locale] of this.itemLocales) {
       if (getElementLocale(item).lang !== locale.lang) {
@@ -63,13 +70,6 @@ export class Menu extends LitElement {
       }
     }
   };
-
-  /**
-   * Made into a prop for testing purposes only.
-   */
-  messages = useT9n<typeof T9nStrings>();
-
-  private focusSetter = useFocusable<this>()(this).setFocus;
 
   //#endregion
 
@@ -131,15 +131,6 @@ export class Menu extends LitElement {
     this.setMenuItemProperties(this.menuItems);
   }
 
-  override disconnectedCallback(): void {
-    this.shadowLocaleObserver?.disconnect();
-    this.shadowLocaleObserver = undefined;
-    for (const locale of this.itemLocales.values()) {
-      locale.stop();
-    }
-    this.itemLocales.clear();
-  }
-
   override willUpdate(changes: PropertyValues<this>): void {
     /* TODO: [MIGRATION] First time Lit calls willUpdate(), changes will include not just properties provided by the user, but also any default values your component set.
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
@@ -152,6 +143,15 @@ export class Menu extends LitElement {
     ) {
       this.setMenuItemProperties(this.menuItems);
     }
+  }
+
+  override disconnectedCallback(): void {
+    this.shadowLocaleObserver?.disconnect();
+    this.shadowLocaleObserver = undefined;
+    for (const locale of this.itemLocales.values()) {
+      locale.stop();
+    }
+    this.itemLocales.clear();
   }
 
   //#endregion

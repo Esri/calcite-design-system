@@ -5,7 +5,6 @@ import { page, userEvent } from "vitest/browser";
 import type { Menu } from "./menu";
 import arabicMessages from "./assets/t9n/messages.ar.json";
 import frenchMessages from "./assets/t9n/messages.fr.json";
-import koreanMessages from "./assets/t9n/messages.ko.json";
 import {
   defaults,
   focusable,
@@ -128,7 +127,7 @@ describe("translation support", () => {
         : originalFetch(input, init),
     );
     onTestFinished(() => {
-      resolveBundle(new Response(JSON.stringify(koreanMessages)));
+      resolveBundle(new Response(JSON.stringify(arabicMessages)));
       vi.restoreAllMocks();
     });
 
@@ -142,10 +141,10 @@ describe("translation support", () => {
     el.messageOverrides = { open: "Custom open" };
     const button = page.getByTestId("item").getByRole("button");
     await expect.element(button).toHaveAccessibleName("Open");
-    resolveBundle(new Response(JSON.stringify(koreanMessages)));
+    resolveBundle(new Response(JSON.stringify(arabicMessages)));
     await expect.element(button).toHaveAccessibleName("Custom open");
     el.messageOverrides = undefined;
-    await expect.element(button).toHaveAccessibleName(koreanMessages.open);
+    await expect.element(button).toHaveAccessibleName(arabicMessages.open);
   });
 
   it("uses each item's language and preserves nested menu overrides", async () => {
