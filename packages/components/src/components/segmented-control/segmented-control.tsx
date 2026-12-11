@@ -300,6 +300,11 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
   //#region Private Methods
 
   private valueHandler(value: string | undefined): void {
+    if (value === undefined) {
+      this.selectItem(undefined);
+      return;
+    }
+
     const { items } = this;
     items.forEach((item) => (item.checked = item.value === value));
   }
@@ -337,6 +342,12 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
     const el = event.target as SegmentedControlItem["el"];
     if (el.checked) {
       this.selectItem(el);
+    } else if (
+      el === this.selectedItem &&
+      this.value === el.value &&
+      !this.items.some((item) => item.checked)
+    ) {
+      this.selectItem(undefined);
     }
     event.stopPropagation();
   }
@@ -429,12 +440,16 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
     this.setFocus();
   }
 
-  private async selectItem(selected: SegmentedControlItem["el"], emit = false): Promise<void> {
-    if (selected === this.selectedItem) {
+  private async selectItem(
+    selected: SegmentedControlItem["el"] | undefined,
+    emit = false,
+  ): Promise<void> {
+    if (selected && selected === this.selectedItem) {
       return;
     }
 
     const { items } = this;
+    const tabStop = selected ?? items[0];
     let match: SegmentedControlItem["el"] | undefined;
 
     items.forEach((item) => {
@@ -444,7 +459,7 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
         item.checked = matches;
       }
 
-      item.tabIndex = matches ? 0 : -1;
+      item.tabIndex = item === tabStop ? 0 : -1;
 
       if (matches) {
         match = item;
