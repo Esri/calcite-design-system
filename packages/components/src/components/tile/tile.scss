@@ -71,14 +71,18 @@ calcite-link {
 
 .content-container,
 .row {
-  align-items: flex-start;
   display: flex;
+  align-items: center;
 }
 
 .content-container {
-  flex-direction: column;
   @include shared.word-break();
   inline-size: var(--calcite-container-size-content-fluid);
+}
+
+:host([layout="vertical"]) .content-container {
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .text-content-container {
@@ -120,6 +124,8 @@ calcite-link {
   .text-content {
     text-align: center;
   }
+  slot[name="content-start"]::slotted(*),
+  slot[name="content-end"]::slotted(*),
   slot[name="content-bottom"]::slotted(*),
   slot[name="content-top"]::slotted(*) {
     align-self: center;
@@ -177,8 +183,18 @@ calcite-link {
   gap: var(--calcite-internal-tile-spacing);
 }
 
-.content-container--has-only-content-top-and-bottom slot[name="content-top"]::slotted(*) {
-  margin-block-end: var(--calcite-internal-tile-spacing);
+:host([layout="vertical"]) {
+  .content-container--has-only-content-start-and-end slot[name="content-start"]::slotted(*),
+  .content-container--has-only-content-start-and-end slot[name="content-top"]::slotted(*) {
+    margin-block-end: var(--calcite-internal-tile-spacing);
+  }
+}
+
+:host([layout="horizontal"]) {
+  .content-container--has-only-content-start-and-end slot[name="content-start"]::slotted(*),
+  .content-container--has-only-content-start-and-end slot[name="content-top"]::slotted(*) {
+    margin-inline-end: var(--calcite-internal-tile-spacing);
+  }
 }
 
 :host([selection-appearance="highlight"]) {
@@ -250,4 +266,8 @@ calcite-link {
 
 ::slotted(*) {
   max-inline-size: 100%;
+}
+
+:host([layout="horizontal"]) ::slotted(*) {
+  min-inline-size: 0;
 }
