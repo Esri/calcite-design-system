@@ -206,6 +206,20 @@ export class ActionBar extends LitElement {
       return;
     }
 
+    const clientSize = layout === "horizontal" ? "clientWidth" : "clientHeight";
+    const cacheKey = this.getActionSizeCacheKey();
+    if (
+      this.automaticallyOverflowedActions.some(
+        (action) =>
+          action.slot === ACTION_GROUP_SLOTS.menuActions &&
+          (action[clientSize] > 0 || this.actionSizeCache.get(action)?.[cacheKey] === undefined),
+      )
+    ) {
+      // Measure rendered menu actions and actions with invalidated sizes in the bar.
+      void this.remeasureActions();
+      return;
+    }
+
     const {
       actionGroups: defaultActionGroups,
       actionsEnd,
@@ -308,7 +322,6 @@ export class ActionBar extends LitElement {
       itemSizes.reduce((total, size) => total + size, 0) -
       authoredMenuActionSize -
       (layout === "horizontal" ? width : height);
-    const clientSize = layout === "horizontal" ? "clientWidth" : "clientHeight";
     const menuSizes = new Map<ActionGroup["el"], number>();
     authoredMenuActions.forEach((action) => {
       const group = action.parentElement as ActionGroup["el"];
@@ -373,7 +386,9 @@ export class ActionBar extends LitElement {
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
-  private focusSetter = useFocusable<this>()(this).setFocus;
+  private focusable = useFocusable<this>()(this);
+
+  private focusSetter = this.focusable.setFocus;
 
   private setExpandToggleEl = (el?: Action["el"]): void => {
     this.expandToggleEl = el;
@@ -715,7 +730,7 @@ export class ActionBar extends LitElement {
   private getItemSizes(): number[] {
     const { layout, expandToggleEl } = this;
     const clientSize = layout === "horizontal" ? "clientWidth" : "clientHeight";
-    const cacheKey: ActionSizeCacheKey = `${layout}-${this.expanded}-${this.scale}`;
+    const cacheKey = this.getActionSizeCacheKey();
     const automaticallyOverflowedActions = new Set(this.automaticallyOverflowedActions);
 
     const itemSizes = this.actions.map((action) => {
@@ -763,6 +778,10 @@ export class ActionBar extends LitElement {
 
     const fallbackSize = Math.max(...itemSizes, 0);
     return itemSizes.map((size) => size || fallbackSize);
+  }
+
+  private getActionSizeCacheKey(): ActionSizeCacheKey {
+    return `${this.layout}-${this.expanded}-${this.scale}`;
   }
 
   private getAuthoredMenuActions(actionGroups: ActionGroup["el"][]): Action["el"][] {
@@ -1273,7 +1292,6 @@ export class ActionBar extends LitElement {
     const isAutomaticallyOverflowed = this.automaticallyOverflowedActions.includes(action);
     const shouldRemeasure =
       isAutomaticallyOverflowed && this.overflowMode === "collapse" && this.layout === "horizontal";
-    const hadFocus = shouldRemeasure && action.matches(":focus");
 
     if (!this.actions.includes(action) && !isAutomaticallyOverflowed) {
       return;
@@ -1284,18 +1302,106 @@ export class ActionBar extends LitElement {
     }
 
     if (shouldRemeasure) {
-      action.slot = "";
-      action.textEnabled = this.expanded;
-      await action.updateComplete;
+      await this.remeasureActions();
+      return;
     }
 
     this.overflowActions();
-    if (shouldRemeasure) {
-      this.resize.flush();
+  }
+
+  private async remeasureActions(): Promise<void> {
+    const clientSize = this.layout === "horizontal" ? "clientWidth" : "clientHeight";
+    const cacheKey = this.getActionSizeCacheKey();
+    const textEnabledForMeasurement = this.expanded;
+    const candidates = this.automaticallyOverflowedActions.flatMap((action) => {
+      const group = action.parentElement;
+      return isActionGroup(group) &&
+        action.slot === ACTION_GROUP_SLOTS.menuActions &&
+        (action[clientSize] > 0 || this.actionSizeCache.get(action)?.[cacheKey] === undefined)
+        ? [{ action, group, textEnabled: action.textEnabled }]
+        : [];
+    });
+
+    // Prepare text sizing before moving slots so menus never observe a temporary empty state.
+    candidates.forEach(({ action }) => {
+      action.textEnabled = textEnabledForMeasurement;
+    });
+    if (this.layout === "horizontal") {
+      await Promise.all(
+        candidates.map(({ action }) => (action as Action["el"] & LitElement).updateComplete),
+      );
     }
 
-    if (hadFocus && !action.matches(":focus")) {
-      await action.setFocus({ preventScroll: true });
+    const isInOriginalGroup = (action: Action["el"], group: ActionGroup["el"]): boolean =>
+      this.el.isConnected && this.el.contains(group) && action.parentElement === group;
+    const trackedGroups = new Set(this.getTrackedActionGroups());
+    const restoreTextEnabled = (candidate: (typeof candidates)[number]): void => {
+      if (candidate.action.textEnabled === textEnabledForMeasurement) {
+        candidate.action.textEnabled = candidate.textEnabled;
+      }
+    };
+
+    const actions = candidates.filter((candidate) => {
+      const { action, group } = candidate;
+      const shouldRemeasure =
+        trackedGroups.has(group) &&
+        isInOriginalGroup(action, group) &&
+        action.slot === ACTION_GROUP_SLOTS.menuActions;
+      if (!shouldRemeasure) {
+        restoreTextEnabled(candidate);
+      }
+      return shouldRemeasure;
+    });
+
+    if (!actions.length) {
+      return;
+    }
+
+    const canMeasure =
+      this.el.isConnected &&
+      !!this.containerRef.value &&
+      !this.usesWrap &&
+      (this.layout === "horizontal" ? this.el.clientWidth > 0 : this.el.clientHeight > 0);
+    if (!canMeasure || this.expanded !== textEnabledForMeasurement) {
+      actions.forEach(restoreTextEnabled);
+      return;
+    }
+
+    if (this.overflowMode !== "collapse") {
+      actions.forEach(({ action }) => {
+        action.textEnabled = true;
+      });
+      return;
+    }
+
+    const focused = actions.find(({ action }) => action.matches(":focus"));
+    const groups = new Set(actions.map(({ group }) => group));
+    const overflowPassId = ++this.overflowPassId;
+    groups.forEach((group) => this.suppressedActionGroupActionsChange.set(group, overflowPassId));
+
+    actions.forEach(({ action }) => {
+      action.slot = "";
+    });
+    this.overflowActions();
+    this.resize.flush();
+    groups.forEach((group) =>
+      this.queueSuppressedActionGroupActionsChangeCleanup(group, overflowPassId),
+    );
+
+    if (focused) {
+      await Promise.all(
+        actions.map(({ action }) => (action as Action["el"] & LitElement).updateComplete),
+      );
+      const activeElement = this.focusable.getDeepActiveElement();
+      const ownerDocument = focused.action.ownerDocument;
+      if (
+        isInOriginalGroup(focused.action, focused.group) &&
+        this.getTrackedActionGroups().includes(focused.group) &&
+        !focused.action.matches(":focus") &&
+        (activeElement === ownerDocument.body || activeElement === ownerDocument.documentElement)
+      ) {
+        await focused.action.setFocus({ preventScroll: true });
+      }
     }
   }
 
