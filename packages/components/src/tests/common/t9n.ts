@@ -25,7 +25,7 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
   it("switches messages", async () => await assertLangSwitch());
   it("does not throw when removed during message loading", async () => await assertNoErrorOnRemovalDuringMessageLoad());
 
-  type ComponentWithMessageOverrides = IntrinsicElementsWithProp<"messageOverrides">;
+  type ComponentWithMessageOverrides = Extract<IntrinsicElementsWithProp<"messageOverrides">, { messages: unknown }>;
 
   async function getCurrentMessages(
     component: ComponentWithMessageOverrides,
@@ -49,9 +49,7 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
   async function assertOverrides(subComponents?: TagName[]): Promise<void> {
     const { el, component, reRender } = (await setUp()) as RenderResult<ComponentWithMessageOverrides>;
     const messages = await getCurrentMessages(component);
-    const firstMessageProp = Object.keys(messages).find(
-      (key) => !(key as Extract<keyof ComponentWithMessageOverrides["messages"], string>).startsWith("_"),
-    )!;
+    const firstMessageProp = Object.keys(messages).find((key) => !key.startsWith("_"))!;
     const overrideValue = "override test";
     const messageOverride = { [firstMessageProp]: overrideValue };
     el.messageOverrides = messageOverride;
