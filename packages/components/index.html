@@ -9,12 +9,76 @@
 
   <body>
     <demo-dom-swapper>
-      <!-- demo snippet start -->
-
-      <!-- use this page for quickly setting up your page for a bug fix/repro cases or feature enhancement -->
-      <!-- you can add a demo snippet by running `pnpm snippet` -->
-
-      <!-- demo snippet end -->
+      <calcite-shell>
+        <calcite-shell-panel slot="panel-start" display-mode="dock" position="start" resizable width-scale="m">
+          <calcite-action-bar slot="action-bar" class="calcite-mode-dark" expanded>
+            <calcite-action-group>
+              <calcite-action active icon="data" text="Inputs" text-enabled></calcite-action>
+              <calcite-action icon="hammer" text="Tools" text-enabled></calcite-action>
+              <calcite-action icon="export" text="Outputs" text-enabled></calcite-action>
+            </calcite-action-group>
+            <calcite-action-group>
+              <calcite-action icon="notepad" text="Notes" text-enabled></calcite-action>
+              <calcite-action icon="folder" text="Save and open" text-enabled></calcite-action>
+              <calcite-action disabled icon="date-time" text="Schedule" text-enabled></calcite-action>
+            </calcite-action-group>
+          </calcite-action-bar>
+          <calcite-panel heading="Inputs">
+            <calcite-block heading="File" expandable expanded>
+              <calcite-list>
+                <calcite-list-item label="File">
+                  <calcite-icon slot="content-start" icon="file-data"></calcite-icon>
+                  <calcite-icon slot="content-end" icon="plus-circle" scale="s"></calcite-icon>
+                </calcite-list-item>
+                <calcite-list-item label="URL">
+                  <calcite-icon slot="content-start" icon="web"></calcite-icon>
+                  <calcite-icon slot="content-end" icon="plus-circle" scale="s"></calcite-icon>
+                </calcite-list-item>
+              </calcite-list>
+            </calcite-block>
+            <calcite-block heading="Cloud storage" expandable expanded>
+              <calcite-list>
+                <calcite-list-item label="Amazon S3">
+                  <calcite-icon slot="content-start" icon="file-data"></calcite-icon>
+                  <calcite-icon slot="content-end" icon="plus-circle" scale="s"></calcite-icon>
+                </calcite-list-item>
+                <calcite-list-item label="Microsoft Azure Storage">
+                  <calcite-icon slot="content-start" icon="file-data"></calcite-icon>
+                  <calcite-icon slot="content-end" icon="plus-circle" scale="s"></calcite-icon>
+                </calcite-list-item>
+              </calcite-list>
+            </calcite-block>
+            <calcite-block heading="Database" expandable expanded>
+              <calcite-list>
+                <calcite-list-item label="Databricks">
+                  <calcite-icon slot="content-start" icon="data-cloud"></calcite-icon>
+                  <calcite-icon slot="content-end" icon="plus-circle" scale="s"></calcite-icon>
+                </calcite-list-item>
+                <calcite-list-item label="Google BigQuery">
+                  <calcite-icon slot="content-start" icon="data-cloud"></calcite-icon>
+                  <calcite-icon slot="content-end" icon="plus-circle" scale="s"></calcite-icon>
+                </calcite-list-item>
+                <calcite-list-item label="Snowflake">
+                  <calcite-icon slot="content-start" icon="data-cloud"></calcite-icon>
+                  <calcite-icon slot="content-end" icon="plus-circle" scale="s"></calcite-icon>
+                </calcite-list-item>
+              </calcite-list>
+            </calcite-block>
+            <calcite-block heading="ArcGIS" expandable expanded>
+              <calcite-list>
+                <calcite-list-item label="Feature layer">
+                  <calcite-icon slot="content-start" icon="feature-layer"></calcite-icon>
+                  <calcite-icon slot="content-end" icon="plus-circle" scale="s"></calcite-icon>
+                </calcite-list-item>
+                <calcite-list-item label="Parquet feature layer (Beta)">
+                  <calcite-icon slot="content-start" icon="parquet-feature-layer"></calcite-icon>
+                  <calcite-icon slot="content-end" icon="plus-circle" scale="s"></calcite-icon>
+                </calcite-list-item>
+              </calcite-list>
+            </calcite-block>
+          </calcite-panel>
+        </calcite-shell-panel>
+      </calcite-shell>
     </demo-dom-swapper>
     <demo-options></demo-options>
   </body>
