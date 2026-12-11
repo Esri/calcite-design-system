@@ -24,7 +24,7 @@
   stroke-width: var(--calcite-internal-stroke-width);
   fill: none;
   transform: scale(1, 1);
-  padding-block: var(--calcite-loader-spacing, 4rem);
+  padding-block: var(--calcite-loader-spacing, calc(2 * var(--calcite-space-3xl)));
 }
 
 :host([scale="s"]) {

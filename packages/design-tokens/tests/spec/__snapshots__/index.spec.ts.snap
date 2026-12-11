@@ -1442,33 +1442,6 @@ exports[`CSS > semantic should match 1`] = `
   --calcite-size-xl: 3rem;
   --calcite-size-2xl: 4rem;
   --calcite-size-3xl: 6rem;
-  --calcite-spacing-none: 0; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-none\` instead. */
-  --calcite-spacing-px: 1px; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-px\` instead. */
-  --calcite-spacing-base: 2px; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-base\` instead. */
-  --calcite-spacing-xxs: 0.25rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-2xs\` instead. */
-  --calcite-spacing-xs: 0.375rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-xs\` instead. */
-  --calcite-spacing-sm: 0.5rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-sm\` instead. */
-  --calcite-spacing-sm-plus: 0.625rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-sm-plus\` instead. */
-  --calcite-spacing-md: 0.75rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-md\` instead. */
-  --calcite-spacing-md-plus: 0.875rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-md-plus\` instead. */
-  --calcite-spacing-lg: 1rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-lg\` instead. */
-  --calcite-spacing-xl: 1.25rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-xl\` instead. */
-  --calcite-spacing-xxl: 1.5rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-2xl\` instead. */
-  --calcite-spacing-xxxl: 2rem; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-3xl\` instead. */
-  --calcite-space-none: 0; /** Replaces \`--calcite-spacing-none\` */
-  --calcite-space-px: 1px; /** Replaces \`--calcite-spacing-px\` */
-  --calcite-space-base: 2px; /** Replaces \`--calcite-spacing-base\` */
-  --calcite-space-2xs: 0.25rem; /** Replaces \`--calcite-spacing-xxs\` */
-  --calcite-space-xs: 0.375rem; /** Replaces \`--calcite-spacing-xs\` */
-  --calcite-space-sm: 0.5rem; /** Replaces \`--calcite-spacing-sm\` */
-  --calcite-space-sm-plus: 0.625rem; /** Replaces \`--calcite-spacing-sm-plus\` */
-  --calcite-space-md: 0.75rem; /** Replaces \`--calcite-spacing-md\` */
-  --calcite-space-md-plus: 0.875rem; /** Replaces \`--calcite-spacing-md-plus\` */
-  --calcite-space-lg: 1rem; /** Replaces \`--calcite-spacing-lg\` */
-  --calcite-space-xl: 1.25rem; /** Replaces \`--calcite-spacing-xl\` */
-  --calcite-space-2xl: 1.5rem; /** Replaces \`--calcite-spacing-xxl\` */
-  --calcite-space-3xl: 2rem; /** Replaces \`--calcite-spacing-xxxl\` */
-  --calcite-space-4xl: 2.75rem;
   --calcite-z-index-deep: -999999;
   --calcite-z-index: 1;
   --calcite-z-index-sticky: 300;
@@ -1479,6 +1452,53 @@ exports[`CSS > semantic should match 1`] = `
   --calcite-z-index-modal: 800;
   --calcite-z-index-popup: 900;
   --calcite-z-index-tooltip: 901;
+}
+
+:root,
+[data-calcite-density] {
+  --calcite-spacing-none: 0; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-none\` instead. */
+  --calcite-spacing-px: 1px; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-px\` instead. */
+  --calcite-spacing-base: 2px; /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-base\` instead. */
+  --calcite-spacing-xxs: round(0.25rem * var(--calcite-density-factor, 1), 1px); /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-2xs\` instead. */
+  --calcite-spacing-xs: round(0.375rem * var(--calcite-density-factor, 1), 1px); /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-xs\` instead. */
+  --calcite-spacing-sm: round(0.5rem * var(--calcite-density-factor, 1), 1px); /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-sm\` instead. */
+  --calcite-spacing-sm-plus: round(0.625rem * var(--calcite-density-factor, 1), 1px); /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-sm-plus\` instead. */
+  --calcite-spacing-md: round(0.75rem * var(--calcite-density-factor, 1), 1px); /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-md\` instead. */
+  --calcite-spacing-md-plus: round(0.875rem * var(--calcite-density-factor, 1), 1px); /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-md-plus\` instead. */
+  --calcite-spacing-lg: round(1rem * var(--calcite-density-factor, 1), 1px); /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-lg\` instead. */
+  --calcite-spacing-xl: round(1.25rem * var(--calcite-density-factor, 1), 1px); /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-xl\` instead. */
+  --calcite-spacing-xxl: round(1.5rem * var(--calcite-density-factor, 1), 1px); /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-2xl\` instead. */
+  --calcite-spacing-xxxl: round(2rem * var(--calcite-density-factor, 1), 1px); /** Deprecated in v4.0.0, removal target v6.0.0 - Use \`--calcite-space-3xl\` instead. */
+  --calcite-space-none: 0; /** Replaces \`--calcite-spacing-none\` */
+  --calcite-space-px: 1px; /** Replaces \`--calcite-spacing-px\` */
+  --calcite-space-base: 2px; /** Replaces \`--calcite-spacing-base\` */
+  --calcite-space-2xs: round(0.25rem * var(--calcite-density-factor, 1), 1px); /** Replaces \`--calcite-spacing-xxs\` */
+  --calcite-space-xs: round(0.375rem * var(--calcite-density-factor, 1), 1px); /** Replaces \`--calcite-spacing-xs\` */
+  --calcite-space-sm: round(0.5rem * var(--calcite-density-factor, 1), 1px); /** Replaces \`--calcite-spacing-sm\` */
+  --calcite-space-sm-plus: round(0.625rem * var(--calcite-density-factor, 1), 1px); /** Replaces \`--calcite-spacing-sm-plus\` */
+  --calcite-space-md: round(0.75rem * var(--calcite-density-factor, 1), 1px); /** Replaces \`--calcite-spacing-md\` */
+  --calcite-space-md-plus: round(0.875rem * var(--calcite-density-factor, 1), 1px); /** Replaces \`--calcite-spacing-md-plus\` */
+  --calcite-space-lg: round(1rem * var(--calcite-density-factor, 1), 1px); /** Replaces \`--calcite-spacing-lg\` */
+  --calcite-space-xl: round(1.25rem * var(--calcite-density-factor, 1), 1px); /** Replaces \`--calcite-spacing-xl\` */
+  --calcite-space-2xl: round(1.5rem * var(--calcite-density-factor, 1), 1px); /** Replaces \`--calcite-spacing-xxl\` */
+  --calcite-space-3xl: round(2rem * var(--calcite-density-factor, 1), 1px); /** Replaces \`--calcite-spacing-xxxl\` */
+  --calcite-space-4xl: round(2.75rem * var(--calcite-density-factor, 1), 1px);
+}
+
+:root {
+  --calcite-density-factor: 1;
+}
+
+[data-calcite-density="tight"] {
+  --calcite-density-factor: 0.5;
+}
+
+[data-calcite-density="standard"] {
+  --calcite-density-factor: 1;
+}
+
+[data-calcite-density="loose"] {
+  --calcite-density-factor: 1.5;
 }
 "
 `;

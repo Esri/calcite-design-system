@@ -7,15 +7,458 @@
     <script src="/src/demos/_assets/head.ts"></script>
   </head>
 
+  <style>
+    .content-spacing {
+      margin: var(--calcite-space-md);
+    }
+
+    .block-content-flush {
+      --calcite-block-content-space: 0px;
+    }
+
+    .button-spacing {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--calcite-space-md);
+      margin-block-start: var(--calcite-space-md);
+      margin-inline-start: var(--calcite-space-md);
+    }
+
+    .input-spacing {
+      display: flex;
+      flex-direction: column;
+      gap: var(--calcite-space-lg);
+      margin-top: var(--calcite-space-lg);
+    }
+
+    .loader-alignment {
+      align-items: flex-start;
+      margin-inline: var(--calcite-space-md);
+    }
+
+    #control-panel {
+      --calcite-dialog-size-x: 480px;
+    }
+
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--calcite-space-lg);
+    }
+
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--calcite-space-md);
+    }
+
+    .control-section + .control-section {
+      border-block-start: var(--calcite-border-width-sm) solid var(--calcite-color-border-3);
+      padding-block-start: var(--calcite-space-lg);
+    }
+
+    .control-section-heading {
+      margin: 0;
+      color: var(--calcite-color-text-2);
+      font-size: var(--calcite-font-size-relative-base);
+      font-weight: var(--calcite-font-weight-semibold);
+    }
+
+    .height-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: var(--calcite-z-index-tooltip);
+    }
+
+    .height-overlay-box {
+      position: fixed;
+      box-sizing: border-box;
+      outline: var(--calcite-border-width-md) dashed var(--calcite-color-status-danger);
+      outline-offset: calc(var(--calcite-border-width-md) * -1);
+    }
+
+    .height-overlay-label {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 100%;
+      margin-inline-start: var(--calcite-space-xs);
+      transform: translateY(-50%);
+      background-color: var(--calcite-color-status-danger);
+    }
+
+    .height-overlay-label,
+    .text-inspector-label {
+      padding: var(--calcite-space-px) var(--calcite-space-xs);
+      border-radius: var(--calcite-corner-radius-sm);
+      color: var(--calcite-color-text-inverse);
+      font-size: var(--calcite-font-size-relative-sm);
+      font-weight: var(--calcite-font-weight-semibold);
+      line-height: var(--calcite-font-line-height-sm);
+      white-space: nowrap;
+    }
+
+    .text-inspector-box {
+      position: fixed;
+      box-sizing: border-box;
+      outline: var(--calcite-border-width-sm) solid var(--calcite-color-brand);
+    }
+
+    .text-inspector-label {
+      position: fixed;
+      background-color: var(--calcite-color-brand);
+    }
+  </style>
+
   <body>
     <demo-dom-swapper>
-      <!-- demo snippet start -->
-
-      <!-- use this page for quickly setting up your page for a bug fix/repro cases or feature enhancement -->
-      <!-- you can add a demo snippet by running `pnpm snippet` -->
-
-      <!-- demo snippet end -->
+      <calcite-shell data-calcite-density="standard" style="position: absolute; inset: 0; overflow: hidden">
+        <calcite-shell-panel
+          slot="panel-start"
+          id="shell-panel-start"
+          heading="Layers"
+          width="m"
+          resizable
+          focus-trap-disabled
+        >
+          <calcite-action-bar slot="action-bar" expanded>
+            <calcite-action-group>
+              <calcite-action text="Add" icon="plus" text-enabled></calcite-action>
+              <calcite-action active text="Layers" indicator icon="layers" text-enabled></calcite-action>
+            </calcite-action-group>
+            <calcite-action-group>
+              <calcite-action text="Undo" icon="undo" text-enabled></calcite-action>
+              <calcite-action text="Redo" indicator icon="redo" text-enabled></calcite-action>
+              <calcite-action text="Save" disabled icon="save" text-enabled></calcite-action>
+            </calcite-action-group>
+            <calcite-action-group slot="bottom-actions">
+              <calcite-action text="Tips" icon="question" text-enabled></calcite-action>
+              <calcite-action text="Settings" indicator icon="gear" text-enabled></calcite-action>
+            </calcite-action-group>
+          </calcite-action-bar>
+          <calcite-fab slot="fab" kind="inverse"></calcite-fab>
+          <calcite-block-group drag-enabled>
+            <calcite-block
+              expandable
+              expanded
+              heading="Symbology"
+              description="Select type, color, and transparency"
+              icon-start="map-pin"
+            >
+              <calcite-notice open>
+                <div slot="message">The viewers are going to love this</div>
+              </calcite-notice>
+              <div class="input-spacing">
+                <calcite-input
+                  label-text="Region"
+                  placeholder="Enter your region"
+                  value="Southwest"
+                  clearable
+                ></calcite-input>
+                <calcite-slider label-text="Transparency" value="30"></calcite-slider>
+                <calcite-input-number
+                  label-text="Offset distance"
+                  placeholder="Enter an offset distance"
+                  step="1"
+                  value="5"
+                  suffix-text="mi"
+                  clearable
+                >
+                </calcite-input-number>
+                <calcite-input-date-picker label-text="Select a date" placeholder=""></calcite-input-date-picker>
+              </div>
+            </calcite-block>
+            <calcite-block
+              expandable
+              expanded
+              heading="Additional Options"
+              description="More settings"
+              icon-start="gear"
+              toggle-display="switch"
+              class="block-content-flush"
+            >
+              <calcite-list label="Park features" display-mode="nested">
+                <calcite-list-item label="Destinations" value="destinations" expanded>
+                  <calcite-list-item
+                    label="Hiking trails"
+                    description="Designated routes for hikers to use."
+                    value="hiking-trails"
+                    closable
+                    expanded
+                  >
+                    <calcite-action slot="actions-end" icon="layer" text="Trails layer"></calcite-action>
+                    <calcite-list-item label="Mountain trails" value="mountain-trails" closable> </calcite-list-item>
+                    <calcite-list-item label="River trails" value="river-trails" closable> </calcite-list-item>
+                  </calcite-list-item>
+                  <calcite-list-item
+                    label="Waterfalls"
+                    description="Vertical drops from a river."
+                    closable
+                    value="waterfalls"
+                  >
+                    <calcite-action slot="actions-end" icon="layer" text="Waterfalls layer"></calcite-action>
+                  </calcite-list-item>
+                  <calcite-list-item
+                    label="Rivers"
+                    description="Large naturally flowing watercourses."
+                    closable
+                    value="rivers"
+                  >
+                    <calcite-action slot="actions-end" icon="layer" text="Rivers layer"></calcite-action>
+                  </calcite-list-item>
+                </calcite-list-item>
+              </calcite-list>
+            </calcite-block>
+          </calcite-block-group>
+          <calcite-button slot="footer-start" icon-start="plus" kind="neutral"></calcite-button>
+          <calcite-button slot="footer-end">Button</calcite-button>
+        </calcite-shell-panel>
+        <calcite-panel heading="Content">
+          <calcite-chip-group class="content-spacing" label="demo-group-label" selection-mode="multiple">
+            <calcite-chip icon="file-csv" closable value="csv" label="CSV" appearance="outline-fill" kind="inverse">
+              CSV
+            </calcite-chip>
+            <calcite-chip
+              icon="file-excel"
+              closable
+              value="excel"
+              label="Excel"
+              appearance="outline-fill"
+              kind="inverse"
+            >
+              Excel
+            </calcite-chip>
+            <calcite-chip
+              selected
+              icon="file-kml"
+              closable
+              value="kml"
+              label="KML"
+              appearance="outline-fill"
+              kind="inverse"
+            >
+              KML
+            </calcite-chip>
+            <calcite-chip icon="file-text" closable value="text" label="Text" appearance="outline-fill" kind="inverse">
+              Text
+            </calcite-chip>
+            <calcite-chip icon="file-pdf" closable value="pdf" label="PDF" appearance="outline-fill" kind="inverse">
+              PDF
+            </calcite-chip>
+          </calcite-chip-group>
+          <calcite-radio-button-group class="content-spacing" name="plantType" layout="vertical">
+            <calcite-radio-button value="trees" label-text="Trees" checked></calcite-radio-button>
+            <calcite-radio-button value="shrubs" label-text="Shrubs"></calcite-radio-button>
+            <calcite-radio-button value="flowers" label-text="Flowers"></calcite-radio-button>
+            <calcite-radio-button value="groundcover" label-text="Groundcover"></calcite-radio-button>
+            <calcite-radio-button value="bushes" label-text="Bushes"></calcite-radio-button>
+          </calcite-radio-button-group>
+          <calcite-checkbox
+            class="content-spacing"
+            label-text="I agree to the terms and conditions."
+          ></calcite-checkbox>
+          <calcite-checkbox
+            class="content-spacing"
+            checked
+            label-text="I agree to the terms and conditions."
+          ></calcite-checkbox>
+          <calcite-loader
+            class="loader-alignment"
+            active
+            type="determinate-value"
+            value="33"
+            text="loader text"
+          ></calcite-loader>
+          <div class="button-spacing">
+            <calcite-tooltip open reference-element="button">This is a tooltip.</calcite-tooltip>
+            <calcite-button loading width="auto" id="button">Loading</calcite-button>
+            <calcite-button icon-start="basemap">Basemap</calcite-button>
+          </div>
+        </calcite-panel>
+      </calcite-shell>
     </demo-dom-swapper>
+    <calcite-dialog
+      id="control-panel"
+      heading="Controls"
+      open
+      drag-enabled
+      close-disabled
+      escape-disabled
+      focus-trap-disabled
+      placement="bottom-end"
+      width="s"
+    >
+      <div class="control-panel">
+        <section class="control-section" aria-labelledby="density-heading">
+          <h2 id="density-heading" class="control-section-heading">Density</h2>
+          <calcite-segmented-control id="density-presets" label-text="Density preset" width="full">
+            <calcite-segmented-control-item value="tight">Tight</calcite-segmented-control-item>
+            <calcite-segmented-control-item value="standard" checked>Standard</calcite-segmented-control-item>
+            <calcite-segmented-control-item value="loose">Loose</calcite-segmented-control-item>
+          </calcite-segmented-control>
+        </section>
+        <section class="control-section" aria-labelledby="inspect-heading">
+          <h2 id="inspect-heading" class="control-section-heading">Inspect</h2>
+          <calcite-switch id="height-overlay-switch" label-text-end="Show heights and text sizes"></calcite-switch>
+        </section>
+      </div>
+    </calcite-dialog>
     <demo-options></demo-options>
+
+    <script type="module">
+      const presetControl = document.getElementById("density-presets");
+      const heightOverlaySwitch = document.getElementById("height-overlay-switch");
+
+      // measure the visible control only (e.g. input field without its label, list row without nested items)
+      const heightTargets = [
+        (root) => root.querySelector('calcite-action[active][text="Layers"]')?.shadowRoot?.querySelector(".button"),
+        (root) => root.querySelector("calcite-input")?.shadowRoot?.querySelector(".wrapper"),
+        (root) => root.querySelector("calcite-list-item")?.shadowRoot?.querySelector(".row"),
+        (root) =>
+          root
+            .querySelectorAll("calcite-block")[1]
+            ?.shadowRoot?.querySelector("calcite-switch")
+            ?.shadowRoot?.querySelector(".track"),
+        (root) => [...root.querySelectorAll("calcite-chip")].at(-1)?.shadowRoot?.querySelector(".container"),
+        (root) => root.querySelector("calcite-radio-button")?.shadowRoot?.querySelector(".radio"),
+        (root) => root.querySelectorAll("calcite-checkbox")[1]?.shadowRoot?.querySelector(".toggle"),
+        (root) => root.querySelector('calcite-button[icon-start="basemap"]')?.shadowRoot?.querySelector("button"),
+      ];
+
+      let heightOverlay;
+      let heightOverlayFrame;
+      let textInspectorBox;
+      let textInspectorLabel;
+
+      function getComposedParent(element) {
+        return element.assignedSlot ?? element.parentElement ?? element.getRootNode().host;
+      }
+
+      // slotted text renders inside the shadow element that holds the slot, so check assigned nodes too
+      function hasOwnText(element) {
+        if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
+          return true;
+        }
+        return [...element.childNodes].some((node) =>
+          (node instanceof HTMLSlotElement ? node.assignedNodes({ flatten: true }) : [node]).some(
+            (child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim(),
+          ),
+        );
+      }
+
+      function findTextElement(x, y) {
+        const swapper = document.querySelector("demo-dom-swapper");
+        let element = document.elementFromPoint(x, y);
+        if (!element || (element !== swapper && !swapper.contains(element))) {
+          return null;
+        }
+        while (element.shadowRoot) {
+          const inner = element.shadowRoot.elementFromPoint(x, y);
+          if (!inner || inner === element) {
+            break;
+          }
+          element = inner;
+        }
+        for (let depth = 0; element && depth < 4; depth++) {
+          if (hasOwnText(element)) {
+            return element;
+          }
+          element = getComposedParent(element);
+        }
+        return null;
+      }
+
+      function formatPx(value) {
+        return value.endsWith("px") ? `${Number(parseFloat(value).toFixed(2))}px` : value;
+      }
+
+      function inspectText(event) {
+        const element = findTextElement(event.clientX, event.clientY);
+        textInspectorBox.hidden = textInspectorLabel.hidden = !element;
+        if (!element) {
+          return;
+        }
+        const rect = element.getBoundingClientRect();
+        const { fontSize, lineHeight } = getComputedStyle(element);
+        Object.assign(textInspectorBox.style, {
+          top: `${rect.top}px`,
+          left: `${rect.left}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+        });
+        Object.assign(textInspectorLabel.style, {
+          top: `${event.clientY + 16}px`,
+          left: `${event.clientX + 12}px`,
+        });
+        textInspectorLabel.textContent = `${formatPx(fontSize)} / ${formatPx(lineHeight)}`;
+      }
+
+      function renderHeightOverlay() {
+        const root = getDemoRoot();
+        heightTargets.forEach((findTarget, index) => {
+          const box = heightOverlay.children[index];
+          const target = findTarget(root);
+          const rect = target?.getBoundingClientRect();
+          box.hidden = !rect || rect.height === 0;
+          if (box.hidden) {
+            return;
+          }
+          Object.assign(box.style, {
+            top: `${rect.top}px`,
+            left: `${rect.left}px`,
+            width: `${rect.width}px`,
+            height: `${rect.height}px`,
+          });
+          box.firstChild.textContent = `${Number(rect.height.toFixed(2))}px`;
+        });
+        heightOverlayFrame = requestAnimationFrame(renderHeightOverlay);
+      }
+
+      function toggleHeightOverlay() {
+        if (!heightOverlaySwitch.checked) {
+          cancelAnimationFrame(heightOverlayFrame);
+          document.removeEventListener("pointermove", inspectText);
+          heightOverlay?.remove();
+          return;
+        }
+        heightOverlay = document.createElement("div");
+        heightOverlay.className = "height-overlay";
+        heightTargets.forEach(() => {
+          const box = document.createElement("div");
+          box.className = "height-overlay-box";
+          const label = document.createElement("span");
+          label.className = "height-overlay-label";
+          box.append(label);
+          heightOverlay.append(box);
+        });
+        textInspectorBox = document.createElement("div");
+        textInspectorBox.className = "text-inspector-box";
+        textInspectorLabel = document.createElement("span");
+        textInspectorLabel.className = "text-inspector-label";
+        textInspectorBox.hidden = textInspectorLabel.hidden = true;
+        heightOverlay.append(textInspectorBox, textInspectorLabel);
+        document.body.append(heightOverlay);
+        document.addEventListener("pointermove", inspectText);
+        renderHeightOverlay();
+      }
+
+      function getDemoRoot() {
+        const swapper = document.querySelector("demo-dom-swapper");
+        return swapper.context === "shadow" ? swapper.shadowRoot : swapper;
+      }
+
+      function getShell() {
+        return getDemoRoot().querySelector("calcite-shell");
+      }
+
+      function applyPreset() {
+        getShell().setAttribute("data-calcite-density", presetControl.value);
+      }
+
+      presetControl.addEventListener("calciteSegmentedControlChange", applyPreset);
+
+      heightOverlaySwitch.addEventListener("calciteSwitchChange", toggleHeightOverlay);
+    </script>
   </body>
 </html>

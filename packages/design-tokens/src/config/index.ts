@@ -79,12 +79,13 @@ const config: Config = {
     },
     css: {
       transformGroup: transformers.TransformCalciteGroup,
+      transforms: [transformers.TransformValueSpacingDensity],
       buildPath: "dist/css/",
       prefix: "calcite",
       files: [
         {
           destination: "semantic.css",
-          format: sdFormats.cssVariables,
+          format: formats.FormatSemanticDensity,
           filter: filters.FilterSemanticTokens,
         },
         {
