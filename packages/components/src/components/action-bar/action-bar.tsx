@@ -206,6 +206,25 @@ export class ActionBar extends LitElement {
       return;
     }
 
+    const {
+      actionGroups: defaultActionGroups,
+      actionsEnd,
+      actionsEndGroups,
+      actionsStart,
+      actionsStartGroups,
+      defaultSlotItems,
+    } = this;
+    const slottedActionGroups = [
+      ...actionsStartGroups,
+      ...defaultActionGroups,
+      ...actionsEndGroups,
+    ];
+    this.automaticallyOverflowedActions = this.automaticallyOverflowedActions.filter((action) =>
+      slottedActionGroups.some(
+        (group) => action.parentElement === group && this.el.contains(group),
+      ),
+    );
+
     const clientSize = layout === "horizontal" ? "clientWidth" : "clientHeight";
     const cacheKey = this.getActionSizeCacheKey();
     if (
@@ -220,19 +239,6 @@ export class ActionBar extends LitElement {
       return;
     }
 
-    const {
-      actionGroups: defaultActionGroups,
-      actionsEnd,
-      actionsEndGroups,
-      actionsStart,
-      actionsStartGroups,
-      defaultSlotItems,
-    } = this;
-    const slottedActionGroups = [
-      ...actionsStartGroups,
-      ...defaultActionGroups,
-      ...actionsEndGroups,
-    ];
     const authoredMenuActions = this.getAuthoredMenuActions(slottedActionGroups);
     const itemSizes = this.getItemSizes();
 
@@ -621,7 +627,10 @@ export class ActionBar extends LitElement {
       "calciteInternalActionGroupActionsChange",
       this.handleActionGroupActionsChange,
     );
-    this.listen<CustomEvent<void>>("calciteInternalActionTextChange", this.handleActionTextChange);
+    this.listen<CustomEvent<void>>(
+      "calciteInternalActionContentChange",
+      this.handleActionContentChange,
+    );
     this.listen<CustomEvent<void>>(
       "calciteInternalActionMenuActionsChange",
       this.handleActionMenuActionsChange,
@@ -1287,25 +1296,15 @@ export class ActionBar extends LitElement {
     this.syncNavigationItemTabIndexes();
   }
 
-  private async handleActionTextChange(event: CustomEvent<void>): Promise<void> {
-    const action = event.target as Action["el"] & LitElement;
+  private handleActionContentChange(event: CustomEvent<void>): void {
+    const action = event.target as Action["el"];
     const isAutomaticallyOverflowed = this.automaticallyOverflowedActions.includes(action);
-    const shouldRemeasure =
-      isAutomaticallyOverflowed && this.overflowMode === "collapse" && this.layout === "horizontal";
 
     if (!this.actions.includes(action) && !isAutomaticallyOverflowed) {
       return;
     }
 
-    if (isAutomaticallyOverflowed) {
-      this.actionSizeCache.delete(action);
-    }
-
-    if (shouldRemeasure) {
-      await this.remeasureActions();
-      return;
-    }
-
+    this.actionSizeCache.delete(action);
     this.overflowActions();
   }
 

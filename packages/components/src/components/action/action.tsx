@@ -130,7 +130,10 @@ export class Action extends LitElement {
 
   private buttonId = IDS.button(this.guid);
 
-  private mutationObserver = createObserver("mutation", () => this.requestUpdate());
+  private mutationObserver = createObserver("mutation", () => {
+    this.requestUpdate();
+    this.calciteInternalActionContentChange.emit();
+  });
 
   /**
    * Made into a prop for testing purposes only
@@ -320,7 +323,7 @@ export class Action extends LitElement {
 
   //#region Events
 
-  calciteInternalActionTextChange = createEvent({ cancelable: false, composed: true });
+  calciteInternalActionContentChange = createEvent({ cancelable: false, composed: true });
 
   //#endregion
 
@@ -336,8 +339,13 @@ export class Action extends LitElement {
   }
 
   override updated(changes: PropertyValues<this>): void {
-    if (changes.get("text") !== undefined) {
-      this.calciteInternalActionTextChange.emit();
+    if (
+      changes.get("text") !== undefined ||
+      changes.has("icon") ||
+      changes.get("loading") !== undefined ||
+      changes.get("indicator") !== undefined
+    ) {
+      this.calciteInternalActionContentChange.emit();
     }
   }
 
