@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import baseConfig from "../../lint-staged.config.mjs";
+import baseConfig from "../../lint-staged.config.ts";
 
 /**
  * @filename: lint-staged.config.mjs
