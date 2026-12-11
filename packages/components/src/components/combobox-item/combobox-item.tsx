@@ -190,9 +190,8 @@ export class ComboboxItem extends LitElement {
   @property() heading!: string;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 
@@ -221,9 +220,8 @@ export class ComboboxItem extends LitElement {
   @property() scale: Scale = "m";
 
   /**
-   * When `true`, the component is selected.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true })
   get selected(): boolean {

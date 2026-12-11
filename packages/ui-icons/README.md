@@ -70,14 +70,21 @@ Some icons use multiple paths and opacity in their construction, for these the d
 ```js
 import { imageLayer16 } from "@esri/calcite-ui-icons/js/imageLayer16.js";
 
-console.log(imageLayer16); // => [{ path: "M16 6v3H5.035l5 5H6.5L0 7.5 6.5 1h3.536l-5 5z", opacity: .4 }, ...]
+console.log(imageLayer16); // => [{ d: "M16...", opacity: "0.4" }, ...]
 ```
 
 **Note**: It is not recommended to import the entire library of icons. This will have negative performance implications. Use the technique above to select only the icons your users actually need to download.
 
 ### TypeScript
 
-Types are also available for projects leveraging TypeScript. `CalciteIconPath` describes all exported icons (both single and multipath) while `CalciteMultiPathEntry` describes an individual path from a multipath icon.
+`IconPath` describes both single and multipath icons. `MultiPathEntry` describes one entry in a multipath icon. Named imports from the package root and individual JS files are typed according to their actual path format.
+
+TypeScript also types JSON imports at their existing paths, including the catalog, keywords, and individual icons. For example, in Node.js ESM:
+
+```ts
+import catalog from "@esri/calcite-ui-icons/docs/icons.json" with { type: "json" };
+import paths from "@esri/calcite-ui-icons/js/imageLayer16.json" with { type: "json" };
+```
 
 ### JSON Format
 
@@ -96,17 +103,17 @@ This will give you an object containing all the icons in the library at all size
     blog: {
       alias: ['social'],
       category: 'Social-Media',
-      16:['M15.541...'],
-      24:['M23.756...'],
-      32:['M31.618...']
+      16: "M15.541...",
+      24: "M23.756...",
+      32: "M31.618..."
     },
     "image-layer": {
       alias:[ "raster", ...],
       category:"GIS",
       multiPath: true,
-      16:[{ path: "M16...", opacity: .4 }, ...],
-      24:[{ path: "M127...", opacity: .4 }, ...],
-      32:[{ path: "M112...", opacity: .4 }, ...]
+      16:[{ d: "M16...", opacity: "0.4" }, ...],
+      24:[{ d: "M127...", opacity: "0.4" }, ...],
+      32:[{ d: "M112...", opacity: "0.4" }, ...]
     },
     ...
   }

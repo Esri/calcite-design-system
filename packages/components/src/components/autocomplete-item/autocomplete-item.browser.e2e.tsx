@@ -4,6 +4,7 @@ import { h } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { defaults, reflects, hidden, renders, slots, disabled, themed } from "../../tests/common";
 import { CSS, SLOTS } from "./resources";
+import type { AutocompleteItem } from "./autocomplete-item";
 
 describe("defaults", () => {
   defaults(
@@ -53,9 +54,10 @@ describe("disabled", () => {
   disabled(() => mount("calcite-autocomplete-item"), { focusTarget: "none" });
 
   it("does not emit or toggle selected when a disabled item is clicked", async () => {
-    const { el, reRender } = await mount("calcite-autocomplete-item");
     const selectSpy = vi.fn();
-    el.addEventListener("calciteAutocompleteItemSelect", selectSpy);
+    const { el, reRender } = await mount<AutocompleteItem>(
+      <calcite-autocomplete-item oncalciteAutocompleteItemSelect={selectSpy} />,
+    );
 
     el.disabled = true;
     await reRender();
@@ -63,30 +65,31 @@ describe("disabled", () => {
     await userEvent.click(el, { force: true });
     await reRender();
 
-    expect(el.selected).toBe(false);
+    await expect.element(el).toHaveProperty("selected", false);
     expect(selectSpy).toHaveBeenCalledTimes(0);
   });
 });
 
 describe("requestSelection", () => {
   it("emits calciteAutocompleteItemSelect without changing selected", async () => {
-    const { el, reRender } = await mount("calcite-autocomplete-item");
     const selectSpy = vi.fn();
-    el.addEventListener("calciteAutocompleteItemSelect", selectSpy);
+    const { el, reRender } = await mount<AutocompleteItem>(
+      <calcite-autocomplete-item oncalciteAutocompleteItemSelect={selectSpy} />,
+    );
 
-    expect(el.selected).toBe(false);
+    await expect.element(el).toHaveProperty("selected", false);
     expect(typeof (el as any).emitSelectEvent).toBe("undefined");
 
     (el as any).requestSelection();
     await reRender();
 
-    expect(el.selected).toBe(false);
+    await expect.element(el).toHaveProperty("selected", false);
     expect(selectSpy).toHaveBeenCalledTimes(1);
 
     (el as any).requestSelection();
     await reRender();
 
-    expect(el.selected).toBe(false);
+    await expect.element(el).toHaveProperty("selected", false);
     expect(selectSpy).toHaveBeenCalledTimes(2);
   });
 });

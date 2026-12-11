@@ -196,9 +196,8 @@ export class InlineEditable extends LitElement implements LabelableComponent {
   }
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 

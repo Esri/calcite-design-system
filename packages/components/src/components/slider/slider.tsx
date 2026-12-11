@@ -43,11 +43,7 @@ import { styles } from "./slider.scss";
 import T9nStrings from "./assets/t9n/messages.en.json";
 import { isEqual } from "es-toolkit";
 import { createObserver } from "../../utils/observers";
-import {
-  getHandleLabelOffsets,
-  getVisibleTickLabels,
-  type HorizontalBounds,
-} from "./utils";
+import { getHandleLabelOffsets, getVisibleTickLabels, type HorizontalBounds } from "./utils";
 
 declare global {
   interface DeclareElements {
@@ -502,9 +498,8 @@ export class Slider extends LitElement implements LabelableComponent {
   @property({ reflect: true }) name?: string;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 
@@ -544,9 +539,8 @@ export class Slider extends LitElement implements LabelableComponent {
   @property({ reflect: true }) snap = false;
 
   /**
-   * Specifies the status of the input field, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 

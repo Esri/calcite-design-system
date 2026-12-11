@@ -182,9 +182,8 @@ export class Card extends LitElement {
   @property() label?: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
@@ -201,9 +200,8 @@ export class Card extends LitElement {
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * When `true`, the component is selected.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) selected = false;
 
@@ -247,7 +245,10 @@ export class Card extends LitElement {
   //#region Events
 
   /**
-   * Fires when the component is selected.
+   * Fires when the component resides in a parent `calcite-card-group` with a `selectionMode` that is not `"none"`
+   * and its `selected` state changes.
+   *
+   * Setting `selected` directly on the component does not fire the event.
    *
    * @public
    */

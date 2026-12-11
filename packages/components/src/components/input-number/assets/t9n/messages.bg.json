@@ -3,6 +3,7 @@
   "clear": "Изчистване на стойност",
   "confirmInlineEditingChanges": "Запазване",
   "enableInlineEditing": "Редактиране",
+  "invalidNumber": "Please enter a number.",
   "loading": "Зареждане",
   "required": "Необходими"
 }

@@ -17,7 +17,7 @@ interface InteractiveContainerProps extends CustomAttributes {
   disabled: boolean;
 }
 
-const CSS = {
+export const CSS = {
   container: "interaction-container",
 };
 

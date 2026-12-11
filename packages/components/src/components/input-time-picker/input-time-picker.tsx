@@ -11,7 +11,7 @@ import {
 } from "@arcgis/lumina";
 import { createRef } from "lit/directives/ref.js";
 import { useDirection } from "@arcgis/lumina/controllers";
-import { LogicalPlacement, OverlayPositioning } from "../../utils/floating-ui";
+import { LogicalPlacement, OverlayPositioning } from "../../controllers/useFloatingUi";
 import { getLabelText } from "../../utils/label";
 import { type LabelableComponent, useLabel } from "../../controllers/useLabel";
 import { NumberingSystem } from "../../utils/locale";
@@ -358,9 +358,8 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
   @property() name?: string;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) numberingSystem!: NumberingSystem;
 
@@ -414,9 +413,8 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * Specifies the input field's status, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 
@@ -460,10 +458,9 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
   //#region Public Methods
 
   /**
-   * Updates the component's position.
-   *
    * @public
-   * @param delayed If true, delay the repositioning.
+   * @copyDoc
+   * @param delayed
    */
   @method()
   async reposition(delayed = false): Promise<void> {

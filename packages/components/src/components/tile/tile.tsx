@@ -168,9 +168,8 @@ export class Tile extends LitElement implements SelectableComponent {
   @property({ reflect: true }) href?: string;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 
@@ -206,9 +205,8 @@ export class Tile extends LitElement implements SelectableComponent {
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * When `true` and the parent's `selectionMode` is `"single"`, `"single-persist"', or `"multiple"`, the component is selected.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) selected = false;
 

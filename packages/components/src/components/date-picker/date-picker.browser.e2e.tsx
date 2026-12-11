@@ -71,7 +71,7 @@ describe("focusable", () => {
     await focusActiveDay();
     await userEvent.keyboard("{ArrowRight}");
 
-    await expect.poll(() => nextDay.getRootNode()).toHaveProperty("activeElement", nextDay);
+    await expect.element(nextDay).toHaveFocus();
   });
 });
 

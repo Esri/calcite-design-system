@@ -1424,6 +1424,9 @@
     "block-height-short": 61961,
     "block-height-medium": 61962,
     "filter-x": 61963,
-    "diamond-gem": 61964
+    "diamond-gem": 61964,
+    "toggle-intermediate": 61965,
+    "geometry-snapping": 61966,
+    "drawing-tooltip": 61967
   }
 }

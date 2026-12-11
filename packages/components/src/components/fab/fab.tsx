@@ -92,9 +92,8 @@ export class Fab extends LitElement {
   @property({ reflect: true }) disabled = false;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon: IconName = ICONS.plus;
 
@@ -119,9 +118,8 @@ export class Fab extends LitElement {
   @property() label?: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
