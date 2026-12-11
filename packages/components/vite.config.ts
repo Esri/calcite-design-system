@@ -1,5 +1,4 @@
 import { execSync } from "child_process";
-import autoprefixer from "autoprefixer";
 import stylelint from "stylelint";
 // TODO: [MIGRATION] evaluate the usages of the key={} props - most of the time key is not necessary in Lit. See https://webgis.esri.com/arcgis-components/?path=/docs/lumina-jsx--docs#key-prop
 import { defineConfig, type UserConfig } from "vite";
@@ -65,7 +64,6 @@ export function createConfig({
     css: {
       postcss: {
         plugins: [
-          autoprefixer(),
           stylelint({
             configFile: ".stylelintrc-postcss.json",
             fix: true,
