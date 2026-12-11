@@ -477,9 +477,7 @@ export class Chip extends LitElement {
           ? "radio"
           : this.interactive
             ? "button"
-            : this.closable
-              ? undefined
-              : "img";
+            : "img";
     const ariaChecked =
       this.selectionMode !== "none" && this.interactive ? this.selected : undefined;
     const content = (
@@ -523,7 +521,7 @@ export class Chip extends LitElement {
           {this.closable ? (
             <div
               ariaChecked={ariaChecked}
-              ariaLabel={role ? this.label : undefined}
+              ariaLabel={this.label}
               class={CSS.primary}
               onClick={this.handleEmittingEvent}
               ref={this.containerRef}

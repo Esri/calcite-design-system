@@ -26,6 +26,13 @@ describe("accessible with icon only", () => {
 
 describe("accessible when closable", () => {
   accessible(() => mount(<calcite-chip closable icon="basemap" label="Gray basemap" />));
+
+  it("preserves the accessible name of an icon-only chip", async () => {
+    await mount(<calcite-chip closable icon="basemap" label="Gray basemap" />);
+
+    await expect.element(page.getByRole("img")).toHaveAccessibleName("Gray basemap");
+    await expect.element(page.getByRole("button", { name: "Close" })).toBeVisible();
+  });
 });
 
 describe.each(["none", "multiple", "single", "single-persist"] as const)(
