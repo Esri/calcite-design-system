@@ -5,7 +5,7 @@ import cspellPlugin from "@cspell/eslint-plugin";
 
 export default tseslint.config(
   {
-    files: ["**/*.{ts,cjs,mjs,js}"],
+    files: ["**/*.{ts,cjs}"],
     extends: [eslint.configs.recommended, tseslint.configs.recommended],
     plugins: { "@cspell": cspellPlugin },
 

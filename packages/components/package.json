@@ -45,7 +45,7 @@
     "lint:json": "prettier --ignore-path \"../../.prettierignore\" --write \"**/*.json\" >/dev/null",
     "lint:md": "prettier --ignore-path \"../../.prettierignore\" --write \"**/*.md\" >/dev/null && markdownlint-cli2 \"**/*.md\" --fix --config \"../../.markdownlint-cli2.jsonc\"",
     "lint:scss": "stylelint --fix \"src/**/*.scss\" && prettier --ignore-path \"../../.prettierignore\" --write \"**/*.scss\" >/dev/null",
-    "lint:ts": "eslint --flag unstable_native_nodejs_ts_config --fix && prettier --ignore-path \"../../.prettierignore\" --write \"**/*.{ts,tsx,cjs,mjs}\" >/dev/null",
+    "lint:ts": "eslint --flag unstable_native_nodejs_ts_config --fix && prettier --ignore-path \"../../.prettierignore\" --write \"**/*.{ts,tsx,mts,cts}\" >/dev/null",
     "screenshot-tests": "pnpm build-storybook",
     "screenshot-tests:preview": "pnpm util:prep-build-reqs && NODE_OPTIONS=--openssl-legacy-provider STORYBOOK_SCREENSHOT_LOCAL_BUILD=true storybook dev",
     "screenshot-tests:publish": "pnpm screenshot-tests && storybook-to-ghpages --existing-output-dir=docs",

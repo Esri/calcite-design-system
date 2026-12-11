@@ -31,7 +31,7 @@
     "clean": "rimraf node_modules dist .turbo",
     "lint:json": "prettier --ignore-path \"../../.prettierignore\" --write \"**/*.json\" >/dev/null",
     "lint:md": "prettier --ignore-path \"../../.prettierignore\" --write \"**/*.md\" >/dev/null && markdownlint-cli2 \"**/*.md\" --fix --config \"../../.markdownlint-cli2.jsonc\"",
-    "lint:ts": "eslint --flag unstable_native_nodejs_ts_config --fix && prettier --ignore-path \"../../.prettierignore\" --write \"**/*.{ts,tsx,cjs,mjs}\" >/dev/null",
+    "lint:ts": "eslint --flag unstable_native_nodejs_ts_config --fix && prettier --ignore-path \"../../.prettierignore\" --write \"**/*.{ts,tsx,mts,cts}\" >/dev/null",
     "lint": "concurrently npm:lint:*",
     "test": "vitest run",
     "test:ci": "pnpm test",

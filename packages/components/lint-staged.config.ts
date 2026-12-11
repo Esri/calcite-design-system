@@ -12,7 +12,7 @@ export default {
       `prettier --ignore-path ${resolve(dirname, "../../.prettierignore")} --write ${files}`,
     ];
   },
-  "*.{ts,tsx,mjs,cjs}": (absolutePaths) => {
+  "*.{ts,tsx,mts,cts}": (absolutePaths) => {
     const files = absolutePaths.join(" ");
     const { dirname } = import.meta;
     return [

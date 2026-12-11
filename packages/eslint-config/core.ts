@@ -9,7 +9,7 @@ export default tseslint.config(
   prettierConfig,
 
   {
-    files: ["**/*.{ts,tsx,mts,cts,mjs,cjs}"],
+    files: ["**/*.{ts,tsx,mts,cts}"],
     extends: [eslint.configs.recommended, tseslint.configs.recommended, jsdocPlugin.configs["flat/recommended"]],
     plugins: {
       "@cspell": cspellPlugin,
@@ -106,7 +106,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/controllers/**/*.{js,jsx,ts,tsx}"],
+    files: ["src/controllers/**/*.{ts,tsx}"],
     rules: {
       "unicorn/filename-case": "off",
     },

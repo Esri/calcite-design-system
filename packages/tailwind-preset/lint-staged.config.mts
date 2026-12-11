@@ -4,7 +4,7 @@ import baseConfig from "../../lint-staged.config.ts";
 
 export default {
   ...baseConfig,
-  "*.{ts,tsx,mts,cts,mjs,cjs}": (absolutePaths) => {
+  "*.{ts,tsx,mts,cts}": (absolutePaths) => {
     const files = absolutePaths.join(" ");
     const { dirname } = import.meta;
     return [

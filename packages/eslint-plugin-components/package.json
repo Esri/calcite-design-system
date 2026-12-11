@@ -9,10 +9,8 @@
   },
   "license": "SEE LICENSE.md",
   "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "files": [
     "dist/index.js",
-    "dist/**/*.d.ts",
     "THIRD-PARTY-NOTICES.md"
   ],
   "scripts": {

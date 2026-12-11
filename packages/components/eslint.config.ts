@@ -156,7 +156,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/controllers/**/*.{js,jsx,ts,tsx}"],
+    files: ["src/controllers/**/*.{ts,tsx}"],
     rules: {
       "unicorn/filename-case": "off",
     },
