@@ -477,6 +477,14 @@
     @include shared.focus-outset();
   }
 
+  &.closable {
+    padding-inline: 0;
+
+    &:not(.non-interactive):has(.primary:focus) {
+      @include shared.focus-outset();
+    }
+  }
+
   &.text--slotted .title {
     @include shared.truncate();
   }
@@ -492,6 +500,26 @@
       padding: var(--calcite-theme-space-none, var(--calcite-spacing-none, 0));
     }
   }
+}
+
+.primary {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  align-self: stretch;
+  outline: none;
+  margin-inline-start: calc(-1 * var(--calcite-border-width-sm));
+  padding-inline-start: calc(var(--calcite-internal-chip-container-space-x-start) + var(--calcite-border-width-sm));
+}
+
+.close-area {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  cursor: pointer;
+  margin-block: calc(-1 * var(--calcite-border-width-sm));
+  margin-inline-end: calc(-1 * var(--calcite-border-width-sm));
+  padding-inline-end: calc(var(--calcite-internal-chip-container-space-x-end) + var(--calcite-border-width-sm));
 }
 
 .title {

@@ -1,6 +1,15 @@
 import { PropertyValues, isServer } from "lit";
 import { createRef } from "lit/directives/ref.js";
-import { LitElement, property, createEvent, h, method, state, JsxNode } from "@arcgis/lumina";
+import {
+  LitElement,
+  property,
+  createEvent,
+  Fragment,
+  h,
+  method,
+  state,
+  JsxNode,
+} from "@arcgis/lumina";
 import { focusElement, slotChangeHasAssignedElement } from "../../utils/dom";
 import { Appearance, Kind, Scale, SelectionMode } from "../types";
 import { isActivationKey } from "../../utils/key";
@@ -331,8 +340,10 @@ export class Chip extends LitElement {
       switch (event.key) {
         case " ":
         case "Enter":
-          this.handleEmittingEvent();
-          event.preventDefault();
+          if (!event.defaultPrevented) {
+            this.handleEmittingEvent();
+            event.preventDefault();
+          }
           break;
         case "Backspace":
         case "Delete":
@@ -432,15 +443,16 @@ export class Chip extends LitElement {
 
   private renderCloseButton(): JsxNode {
     return (
-      <calcite-action
-        class={CSS.close}
-        icon={ICONS.close}
-        onClick={this.close}
-        onKeyDown={this.closeButtonKeyDownHandler}
-        ref={this.closeButtonRef}
-        scale={this.scale}
-        text={this.messages.dismissLabel}
-      />
+      <div class={CSS.closeArea} onClick={this.close}>
+        <calcite-action
+          class={CSS.close}
+          icon={ICONS.close}
+          onKeyDown={this.closeButtonKeyDownHandler}
+          ref={this.closeButtonRef}
+          scale={this.scale}
+          text={this.messages.dismissLabel}
+        />
+      </div>
     );
   }
 
@@ -465,16 +477,24 @@ export class Chip extends LitElement {
           ? "radio"
           : this.interactive
             ? "button"
-            : this.closable
-              ? undefined
-              : "img";
+            : "img";
+    const ariaChecked =
+      this.selectionMode !== "none" && this.interactive ? this.selected : undefined;
+    const content = (
+      <>
+        {this.selectionMode !== "none" && this.renderSelectionIcon()}
+        {this.renderChipImage()}
+        {this.icon && this.renderIcon()}
+        <span class={CSS.title}>
+          <slot onSlotChange={this.handleDefaultSlotChange} />
+        </span>
+      </>
+    );
     return (
       <this.interactiveContainer disabled={disabled}>
         <div
-          ariaChecked={
-            this.selectionMode !== "none" && this.interactive ? this.selected : undefined
-          }
-          ariaLabel={this.label}
+          ariaChecked={this.closable ? undefined : ariaChecked}
+          ariaLabel={this.closable ? undefined : this.label}
           class={{
             [CSS.container]: true,
             [CSS.textSlotted]: this.hasText,
@@ -493,17 +513,26 @@ export class Chip extends LitElement {
               (this.selectionMode === "none" ||
                 (!!this.selectionMode && this.selectionMode !== "multiple" && !this.selected)),
           }}
-          onClick={this.handleEmittingEvent}
-          ref={this.containerRef}
-          role={role}
-          tabIndex={disableInteraction ? -1 : 0}
+          onClick={this.closable ? undefined : this.handleEmittingEvent}
+          ref={this.closable ? undefined : this.containerRef}
+          role={this.closable ? undefined : role}
+          tabIndex={this.closable ? undefined : disableInteraction ? -1 : 0}
         >
-          {this.selectionMode !== "none" && this.renderSelectionIcon()}
-          {this.renderChipImage()}
-          {this.icon && this.renderIcon()}
-          <span class={CSS.title}>
-            <slot onSlotChange={this.handleDefaultSlotChange} />
-          </span>
+          {this.closable ? (
+            <div
+              ariaChecked={ariaChecked}
+              ariaLabel={this.label}
+              class={CSS.primary}
+              onClick={this.handleEmittingEvent}
+              ref={this.containerRef}
+              role={role}
+              tabIndex={disableInteraction ? -1 : 0}
+            >
+              {content}
+            </div>
+          ) : (
+            content
+          )}
           {this.closable && this.renderCloseButton()}
         </div>
       </this.interactiveContainer>
