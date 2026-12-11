@@ -1,6 +1,6 @@
 import { newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { expect, it } from "vitest";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 
 import { CSS as DropdownCSS } from "../dropdown/resources";
 import type { Scale } from "../types";

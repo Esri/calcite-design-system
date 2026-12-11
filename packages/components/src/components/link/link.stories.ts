@@ -1,6 +1,6 @@
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
 import * as icons from "@esri/calcite-ui-icons";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Link } from "./link";
 import "./link"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature

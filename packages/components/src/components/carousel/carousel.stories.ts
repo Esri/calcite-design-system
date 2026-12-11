@@ -1,5 +1,5 @@
 import { boolean, modesDarkDefault } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Carousel } from "./carousel";

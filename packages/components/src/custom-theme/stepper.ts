@@ -1,6 +1,6 @@
 import "../components/stepper-item/stepper-item";
 import "../components/stepper/stepper";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const stepperTokens = {
   calciteStepperBarGap: "",

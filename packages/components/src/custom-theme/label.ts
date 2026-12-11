@@ -1,6 +1,6 @@
 import "../components/input/input";
 import "../components/label/label";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const labelTokens = {
   calciteLabelMarginBottom: "",

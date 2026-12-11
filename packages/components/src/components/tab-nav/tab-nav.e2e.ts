@@ -1,7 +1,7 @@
 import { newE2EPage, E2EPage, E2EElement, EventSpy } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { describe, expect, it, beforeEach } from "vitest";
 
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { getElementRect } from "../../tests/utils/puppeteer";
 import { CSS } from "./resources";
 

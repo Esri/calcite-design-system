@@ -1,5 +1,5 @@
 import "../components/time-picker/time-picker";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const timePickerTokens = {
   calciteTimePickerBackgroundColor: "",

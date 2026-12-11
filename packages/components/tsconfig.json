@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "@esri/calcite-typescript-config/tsconfig.lumina.json",
-  "include": ["src", "vite-env.d.ts", ".storybook/**/*", "support/formatting.ts"],
+  "include": ["src", "vite-env.d.ts", ".storybook/**/*"],
   "exclude": ["**/[!_]*assets*/**", ".storybook/main.ts", "src/tests/integration/deprecated-token-fallbacks.spec.ts"]
 }

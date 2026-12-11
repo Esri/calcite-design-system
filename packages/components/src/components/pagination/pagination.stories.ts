@@ -1,7 +1,7 @@
 import { defaultLocale } from "@arcgis/toolkit/intl";
 import { defaultNumberingSystem } from "../../utils/locale";
 import { boolean, createBreakpointStories, modesDarkDefault } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Pagination } from "./pagination";
 import "./pagination"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature

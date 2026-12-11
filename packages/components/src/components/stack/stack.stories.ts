@@ -1,6 +1,6 @@
 import { boolean, modesDarkDefault } from "../../../.storybook/utils";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import type { Stack } from "./stack";
 import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 import "../action-menu/action-menu"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature

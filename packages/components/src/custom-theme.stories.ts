@@ -1,4 +1,4 @@
-import { html } from "../support/formatting";
+import { html } from "./tests/utils/formatting";
 import { allModes } from "../.storybook/modes";
 import { setCSSVariables } from "./tests/utils/css-token-values";
 import {

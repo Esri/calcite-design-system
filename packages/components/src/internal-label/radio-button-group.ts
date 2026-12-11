@@ -1,4 +1,4 @@
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 import "../components/icon/icon";
 import "../components/radio-button-group/radio-button-group";
 import "../components/radio-button/radio-button";

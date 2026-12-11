@@ -1,6 +1,6 @@
 import "../components/label/label";
 import "../components/progress/progress";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const progressTokens = {
   calciteProgressBackgroundColor: "",

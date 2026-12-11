@@ -9,7 +9,7 @@ import "../option/option";
 import "../select/select";
 import "../text-area/text-area";
 import { optionalAttribute } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 
 type FieldSetStoryArgs = {
   legend: string;

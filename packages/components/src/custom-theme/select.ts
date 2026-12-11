@@ -1,6 +1,6 @@
 import "../components/option/option";
 import "../components/select/select";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const selectTokens = {
   calciteSelectFontSize: "",
