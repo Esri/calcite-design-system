@@ -2,7 +2,7 @@ import { BlockSection } from "../block-section/block-section";
 import { iconNames } from "../../../.storybook/helpers";
 import { boolean, optionalAttribute, modesDarkDefault } from "../../../.storybook/utils";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { defaultEndMenuPlacement } from "../../controllers/useFloatingUi";
 import { Scale } from "../types";

@@ -1,5 +1,5 @@
 import "../components/input-message/input-message";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const inputMessageTokens = {
   calciteInputMessageIconColor: "",

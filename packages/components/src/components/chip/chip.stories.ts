@@ -1,7 +1,7 @@
 import { iconNames } from "../../../.storybook/helpers";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Chip } from "./chip";
 import "./chip"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature

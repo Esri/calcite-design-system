@@ -1,4 +1,4 @@
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 import "../components/checkbox/checkbox";
 
 export const checkbox = html`<calcite-checkbox

@@ -1,5 +1,5 @@
 import "../components/loader/loader";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const loaderTokens = {
   calciteLoaderFontSize: "",

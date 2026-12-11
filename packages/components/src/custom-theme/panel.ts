@@ -3,7 +3,7 @@ import "../components/button/button";
 import "../components/checkbox/checkbox";
 import "../components/label/label";
 import "../components/panel/panel";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const panelTokens = {
   calcitePanelBackgroundColor: "",

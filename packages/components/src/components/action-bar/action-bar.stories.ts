@@ -1,6 +1,6 @@
 import { without } from "es-toolkit";
 import { boolean, modesDarkDefault } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { ActionBar } from "./action-bar";
 import "./action-bar"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature

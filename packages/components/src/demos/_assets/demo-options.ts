@@ -1,4 +1,4 @@
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { DomSwapper } from "./demo-dom-swapper";
 
 class DemoOptions extends HTMLElement {

@@ -1,4 +1,4 @@
-import { html } from "../support/formatting";
+import { html } from "./tests/utils/formatting";
 import { autocomplete } from "./internal-label/autocomplete";
 import { checkbox } from "./internal-label/checkbox";
 import { combobox } from "./internal-label/combobox";

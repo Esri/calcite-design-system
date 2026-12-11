@@ -1,5 +1,5 @@
 import "../components/input-time-zone/input-time-zone";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const inputTimeZoneTokens = {
   calciteInputTimeZoneCornerRadius: "",

@@ -1,4 +1,4 @@
-import { html } from "../support/formatting";
+import { html } from "./tests/utils/formatting";
 import "./components/combobox-item/combobox-item";
 import "./components/combobox/combobox";
 import "./components/input-date-picker/input-date-picker";

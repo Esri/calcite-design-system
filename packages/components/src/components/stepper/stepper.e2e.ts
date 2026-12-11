@@ -1,6 +1,6 @@
 import { E2EPage, newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { findAll, isElementFocused } from "../../tests/utils/puppeteer";
 import { CSS as STEPPER_ITEM_CSS } from "../stepper-item/resources";
 import type { Stepper } from "./stepper";

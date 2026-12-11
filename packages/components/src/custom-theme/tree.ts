@@ -1,6 +1,6 @@
 import "../components/tree-item/tree-item";
 import "../components/tree/tree";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const treeTokens = {
   calciteTreeTextColor: "",

@@ -1,7 +1,7 @@
 import { defaultLocale, supportedLocales } from "@arcgis/toolkit/intl";
 import type { StoryContext } from "@storybook/web-components-vite";
 import { boolean, createBreakpointStories, modesDarkDefault } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { DatePicker } from "./date-picker";
 import "./date-picker"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature

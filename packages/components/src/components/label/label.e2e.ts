@@ -1,7 +1,7 @@
 import { newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { describe, expect, it } from "vitest";
 import { isElementFocused } from "../../tests/utils/puppeteer";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 
 it("renders requested props when valid props are provided", async () => {
   const page = await newE2EPage();

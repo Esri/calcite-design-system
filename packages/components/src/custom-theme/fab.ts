@@ -1,5 +1,5 @@
 import "../components/fab/fab";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const fabTokens = {
   calciteFabBackgroundColor: "",

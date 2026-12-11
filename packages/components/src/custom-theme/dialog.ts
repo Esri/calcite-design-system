@@ -4,7 +4,7 @@ import "../components/checkbox/checkbox";
 import "../components/dialog/dialog";
 import "../components/label/label";
 import "../components/shell/shell";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const dialogTokens = {
   calciteDialogAccentColor: "",

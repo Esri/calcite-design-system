@@ -2,7 +2,7 @@ import "../components/action-bar/action-bar";
 import "../components/action-group/action-group";
 import "../components/action-menu/action-menu";
 import "../components/action/action";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const actionTokens = {
   calciteActionIndicatorColor: "",
