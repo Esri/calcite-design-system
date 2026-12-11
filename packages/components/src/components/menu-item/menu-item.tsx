@@ -15,11 +15,10 @@ import { Direction, slotChangeGetAssignedElements } from "../../utils/dom";
 import { getIconScale } from "../../utils/component";
 import { CSS_UTILITY } from "../../utils/resources";
 import { IconName } from "../icon/types";
-import { useT9n } from "../../controllers/useT9n";
 import type { Action } from "../action/action";
 import { useFocusable } from "../../controllers/useFocusable";
 import { CSS, SLOTS, ICONS } from "./resources";
-import T9nStrings from "./assets/t9n/messages.en.json";
+import T9nStrings from "../menu/assets/t9n/messages.en.json";
 import { styles } from "./menu-item.scss";
 
 declare global {
@@ -102,11 +101,6 @@ export class MenuItem extends LitElement {
 
   private isFocused = false;
 
-  /**
-   * Made into a prop for testing purposes only.
-   */
-  messages = useT9n<typeof T9nStrings>();
-
   private focusSetter = useFocusable<this>()(this).setFocus;
 
   //#endregion
@@ -175,7 +169,17 @@ export class MenuItem extends LitElement {
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Partial<Pick<typeof T9nStrings, "open" | "submenu">>;
+
+  /** @internal */
+  @property({ attribute: false }) internalMessages?: Partial<
+    Pick<typeof T9nStrings, "open" | "submenu">
+  >;
+
+  /** @internal */
+  @property({ attribute: false }) internalMessageOverrides?: Partial<
+    Pick<typeof T9nStrings, "open" | "submenu">
+  >;
 
   /**
    * When `true`, the component will display any slotted `calcite-menu-item` in an open overflow menu.
@@ -255,6 +259,11 @@ export class MenuItem extends LitElement {
 
   load(): void {
     this.listenOn(document, "click", this.handleClickOut);
+  }
+
+  override disconnectedCallback(): void {
+    this.internalMessages = undefined;
+    this.internalMessageOverrides = undefined;
   }
 
   //#endregion
@@ -418,6 +427,11 @@ export class MenuItem extends LitElement {
 
   private renderDropdownAction(dir: Direction): JsxNode {
     const dirChevron = dir === "rtl" ? "chevron-left" : "chevron-right";
+    const open =
+      this.messageOverrides?.open ??
+      (this.internalMessages && this.internalMessageOverrides?.open) ??
+      this.internalMessages?.open ??
+      T9nStrings.open;
     return (
       <calcite-action
         aria={{ expanded: this.open }}
@@ -434,12 +448,17 @@ export class MenuItem extends LitElement {
         onKeyDown={this.keyDownHandler}
         ref={this.dropdownActionRef}
         scale={this.scale}
-        text={this.messages.open}
+        text={open}
       />
     );
   }
 
   private renderSubmenuItems(dir: Direction): JsxNode {
+    const submenu =
+      this.messageOverrides?.submenu ??
+      (this.internalMessages && this.internalMessageOverrides?.submenu) ??
+      this.internalMessages?.submenu ??
+      T9nStrings.submenu;
     return (
       <calcite-menu
         class={{
@@ -449,8 +468,9 @@ export class MenuItem extends LitElement {
           [CSS_UTILITY.rtl]: dir === "rtl",
           [CSS.dropdownVertical]: this.topLevelMenuLayout === "vertical",
         }}
-        label={this.messages.submenu}
+        label={submenu}
         layout="vertical"
+        messageOverrides={this.internalMessageOverrides}
         role="menu"
         scale={this.scale}
       >
