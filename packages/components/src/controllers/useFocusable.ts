@@ -1,6 +1,13 @@
 import { makeGenericController } from "@arcgis/lumina/controllers";
 import { componentFocusable } from "../utils/component";
-import { FocusableElement, focusElement, getFocusableElements, getRootNode, SetFocusable } from "../utils/dom";
+import {
+  FocusableElement,
+  focusElement,
+  getDeepActiveElement,
+  getFocusableElements,
+  getRootNode,
+  SetFocusable,
+} from "../utils/dom";
 import type { InteractiveComponent } from "./useInteractive";
 
 type FocusStrategy = "focusable" | "tabbable";
@@ -81,12 +88,7 @@ export const useFocusable = <T extends FocusableComponent>(): ReturnType<
 
     const focusable: UseFocusable = {
       getDeepActiveElement(): Element | null {
-        const rootNode = getRootNode(component.el);
-        let focusedElement = rootNode.activeElement ?? component.el.ownerDocument.activeElement;
-        while (focusedElement?.shadowRoot?.activeElement) {
-          focusedElement = focusedElement.shadowRoot.activeElement;
-        }
-        return focusedElement;
+        return getDeepActiveElement(getRootNode(component.el)) ?? getDeepActiveElement(component.el.ownerDocument);
       },
       getFocusableElements,
       get hasFocus(): boolean {

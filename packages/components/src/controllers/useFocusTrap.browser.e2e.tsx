@@ -9,6 +9,7 @@ import { type GlobalTestProps } from "../tests/utils/types";
 import { type CalciteConfig, clearConfig } from "../utils/config";
 import { type FocusTrap, useFocusTrap, type UseFocusTrapOptions } from "./useFocusTrap";
 import { afterFocusShiftDelay } from "../tests/utils/focus-trap";
+import { logger } from "../utils/logger";
 
 vi.mock("focus-trap", { spy: true });
 
@@ -71,6 +72,262 @@ it("focusTrapComponent lifecycle", async () => {
 
   component.focusTrap.deactivate();
   expect(deactivateSpy).toHaveBeenCalledTimes(1);
+});
+
+describe("activation readiness", () => {
+  const target = () => page.getByRole("button", { name: "inside trap" });
+  const outside = () => page.getByRole("button", { name: "outside trap" });
+
+  class ReadinessTest extends LitElement {
+    static tagName = "focus-trap-readiness";
+
+    @property({ type: Boolean }) open = false;
+
+    @property() focusTrapDisabled = false;
+
+    focusTrapOptions?: UseFocusTrapOptions["focusTrapOptions"];
+
+    focusTrap = useFocusTrap({
+      focusTrapOptions: { delayInitialFocus: false },
+    })(this);
+
+    override connectedCallback(): void {
+      if (this.open) {
+        this.focusTrap.activate();
+      }
+    }
+
+    override render(): JsxNode {
+      return this.open ? <button type="button">inside trap</button> : null;
+    }
+  }
+
+  it("focuses the target when activated before the first render", async () => {
+    await mount(html`<focus-trap-readiness open></focus-trap-readiness>`, {
+      dynamicComponents: [ReadinessTest],
+    });
+
+    await expect.element(target()).toHaveFocus();
+  });
+
+  it("focuses the target after a pending update", async () => {
+    const { el, component } = await mount(ReadinessTest);
+
+    el.open = true;
+    component.focusTrap.activate();
+
+    await expect.element(target()).toHaveFocus();
+  });
+
+  it("focuses the target immediately when the host is already rendered", async () => {
+    const { el, component } = await mount(ReadinessTest);
+
+    el.open = true;
+    await component.updateComplete;
+    component.focusTrap.activate();
+
+    expect(target()).toHaveFocus();
+  });
+
+  it("keeps the later trap on top when an earlier trap is activated again while waiting for a render", async () => {
+    const first = await mount(ReadinessTest);
+    const second = await mount(ReadinessTest);
+    const secondTarget = page
+      .elementLocator(second.el)
+      .getByRole("button", { name: "inside trap" });
+
+    second.el.open = true;
+    await second.component.updateComplete;
+
+    first.el.open = true;
+    first.component.focusTrap.activate();
+    second.component.focusTrap.activate();
+    first.component.focusTrap.activate();
+    await first.component.updateComplete;
+
+    await expect.element(secondTarget).toHaveFocus();
+    await userEvent.keyboard("{Tab}");
+    await expect.element(secondTarget).toHaveFocus();
+
+    second.component.focusTrap.deactivate();
+    await expect
+      .element(page.elementLocator(first.el).getByRole("button", { name: "inside trap" }))
+      .toHaveFocus();
+  });
+
+  it("reports a failed queued activation and continues to the next trap", async ({
+    onTestFinished,
+  }) => {
+    const error = new Error("failed to select initial focus");
+    const log = vi.spyOn(logger, "error").mockImplementation(() => {});
+    onTestFinished(() => log.mockRestore());
+    const first = await mount(ReadinessTest);
+    const failing = await mount(ReadinessTest);
+    const last = await mount(ReadinessTest);
+    failing.component.focusTrapOptions = {
+      initialFocus: () => {
+        throw error;
+      },
+    };
+    first.el.open = true;
+    failing.el.open = true;
+    last.el.open = true;
+
+    first.component.focusTrap.activate();
+    failing.component.focusTrap.activate();
+    last.component.focusTrap.activate();
+    await first.component.updateComplete;
+
+    await vi.waitFor(() =>
+      expect(log).toHaveBeenCalledWith(
+        `[${failing.el.localName}] Focus trap activation failed.`,
+        error,
+      ),
+    );
+    await expect
+      .element(page.elementLocator(last.el).getByRole("button", { name: "inside trap" }))
+      .toHaveFocus();
+
+    last.component.focusTrap.deactivate();
+    await expect
+      .element(page.elementLocator(first.el).getByRole("button", { name: "inside trap" }))
+      .toHaveFocus();
+  });
+
+  it("releases a later trap when an earlier request is canceled before rendering", async () => {
+    const first = await mount(ReadinessTest);
+    const second = await mount(ReadinessTest);
+    second.el.open = true;
+    await second.component.updateComplete;
+
+    first.el.open = true;
+    first.component.focusTrap.activate();
+    second.component.focusTrap.activate();
+    first.component.focusTrap.deactivate();
+    await first.component.updateComplete;
+
+    await expect
+      .element(page.elementLocator(second.el).getByRole("button", { name: "inside trap" }))
+      .toHaveFocus();
+  });
+
+  async function mountWithOutsideButtons(options?: UseFocusTrapOptions["focusTrapOptions"]) {
+    const mounted = await mount(
+      html`
+        <button type="button">outside trap</button>
+        <button type="button">next outside button</button>
+        <focus-trap-readiness></focus-trap-readiness>
+      `,
+      { dynamicComponents: [ReadinessTest] },
+    );
+    mounted.component.focusTrapOptions = options;
+    await userEvent.keyboard("{Tab}");
+    await expect.element(outside()).toHaveFocus();
+    return mounted;
+  }
+
+  it.for(["default", "custom callback"] as const)(
+    "returns focus to the opener when focus changes during a pending render (%s)",
+    async (mode) => {
+      const setReturnFocus = vi.fn((opener: HTMLElement | SVGElement) => opener);
+      const { el, component } = await mountWithOutsideButtons({
+        setReturnFocus: mode === "custom callback" ? setReturnFocus : undefined,
+      });
+
+      el.open = true;
+      component.focusTrap.activate();
+      page.getByRole("button", { name: "next outside button" }).element().focus();
+
+      await expect.element(target()).toHaveFocus();
+      component.focusTrap.deactivate();
+      await expect.element(outside()).toHaveFocus();
+
+      expect(setReturnFocus.mock.calls).toEqual(
+        mode === "custom callback" ? [[outside().element()]] : [],
+      );
+    },
+  );
+
+  it("runs the custom check after rendering and waits for it before trapping focus", async () => {
+    const ready = Promise.withResolvers<void>();
+    const checkCanFocusTrap = vi.fn(() => {
+      expect(target()).toBeInTheDocument();
+      return ready.promise;
+    });
+    const { el, component } = await mountWithOutsideButtons({ checkCanFocusTrap });
+    const extraContainer = page.getByRole("button", { name: "next outside button" }).element();
+    component.focusTrap.setExtraContainers([extraContainer]);
+
+    el.open = true;
+    component.focusTrap.activate();
+
+    await vi.waitFor(() =>
+      expect(checkCanFocusTrap).toHaveBeenCalledExactlyOnceWith([el, extraContainer]),
+    );
+    expect(outside()).toHaveFocus();
+    ready.resolve();
+    await expect.element(target()).toHaveFocus();
+  });
+
+  it.for(["deactivate", "deactivateTrap", "disable", "disconnect"] as const)(
+    "does not trap focus when asked to %s during a pending render",
+    async (action) => {
+      const { el, component } = await mountWithOutsideButtons();
+
+      el.open = true;
+      component.focusTrap.activate();
+      if (action === "deactivate" || action === "deactivateTrap") {
+        component.focusTrap[action]();
+      } else if (action === "disable") {
+        el.focusTrapDisabled = true;
+      } else {
+        el.remove();
+      }
+
+      await component.updateComplete;
+      await userEvent.keyboard("{Tab}");
+      await expect.element(page.getByRole("button", { name: "next outside button" })).toHaveFocus();
+    },
+  );
+
+  it("does not let an old custom check finish a newer activation", async () => {
+    const first = Promise.withResolvers<void>();
+    const second = Promise.withResolvers<void>();
+    const checkCanFocusTrap = vi.fn(() => second.promise).mockReturnValueOnce(first.promise);
+    const { el, component } = await mountWithOutsideButtons({ checkCanFocusTrap });
+
+    el.open = true;
+    await component.updateComplete;
+    component.focusTrap.activate();
+    component.focusTrap.deactivate();
+    component.focusTrap.activate();
+
+    first.resolve();
+    await first.promise;
+    expect(outside()).toHaveFocus();
+
+    second.resolve();
+    await expect.element(target()).toHaveFocus();
+  });
+
+  it("reports a failed render and does not trap focus", async ({ onTestFinished }) => {
+    const error = new Error("render failed");
+    const log = vi.spyOn(logger, "error").mockImplementation(() => {});
+    const { el, component } = await mountWithOutsideButtons();
+    const render = vi
+      .spyOn(component, "updateComplete", "get")
+      .mockImplementationOnce(() => Promise.reject(error));
+    onTestFinished(() => {
+      log.mockRestore();
+      render.mockRestore();
+    });
+
+    el.open = true;
+    component.focusTrap.activate();
+
+    await vi.waitFor(() => expect(log).toHaveBeenCalledWith(expect.any(String), error));
+    expect(outside()).toHaveFocus();
+  });
 });
 
 it("reports active and paused state across trap lifecycle and reconnection", async () => {
@@ -298,13 +555,11 @@ describe("focusTrapDisabledOverride", () => {
     el.focusTrapDisabled = true;
     await component.updateComplete;
 
-    expect(component.focusTrap._instance).toBeDefined();
     const activateSpy = vi.spyOn(component.focusTrap._instance!, "activate");
 
     el.focusTrapDisabled = false;
-    await component.updateComplete;
 
-    expect(activateSpy).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(activateSpy).toHaveBeenCalledTimes(1));
   });
 
   describe("method-only mode (no triggerProp)", () => {
@@ -328,13 +583,9 @@ describe("focusTrapDisabledOverride", () => {
 
       component.focusTrap.activate();
 
-      expect(component.focusTrap._instance).toBeDefined();
-      const activateSpy = vi.spyOn(component.focusTrap._instance!, "activate");
-
       el.focusTrapDisabled = false;
-      await component.updateComplete;
 
-      expect(activateSpy).toHaveBeenCalledTimes(1);
+      await expect.element(page.getByRole("button", { name: "trap target" })).toHaveFocus();
     });
 
     it("deactivates without clearing a requested activation", async () => {
@@ -359,9 +610,8 @@ describe("focusTrapDisabledOverride", () => {
       el.focusTrapDisabled = true;
       await component.updateComplete;
       el.focusTrapDisabled = false;
-      await component.updateComplete;
 
-      expect(component.focusTrap.active).toBe(true);
+      await expect.element(page.getByRole("button", { name: "trap target" })).toHaveFocus();
     });
 
     it("does not activate when focusTrapDisabled becomes false and triggerProp is omitted without prior activation", async () => {
