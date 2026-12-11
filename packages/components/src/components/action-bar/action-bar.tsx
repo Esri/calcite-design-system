@@ -14,7 +14,6 @@ import { createRef } from "lit/directives/ref.js";
 import { useDirection } from "@arcgis/lumina/controllers";
 import {
   filterDirectChildren,
-  getSlotAssignedElements,
   getStylePixelValue,
   slotChangeGetAssignedElements,
 } from "../../utils/dom";
@@ -30,6 +29,12 @@ import type { Tooltip } from "../tooltip/tooltip";
 import { isTooltip } from "../tooltip/resources";
 import type { ActionGroup } from "../action-group/action-group";
 import { useFocusable } from "../../controllers/useFocusable";
+import {
+  compareActionOrder,
+  isActionHidden,
+  isInMenuActionsSlot,
+  useActionChildren,
+} from "../../controllers/useActionRegistration";
 import { Action } from "../action/action";
 import { isAction } from "../action/resources";
 import { isActionGroup, SLOTS as ACTION_GROUP_SLOTS } from "../action-group/resources";
@@ -38,7 +43,13 @@ import { getOverflowCount } from "../../utils/overflow";
 import { type ActionMenu } from "../action-menu/action-menu";
 import T9nStrings from "./assets/t9n/messages.en.json";
 import { CSS, SLOTS } from "./resources";
-import { ActionBarItem, getWrapItemCrossOffset, overflowActions, queryActions } from "./utils";
+import {
+  ActionBarItem,
+  getActionGroupOverflowItems,
+  getWrapItemCrossOffset,
+  overflowActions,
+  queryActions,
+} from "./utils";
 import { styles } from "./action-bar.scss";
 
 declare global {
@@ -111,8 +122,32 @@ interface ActionBarSlots {
 }
 
 /**
+ * Custom elements wrapping `calcite-action`s or `calcite-action-group`s can be slotted directly into the component.
+ * The wrapped controls participate in keyboard navigation and expansion without the custom element implementing an additional interface.
+ * Multiple actions should be wrapped in a `calcite-action-group`.
+ * A group's direct children wrapping a single action can overflow as intact elements. Multi-action wrappers are not split across menus.
+ *
+ * Custom elements must preserve the wrapped controls' layout. Additional padding, margins, gaps, positioning, or visual reordering around the controls are not supported.
+ *
  * @public
  * @docGroup Actions
+ * @example
+ * class CustomAction extends HTMLElement {
+ *   constructor() {
+ *     super();
+ *     const shadow = this.attachShadow({ mode: "open" });
+ *     shadow.innerHTML = `
+ *       <calcite-action text="Home" icon="home"></calcite-action>
+ *     `;
+ *   }
+ * }
+ *
+ * customElements.define("custom-action", CustomAction);
+ *
+ * @example
+ * <calcite-action-bar>
+ *   <custom-action></custom-action>
+ * </calcite-action-bar>
  */
 export class ActionBar extends LitElement {
   //#region Type-only metadata members
@@ -131,6 +166,20 @@ export class ActionBar extends LitElement {
   //#region Private Properties
 
   private actions: Action["el"][] = [];
+
+  private actionChildren = useActionChildren({
+    isChild: (element: Element): element is ActionBarItem =>
+      isAction(element) || isActionGroup(element) || isActionMenu(element),
+    onChange: () => {
+      this.syncDefaultSlot();
+      this.syncActionsStartSlot();
+      this.syncActionsEndSlot();
+      this.syncActionsAndOverflow();
+      this.syncNavigationItemTabIndexes();
+    },
+  })(this);
+
+  private actionTabIndexes = new Map<Action["el"], string | null>();
 
   private navigationItems: Array<Action["el"] | ActionMenu["el"]> = [];
 
@@ -166,9 +215,9 @@ export class ActionBar extends LitElement {
 
   private actionsEndGroups: ActionGroup["el"][] = [];
 
-  private automaticallyOverflowedActions: Action["el"][] = [];
+  private automaticallyOverflowedItems: HTMLElement[] = [];
 
-  private authoredMenuActions: Action["el"][] = [];
+  private authoredMenuItems: HTMLElement[] = [];
 
   private overflowPassId = 0;
 
@@ -668,6 +717,7 @@ export class ActionBar extends LitElement {
   }
 
   override disconnectedCallback(): void {
+    this.restoreUnmanagedTabIndexes([]);
     this.resizeObserver?.disconnect();
     if (this.lineMeasureFrame != null) {
       cancelAnimationFrame(this.lineMeasureFrame);
@@ -706,15 +756,13 @@ export class ActionBar extends LitElement {
   }
 
   private getActionGroupItemCount(actionGroup: ActionGroup["el"]): number {
-    const directActionGroupActions = actionGroup.actions.filter(
-      (action) => action.parentElement === actionGroup,
-    );
+    const directActionGroupItems = getActionGroupOverflowItems(actionGroup);
     const directActionMenusCount = filterDirectChildren<ActionMenu["el"]>(
       actionGroup,
       "calcite-action-menu",
     ).length;
 
-    return directActionGroupActions.length + directActionMenusCount;
+    return directActionGroupItems.length + directActionMenusCount;
   }
 
   private expandedHandler(): void {
@@ -774,9 +822,8 @@ export class ActionBar extends LitElement {
     this.updateActions();
   }
 
-  // Overflow is a two-step pass: capture each group's current direct-action slot state,
-  // run the overflow mutation, then suppress any transient actions-change event emitted
-  // by groups whose direct children were just moved.
+  // Preserve authored menu placement while applying automatic overflow, then suppress
+  // transient actions-change events from groups whose slot assignments changed.
   private runOverflowActions({
     actionGroups,
     expanded,
@@ -787,31 +834,34 @@ export class ActionBar extends LitElement {
     overflowCount: number;
   }): void {
     const overflowPassId = ++this.overflowPassId;
-    const directActions = actionGroups.flatMap((group) =>
-      group.actions.filter((action) => action.parentElement === group),
+    const items = actionGroups.flatMap(getActionGroupOverflowItems);
+    const elements = items.map(({ element }) => element);
+
+    this.automaticallyOverflowedItems = this.automaticallyOverflowedItems.filter((element) =>
+      elements.includes(element),
+    );
+    this.authoredMenuItems = this.authoredMenuItems.filter(
+      (element) => elements.includes(element) && element.slot === ACTION_GROUP_SLOTS.menuActions,
     );
 
-    this.automaticallyOverflowedActions = this.automaticallyOverflowedActions.filter((action) =>
-      directActions.includes(action),
-    );
-    this.authoredMenuActions = this.authoredMenuActions.filter(
-      (action) => directActions.includes(action) && action.slot === ACTION_GROUP_SLOTS.menuActions,
-    );
-
-    directActions.forEach((action) => {
+    elements.forEach((element) => {
       if (
-        action.slot === ACTION_GROUP_SLOTS.menuActions &&
-        !this.automaticallyOverflowedActions.includes(action) &&
-        !this.authoredMenuActions.includes(action)
+        element.slot === ACTION_GROUP_SLOTS.menuActions &&
+        !this.automaticallyOverflowedItems.includes(element) &&
+        !this.authoredMenuItems.includes(element)
       ) {
-        this.authoredMenuActions.push(action);
+        this.authoredMenuItems.push(element);
       }
     });
 
     const slotStateByGroup = new Map<ActionGroup["el"], string>();
     actionGroups.forEach((group) => {
-      const directActions = group.actions.filter((action) => action.parentElement === group);
-      slotStateByGroup.set(group, directActions.map((action) => action.slot ?? "").join("|"));
+      slotStateByGroup.set(
+        group,
+        getActionGroupOverflowItems(group)
+          .map(({ element }) => element.slot)
+          .join("|"),
+      );
     });
 
     overflowActions({
@@ -820,19 +870,23 @@ export class ActionBar extends LitElement {
       overflowCount,
     });
 
-    this.authoredMenuActions.forEach((action) => {
-      action.slot = ACTION_GROUP_SLOTS.menuActions;
-      action.textEnabled = true;
+    // Automatic overflow can clear authored slots; restore them before tracking the result.
+    items.forEach(({ action, element }) => {
+      if (this.authoredMenuItems.includes(element)) {
+        element.slot = ACTION_GROUP_SLOTS.menuActions;
+        action.textEnabled = true;
+      }
     });
-    this.automaticallyOverflowedActions = directActions.filter(
-      (action) =>
-        action.slot === ACTION_GROUP_SLOTS.menuActions &&
-        !this.authoredMenuActions.includes(action),
+    this.automaticallyOverflowedItems = elements.filter(
+      (element) =>
+        element.slot === ACTION_GROUP_SLOTS.menuActions &&
+        !this.authoredMenuItems.includes(element),
     );
 
     actionGroups.forEach((group) => {
-      const directActions = group.actions.filter((action) => action.parentElement === group);
-      const nextSlotState = directActions.map((action) => action.slot ?? "").join("|");
+      const nextSlotState = getActionGroupOverflowItems(group)
+        .map(({ element }) => element.slot)
+        .join("|");
 
       if (slotStateByGroup.get(group) !== nextSlotState) {
         this.suppressedActionGroupActionsChange.set(group, overflowPassId);
@@ -977,6 +1031,7 @@ export class ActionBar extends LitElement {
   }
 
   private handleDefaultSlotChange(): void {
+    this.actionChildren.refresh();
     this.syncSlotAndActions(() => this.syncDefaultSlot());
     this.updateGroups();
     this.updateNavigationItems();
@@ -989,11 +1044,13 @@ export class ActionBar extends LitElement {
   }
 
   private handleActionsEndSlotChange(): void {
+    this.actionChildren.refresh();
     this.syncSlotAndActions(() => this.syncActionsEndSlot());
     this.syncNavigationItemTabIndexes();
   }
 
   private handleActionsStartSlotChange(): void {
+    this.actionChildren.refresh();
     this.syncSlotAndActions(() => this.syncActionsStartSlot());
     this.syncNavigationItemTabIndexes();
   }
@@ -1058,13 +1115,7 @@ export class ActionBar extends LitElement {
       actionGroup,
       "calcite-action-menu",
     ).filter((actionMenu) => this.isNavigableActionMenu(actionMenu));
-    const navigationItems = [...actions, ...actionMenus].sort((itemA, itemB) =>
-      itemA === itemB
-        ? 0
-        : itemA.compareDocumentPosition(itemB) & Node.DOCUMENT_POSITION_FOLLOWING
-          ? -1
-          : 1,
-    );
+    const navigationItems = [...actions, ...actionMenus].sort(compareActionOrder);
 
     const { actionMenu } = actionGroup;
 
@@ -1082,9 +1133,8 @@ export class ActionBar extends LitElement {
   private isNavigableAction(action: Action["el"]): boolean {
     return (
       !action.disabled &&
-      !action.hidden &&
-      !action.inert &&
-      action.slot !== "menu-actions" &&
+      !isActionHidden(action) &&
+      !isInMenuActionsSlot(action) &&
       !action.closest("calcite-action-menu")
     );
   }
@@ -1095,8 +1145,7 @@ export class ActionBar extends LitElement {
       actionMenu.actions?.find((action) => action.slot === ACTION_MENU_SLOTS.trigger);
 
     return (
-      !actionMenu.hidden &&
-      !actionMenu.inert &&
+      !isActionHidden(actionMenu) &&
       !menuButtonEl?.disabled &&
       !menuButtonEl?.hidden &&
       !menuButtonEl?.inert
@@ -1109,6 +1158,7 @@ export class ActionBar extends LitElement {
       ...this.defaultSlotItems,
       ...this.actionsEnd,
     ]);
+    this.restoreUnmanagedTabIndexes(this.actions);
   }
 
   private syncActionsAndOverflow(): void {
@@ -1151,14 +1201,7 @@ export class ActionBar extends LitElement {
   }
 
   private getAssignedActionBarItems(slot?: HTMLSlotElement | null): ActionBarItem[] {
-    if (!slot) {
-      return [];
-    }
-
-    return getSlotAssignedElements(slot).filter(
-      (element): element is ActionBarItem =>
-        isAction(element) || isActionGroup(element) || isActionMenu(element),
-    );
+    return this.actionChildren.getChildren(slot ?? undefined);
   }
 
   private syncDefaultSlot(): void {
@@ -1187,11 +1230,11 @@ export class ActionBar extends LitElement {
   }
 
   private handleActionGroupActionsChange(event: CustomEvent<void>): void {
-    const group = event.target as ActionGroup["el"];
+    const group = event.composedPath().find(isActionGroup);
 
     const trackedGroups = this.getTrackedActionGroups();
 
-    if (!trackedGroups.includes(group)) {
+    if (!group || !trackedGroups.includes(group)) {
       return;
     }
 
@@ -1612,6 +1655,9 @@ export class ActionBar extends LitElement {
       const isActive = item === active;
 
       if (isAction(item)) {
+        if (!this.actionTabIndexes.has(item)) {
+          this.actionTabIndexes.set(item, item.getAttribute("tabindex"));
+        }
         if (isActive && !item.disabled && !item.hidden) {
           // action's internal button is tabbable by default, so we remove the attribute to avoid an extra tabbable element
           item.removeAttribute("tabindex");
@@ -1637,6 +1683,24 @@ export class ActionBar extends LitElement {
         }
       }
     });
+  }
+
+  private restoreUnmanagedTabIndexes(retainedActions: Action["el"][]): void {
+    for (const [action, tabIndex] of this.actionTabIndexes) {
+      if (
+        retainedActions.includes(action) ||
+        (this.el.isConnected && action === this.expandToggleEl)
+      ) {
+        continue;
+      }
+
+      if (tabIndex === null) {
+        action.removeAttribute("tabindex");
+      } else {
+        action.setAttribute("tabindex", tabIndex);
+      }
+      this.actionTabIndexes.delete(action);
+    }
   }
 
   //#endregion

@@ -16,6 +16,7 @@ import { useT9n } from "../../controllers/useT9n";
 import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { useFormTrigger } from "../../controllers/useFormTrigger";
+import { useActionRegistration } from "../../controllers/useActionRegistration";
 import T9nStrings from "./assets/t9n/messages.en.json";
 import { CSS, IDS } from "./resources";
 import { styles } from "./action.scss";
@@ -313,6 +314,7 @@ export class Action extends LitElement {
   constructor() {
     super();
     useFormTrigger()(this);
+    useActionRegistration(this);
   }
 
   override connectedCallback(): void {

@@ -17,12 +17,18 @@ import type {
   LogicalPlacement,
   OverlayPositioning,
 } from "../../controllers/useFloatingUi";
-import { getSlotAssignedElements, slotChangeHasAssignedElement } from "../../utils/dom";
+import { slotChangeHasAssignedElement } from "../../utils/dom";
 import { useT9n } from "../../controllers/useT9n";
 import type { Action } from "../action/action";
 import { isAction } from "../action/resources";
 import type { ActionMenu } from "../action-menu/action-menu";
 import { useFocusable } from "../../controllers/useFocusable";
+import {
+  compareActionOrder,
+  getActionSlottedElement,
+  useActionChildren,
+  useActionRegistration,
+} from "../../controllers/useActionRegistration";
 import { SelectionMode } from "../types";
 import { Columns } from "./types";
 import T9nStrings from "./assets/t9n/messages.en.json";
@@ -117,6 +123,11 @@ export class ActionGroup extends LitElement {
   messages = useT9n<typeof T9nStrings>();
 
   private _actions: Action["el"][] = [];
+
+  private actionChildren = useActionChildren({
+    isChild: isAction,
+    onChange: () => this.handleRegisteredActionsChange(),
+  })(this);
 
   private focusSetter = useFocusable<this>()(this).setFocus;
 
@@ -318,7 +329,13 @@ export class ActionGroup extends LitElement {
 
   constructor() {
     super();
+    useActionRegistration(this);
     this.listen("click", this.handleActionClick);
+    this.listen("calciteInternalActionMenuActionsChange", (event) => {
+      if (event.composedPath()[0] === this.actionMenu) {
+        this.handleRegisteredActionsChange();
+      }
+    });
   }
 
   override willUpdate(changes: PropertyValues<this>): void {
@@ -413,14 +430,18 @@ export class ActionGroup extends LitElement {
   }
 
   private syncActions(): void {
-    const defaultActions = this.defaultSlotRef.value
-      ? getSlotAssignedElements<Action["el"]>(this.defaultSlotRef.value, "calcite-action")
-      : [];
-    const menuActions = this.menuActionsSlotRef.value
-      ? getSlotAssignedElements<Action["el"]>(this.menuActionsSlotRef.value, "calcite-action")
-      : [];
+    const defaultActions = this.actionChildren.getChildren(this.defaultSlotRef.value);
+    const menuActions = this.actionChildren.getChildren(this.menuActionsSlotRef.value);
+    const internalMenuActions = this.actionMenu?.actions ?? [];
+    const forwardedMenuActions = internalMenuActions.filter(
+      (action) => getActionSlottedElement(action, this.el)?.slot === SLOTS.menuActions,
+    );
 
-    this._actions = [...defaultActions, ...menuActions];
+    // The internal menu also discovers forwarded overflow content, so the sources can overlap.
+    this.menuActions = [...new Set([...menuActions, ...forwardedMenuActions])].sort(
+      compareActionOrder,
+    );
+    this._actions = [...defaultActions, ...this.menuActions];
     this.syncSelectionState();
   }
 
@@ -429,17 +450,29 @@ export class ActionGroup extends LitElement {
     this.calciteInternalActionGroupActionsChange.emit();
   }
 
+  private handleRegisteredActionsChange(): void {
+    const previousActions = this.actions;
+    const previousMenuActions = this.menuActions;
+    this.syncActions();
+
+    if (
+      previousActions.length !== this.actions.length ||
+      previousActions.some((action, index) => action !== this.actions[index]) ||
+      previousMenuActions.length !== this.menuActions.length ||
+      previousMenuActions.some((action, index) => action !== this.menuActions[index])
+    ) {
+      this.calciteInternalActionGroupActionsChange.emit();
+    }
+  }
+
   private handleDefaultSlotChange(): void {
+    this.actionChildren.refresh();
     this.syncActionsAndEmitChange();
   }
 
   private handleMenuActionsSlotChange(event: Event): void {
-    const menuActions = (event.target as HTMLSlotElement)
-      .assignedElements({ flatten: true })
-      .filter((el): el is Action["el"] => isAction(el));
-
-    this.menuActions = menuActions;
     this.hasMenuActions = slotChangeHasAssignedElement(event);
+    this.actionChildren.refresh();
     this.syncActionsAndEmitChange();
   }
 

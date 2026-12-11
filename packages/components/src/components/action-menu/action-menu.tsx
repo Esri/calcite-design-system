@@ -11,7 +11,6 @@ import {
 } from "@arcgis/lumina";
 import { createRef } from "lit/directives/ref.js";
 import { getRoundRobinIndex } from "../../utils/array";
-import { getSlotAssignedElements } from "../../utils/dom";
 import type {
   FlipPlacement,
   LogicalPlacement,
@@ -28,6 +27,11 @@ import type { Tooltip } from "../tooltip/tooltip";
 import { isTooltip } from "../tooltip/resources";
 import { Popover } from "../popover/popover";
 import { useFocusable } from "../../controllers/useFocusable";
+import {
+  getActionSlottedElement,
+  isActionHidden,
+  useActionChildren,
+} from "../../controllers/useActionRegistration";
 import { CSS, ICONS, IDS, SLOTS } from "./resources";
 import { styles } from "./action-menu.scss";
 
@@ -51,12 +55,12 @@ declare module "@arcgis/lumina" {
 /** @internal */
 interface ActionMenuSlots {
   /**
-   * A slot for adding `calcite-action`s.
+   * A slot for adding `calcite-action`s, `calcite-action-group`s, or wrappers containing them.
    * @internal
    */
   "": Node[];
   /**
-   * A slot for adding a `calcite-action` to trigger opening the menu.
+   * A slot for adding a `calcite-action`, or a wrapper containing one, to trigger opening the menu.
    * @internal
    */
   trigger: Node[];
@@ -94,6 +98,12 @@ export class ActionMenu extends LitElement {
   private guid = guid();
 
   private _actions: Action["el"][] = [];
+
+  private actionChildren = useActionChildren({
+    isChild: (element: Element): element is Action["el"] | ActionGroup["el"] =>
+      isAction(element) || isActionGroup(element),
+    onChange: () => this.syncActionsAndEmitChange(),
+  })(this);
 
   private navigableActions: Action["el"][] = [];
 
@@ -256,7 +266,9 @@ export class ActionMenu extends LitElement {
     }
 
     this.focusMenuButtonOnClose = false;
-    this.activeMenuItemIndex = this.navigableActions.findIndex((action) => action === event.target);
+    this.activeMenuItemIndex = this.navigableActions.findIndex((action) =>
+      event.composedPath().includes(action),
+    );
   };
 
   private handleActionFocus = (event: FocusEvent): void => {
@@ -264,8 +276,17 @@ export class ActionMenu extends LitElement {
       event.composedPath().includes(action),
     );
 
+    this.menuHasFocus = focusedActionIndex !== -1;
+
     if (focusedActionIndex !== -1) {
       this.activeMenuItemIndex = focusedActionIndex;
+    }
+  };
+
+  private handleActionFocusOut = (event: FocusEvent): void => {
+    // Preserve focus history when closing or removing content leaves no focus target.
+    if (event.relatedTarget) {
+      this.menuHasFocus = false;
     }
   };
 
@@ -620,31 +641,12 @@ export class ActionMenu extends LitElement {
     const activeAction = this.navigableActions[this.activeMenuItemIndex];
     const activeMenuItemIndex = this.activeMenuItemIndex;
     const menuHadFocus = this.menuHasFocus;
-    const triggerSlot = this.triggerSlotRef.value;
-    const triggerActions = triggerSlot
-      ? getSlotAssignedElements<Action["el"]>(triggerSlot, "calcite-action").filter(
-          (action) => !action.classList.contains(CSS.defaultTrigger),
-        )
-      : [];
+    const triggerActions = this.getTriggerActions();
     const triggerActionsSet = new Set(triggerActions);
 
-    const defaultActions = this.defaultSlotRef.value
-      ? getSlotAssignedElements(this.defaultSlotRef.value).flatMap((element) => {
-          if (isAction(element)) {
-            return element;
-          }
-
-          if (element instanceof HTMLSlotElement) {
-            return getSlotAssignedElements<Action["el"]>(element, "calcite-action");
-          }
-
-          if (isActionGroup(element)) {
-            return element.actions;
-          }
-
-          return [];
-        })
-      : [];
+    const defaultActions = this.actionChildren
+      .getChildren(this.defaultSlotRef.value)
+      .flatMap((element) => (isActionGroup(element) ? element.actions : element));
 
     const dedupedActions: Action["el"][] = [];
     const seenActions = new Set<Action["el"]>();
@@ -659,8 +661,12 @@ export class ActionMenu extends LitElement {
     });
 
     this._actions = dedupedActions;
+    // Ignore the closed popover's inert state, but honor it within the slotted content.
     this.navigableActions = dedupedActions.filter(
-      (action) => !triggerActionsSet.has(action) && !action.disabled && !action.hidden,
+      (action) =>
+        !triggerActionsSet.has(action) &&
+        !action.disabled &&
+        !isActionHidden(action, this.defaultSlotRef.value),
     );
     const activeActionIndex = this.navigableActions.indexOf(activeAction);
 
@@ -688,10 +694,15 @@ export class ActionMenu extends LitElement {
     }
   }
 
+  private getTriggerActions(): Action["el"][] {
+    return this.actionChildren
+      .getChildren(this.triggerSlotRef.value)
+      .filter(isAction)
+      .filter((action) => !action.classList.contains(CSS.defaultTrigger));
+  }
+
   private setMenuButtonEl(): void {
-    this.slottedMenuButtonEl = this.triggerSlotRef.value
-      ? getSlotAssignedElements<Action["el"]>(this.triggerSlotRef.value, "calcite-action")[0]
-      : undefined;
+    this.slottedMenuButtonEl = this.getTriggerActions()[0];
     this.connectMenuButtonEl();
   }
 
@@ -710,12 +721,13 @@ export class ActionMenu extends LitElement {
   }
 
   private syncActionsAndEmitChange(): void {
+    this.setMenuButtonEl();
     this.syncActions();
     this.calciteInternalActionMenuActionsChange.emit();
   }
 
   private handleTriggerSlotChange(): void {
-    this.setMenuButtonEl();
+    this.actionChildren.refresh();
     this.syncActionsAndEmitChange();
   }
 
@@ -737,7 +749,8 @@ export class ActionMenu extends LitElement {
   }
 
   private handleCalciteActionClick(event: MouseEvent): void {
-    const action = this.navigableActions.find((action) => event.composedPath().includes(action));
+    const path = event.composedPath();
+    const action = this.navigableActions.find((action) => path.includes(action));
     if (!action) {
       return;
     }
@@ -745,16 +758,17 @@ export class ActionMenu extends LitElement {
     this.activeMenuItemIndex = this.navigableActions.indexOf(action);
     this.focusMenuButtonOnClose = false;
 
-    const actionGroup = action.closest("calcite-action-group");
+    const actionGroup = path.find(isActionGroup);
+    const isOverflowAction =
+      !!actionGroup &&
+      getActionSlottedElement(action, actionGroup)?.slot === ACTION_GROUP_SLOTS.menuActions;
     const isNonSelectableActionBarOverflowAction =
-      action.slot === ACTION_GROUP_SLOTS.menuActions &&
-      actionGroup?.selectionMode === "none" &&
-      !!actionGroup.closest("calcite-action-bar");
+      isOverflowAction && actionGroup?.selectionMode === "none" && path.some(isActionBar);
     const isGroupManagedAction =
       !!actionGroup &&
       actionGroup.selectionMode !== "none" &&
       actionGroup.actions.includes(action) &&
-      action.slot !== ACTION_GROUP_SLOTS.menuActions;
+      !isOverflowAction;
 
     if (!isNonSelectableActionBarOverflowAction && !isGroupManagedAction) {
       action.active = !action.active;
@@ -791,19 +805,15 @@ export class ActionMenu extends LitElement {
 
   private async handleDefaultSlotChange(): Promise<void> {
     await this.componentOnReady();
+    this.actionChildren.refresh();
     this.syncActionsAndEmitChange();
   }
 
   private handleActionGroupActionsChange(event: CustomEvent<void>): void {
-    const group = event.target as ActionGroup["el"];
+    const group = event.composedPath().find(isActionGroup);
+    const slottedChildren = this.actionChildren.getChildren(this.defaultSlotRef.value);
 
-    const slottedActionGroups = this.defaultSlotRef.value
-      ? getSlotAssignedElements(this.defaultSlotRef.value).filter(
-          (element): element is ActionGroup["el"] => isActionGroup(element),
-        )
-      : [];
-
-    if (!slottedActionGroups.includes(group)) {
+    if (!group || !slottedChildren.includes(group)) {
       return;
     }
 
@@ -926,6 +936,7 @@ export class ActionMenu extends LitElement {
           id={menuId}
           onClick={this.handleCalciteActionClick}
           onFocusIn={this.handleActionFocus}
+          onFocusOut={this.handleActionFocusOut}
           onKeyDown={this.menuKeyDown}
           role="menu"
           tabIndex={-1}
