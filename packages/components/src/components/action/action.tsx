@@ -1,5 +1,15 @@
 import { createRef } from "lit/directives/ref.js";
-import { LitElement, property, h, method, JsxNode, LuminaJsx, Fragment } from "@arcgis/lumina";
+import { PropertyValues } from "lit";
+import {
+  LitElement,
+  property,
+  h,
+  method,
+  JsxNode,
+  LuminaJsx,
+  Fragment,
+  createEvent,
+} from "@arcgis/lumina";
 import { guid } from "../../utils/guid";
 import { createObserver } from "../../utils/observers";
 import { getIconScale } from "../../utils/component";
@@ -308,6 +318,12 @@ export class Action extends LitElement {
 
   //#endregion
 
+  //#region Events
+
+  calciteInternalActionTextChange = createEvent({ cancelable: false, composed: true });
+
+  //#endregion
+
   //#region Lifecycle
 
   constructor() {
@@ -317,6 +333,12 @@ export class Action extends LitElement {
 
   override connectedCallback(): void {
     this.mutationObserver?.observe(this.el, { childList: true, subtree: true });
+  }
+
+  override updated(changes: PropertyValues<this>): void {
+    if (changes.get("text") !== undefined) {
+      this.calciteInternalActionTextChange.emit();
+    }
   }
 
   override disconnectedCallback(): void {

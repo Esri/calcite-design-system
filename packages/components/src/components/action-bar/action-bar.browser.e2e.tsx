@@ -25,10 +25,28 @@ import { ActionBar } from "./action-bar";
 import type { Action } from "../action/action";
 import type { ActionGroup } from "../action-group/action-group";
 import type { ActionMenu } from "../action-menu/action-menu";
-import { overflowActions } from "./utils";
+import { overflowActions as overflowActionsWithMeasurements } from "./utils";
 import { CSS } from "./resources";
 
 mockConsole();
+
+const overflowActions = (
+  options: Omit<
+    Parameters<typeof overflowActionsWithMeasurements>[0],
+    "actionSizes" | "actionGroupGaps" | "menuSizes" | "authoredMenuActions"
+  >,
+): void => {
+  const { actionGroups } = options;
+  overflowActionsWithMeasurements({
+    ...options,
+    actionSizes: new Map(
+      actionGroups.flatMap((group) => group.actions.map((action) => [action, 1] as const)),
+    ),
+    actionGroupGaps: new Map(actionGroups.map((group) => [group, 0] as const)),
+    menuSizes: new Map(actionGroups.map((group) => [group, 1] as const)),
+    authoredMenuActions: [],
+  });
+};
 
 class ActionBarTestWrapper extends LitElement {
   static tagName = "action-bar-test-wrapper";
@@ -588,6 +606,344 @@ describe("overflowing actions", () => {
     expect(overflowedActions.elements()).toEqual(initialOverflowedActions);
   });
 
+  it("preserves action order when recalculating overflow after a text change", async () => {
+    const { el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled layout="horizontal" style={{ width: "500px" }}>
+        <calcite-action-group style={{ "--calcite-internal-action-group-gap": "8px" }}>
+          <calcite-action style={{ width: "50px" }} text="A" />
+          <calcite-action style={{ width: "50px" }} text="B" />
+          <calcite-action style={{ width: "50px" }} text="C" />
+          <calcite-action id="before-last" style={{ width: "50px" }} text="D" />
+          <calcite-action id="last" style={{ width: "140px" }} text="E" />
+        </calcite-action-group>
+      </calcite-action-bar>,
+    );
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+    el.style.width = "245px";
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    const beforeLast = page.getBySelector("#before-last");
+    const last = page.getBySelector("#last");
+    await expect.element(beforeLast).toHaveAttribute("slot", "menu-actions");
+    await expect.element(last).toHaveAttribute("slot", "menu-actions");
+
+    el.style.width = "295px";
+    const action = last.element() as Action["el"] & LitElement;
+    action.text = "Updated E";
+    await action.updateComplete;
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    await expect.element(last).toHaveAttribute("slot", "menu-actions");
+    await expect.element(beforeLast).not.toHaveAttribute("slot", "menu-actions");
+  });
+
+  it("only overflows actions assigned to the action group's action slots", async () => {
+    const { el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled layout="horizontal" style={{ width: "500px" }}>
+        <calcite-action-group style={{ "--calcite-internal-action-group-gap": "8px" }}>
+          <calcite-action style={{ width: "50px" }} text="A" />
+          <calcite-action style={{ width: "50px" }} text="B" />
+          <calcite-action style={{ width: "50px" }} text="C" />
+          <calcite-action style={{ width: "50px" }} text="D" />
+          <calcite-action id="unassigned" slot="unassigned" text="Unassigned" />
+        </calcite-action-group>
+      </calcite-action-bar>,
+    );
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+    el.style.width = "190px";
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    await expect.element(page.getBySelector("#unassigned")).toHaveAttribute("slot", "unassigned");
+    expect(page.getBySelector('calcite-action[slot="menu-actions"]').length).toBe(2);
+  });
+
+  it("keeps main actions visible when collapsing actions-end frees enough space", async () => {
+    const { el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled style={{ height: "410px" }}>
+        <calcite-action-group style={{ "--calcite-internal-action-group-gap": "32px" }}>
+          <calcite-action icon="plus" text="Add" />
+          <calcite-action icon="save" text="Save" />
+          <calcite-action icon="trash" text="Delete" />
+          <calcite-action icon="pencil" text="Edit" />
+        </calcite-action-group>
+        <calcite-action-group
+          slot="actions-end"
+          style={{ "--calcite-internal-action-group-gap": "32px" }}
+        >
+          <calcite-action icon="layers" text="Layers" />
+          <calcite-action icon="basemap" text="Basemaps" />
+          <calcite-action icon="legend" text="Legend" />
+          <calcite-action icon="bookmark" text="Bookmarks" />
+          <calcite-action icon="gear" text="Settings" />
+        </calcite-action-group>
+      </calcite-action-bar>,
+    );
+
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    const overflowedActions = page.getBySelector("calcite-action[slot='menu-actions']");
+    const endActions = page.getBySelector(
+      'calcite-action-group[slot="actions-end"] > calcite-action[slot="menu-actions"]',
+    );
+
+    expect(overflowedActions.length).toBe(4);
+    expect(endActions.length).toBe(4);
+
+    el.style.height = "480px";
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    expect(overflowedActions.length).toBe(3);
+    expect(endActions.length).toBe(3);
+  });
+
+  it("keeps a wider overflow trigger within a horizontal action bar", async () => {
+    const { el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled layout="horizontal" style={{ width: "500px" }}>
+        <calcite-action-group style={{ "--calcite-internal-action-group-gap": "32px" }}>
+          <calcite-action style={{ width: "100px" }} text="Wide" />
+          <calcite-action style={{ width: "16px" }} text="A" />
+          <calcite-action style={{ width: "16px" }} text="B" />
+          <calcite-action style={{ width: "16px" }} text="C" />
+        </calcite-action-group>
+      </calcite-action-bar>,
+    );
+
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+    el.style.width = "215px";
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    const trigger = page.getByRole("button", { name: "More", exact: true });
+    await expect.element(trigger).toBeVisible();
+    expect(trigger.element().getBoundingClientRect().right).toBeLessThanOrEqual(
+      el.getBoundingClientRect().right,
+    );
+  });
+
+  it("keeps the overflow trigger within the bar on repeated calculations", async () => {
+    const { el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled layout="horizontal" style={{ width: "500px" }}>
+        <calcite-action-group style={{ "--calcite-internal-action-group-gap": "32px" }}>
+          <calcite-action style={{ width: "12px" }} text="A" />
+          <calcite-action style={{ width: "12px" }} text="B" />
+          <calcite-action style={{ width: "24px" }} text="C" />
+          <calcite-action style={{ width: "12px" }} text="D" />
+          <calcite-action style={{ width: "12px" }} text="E" />
+        </calcite-action-group>
+      </calcite-action-bar>,
+    );
+
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+    el.style.width = "181px";
+
+    for (let pass = 0; pass < 3; pass++) {
+      await el.overflowActions();
+      await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+      const trigger = page.getByRole("button", { name: "More", exact: true }).element();
+      expect(trigger.getBoundingClientRect().right).toBeLessThanOrEqual(
+        el.getBoundingClientRect().right,
+      );
+    }
+  });
+
+  it("recalculates the size of overflowed actions after their width changes", async () => {
+    const { el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled layout="horizontal" style={{ width: "500px" }}>
+        <calcite-action-group style={{ "--calcite-internal-action-group-gap": "8px" }}>
+          <calcite-action style={{ width: "40px" }} text="A" />
+          <calcite-action style={{ width: "40px" }} text="B" />
+          <calcite-action style={{ width: "40px" }} text="C" />
+          <calcite-action id="resized-action" style={{ width: "140px" }} text="D" />
+        </calcite-action-group>
+      </calcite-action-bar>,
+    );
+
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+    el.style.width = "205px";
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    const action = page.getBySelector("#resized-action");
+    await expect.element(action).toHaveAttribute("slot", "menu-actions");
+
+    action.element().style.width = "16px";
+    el.style.width = "250px";
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    await expect.element(action).not.toHaveAttribute("slot", "menu-actions");
+  });
+
+  it("recalculates the size and restores focus after an overflowed action's text changes", async () => {
+    const { el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled layout="horizontal" style={{ width: "500px" }}>
+        <calcite-action-group style={{ "--calcite-internal-action-group-gap": "8px" }}>
+          <calcite-action style={{ width: "40px" }} text="A" />
+          <calcite-action style={{ width: "40px" }} text="B" />
+          <calcite-action style={{ width: "40px" }} text="C" />
+          <calcite-action id="resized-action" text="A very long action label" textEnabled />
+        </calcite-action-group>
+      </calcite-action-bar>,
+    );
+
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+    el.style.width = "205px";
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    const action = page.getBySelector("#resized-action");
+    await expect.element(action).toHaveAttribute("slot", "menu-actions");
+    await userEvent.click(page.getByRole("button", { name: "More", exact: true }));
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(action).toHaveFocus();
+
+    const actionElement = action.element() as Action["el"] & LitElement;
+    actionElement.text = "D";
+    await actionElement.updateComplete;
+    el.style.width = "200px";
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    await expect.element(action).not.toHaveAttribute("slot", "menu-actions");
+    await expect.element(action).toHaveFocus();
+  });
+
+  it("preserves overflowed actions when text changes after automatic overflow is disabled", async () => {
+    const { component, el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled layout="horizontal" style={{ width: "500px" }}>
+        <calcite-action-group style={{ "--calcite-internal-action-group-gap": "8px" }}>
+          <calcite-action style={{ width: "40px" }} text="A" />
+          <calcite-action style={{ width: "40px" }} text="B" />
+          <calcite-action style={{ width: "40px" }} text="C" />
+          <calcite-action id="overflowed-action" text="A very long action label" textEnabled />
+        </calcite-action-group>
+      </calcite-action-bar>,
+    );
+
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+    el.style.width = "205px";
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    const action = page.getBySelector("#overflowed-action");
+    await expect.element(action).toHaveAttribute("slot", "menu-actions");
+
+    el.overflowMode = "none";
+    await component.updateComplete;
+
+    (action.element() as Action["el"] & LitElement).text = "D";
+    await (action.element() as Action["el"] & LitElement).updateComplete;
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    await expect.element(action).toHaveAttribute("slot", "menu-actions");
+
+    el.style.width = "220px";
+    el.overflowMode = "collapse";
+    await component.updateComplete;
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    await expect.element(action).not.toHaveAttribute("slot", "menu-actions");
+  });
+
+  it("restores collapsed text when a text change returns an action to the bar", async () => {
+    const { el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled layout="horizontal" style={{ width: "500px" }}>
+        <calcite-action-group style={{ "--calcite-internal-action-group-gap": "8px" }}>
+          <calcite-action icon="plus" text="A" />
+          <calcite-action icon="save" text="B" />
+          <calcite-action icon="trash" text="C" />
+          <calcite-action icon="pencil" text="D" />
+          <calcite-action icon="layers" id="collapsed-action" text="A long action label" />
+        </calcite-action-group>
+      </calcite-action-bar>,
+    );
+
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+    el.style.width = "150px";
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    const action = page.getBySelector("#collapsed-action");
+    await expect.element(action).toHaveAttribute("slot", "menu-actions");
+
+    const actionElement = action.element() as Action["el"] & LitElement;
+    el.style.width = "320px";
+    actionElement.text = "D";
+    await actionElement.updateComplete;
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    await expect.element(action).not.toHaveAttribute("slot", "menu-actions");
+    await expect.element(action).toHaveProperty("textEnabled", false);
+  });
+
+  it("uses bar action sizes while the More menu is open", async () => {
+    const { el } = await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled layout="horizontal" style={{ width: "500px" }}>
+        <calcite-action-group style={{ "--calcite-internal-action-group-gap": "8px" }}>
+          <calcite-action icon="plus" text="A very long action label" />
+          <calcite-action icon="save" text="Another long action label" />
+          <calcite-action icon="trash" text="A third long action label" />
+          <calcite-action icon="pencil" text="A fourth long action label" />
+          <calcite-action icon="layers" text="A fifth long action label" />
+        </calcite-action-group>
+      </calcite-action-bar>,
+    );
+
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+    el.style.width = "160px";
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    const overflowedActions = page.getBySelector("calcite-action[slot='menu-actions']");
+    expect(overflowedActions.length).toBeGreaterThan(0);
+
+    await userEvent.click(page.getByRole("button", { name: "More", exact: true }));
+    await expect
+      .element(page.getByRole("button", { name: "A very long action label" }))
+      .toBeVisible();
+
+    el.style.width = "300px";
+    await el.overflowActions();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    await expect.poll(() => overflowedActions.length).toBe(0);
+  });
+
+  it("overflows into an existing authored menu when needed", async () => {
+    await mount<ActionBar>(
+      <calcite-action-bar expand-toggle-disabled layout="horizontal" style={{ width: "100px" }}>
+        <calcite-action-group style={{ "--calcite-internal-action-group-gap": "8px" }}>
+          <calcite-action data-testid="visible-a" icon="plus" text="A" />
+          <calcite-action data-testid="visible-b" icon="save" text="B" />
+          <calcite-action
+            data-testid="authored-a"
+            icon="map"
+            slot="menu-actions"
+            text="Authored A"
+          />
+          <calcite-action
+            data-testid="authored-b"
+            icon="collection"
+            slot="menu-actions"
+            text="Authored B"
+          />
+        </calcite-action-group>
+      </calcite-action-bar>,
+    );
+
+    await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+    await expect.element(page.getByTestId("visible-a")).not.toHaveAttribute("slot", "menu-actions");
+    await expect.element(page.getByTestId("visible-b")).toHaveAttribute("slot", "menu-actions");
+    await expect.element(page.getByTestId("authored-a")).toHaveAttribute("slot", "menu-actions");
+    await expect.element(page.getByTestId("authored-b")).toHaveAttribute("slot", "menu-actions");
+  });
+
   it("keeps horizontal overflow stable across repeated calculations", async () => {
     const { el } = await mount<ActionBar>(
       <calcite-action-bar layout="horizontal" style={{ width: "300px" }}>
@@ -1006,7 +1362,7 @@ describe("per-group overflow-actions-disabled", () => {
     await expect.element(group).toHaveProperty("actions.length", 4);
     expect(projectedActions.every((action) => action.parentElement === component)).toBe(true);
 
-    overflowActions({ actionGroups: [group], expanded: false, overflowCount: 10 });
+    overflowActions({ actionGroups: [group], expanded: false, overflowSize: 10 });
 
     expect(projectedActions.every((action) => !action.slot)).toBe(true);
   });
@@ -1035,7 +1391,7 @@ describe("per-group overflow-actions-disabled", () => {
       .filter((group) => group.parentElement === el) as ActionGroup["el"][];
     const before = [...groups];
 
-    overflowActions({ actionGroups: groups, expanded: false, overflowCount: 10 });
+    overflowActions({ actionGroups: groups, expanded: false, overflowSize: 10 });
 
     expect(groups).toEqual(before);
   });
@@ -1069,16 +1425,16 @@ describe("per-group overflow-actions-disabled", () => {
         .elements()
         .filter((a) => group.contains(a)).length;
 
-    // Call utility directly with large overflowCount to trigger slotting
-    overflowActions({ actionGroups: groups, expanded: false, overflowCount: 10 });
+    // Call utility directly with a large overflow size to trigger slotting.
+    overflowActions({ actionGroups: groups, expanded: false, overflowSize: 10 });
 
     // Disabled group1 should have no overflowed actions
     expect(overflowedIn(group1)).toBe(0);
     // Enabled group2 should have some overflowed actions
     expect(overflowedIn(group2)).toBeGreaterThan(0);
 
-    // Call utility with overflowCount = 0: previously-overflowed actions in group2 are unslotted
-    overflowActions({ actionGroups: groups, expanded: false, overflowCount: 0 });
+    // With no overflow, previously-overflowed actions in group2 are unslotted.
+    overflowActions({ actionGroups: groups, expanded: false, overflowSize: 0 });
     expect(overflowedIn(group2)).toBe(0);
   });
 
@@ -1102,7 +1458,7 @@ describe("per-group overflow-actions-disabled", () => {
       .elements()
       .filter((action) => groups[0].contains(action)) as Action["el"][];
 
-    overflowActions({ actionGroups: groups, expanded: false, overflowCount: 0 });
+    overflowActions({ actionGroups: groups, expanded: false, overflowSize: 0 });
 
     expect(directActions.filter((action) => action.slot === "menu-actions")).toHaveLength(0);
   });
@@ -1141,7 +1497,7 @@ describe("per-group overflow-actions-disabled", () => {
         .filter((action) => group.contains(action))
         .map((action) => (action as Action["el"]).text);
 
-    overflowActions({ actionGroups: groups, expanded: false, overflowCount: 2 });
+    overflowActions({ actionGroups: groups, expanded: false, overflowSize: 2 });
 
     expect(overflowedIn(groups[0])).toEqual([]);
     expect(overflowedIn(groups[1])).toEqual([]);
@@ -1170,12 +1526,12 @@ describe("per-group overflow-actions-disabled", () => {
         .elements()
         .filter((a) => group.contains(a)).length;
 
-    overflowActions({ actionGroups: groups, expanded: false, overflowCount: 10 });
+    overflowActions({ actionGroups: groups, expanded: false, overflowSize: 10 });
     expect(overflowedIn(groups[0])).toBeGreaterThan(0);
 
     // Disable overflow on the group, then re-evaluate — previously-overflowed actions must surface
     groups[0].overflowActionsDisabled = true;
-    overflowActions({ actionGroups: groups, expanded: false, overflowCount: 10 });
+    overflowActions({ actionGroups: groups, expanded: false, overflowSize: 10 });
     expect(overflowedIn(groups[0])).toBe(0);
   });
 
@@ -1201,12 +1557,12 @@ describe("per-group overflow-actions-disabled", () => {
         .elements()
         .filter((a) => group.contains(a)).length;
 
-    overflowActions({ actionGroups: groups, expanded: false, overflowCount: 10 });
+    overflowActions({ actionGroups: groups, expanded: false, overflowSize: 10 });
     expect(overflowedIn(groups[0])).toBe(0);
 
     // Enable overflow on the group, then re-evaluate — actions can now be slotted
     groups[0].overflowActionsDisabled = false;
-    overflowActions({ actionGroups: groups, expanded: false, overflowCount: 10 });
+    overflowActions({ actionGroups: groups, expanded: false, overflowSize: 10 });
     expect(overflowedIn(groups[0])).toBeGreaterThan(0);
   });
 
@@ -1624,7 +1980,7 @@ describe("overflow-disabled actions", () => {
         .elements()
         .filter((a) => group.contains(a));
 
-    overflowActions({ actionGroups: groups, expanded: false, overflowCount: 10 });
+    overflowActions({ actionGroups: groups, expanded: false, overflowSize: 10 });
 
     const overflowed = overflowedIn(groups[0]);
     expect(overflowed.length).toBeGreaterThan(0);
@@ -1656,14 +2012,14 @@ describe("overflow-disabled actions", () => {
         .elements()
         .filter((a) => group.contains(a));
 
-    overflowActions({ actionGroups: groups, expanded: false, overflowCount: 2 });
+    overflowActions({ actionGroups: groups, expanded: false, overflowSize: 2 });
     const overflowed = overflowedIn(groups[0]);
     expect(overflowed.length).toBeGreaterThan(0);
 
     // Disable overflow on one of the overflowed actions, then re-evaluate (as the mutation observer does)
     const overflowDisabledAction = overflowed[0] as Action["el"];
     overflowDisabledAction.overflowDisabled = true;
-    overflowActions({ actionGroups: groups, expanded: false, overflowCount: 2 });
+    overflowActions({ actionGroups: groups, expanded: false, overflowSize: 2 });
 
     await expect
       .element(page.getBySelector("calcite-action[overflow-disabled]"))

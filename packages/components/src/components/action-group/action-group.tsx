@@ -538,7 +538,7 @@ export class ActionGroup extends LitElement {
         flipPlacements={
           menuFlipPlacements ?? (layout === "horizontal" ? ["top", "bottom"] : ["left", "right"])
         }
-        hidden={!hasMenuActions}
+        inert={!hasMenuActions}
         label={messages.more}
         oncalciteActionMenuOpen={this.setMenuOpen}
         open={menuOpen}
