@@ -5,12 +5,24 @@
         "attributes": {
           "category": "z-index"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-z-index-0"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "z-index",
         "$value": "-999999"
       },
       "1": {
         "attributes": {
           "category": "z-index"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-z-index-1"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "z-index",
         "$value": "1"
@@ -19,12 +31,24 @@
         "attributes": {
           "category": "z-index"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-z-index-3"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "z-index",
         "$value": "300"
       },
       "4": {
         "attributes": {
           "category": "z-index"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-z-index-4"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "z-index",
         "$value": "400"
@@ -33,12 +57,24 @@
         "attributes": {
           "category": "z-index"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-z-index-5"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "z-index",
         "$value": "500"
       },
       "6": {
         "attributes": {
           "category": "z-index"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-z-index-6"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "z-index",
         "$value": "600"
@@ -47,6 +83,12 @@
         "attributes": {
           "category": "z-index"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-z-index-7"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "z-index",
         "$value": "700"
       },
@@ -54,12 +96,24 @@
         "attributes": {
           "category": "z-index"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-z-index-8"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "z-index",
         "$value": "800"
       },
       "9": {
         "attributes": {
           "category": "z-index"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-z-index-9"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "z-index",
         "$value": "900"

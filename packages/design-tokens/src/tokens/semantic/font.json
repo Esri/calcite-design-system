@@ -6,6 +6,12 @@
           "category": "font",
           "group": "family"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-family"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "fontFamilies",
         "$value": "{core.font.family.avenirNext},{core.font.family.avenir},{core.font.family.helveticaNeue},{core.font.family.sansSerif}",
         "$description": "Primary font with fallbacks"
@@ -14,6 +20,12 @@
         "attributes": {
           "category": "font",
           "group": "family"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-family-code"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "fontFamilies",
         "$value": "{core.font.family.monaco},{core.font.family.consolas},{core.font.family.andaleMono},{core.font.family.lucidaConsole},{core.font.family.monospace}",
@@ -27,7 +39,11 @@
           "group": "weight"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-weight-light"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "fontWeights",
         "$value": "{core.font.weight.light}",
@@ -42,9 +58,20 @@
         "extensions": {
           "calcite.deprecated": true
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-weight-normal"
+          },
+          "com.figma.hiddenFromPublishing": true
+        },
         "$type": "fontWeights",
         "$value": "{core.font.weight.regular}",
-        "$description": "Deprecated in v3.0.0, removal target v6.0.0 - Use `--calcite-font-weight-regular` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v3.0.0, removal target v6.0.0 - Use `--calcite-font-weight-regular` instead.",
+          "replacementToken": "{font.weight.regular}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "regular": {
         "attributes": {
@@ -52,7 +79,11 @@
           "group": "weight"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-weight-regular"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "fontWeights",
         "$value": "{core.font.weight.regular}",
@@ -64,7 +95,11 @@
           "group": "weight"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-weight-medium"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "fontWeights",
         "$value": "{core.font.weight.medium}"
@@ -75,7 +110,11 @@
           "group": "weight"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-weight-semibold"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "fontWeights",
         "$value": "{core.font.weight.demi}"
@@ -86,7 +125,11 @@
           "group": "weight"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-weight-bold"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "fontWeights",
         "$value": "{core.font.weight.bold}"
@@ -98,6 +141,12 @@
           "category": "font",
           "group": "size"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-size-xs"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "fontSizes",
         "$value": "{core.size.default.10}"
       },
@@ -105,6 +154,12 @@
         "attributes": {
           "category": "font",
           "group": "size"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-size-sm"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "fontSizes",
         "$value": "{core.size.default.12}"
@@ -114,6 +169,12 @@
           "category": "font",
           "group": "size"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-size"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "fontSizes",
         "$value": "{core.size.default.14}"
       },
@@ -121,6 +182,12 @@
         "attributes": {
           "category": "font",
           "group": "size"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-size-md"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "fontSizes",
         "$value": "{core.size.default.16}"
@@ -130,6 +197,12 @@
           "category": "font",
           "group": "size"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-size-lg"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "fontSizes",
         "$value": "{core.size.default.2} * 9"
       },
@@ -138,6 +211,12 @@
           "category": "font",
           "group": "size"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-size-xl"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "fontSizes",
         "$value": "{core.size.default.20}"
       },
@@ -145,6 +224,12 @@
         "attributes": {
           "category": "font",
           "group": "size"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-size-2xl"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "fontSizes",
         "$value": "{core.size.default.24}"
@@ -156,6 +241,12 @@
             "group": "size",
             "kind": "relative"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-size-relative-xs"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontSizes",
           "$value": "{core.size.rem.0-625}"
         },
@@ -164,6 +255,12 @@
             "category": "font",
             "group": "size",
             "kind": "relative"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-size-relative-sm"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontSizes",
           "$value": "{core.size.rem.0-75}"
@@ -174,6 +271,12 @@
             "group": "size",
             "kind": "relative"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-size-relative-base"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontSizes",
           "$value": "{core.size.rem.0-875}"
         },
@@ -182,6 +285,12 @@
             "category": "font",
             "group": "size",
             "kind": "relative"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-size-relative-md"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontSizes",
           "$value": "{core.size.rem.1}"
@@ -192,6 +301,12 @@
             "group": "size",
             "kind": "relative"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-size-relative-lg"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontSizes",
           "$value": "{core.size.rem.1-125}"
         },
@@ -200,6 +315,12 @@
             "category": "font",
             "group": "size",
             "kind": "relative"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-size-relative-xl"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontSizes",
           "$value": "{core.size.rem.1-25}"
@@ -210,6 +331,12 @@
             "group": "size",
             "kind": "relative"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-size-relative-2xl"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontSizes",
           "$value": "{core.size.rem.1-625}"
         },
@@ -218,6 +345,12 @@
             "category": "font",
             "group": "size",
             "kind": "relative"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-size-relative-3xl"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontSizes",
           "$value": "{core.size.rem.2}"
@@ -228,6 +361,12 @@
             "group": "size",
             "kind": "relative"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-size-relative-4xl"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontSizes",
           "$value": "{core.size.rem.2-5}"
         },
@@ -236,6 +375,12 @@
             "category": "font",
             "group": "size",
             "kind": "relative"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-size-relative-5xl"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontSizes",
           "$value": "{core.size.rem.3}"
@@ -246,6 +391,12 @@
             "group": "size",
             "kind": "relative"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-size-relative-6xl"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontSizes",
           "$value": "{core.size.rem.3-5}"
         },
@@ -254,6 +405,12 @@
             "category": "font",
             "group": "size",
             "kind": "relative"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-size-relative-7xl"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontSizes",
           "$value": "{core.size.rem.4}"
@@ -265,6 +422,12 @@
         "attributes": {
           "category": "font",
           "group": "style"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-style-emphasis"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "fontStyle",
         "$value": "{core.font.style.italic}",
@@ -279,6 +442,12 @@
             "group": "line-height",
             "kind": "fixed"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-fixed-sm"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "lineHeights",
           "$value": "{core.size.default.12}"
         },
@@ -287,6 +456,12 @@
             "category": "font",
             "group": "line-height",
             "kind": "fixed"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-fixed-base"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "lineHeights",
           "$value": "{core.size.default.16}"
@@ -297,6 +472,12 @@
             "group": "line-height",
             "kind": "fixed"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-fixed-lg"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "lineHeights",
           "$value": "{core.size.default.20}"
         },
@@ -305,6 +486,12 @@
             "category": "font",
             "group": "line-height",
             "kind": "fixed"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-fixed-xl"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "lineHeights",
           "$value": "{core.size.default.24}"
@@ -315,6 +502,12 @@
             "group": "line-height",
             "kind": "fixed"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-fixed-2xl"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "lineHeights",
           "$value": "{core.size.default.32}"
         },
@@ -323,6 +516,12 @@
             "category": "font",
             "group": "line-height",
             "kind": "fixed"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-fixed-3xl"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "lineHeights",
           "$value": "{core.size.default.40}"
@@ -333,6 +532,12 @@
             "group": "line-height",
             "kind": "fixed"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-fixed-4xl"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "lineHeights",
           "$value": "{core.size.default.48}"
         },
@@ -342,6 +547,12 @@
             "group": "line-height",
             "kind": "fixed"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-fixed-5xl"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "lineHeights",
           "$value": "{core.size.default.64}"
         },
@@ -350,6 +561,12 @@
             "category": "font",
             "group": "line-height",
             "kind": "fixed"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-fixed-6xl"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "lineHeights",
           "$value": "{core.size.default.80}"
@@ -362,6 +579,12 @@
             "group": "line-height",
             "kind": "relative"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-relative"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "lineHeights",
           "$value": "{core.size.relative.normal}"
         },
@@ -370,6 +593,12 @@
             "category": "font",
             "group": "line-height",
             "kind": "relative"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-relative-base"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "lineHeights",
           "$value": "{core.size.relative.100}"
@@ -380,6 +609,12 @@
             "group": "line-height",
             "kind": "relative"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-relative-tight"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "lineHeights",
           "$value": "{core.size.relative.125}"
         },
@@ -388,6 +623,12 @@
             "category": "font",
             "group": "line-height",
             "kind": "relative"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-relative-snug"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "lineHeights",
           "$value": "{core.size.relative.137}"
@@ -398,6 +639,12 @@
             "group": "line-height",
             "kind": "relative"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-relative-normal"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "lineHeights",
           "$value": "{core.size.relative.150}"
         },
@@ -406,6 +653,12 @@
             "category": "font",
             "group": "line-height",
             "kind": "relative"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-relative-relaxed"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "lineHeights",
           "$value": "{core.size.relative.162}"
@@ -416,6 +669,12 @@
             "group": "line-height",
             "kind": "relative"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-line-height-relative-loose"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "lineHeights",
           "$value": "{core.size.relative.200}"
         }
@@ -425,6 +684,12 @@
           "category": "font",
           "group": "line-height"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-line-height-xs"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "lineHeights",
         "$value": "{core.size.rem.0-75}"
       },
@@ -432,6 +697,12 @@
         "attributes": {
           "category": "font",
           "group": "line-height"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-line-height-sm"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "lineHeights",
         "$value": "{core.size.rem.1}"
@@ -441,6 +712,12 @@
           "category": "font",
           "group": "line-height"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-line-height-base"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "lineHeights",
         "$value": "{core.size.rem.1}"
       },
@@ -448,6 +725,12 @@
         "attributes": {
           "category": "font",
           "group": "line-height"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-line-height-md"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "lineHeights",
         "$value": "{core.size.rem.1-25}"
@@ -457,6 +740,12 @@
           "category": "font",
           "group": "line-height"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-line-height-lg"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "lineHeights",
         "$value": "{core.size.rem.1-5}"
       },
@@ -464,6 +753,12 @@
         "attributes": {
           "category": "font",
           "group": "line-height"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-line-height-xl"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "lineHeights",
         "$value": "{core.size.rem.1-5}"
@@ -473,6 +768,12 @@
           "category": "font",
           "group": "line-height"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-line-height-2xl"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "lineHeights",
         "$value": "{core.size.rem.2}"
       },
@@ -480,6 +781,12 @@
         "attributes": {
           "category": "font",
           "group": "line-height"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-line-height-3xl"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "lineHeights",
         "$value": "{core.size.rem.2-5}"
@@ -489,6 +796,12 @@
           "category": "font",
           "group": "line-height"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-line-height-4xl"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "lineHeights",
         "$value": "{core.size.rem.3}"
       },
@@ -496,6 +809,12 @@
         "attributes": {
           "category": "font",
           "group": "line-height"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-line-height-5xl"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "lineHeights",
         "$value": "{core.size.rem.4}"
@@ -505,6 +824,12 @@
           "category": "font",
           "group": "line-height"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-line-height-6xl"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "lineHeights",
         "$value": "{core.size.rem.4}"
       },
@@ -512,6 +837,12 @@
         "attributes": {
           "category": "font",
           "group": "line-height"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-font-line-height-7xl"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "lineHeights",
         "$value": "{core.size.rem.5}"

@@ -5,12 +5,24 @@
         "attributes": {
           "category": "opacity"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-0"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "opacity",
         "$value": "0%"
       },
       "4": {
         "attributes": {
           "category": "opacity"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-4"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "opacity",
         "$value": "4%"
@@ -19,12 +31,24 @@
         "attributes": {
           "category": "opacity"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-8"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "opacity",
         "$value": "8%"
       },
       "10": {
         "attributes": {
           "category": "opacity"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-10"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "opacity",
         "$value": "10%"
@@ -33,12 +57,24 @@
         "attributes": {
           "category": "opacity"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-12"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "opacity",
         "$value": "12%"
       },
       "16": {
         "attributes": {
           "category": "opacity"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-16"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "opacity",
         "$value": "16%"
@@ -47,12 +83,24 @@
         "attributes": {
           "category": "opacity"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-20"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "opacity",
         "$value": "20%"
       },
       "30": {
         "attributes": {
           "category": "opacity"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-30"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "opacity",
         "$value": "30%"
@@ -61,12 +109,24 @@
         "attributes": {
           "category": "opacity"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-40"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "opacity",
         "$value": "40%"
       },
       "50": {
         "attributes": {
           "category": "opacity"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-50"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "opacity",
         "$value": "50%"
@@ -75,12 +135,24 @@
         "attributes": {
           "category": "opacity"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-60"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "opacity",
         "$value": "60%"
       },
       "70": {
         "attributes": {
           "category": "opacity"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-70"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "opacity",
         "$value": "70%"
@@ -89,12 +161,24 @@
         "attributes": {
           "category": "opacity"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-80"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "opacity",
         "$value": "80%"
       },
       "85": {
         "attributes": {
           "category": "opacity"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-85"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "opacity",
         "$value": "85%"
@@ -103,12 +187,24 @@
         "attributes": {
           "category": "opacity"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-90"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "opacity",
         "$value": "90%"
       },
       "92": {
         "attributes": {
           "category": "opacity"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-92"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "opacity",
         "$value": "92%"
@@ -117,12 +213,24 @@
         "attributes": {
           "category": "opacity"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-96"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "opacity",
         "$value": "96%"
       },
       "100": {
         "attributes": {
           "category": "opacity"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-opacity-100"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "opacity",
         "$value": "100%"

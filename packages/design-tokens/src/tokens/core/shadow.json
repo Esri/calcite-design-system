@@ -5,6 +5,12 @@
         "attributes": {
           "category": "shadow"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-shadow-0"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "boxShadow",
         "$value": {
           "x": "0",
@@ -17,6 +23,12 @@
       "1": {
         "attributes": {
           "category": "shadow"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-shadow-1"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "boxShadow",
         "$value": {
@@ -31,6 +43,12 @@
         "attributes": {
           "category": "shadow"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-shadow-2"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "boxShadow",
         "$value": {
           "x": "0",
@@ -44,6 +62,12 @@
         "attributes": {
           "category": "shadow"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-shadow-3"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "boxShadow",
         "$value": {
           "x": "0",
@@ -56,6 +80,12 @@
       "4": {
         "attributes": {
           "category": "shadow"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-shadow-4"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "boxShadow",
         "$value": {

@@ -5,12 +5,24 @@
         "attributes": {
           "category": "breakpoint"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-container-size-0"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "sizing",
         "$value": "0"
       },
       "154": {
         "attributes": {
           "category": "breakpoint"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-container-size-154"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "sizing",
         "$value": "154"
@@ -19,12 +31,24 @@
         "attributes": {
           "category": "breakpoint"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-container-size-320"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "sizing",
         "$value": "320"
       },
       "328": {
         "attributes": {
           "category": "breakpoint"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-container-size-328"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "sizing",
         "$value": "328"
@@ -33,12 +57,24 @@
         "attributes": {
           "category": "breakpoint"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-container-size-476"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "sizing",
         "$value": "476"
       },
       "504": {
         "attributes": {
           "category": "breakpoint"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-container-size-504"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "sizing",
         "$value": "504"
@@ -47,12 +83,24 @@
         "attributes": {
           "category": "breakpoint"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-container-size-678"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "sizing",
         "$value": "678"
       },
       "768": {
         "attributes": {
           "category": "breakpoint"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-container-size-768"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "sizing",
         "$value": "768"
@@ -61,6 +109,12 @@
         "attributes": {
           "category": "breakpoint"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-container-size-854"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "sizing",
         "$value": "854"
       },
@@ -68,12 +122,24 @@
         "attributes": {
           "category": "breakpoint"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-container-size-1152"
+          },
+          "com.figma.hiddenFromPublishing": false
+        },
         "$type": "sizing",
         "$value": "1152"
       },
       "1440": {
         "attributes": {
           "category": "breakpoint"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-container-size-1440"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "sizing",
         "$value": "1440"

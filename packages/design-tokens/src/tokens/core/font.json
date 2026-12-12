@@ -6,6 +6,12 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-family-andale-mono"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontFamilies",
           "$value": "Andale Mono",
           "$description": "Fallback for Monaco"
@@ -14,6 +20,12 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-family-avenir-next-pro"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontFamilies",
           "$value": "Avenir Next LT Pro"
         },
@@ -21,12 +33,24 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-family-avenir-next-world"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontFamilies",
           "$value": "Avenir Next World"
         },
         "avenirNext": {
           "attributes": {
             "category": "font"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-family-avenir-next"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontFamilies",
           "$value": "Avenir Next",
@@ -36,6 +60,12 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-family-avenir"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontFamilies",
           "$value": "Avenir",
           "$description": "Fallback for Avenir Next"
@@ -43,6 +73,12 @@
         "consolas": {
           "attributes": {
             "category": "font"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-family-consolas"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontFamilies",
           "$value": "Consolas",
@@ -52,6 +88,12 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-family-helvetica-neue"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontFamilies",
           "$value": "Helvetica Neue",
           "$description": "Fallback for Avenir Next"
@@ -59,6 +101,12 @@
         "lucidaConsole": {
           "attributes": {
             "category": "font"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-family-lucida-console"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontFamilies",
           "$value": "Lucida Console",
@@ -68,12 +116,24 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-family-monaco"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontFamilies",
           "$value": "Monaco"
         },
         "monospace": {
           "attributes": {
             "category": "font"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-family-monospace"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontFamilies",
           "$value": "monospace",
@@ -82,6 +142,12 @@
         "sansSerif": {
           "attributes": {
             "category": "font"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-family-sans-serif"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontFamilies",
           "$value": "sans-serif",
@@ -93,6 +159,12 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-style-italic"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontStyle",
           "$value": "italic",
           "$description": "used in ratings"
@@ -103,6 +175,12 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-weight-ultralight"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontWeights",
           "$value": "UltraLight",
           "$description": "only for Avenir Next World (secondary font family)"
@@ -111,12 +189,24 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-weight-thin"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontWeights",
           "$value": "Thin"
         },
         "light": {
           "attributes": {
             "category": "font"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-weight-light"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontWeights",
           "$value": "Light",
@@ -126,12 +216,24 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-weight-regular"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontWeights",
           "$value": "Regular"
         },
         "medium": {
           "attributes": {
             "category": "font"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-weight-medium"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontWeights",
           "$value": "Medium"
@@ -140,12 +242,24 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-weight-medium-italic"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontWeights",
           "$value": "Medium Italic"
         },
         "demi": {
           "attributes": {
             "category": "font"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-weight-demi"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontWeights",
           "$value": "Demi"
@@ -154,12 +268,24 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-weight-bold"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontWeights",
           "$value": "Bold"
         },
         "extrabold": {
           "attributes": {
             "category": "font"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-weight-extrabold"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontWeights",
           "$value": "ExtraBold",
@@ -169,6 +295,12 @@
           "attributes": {
             "category": "font"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-weight-black"
+            },
+            "com.figma.hiddenFromPublishing": false
+          },
           "$type": "fontWeights",
           "$value": "Black",
           "$description": "only for Avenir Next World (secondary font family)"
@@ -176,6 +308,12 @@
         "heavy": {
           "attributes": {
             "category": "font"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-font-weight-heavy"
+            },
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "fontWeights",
           "$value": "Heavy"

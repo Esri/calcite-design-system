@@ -7,7 +7,14 @@
           "group": "surface"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-surface-1"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-005}",
@@ -19,7 +26,14 @@
           "group": "surface"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-surface-2"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-000}",
@@ -31,7 +45,14 @@
           "group": "surface"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-surface-3"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-010}",
@@ -43,7 +64,14 @@
           "group": "surface"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-surface-4"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-020}",
@@ -55,7 +83,14 @@
           "group": "surface"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-surface-highlight"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.high-saturation.blue.h-bb-010}"
@@ -68,9 +103,23 @@
           "group": "background",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-background"
+          }
+        },
         "$type": "color",
         "$value": "{core.color.neutral.blk-005}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-color-surface-1` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-color-surface-1` instead.",
+          "replacementToken": "{color.surface.1}",
+          "removeAfter": "v6.0.0"
+        }
       }
     },
     "foreground": {
@@ -80,9 +129,23 @@
           "group": "foreground",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-foreground-1"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": true
+        },
         "$type": "color",
         "$value": "{core.color.neutral.blk-000}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-color-surface-2` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-color-surface-2` instead.",
+          "replacementToken": "{color.surface.2}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "2": {
         "attributes": {
@@ -90,9 +153,23 @@
           "group": "foreground",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-foreground-2"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": true
+        },
         "$type": "color",
         "$value": "{core.color.neutral.blk-010}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-color-surface-3` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-color-surface-3` instead.",
+          "replacementToken": "{color.surface.3}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "3": {
         "attributes": {
@@ -100,9 +177,23 @@
           "group": "foreground",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-foreground-3"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": true
+        },
         "$type": "color",
         "$value": "{core.color.neutral.blk-020}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-color-surface-4` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-color-surface-4` instead.",
+          "replacementToken": "{color.surface.4}",
+          "removeAfter": "v6.0.0"
+        }
       }
     },
     "text": {
@@ -112,7 +203,14 @@
           "group": "text"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-text-1"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-220}"
@@ -123,7 +221,14 @@
           "group": "text"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-text-2"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-170}"
@@ -134,7 +239,14 @@
           "group": "text"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-text-3"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-140}"
@@ -145,7 +257,14 @@
           "group": "text"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-text-inverse"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-000}"
@@ -156,7 +275,14 @@
           "group": "text"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-text-link"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.high-saturation.blue.h-bb-070}"
@@ -167,7 +293,14 @@
           "group": "text"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-text-highlight"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.high-saturation.blue.h-bb-080}"
@@ -180,7 +313,14 @@
           "group": "border"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-border-1"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-040}"
@@ -191,7 +331,14 @@
           "group": "border"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-border-2"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-030}"
@@ -202,7 +349,14 @@
           "group": "border"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-border-3"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-020}"
@@ -213,7 +367,14 @@
           "group": "border"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-border-input"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-100}"
@@ -226,7 +387,14 @@
           "group": "brand"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-brand"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.high-saturation.blue.h-bb-060}"
@@ -237,7 +405,14 @@
           "group": "brand"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-brand-hover"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.high-saturation.blue.h-bb-070}"
@@ -248,7 +423,14 @@
           "group": "brand"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-brand-press"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.high-saturation.blue.h-bb-080}"
@@ -259,7 +441,14 @@
           "group": "brand"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-brand-underline"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "rgba({core.color.high-saturation.blue.h-bb-070}, {core.opacity.40})"
@@ -272,7 +461,14 @@
           "group": "inverse"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-inverse"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-190}"
@@ -283,7 +479,14 @@
           "group": "inverse"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-inverse-hover"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-200}"
@@ -294,7 +497,14 @@
           "group": "inverse"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-inverse-press"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{core.color.neutral.blk-210}"
@@ -309,7 +519,14 @@
             "kind": "info"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-status-info"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "{core.color.high-saturation.blue.h-bb-070}"
@@ -321,7 +538,14 @@
             "kind": "info"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-status-info-hover"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "{core.color.high-saturation.blue.h-bb-080}"
@@ -333,7 +557,14 @@
             "kind": "info"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-status-info-press"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "{core.color.high-saturation.blue.h-bb-090}"
@@ -347,7 +578,14 @@
             "kind": "success"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-status-success"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "{core.color.high-saturation.green.h-gg-070}"
@@ -359,7 +597,14 @@
             "kind": "success"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-status-success-hover"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "{core.color.high-saturation.green.h-gg-080}"
@@ -371,7 +616,14 @@
             "kind": "success"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-status-success-press"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "{core.color.high-saturation.green.h-gg-090}"
@@ -385,7 +637,14 @@
             "kind": "warning"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-status-warning"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "{core.color.high-saturation.orange-yellow.h-oy-070}"
@@ -397,7 +656,14 @@
             "kind": "warning"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-status-warning-hover"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "{core.color.vibrant.orange-yellow.v-oy-180}"
@@ -409,7 +675,14 @@
             "kind": "warning"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-status-warning-press"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "{core.color.high-saturation.orange-yellow.h-oy-080}"
@@ -423,7 +696,14 @@
             "kind": "danger"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-status-danger"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "{core.color.high-saturation.red.h-rr-060}"
@@ -435,7 +715,14 @@
             "kind": "danger"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-status-danger-hover"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "{core.color.high-saturation.red.h-rr-070}"
@@ -447,7 +734,14 @@
             "kind": "danger"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-status-danger-press"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "{core.color.high-saturation.red.h-rr-080}"
@@ -461,7 +755,14 @@
           "group": "transparent"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-transparent"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "rgba({core.color.neutral.blk-240}, {core.opacity.0})"
@@ -472,7 +773,14 @@
           "group": "transparent"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-transparent-hover"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "rgba({core.color.neutral.blk-240}, {core.opacity.4})"
@@ -483,7 +791,14 @@
           "group": "transparent"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-transparent-press"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "rgba({core.color.neutral.blk-240}, {core.opacity.8})"
@@ -494,7 +809,14 @@
           "group": "transparent"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-transparent-scrim"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "rgba({core.color.neutral.blk-000}, {core.opacity.85})"
@@ -505,7 +827,14 @@
           "group": "transparent"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-transparent-tint"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "rgba({core.color.neutral.blk-000}, {core.opacity.80})"
@@ -518,7 +847,14 @@
             "kind": "inverse"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-transparent-inverse-hover"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "rgba({core.color.neutral.blk-000}, {core.opacity.12})"
@@ -530,7 +866,14 @@
             "kind": "inverse"
           },
           "$extensions": {
-            "calcite.theme": true
+            "calcite.theme": true,
+            "com.figma.codeSyntax": {
+              "Web": "--calcite-color-transparent-inverse-press"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.hiddenFromPublishing": false
           },
           "$type": "color",
           "$value": "rgba({core.color.neutral.blk-000}, {core.opacity.16})"
@@ -544,7 +887,14 @@
           "group": "focus"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-color-focus"
+          },
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "color",
         "$value": "{color.brand.default}"

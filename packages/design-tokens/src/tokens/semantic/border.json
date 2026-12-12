@@ -7,7 +7,11 @@
           "group": "width"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-border-width-none"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "borderWidth",
         "$value": "{core.size.default.none}"
@@ -18,7 +22,11 @@
           "group": "width"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-border-width-sm"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "borderWidth",
         "$value": "{core.size.default.1}"
@@ -29,7 +37,11 @@
           "group": "width"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-border-width-md"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "borderWidth",
         "$value": "{core.size.default.2}"
@@ -40,7 +52,11 @@
           "group": "width"
         },
         "$extensions": {
-          "calcite.theme": true
+          "calcite.theme": true,
+          "com.figma.codeSyntax": {
+            "Web": "--calcite-border-width-lg"
+          },
+          "com.figma.hiddenFromPublishing": false
         },
         "$type": "borderWidth",
         "$value": "{core.size.default.4}"

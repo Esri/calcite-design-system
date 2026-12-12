@@ -5,7 +5,11 @@
         "category": "shadow"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "--calcite-shadow-none"
+        },
+        "com.figma.hiddenFromPublishing": false
       },
       "$type": "boxShadow",
       "$value": {
@@ -21,7 +25,11 @@
         "category": "shadow"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "--calcite-shadow-sm"
+        },
+        "com.figma.hiddenFromPublishing": false
       },
       "$type": "boxShadow",
       "$value": [
@@ -46,7 +54,11 @@
         "category": "shadow"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "--calcite-shadow-md"
+        },
+        "com.figma.hiddenFromPublishing": false
       },
       "$type": "boxShadow",
       "$value": [
