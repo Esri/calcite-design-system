@@ -252,7 +252,7 @@ describe("keyboard interaction", () => {
         .toHaveAttribute("icon", index < 2 ? "star-f" : "star");
     }
     for (const star of stars.elements().slice(0, 2)) {
-      await expect.element(star).toHaveClass(CSS.hovered, CSS.selected);
+      await expect.element(star).toHaveClass(`${CSS.hovered} ${CSS.selected}`);
     }
     for (const star of stars.elements().slice(2)) {
       await expect.element(star).not.toHaveClass(CSS.hovered);

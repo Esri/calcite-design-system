@@ -105,10 +105,6 @@
   overflow-wrap: break-word;
   color: inherit;
   text-decoration: none !important;
-
-  &:hover {
-    text-decoration: none !important;
-  }
 }
 
 ::slotted(a) {

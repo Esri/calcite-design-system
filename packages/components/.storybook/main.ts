@@ -10,20 +10,42 @@ const config: StorybookConfig = {
     "@whitespace/storybook-addon-html",
     "storybook-addon-rtl",
   ],
-  core: {
-    builder: "@storybook/builder-vite",
-  },
   framework: {
     name: "@storybook/web-components-vite",
     options: {},
   },
-  async viteFinal(config: UserConfig) {
-    const { mergeConfig } = await import("vite");
+  async viteFinal(config: UserConfig, { configType }) {
+    const { mergeConfig, normalizePath } = await import("vite");
 
     return mergeConfig(config, {
       assetsInclude: ["**/*.md"],
-      define: { "process.env": {} },
-    });
+      build: { cssMinify: "esbuild" },
+      define: {
+        "process.env": {},
+        // Lumina uses library mode, which preserves NODE_ENV unless explicitly defined.
+        "process.env.NODE_ENV": JSON.stringify(configType === "DEVELOPMENT" ? "development" : "production"),
+      },
+      plugins: [
+        {
+          name: "ignore-storybook-internal-cycles",
+          onLog: {
+            // Storybook's published bundles contain cycles; intercept them before the Lumina preset makes them fatal.
+            order: "pre",
+            handler(_level, log) {
+              if (
+                log.code === "CIRCULAR_DEPENDENCY" &&
+                log.ids?.length &&
+                log.ids.every((id) => normalizePath(id).includes("/node_modules/storybook/dist/"))
+              ) {
+                return false;
+              }
+
+              return null;
+            },
+          },
+        },
+      ],
+    } satisfies UserConfig);
   },
   stories: ["../src/**/*.mdx", "../src/**/*.stories.ts"],
   staticDirs: ["./static"],
@@ -75,6 +97,7 @@ const config: StorybookConfig = {
         : ""
     }
   `,
+  storySorts: [{ order: ["Overview", "Components", "App Components"] }],
 };
 
 export default config;

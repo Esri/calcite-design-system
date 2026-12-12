@@ -105,7 +105,6 @@
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",
     "@storybook/addon-themes": "catalog:",
-    "@storybook/builder-vite": "catalog:",
     "@storybook/html": "catalog:",
     "@storybook/web-components-vite": "catalog:",
     "@types/cloudfour__simple-svg-placeholder": "catalog:",

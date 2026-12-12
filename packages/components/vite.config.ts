@@ -1,5 +1,4 @@
 import { execSync } from "child_process";
-import autoprefixer from "autoprefixer";
 import stylelint from "stylelint";
 // TODO: [MIGRATION] evaluate the usages of the key={} props - most of the time key is not necessary in Lit. See https://webgis.esri.com/arcgis-components/?path=/docs/lumina-jsx--docs#key-prop
 import { defineConfig, type UserConfig } from "vite";
@@ -7,7 +6,6 @@ import { useLumina } from "@arcgis/lumina-compiler";
 import { defaultExclude } from "vitest/config";
 import { playwright } from "@vitest/browser-playwright";
 import { playwrightCommands as customBrowserModeCommandsPlugin } from "vitest-browser-commands";
-import tsconfig from "@esri/calcite-typescript-config/tsconfig.base.json" with { type: "json" };
 import customElementDependenciesPlugin from "./build/plugins/custom-element-dependencies.ts";
 import removeTestDataAttr from "./build/transforms/remove-test-data-attributes.ts";
 import packageJson from "./package.json" with { type: "json" };
@@ -32,12 +30,6 @@ export function createConfig({
 }: ComponentsViteConfigOptions = {}): UserConfig {
   const lumina = useLumina({
     build: {
-      // Lumina currently resolves ES2025 to the unsupported LatestStandard enum alias.
-      cdn: {
-        esbuildOptions: {
-          target: tsconfig.compilerOptions.target,
-        },
-      },
       dependencies: {
         // Workaround for https://github.com/Esri/calcite-design-system/issues/10761
         bundleIn: nonEsmDependencies,
@@ -60,7 +52,7 @@ export function createConfig({
   });
 
   return {
-    build: { minify: false, target: tsconfig.compilerOptions.target },
+    build: { minify: false },
     cacheDir: runBrowserTests ? undefined : "node_modules/.pnpm/.vite/puppeteer",
 
     ssr: {
@@ -72,7 +64,6 @@ export function createConfig({
     css: {
       postcss: {
         plugins: [
-          autoprefixer(),
           stylelint({
             configFile: ".stylelintrc-postcss.json",
             fix: true,
