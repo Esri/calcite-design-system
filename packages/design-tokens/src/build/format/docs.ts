@@ -27,6 +27,7 @@ export const formatDocsPlatform: FormatFn = async ({ dictionary }) => {
       docsToken.$value = typeof docsToken.$value !== "string" ? JSON.stringify(docsToken.$value) : docsToken.$value;
 
       delete (docsToken as Partial<Pick<TransformedToken, "original">>).original;
+      delete docsToken.$deprecated;
       cleanAttributes(docsToken);
 
       return { ...docsToken, ...(theme ? { theme } : {}) };
