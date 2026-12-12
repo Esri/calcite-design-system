@@ -27,6 +27,6 @@
     "webpack-dev-server": "^5.0.4"
   },
   "engines": {
-    "node": "^26.13"
+    "node": "^26.13.1"
   }
 }

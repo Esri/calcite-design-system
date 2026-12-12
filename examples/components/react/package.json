@@ -35,6 +35,6 @@
     "vite-plugin-static-copy": "^1.0.6"
   },
   "engines": {
-    "node": "^26.13"
+    "node": "^26.13.1"
   }
 }
