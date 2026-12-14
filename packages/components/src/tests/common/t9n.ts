@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { mount, RenderResult } from "@arcgis/lumina-compiler/testing";
 import { IntrinsicElementsWithProp } from "../utils/types";
 import { LitElement } from "@arcgis/lumina";
+import { waitForMessages } from "../utils/t9n";
 
 type TagName = keyof DeclareElements;
 
@@ -27,28 +28,18 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
 
   type ComponentWithMessageOverrides = IntrinsicElementsWithProp<"messageOverrides">;
 
-  async function getCurrentMessages(
-    component: ComponentWithMessageOverrides,
-  ): Promise<ComponentWithMessageOverrides["messages"]> {
-    if (component.messages._loading) {
-      await vi.waitUntil(() => !component.messages._loading);
-    }
-
-    return component.messages;
-  }
-
   function findSubComponentElement<T extends LitElement["el"] = LitElement["el"]>(host: T, tagName: TagName): T {
     return host.shadowRoot!.querySelector<T>(tagName)!;
   }
 
   async function assertDefaultMessages(): Promise<void> {
     const { component } = (await setUp()) as RenderResult<ComponentWithMessageOverrides>;
-    expect(await getCurrentMessages(component)).toBeDefined();
+    expect(await waitForMessages(component)).toBeDefined();
   }
 
   async function assertOverrides(subComponents?: TagName[]): Promise<void> {
     const { el, component, reRender } = (await setUp()) as RenderResult<ComponentWithMessageOverrides>;
-    const messages = await getCurrentMessages(component);
+    const messages = await waitForMessages(component);
     const firstMessageProp = Object.keys(messages).find(
       (key) => !(key as Extract<keyof ComponentWithMessageOverrides["messages"], string>).startsWith("_"),
     )!;
@@ -57,7 +48,7 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
     el.messageOverrides = messageOverride;
     await reRender();
 
-    expect(await getCurrentMessages(component)).toMatchObject({
+    expect(await waitForMessages(component)).toMatchObject({
       ...messages,
       ...messageOverride,
     });
@@ -72,9 +63,9 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
 
       for (const subComponentTag of subComponents) {
         const subComponentEl = findSubComponentElement(el, subComponentTag);
-        expect(subComponentEl).not.toBeNull();
-        // Assert whether parent component passed the override value to the sub-component
-        expect(subComponentEl.messageOverrides).toMatchObject(messageOverride);
+        await expect
+          .element(subComponentEl)
+          .toHaveProperty("messageOverrides", expect.objectContaining(messageOverride));
       }
     }
 
@@ -84,7 +75,7 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
 
   async function assertLangSwitch(): Promise<void> {
     const { el, component, reRender } = (await setUp()) as RenderResult<ComponentWithMessageOverrides>;
-    const enMessages = await getCurrentMessages(component);
+    const enMessages = await waitForMessages(component);
     const fakeBundleIdentifier = "__fake__";
 
     const originalFetch = window.fetch;
@@ -99,7 +90,7 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
     el.lang = "es";
     await reRender();
 
-    await expect.poll(() => getCurrentMessages(component)).toHaveProperty(fakeBundleIdentifier);
+    await expect.poll(() => component.messages).toHaveProperty(fakeBundleIdentifier);
 
     // reset test changes
     el.removeAttribute("lang");
