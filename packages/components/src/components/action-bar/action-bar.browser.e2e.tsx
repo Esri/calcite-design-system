@@ -787,6 +787,42 @@ describe("overflowing actions", () => {
     await expect.poll(() => action.element().matches(":focus")).toBe(menuState === "open");
   });
 
+  it.each(["closed", "open"])(
+    "uses return-to-bar widths for initially text-enabled actions with More %s",
+    async (menuState) => {
+      const { el } = await mount<ActionBar>(
+        <calcite-action-bar expand-toggle-disabled layout="horizontal" style={{ width: "1000px" }}>
+          <calcite-action-group style={{ "--calcite-internal-action-group-gap": "8px" }}>
+            <calcite-action icon="plus" text="Add" />
+            <calcite-action icon="save" text="A very long action label" textEnabled />
+            <calcite-action icon="trash" text="Another very long action label" textEnabled />
+          </calcite-action-group>
+        </calcite-action-bar>,
+      );
+
+      await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+      const labeledActions = page.getBySelector("calcite-action[text-enabled]");
+      expect(labeledActions.length).toBe(2);
+
+      el.style.width = "200px";
+      await el.overflowActions();
+      await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+      const overflowedActions = page.getBySelector("calcite-action[slot='menu-actions']");
+      expect(overflowedActions.length).toBe(2);
+
+      if (menuState === "open") {
+        await userEvent.click(page.getByRole("button", { name: "More", exact: true }));
+      }
+
+      await el.overflowActions();
+      await vi.advanceTimersByTimeAsync(DEBOUNCE.resize);
+
+      await expect.poll(() => overflowedActions.length).toBe(0);
+      expect(labeledActions.length).toBe(0);
+    },
+  );
+
   it.each<Partial<Action["el"]>>([{ icon: "plus" }, { loading: true }, { indicator: true }])(
     "remeasures overflowed action content changes with More closed (%j)",
     async (properties) => {

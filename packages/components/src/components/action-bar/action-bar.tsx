@@ -763,7 +763,8 @@ export class ActionBar extends LitElement {
         return cachedSize ?? 0;
       }
 
-      if (size > 0 && cachedSize !== size) {
+      // Cache only the text state used when an overflowed action returns to the bar.
+      if (size > 0 && action.textEnabled === this.expanded && cachedSize !== size) {
         this.actionSizeCache.set(action, { ...cachedSizes, [cacheKey]: size });
       }
       return size;
