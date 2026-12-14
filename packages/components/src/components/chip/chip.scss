@@ -457,18 +457,18 @@
   inline-size: var(--calcite-internal-chip-inline-size, auto);
   min-inline-size: var(--calcite-internal-chip-block-size, auto);
 
-  &:hover .select-icon--active {
+  &:hover:not(:has(.close-area:hover)) .select-icon--active {
     opacity: var(--calcite-opacity-full, 1);
   }
 
   &.selectable {
     cursor: pointer;
 
-    &:hover {
+    &:hover:not(:has(.close-area:hover)) {
       background-color: var(--calcite-internal-chip-selectable-hover-background-color);
       border-color: var(--calcite-internal-chip-selectable-hover-border-color);
     }
-    &:active {
+    &:active:not(:has(.close-area:active)) {
       background-color: var(--calcite-internal-chip-selectable-active-background-color);
       border-color: var(--calcite-internal-chip-selectable-active-border-color);
     }
@@ -520,6 +520,25 @@
   margin-block: calc(-1 * var(--calcite-border-width-sm));
   margin-inline-end: calc(-1 * var(--calcite-border-width-sm));
   padding-inline-end: calc(var(--calcite-internal-chip-container-space-x-end) + var(--calcite-border-width-sm));
+
+  &:hover .close {
+    --calcite-action-background-color: var(
+      --calcite-internal-chip-close-background-color-hover,
+      var(--calcite-color-transparent-hover)
+    );
+    --calcite-action-text-color: var(--calcite-action-text-color-press, var(--calcite-color-text-1));
+  }
+
+  &:active .close {
+    --calcite-action-background-color: var(
+      --calcite-internal-chip-close-background-color-press,
+      var(--calcite-color-transparent-press)
+    );
+    --calcite-action-background-color-hover: var(
+      --calcite-internal-chip-close-background-color-press,
+      var(--calcite-color-transparent-press)
+    );
+  }
 }
 
 .title {
