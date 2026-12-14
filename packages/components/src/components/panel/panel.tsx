@@ -25,7 +25,7 @@ import {
   FlipPlacement,
   LogicalPlacement,
   OverlayPositioning,
-} from "../../utils/floating-ui";
+} from "../../controllers/useFloatingUi";
 import { CollapseDirection, Scale } from "../types";
 import { useT9n } from "../../controllers/useT9n";
 import type { Alert } from "../alert/alert";
@@ -437,6 +437,7 @@ export class Panel extends LitElement {
   /**
    * @public
    * @copyDoc
+   * @remarks Nonempty content assigned to the `heading` slot takes precedence over this property for the rendered heading.
    */
   @property() heading?: string;
 
@@ -447,9 +448,8 @@ export class Panel extends LitElement {
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 
@@ -460,9 +460,8 @@ export class Panel extends LitElement {
   @property({ reflect: true }) iconFlipRtl = false;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
@@ -513,9 +512,8 @@ export class Panel extends LitElement {
   @property({ reflect: true }) menuOpen = false;
 
   /**
-   * Determines where the action menu will be positioned.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
 
@@ -571,9 +569,8 @@ export class Panel extends LitElement {
   }
 
   /**
-   * Updates the element(s) that are included in the focus-trap of the component.
-   *
-   * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
+   * @copyDoc
+   * @param extraContainers
    */
   @method()
   async updateFocusTrapElements(
@@ -685,7 +682,9 @@ export class Panel extends LitElement {
       }
     }
 
+    const oldValue = this._closed;
     this._closed = value;
+    this.requestUpdate("closed", oldValue);
   }
 
   private resizeHandler(): void {
@@ -1069,7 +1068,7 @@ export class Panel extends LitElement {
     this.showHeaderContent = showHeaderContent;
 
     return (
-      <header
+      <div
         class={{
           [CSS.header]: true,
           [CSS.headerNoRow]: hasHeaderTop && !this.hasHeaderRow && !hasActionBar && !hasContentTop,
@@ -1091,7 +1090,7 @@ export class Panel extends LitElement {
         </div>
         {this.renderActionBar()}
         {this.renderContentTop()}
-      </header>
+      </div>
     );
   }
 

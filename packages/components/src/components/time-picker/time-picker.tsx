@@ -150,9 +150,8 @@ export class TimePicker extends LitElement implements TimeComponent {
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property() numberingSystem!: NumberingSystem;
 

@@ -18,18 +18,14 @@ import { useDirection } from "@arcgis/lumina/controllers";
 import { filter } from "../../utils/filter";
 import { focusElement, getElementWidth, getTextWidth } from "../../utils/dom";
 import {
-  connectFloatingUI,
   defaultMenuPlacement,
-  disconnectFloatingUI,
-  filterValidFlipPlacements,
   FlipPlacement,
   FloatingCSS,
   FloatingUIComponent,
-  hideFloatingUI,
   LogicalPlacement,
   OverlayPositioning,
-  reposition,
-} from "../../utils/floating-ui";
+  useFloatingUi,
+} from "../../controllers/useFloatingUi";
 import { guid } from "../../utils/guid";
 import { getLabelText } from "../../utils/label";
 import { createObserver, updateRefObserver } from "../../utils/observers";
@@ -177,7 +173,11 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
   //#region Private Properties
 
-  private direction = useDirection();
+  direction = useDirection();
+
+  private floatingUi = useFloatingUi<this>({
+    type: "menu",
+  })(this);
 
   private formSupport = useForm<this>({
     inputType: "text",
@@ -251,8 +251,6 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   private _filterText = "";
 
   private filterTextMatchPattern?: RegExp;
-
-  private filteredFlipPlacements?: FlipPlacement[];
 
   floatingEl?: HTMLDivElement;
 
@@ -654,9 +652,8 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   > = "multiple";
 
   /**
-   * Specifies the input field's status, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 
@@ -710,29 +707,14 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   //#region Public Methods
 
   /**
-   * Updates the component's position.
-   *
    * @public
-   * @param delayed Reposition the component after a delay
+   * @copyDoc
+   * @param delayed
    * @returns Promise
    */
   @method()
   async reposition(delayed = false): Promise<void> {
-    const { floatingEl, referenceEl, placement, overlayPositioning, filteredFlipPlacements } = this;
-
-    return reposition(
-      this,
-      {
-        direction: this.direction,
-        floatingEl,
-        referenceEl,
-        overlayPositioning,
-        placement,
-        flipPlacements: filteredFlipPlacements,
-        type: "menu",
-      },
-      delayed,
-    );
+    return this.floatingUi.reposition(delayed);
   }
 
   /**
@@ -825,8 +807,6 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   override connectedCallback(): void {
     this.mutationObserver?.observe(this.el, { childList: true, subtree: true });
 
-    this.setFilteredPlacements();
-    connectFloatingUI(this);
     this.cancelable.add(this.filterItems);
   }
 
@@ -870,14 +850,10 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
     ) {
       this.updateItems();
     }
-
-    if (changes.has("flipPlacements")) {
-      this.flipPlacementsHandler();
-    }
   }
 
   loaded(): void {
-    connectFloatingUI(this);
+    this.floatingUi.connect();
     this.updateItems();
     this.filterItems(this.filterText, false, false);
   }
@@ -886,7 +862,6 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
     this.pointerDownStartedInside = false;
     this.mutationObserver?.disconnect();
     this.resizeObserver?.disconnect();
-    disconnectFloatingUI(this);
   }
 
   //#endregion
@@ -924,11 +899,6 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
       this.updateItems();
     }
-  }
-
-  private flipPlacementsHandler(): void {
-    this.setFilteredPlacements();
-    this.reposition(true);
   }
 
   private selectedItemsHandler(): void {
@@ -1071,14 +1041,6 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
       this.textInputRef.value.value = "";
     }
     this.filterText = "";
-  }
-
-  private setFilteredPlacements(): void {
-    const { el, flipPlacements } = this;
-
-    this.filteredFlipPlacements = flipPlacements
-      ? filterValidFlipPlacements(flipPlacements, el)
-      : undefined;
   }
 
   private getValue(): string | string[] {
@@ -1307,7 +1269,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
   onClose(): void {
     this.calciteComboboxClose.emit();
-    hideFloatingUI(this);
+    this.floatingUi.hide();
     this.topLayer.hide();
   }
 
@@ -1573,7 +1535,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
   private setFloatingEl(el: HTMLDivElement): void {
     this.floatingEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   private shouldUseFitCompactDisplay({
@@ -1675,7 +1637,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
   private setReferenceEl(el: HTMLDivElement): void {
     this.referenceEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   private syncChipVisibilityCounts(chipEls: Chip["el"][]): void {

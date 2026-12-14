@@ -92,6 +92,7 @@ export class Scrim extends LitElement {
    * When `true`, a busy indicator is displayed.
    *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 

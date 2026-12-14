@@ -54,9 +54,8 @@ export class CarouselItem extends LitElement {
   @property() label!: string;
 
   /**
-   * When `true`, the component is selected.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) selected = false;
 

@@ -311,9 +311,8 @@ export class TextArea
   @property({ reflect: true }) limitText = false;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
@@ -346,9 +345,8 @@ export class TextArea
   @property({ reflect: true }) name?: string;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 
@@ -399,9 +397,8 @@ export class TextArea
   @property({ reflect: true }) scale: "l" | "m" | "s" = "m";
 
   /**
-   * Specifies the status of the input field, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 
@@ -446,9 +443,8 @@ export class TextArea
   //#region Public Methods
 
   /**
-   * Selects the text of the component's `value`.
-   *
    * @public
+   * @copyDoc
    */
   @method()
   async selectText(): Promise<void> {

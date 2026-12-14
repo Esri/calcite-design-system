@@ -13,7 +13,7 @@ import {
   FlipPlacement,
   LogicalPlacement,
   OverlayPositioning,
-} from "../../utils/floating-ui";
+} from "../../controllers/useFloatingUi";
 import { IconName } from "../icon/types";
 import { useT9n } from "../../controllers/useT9n";
 import { logger } from "../../utils/logger";
@@ -170,11 +170,19 @@ interface BlockSlots {
    */
   "content-start": Node[];
   /**
+   * A slot for adding a description element.
+   */
+  description: Node[];
+  /**
    * A slot for adding an overflow menu with `calcite-action`s inside a dropdown menu.
    *
    * @public
    */
   "header-menu-actions": Node[];
+  /**
+   * A slot for adding a heading element.
+   */
+  heading: Node[];
   /**
    * A slot for adding `calcite-block` & `calcite-block-group` elements.
    *
@@ -231,6 +239,12 @@ export class Block extends LitElement {
   @state() hasMenuActions = false;
 
   @state() hasContent = false;
+
+  @state() hasSlottedDescription = false;
+
+  @state() hasSlottedHeading = false;
+
+  @state() slottedHeading: string = "";
 
   //#endregion
 
@@ -320,9 +334,8 @@ export class Block extends LitElement {
   @property({ reflect: true }) iconStart?: IconName;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
@@ -339,9 +352,8 @@ export class Block extends LitElement {
   @property() menuFlipPlacements?: FlipPlacement[];
 
   /**
-   * Determines where the action menu will be positioned.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
 
@@ -497,8 +509,8 @@ export class Block extends LitElement {
     this.setParentBlockGroupElement();
   }
 
-  load(): void {
-    if (!this.heading && !this.label) {
+  loaded(): void {
+    if (!this.heading && !this.label && !this.slottedHeading) {
       logger.warn(
         `${this.el.tagName} is missing both heading & label. Please provide a heading or label for the component to be accessible.`,
       );
@@ -614,6 +626,19 @@ export class Block extends LitElement {
     this.parentBlockGroupElement = this.el.parentElement?.closest("calcite-block-group");
   }
 
+  private handleDescriptionSlotChange(event: Event): void {
+    this.hasSlottedDescription = slotChangeHasAssignedElement(event);
+  }
+
+  private handleHeadingSlotChange(event: Event): void {
+    this.hasSlottedHeading = slotChangeHasAssignedElement(event);
+    if (this.hasSlottedHeading) {
+      this.slottedHeading = slotChangeGetAssignedElements(event)
+        .map((el) => el.textContent?.trim())
+        .join(" ");
+    }
+  }
+
   //#endregion
 
   //#region Rendering
@@ -658,15 +683,23 @@ export class Block extends LitElement {
   }
 
   private renderTitle(): JsxNode {
-    const { heading, headingLevel, description } = this;
-    return heading || description ? (
-      <div class={CSS.title}>
+    const { heading, headingLevel, description, hasSlottedHeading, hasSlottedDescription } = this;
+    const hasHeading = hasSlottedHeading || heading;
+    const hasDescription = hasSlottedDescription || description;
+    return (
+      <div class={CSS.title} hidden={!(hasHeading || hasDescription)}>
         <Heading class={CSS.heading} level={headingLevel}>
-          {heading}
+          <slot name={SLOTS.heading} onSlotChange={this.handleHeadingSlotChange}>
+            {heading}
+          </slot>
         </Heading>
-        {description ? <div class={CSS.description}>{description}</div> : null}
+        <div class={CSS.description} hidden={!hasDescription}>
+          <slot name={SLOTS.description} onSlotChange={this.handleDescriptionSlotChange}>
+            {description}
+          </slot>
+        </div>
       </div>
-    ) : null;
+    );
   }
 
   private renderIcon(position: Extract<"start" | "end", Position>): JsxNode {
@@ -716,6 +749,9 @@ export class Block extends LitElement {
       hasContentEnd,
       hasContentStart,
       iconStart,
+      hasSlottedHeading,
+      hasSlottedDescription,
+      slottedHeading,
     } = this;
 
     const toggleLabel = expanded ? messages.collapse : messages.expand;
@@ -725,7 +761,9 @@ export class Block extends LitElement {
       hasContentEnd ||
       hasContentStart ||
       iconStart ||
-      loading
+      loading ||
+      hasSlottedHeading ||
+      hasSlottedDescription
     );
 
     const headerContent = (
@@ -752,7 +790,7 @@ export class Block extends LitElement {
           <calcite-sort-handle
             addToItems={addToItems}
             disabled={dragDisabled}
-            label={heading || label}
+            label={label || slottedHeading || heading}
             moveToItems={moveToItems}
             oncalciteSortHandleBeforeClose={this.handleSortHandleBeforeClose}
             oncalciteSortHandleBeforeOpen={this.handleSortHandleBeforeOpen}

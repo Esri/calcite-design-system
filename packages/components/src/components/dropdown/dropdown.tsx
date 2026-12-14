@@ -12,19 +12,15 @@ import {
 import { useDirection } from "@arcgis/lumina/controllers";
 import { nextFrame } from "../../utils/dom";
 import {
-  connectFloatingUI,
   defaultMenuPlacement,
-  disconnectFloatingUI,
-  filterValidFlipPlacements,
   FlipPlacement,
   FloatingCSS,
   FloatingUIComponent,
-  hideFloatingUI,
   LogicalPlacement,
   OverlayPositioning,
   ReferenceElement,
-  reposition,
-} from "../../utils/floating-ui";
+  useFloatingUi,
+} from "../../controllers/useFloatingUi";
 import { isActivationKey } from "../../utils/key";
 import { createObserver, updateRefObserver } from "../../utils/observers";
 import { toggleOpenClose } from "../../utils/openCloseComponent";
@@ -126,9 +122,11 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
 
   referenceElementController = useReferenceElement({ manager })(this);
 
-  private direction = useDirection();
+  direction = useDirection();
 
-  private filteredFlipPlacements?: FlipPlacement[];
+  private floatingUi = useFloatingUi<this>({
+    type: "menu",
+  })(this);
 
   floatingEl?: HTMLDivElement;
 
@@ -229,16 +227,14 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
   @property({ reflect: true }) maxItems = 0;
 
   /**
-   * Specifies the distance to position the component away from the `referenceElement`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ type: Number, reflect: true }) offsetDistance = 0;
 
   /**
-   * Specifies the distance to position the component along the `referenceElement`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) offsetSkidding = 0;
 
@@ -319,38 +315,13 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
   //#region Public Methods
 
   /**
-   * Updates the component's position.
-   *
    * @public
+   * @copyDoc
    * @param delayed
    */
   @method()
   async reposition(delayed = false): Promise<void> {
-    const {
-      filteredFlipPlacements,
-      floatingEl,
-      offsetDistance,
-      offsetSkidding,
-      overlayPositioning,
-      placement,
-      referenceEl,
-    } = this;
-
-    return reposition(
-      this,
-      {
-        direction: this.direction,
-        floatingEl,
-        referenceEl,
-        offsetDistance,
-        offsetSkidding,
-        overlayPositioning,
-        placement,
-        flipPlacements: filteredFlipPlacements,
-        type: "menu",
-      },
-      delayed,
-    );
+    return this.floatingUi.reposition(delayed);
   }
 
   /**
@@ -428,9 +399,7 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
       childList: true,
       subtree: true,
     });
-    this.setFilteredPlacements();
     this.updateItems();
-    connectFloatingUI(this);
   }
 
   load(): void {
@@ -449,10 +418,6 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
 
     if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
       this.openHandler();
-    }
-
-    if (changes.has("flipPlacements")) {
-      this.flipPlacementsHandler();
     }
 
     if (changes.has("maxItems") && this.hasUpdated) {
@@ -481,19 +446,18 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
   override updated(changes: PropertyValues<this>): void {
     if (changes.has("referenceEl") && this.referenceElementType) {
       this.syncTabStops();
-      connectFloatingUI(this);
+      this.floatingUi.connect();
     }
   }
 
   loaded(): void {
     this.updateSelectedItems();
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   override disconnectedCallback(): void {
     this.mutationObserver?.disconnect();
     this.resizeObserver?.disconnect();
-    disconnectFloatingUI(this);
   }
 
   //#endregion
@@ -524,11 +488,6 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
       this.open = false;
       this.rovingTabIndex.setActiveIndex(-1);
     }
-  }
-
-  private flipPlacementsHandler(): void {
-    this.setFilteredPlacements();
-    this.reposition(true);
   }
 
   private handlePropsChange(): void {
@@ -605,14 +564,6 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
         await this.scrollActiveItemIntoView(requestedDropdownItem, focusedElement);
       }
     }
-  }
-
-  private setFilteredPlacements(): void {
-    const { el, flipPlacements } = this;
-
-    this.filteredFlipPlacements = flipPlacements
-      ? filterValidFlipPlacements(flipPlacements, el)
-      : undefined;
   }
 
   private updateItems(): void {
@@ -703,7 +654,7 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
 
   onClose(): void {
     this.calciteDropdownClose.emit();
-    hideFloatingUI(this);
+    this.floatingUi.hide();
     this.topLayer.hide();
   }
 
@@ -721,12 +672,12 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
     this.referenceEl = el;
     this.syncTabStops();
 
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   private setFloatingEl(el: HTMLDivElement): void {
     this.floatingEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   private handleTriggerSlotChange(): void {

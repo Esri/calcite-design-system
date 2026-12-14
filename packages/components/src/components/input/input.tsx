@@ -527,9 +527,8 @@ export class Input
   @property({ reflect: true }) groupSeparator = false;
 
   /**
-   * When `true`, displays a default recommended icon. Alternatively, pass a Calcite UI Icon name to display a specific icon.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
@@ -552,9 +551,8 @@ export class Input
   @property() labelText?: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
@@ -626,19 +624,14 @@ export class Input
   @property({ reflect: true }) numberButtonType: InputPlacement = "vertical";
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 
   /**
-   * When the component resides in a form,
-   * specifies a regular expression (regex) pattern the component's `value` must match for validation.
-   * Read the native attribute's documentation on MDN for more info.
-   *
    * @public
-   * @see [MDN - step](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/pattern)
+   * @copyDoc
    */
   @property() pattern?: string;
 
@@ -679,9 +672,8 @@ export class Input
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * Specifies the input field's status, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 
@@ -772,9 +764,8 @@ export class Input
   //#region Public Methods
 
   /**
-   * Selects the text of the component's `value`.
-   *
    * @public
+   * @copyDoc
    */
   @method()
   async selectText(): Promise<void> {
@@ -1248,6 +1239,7 @@ export class Input
       return;
     }
 
+    const inputElement = event.currentTarget as HTMLInputElement;
     const value = this.valueForEditing;
 
     if (value === "Infinity" || value === "-Infinity") {
@@ -1286,14 +1278,13 @@ export class Input
       if (event.key === "Enter") {
         if (this.isStagingInlineEditingValue) {
           event.preventDefault();
-          const input = event.currentTarget as HTMLInputElement;
           if (!this.inlineEditControlsDisabled) {
             await this.inlineEditManager.confirm(this.inlineEditingBeforeConfirm, (loading) => {
               this.inlineEditingLoading = loading;
             });
             this.focusEnableInlineEditingButton();
           } else {
-            input.blur();
+            inputElement.blur();
           }
           return;
         }
@@ -1307,26 +1298,31 @@ export class Input
       useGrouping: this.groupSeparator,
     };
     if (event.key === numberStringFormatter.decimal) {
-      if (!value && !this.childNumberRef.value?.value) {
+      const decimalIndex = inputElement.value.indexOf(numberStringFormatter.decimal);
+      if (!value && !inputElement.value) {
         return;
       }
-      if (value && this.childNumberRef.value?.value.indexOf(numberStringFormatter.decimal) === -1) {
+      if (value && decimalIndex === -1) {
+        return;
+      }
+      if (
+        value &&
+        Number(decimalIndex) >= Number(inputElement.selectionStart) &&
+        Number(decimalIndex) < Number(inputElement.selectionEnd)
+      ) {
         return;
       }
     }
     if (/[eE]/.test(event.key)) {
-      if (!value && !this.childNumberRef.value?.value) {
+      if (!value && !inputElement.value) {
         return;
       }
-      if (value && this.childNumberRef.value && !/[eE]/.test(this.childNumberRef.value.value)) {
+      if (value && !/[eE]/.test(inputElement.value)) {
         return;
       }
     }
-
-    if (event.key === "-") {
-      if (this.childNumberRef.value && this.childNumberRef.value.value.split("-").length <= 2) {
-        return;
-      }
+    if (event.key === "-" && inputElement.value.split("-").length <= 2) {
+      return;
     }
     event.preventDefault();
   }
@@ -1440,7 +1436,8 @@ export class Input
             ? sanitizedValue
             : "";
 
-      let newLocalizedValue = numberStringFormatter.localize(value);
+      let newLocalizedValue =
+        value === "." ? numberStringFormatter.decimal : numberStringFormatter.localize(value);
 
       if (origin !== "connected" && !hasTrailingDecimalSeparator) {
         newLocalizedValue = addLocalizedTrailingDecimalZeros(
@@ -1467,9 +1464,7 @@ export class Input
         this.value = validNewValue;
       }
 
-      const badInput = !!value && !isValidNumber(value) && origin !== "connected";
-      const message = badInput ? this.messages.invalidNumber : undefined;
-      this.formSupport.setValidity({ badInput }, message);
+      this.updateValidity(value);
     } else {
       if (shouldStageValue) {
         this.draftValue = value;
@@ -1493,10 +1488,19 @@ export class Input
           this.type === "number"
             ? numberStringFormatter.localize(this.previousValue)
             : this.previousValue;
+        if (this.type === "number") {
+          this.updateValidity();
+        }
       } else if (committing && !shouldStageValue) {
         this.emitChangeIfUserModified();
       }
     }
+  }
+
+  private updateValidity(value: string = this.value): void {
+    const badInput = !!value && !isValidNumber(value);
+    const message = badInput ? this.messages.invalidNumber : undefined;
+    this.formSupport.setValidity({ badInput }, message);
   }
 
   private inputKeyUpHandler(): void {

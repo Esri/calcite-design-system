@@ -338,7 +338,7 @@
 :host([layout="horizontal"][disabled]),
 :host([layout="horizontal-single"][disabled]) {
   .stepper-item-header {
-    @extend %disabled-host-only;
+    @extend %disabled-container;
   }
 }
 

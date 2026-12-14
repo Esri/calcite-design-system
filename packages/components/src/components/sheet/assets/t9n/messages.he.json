@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "שינוי גודל מופעל. השתמש במקש shift ובמקשי החצים כדי לשנות את גודל תיבת הדו-שיח."
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }

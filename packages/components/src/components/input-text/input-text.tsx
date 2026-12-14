@@ -432,9 +432,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property({ reflect: true }) form?: string;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    * @futureBreaking Remove boolean type as it is not supported.
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
@@ -458,9 +457,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property() labelText?: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
@@ -493,12 +491,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property({ reflect: true }) name?: string;
 
   /**
-   * When the component resides in a form,
-   * specifies a regular expression (regex) pattern the component's `value` must match for validation.
-   * Read the native attribute's documentation on MDN for more info.
-   *
    * @public
-   * @see [MDN - step](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/pattern)
+   * @copyDoc
    */
   @property() pattern?: string;
 
@@ -539,9 +533,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * Specifies the input field's status, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 
@@ -594,9 +587,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   //#region Public Methods
 
   /**
-   * Selects the text of the component's `value`.
-   *
    * @public
+   * @copyDoc
    */
   @method()
   async selectText(): Promise<void> {

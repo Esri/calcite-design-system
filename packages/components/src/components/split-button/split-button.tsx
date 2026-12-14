@@ -7,7 +7,11 @@ import {
   JsxNode,
   stringOrBoolean,
 } from "@arcgis/lumina";
-import { FlipPlacement, LogicalPlacement, OverlayPositioning } from "../../utils/floating-ui";
+import type {
+  FlipPlacement,
+  LogicalPlacement,
+  OverlayPositioning,
+} from "../../controllers/useFloatingUi";
 import { DropdownIconType } from "../button/types";
 import { Appearance, FlipContext, Kind, Scale, Width } from "../types";
 import { IconName } from "../icon/types";
@@ -186,11 +190,8 @@ export class SplitButton extends LitElement {
   @property({ reflect: true }) disabled = false;
 
   /**
-   * Prompts the user to save the linked URL instead of navigating to it. Can be used with or without a value:
-   * Without a value, the browser will suggest a filename/extension.
-   *
    * @public
-   * @see [MDN - Global download attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#download).
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) download: string | boolean = false;
 
@@ -230,9 +231,8 @@ export class SplitButton extends LitElement {
     "brand";
 
   /**
-   * When `true`, a busy indicator is displayed on the primary button.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 

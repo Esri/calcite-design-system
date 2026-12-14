@@ -31,7 +31,7 @@
 }
 
 :host([read-only]) {
-  @extend %non-interactive-host-contents;
+  @extend %non-interactive-contents;
 }
 
 .fieldset {

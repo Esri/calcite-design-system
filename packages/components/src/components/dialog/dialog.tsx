@@ -10,7 +10,7 @@ import { toggleOpenClose } from "../../utils/openCloseComponent";
 import { AriaAttributesCamelCased, Kind, Scale, Width } from "../types";
 import { SLOTS as PANEL_SLOTS } from "../panel/resources";
 import { HeadingLevel } from "../functional/Heading";
-import type { OverlayPositioning } from "../../utils/floating-ui";
+import type { OverlayPositioning } from "../../controllers/useFloatingUi";
 import { useT9n } from "../../controllers/useT9n";
 import type { Panel } from "../panel/panel";
 import { FocusTrapOptions, useFocusTrap } from "../../controllers/useFocusTrap";
@@ -533,9 +533,8 @@ export class Dialog extends LitElement {
   >;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 
@@ -546,9 +545,8 @@ export class Dialog extends LitElement {
   @property({ reflect: true }) iconFlipRtl = false;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
@@ -669,10 +667,9 @@ export class Dialog extends LitElement {
   }
 
   /**
-   * Updates the element(s) that are included in the focus-trap of the component.
-   *
    * @public
-   * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
+   * @copyDoc
+   * @param extraContainers
    */
   @method()
   async updateFocusTrapElements(
@@ -683,12 +680,8 @@ export class Dialog extends LitElement {
   }
 
   /**
-   * Updates the component's size by setting its inline and/or block dimensions.
-   *
-   * Use this method to programmatically override the component's width (inline) and/or height (block).
-   * Pass `null` to clear the override and revert to the default or CSS variable size.
-   *
    * @public
+   * @copyDoc
    * @param size
    */
   @method()
@@ -1134,7 +1127,7 @@ export class Dialog extends LitElement {
     this.open = false;
   }
 
-  private handlePanelKeyDown(event: KeyboardEvent): void {
+  private preventDisabledEscape(event: KeyboardEvent): void {
     if (this.escapeDisabled && event.key === "Escape" && !event.defaultPrevented) {
       event.preventDefault();
     }
@@ -1200,15 +1193,15 @@ export class Dialog extends LitElement {
               {assistiveText}
             </div>
           ) : null}
-          <slot name={SLOTS.customContent}>
+          <slot name={SLOTS.customContent} onKeyDown={this.preventDisabledEscape}>
             <calcite-panel
               class={CSS.panel}
               closable={!this.closeDisabled}
+              closed={!this.opened}
               description={description}
               focusTrapDisabled={true}
               heading={heading}
               headingLevel={this.headingLevel}
-              hidden={!this.opened}
               icon={icon}
               iconFlipRtl={iconFlipRtl}
               loading={this.loading}
@@ -1216,7 +1209,7 @@ export class Dialog extends LitElement {
               messageOverrides={this.messageOverrides}
               oncalcitePanelClose={this.handleInternalPanelCloseClick}
               oncalcitePanelScroll={this.handleInternalPanelScroll}
-              onKeyDown={this.handlePanelKeyDown}
+              onKeyDown={this.preventDisabledEscape}
               overlayPositioning={this.overlayPositioning}
               ref={this.panelRef}
               scale={this.scale}

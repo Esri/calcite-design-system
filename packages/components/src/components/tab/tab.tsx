@@ -76,11 +76,8 @@ export class Tab extends LitElement {
   @property() scale: Scale = "m";
 
   /**
-   * When `true`, the component is selected.
-   *
-   * Only one tab can be selected within the `calcite-tabs` parent.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) selected = false;
 

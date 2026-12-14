@@ -11,7 +11,7 @@ import {
 } from "@arcgis/lumina";
 import { createRef } from "lit/directives/ref.js";
 import { setRequestedIcon, slotChangeHasAssignedElement } from "../../utils/dom";
-import { MenuPlacement } from "../../utils/floating-ui";
+import { MenuPlacement } from "../../controllers/useFloatingUi";
 import { getIconScale } from "../../utils/component";
 import { NumberingSystem, NumberStringFormat } from "../../utils/locale";
 import { toggleOpenClose } from "../../utils/openCloseComponent";
@@ -192,10 +192,8 @@ export class Alert extends LitElement {
   @property({ reflect: true }) embedded = false;
 
   /**
-   * When `true`, shows a default recommended icon. Alternatively,
-   * pass a Calcite UI Icon name to display a specific icon.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
@@ -229,9 +227,8 @@ export class Alert extends LitElement {
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 

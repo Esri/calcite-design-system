@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Promena veličine je omogućena. Upotrebite taster Shift i tastere sa strelicama da promenite veličinu okvira za dijalog."
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }

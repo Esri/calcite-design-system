@@ -192,9 +192,8 @@ export class Meter extends LitElement {
   @property({ reflect: true }) min = 0;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 

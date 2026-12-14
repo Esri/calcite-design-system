@@ -176,9 +176,8 @@ export class TableRow extends LitElement {
   @property() stickyHeaderEnabled = false;
 
   /**
-   * When `true`, the component is selected.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true })
   get selected(): boolean {

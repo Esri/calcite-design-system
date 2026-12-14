@@ -38,11 +38,17 @@ declare global {
 declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
-     * Specifies the component's border color.
+     * Specifies the component's background color.
      *
      * @public
      */
-    "--calcite-segmented-control-border-color": "*";
+    "--calcite-segmented-control-background-color": "*";
+    /**
+     * Specifies the component's shadow.
+     *
+     * @public
+     */
+    "--calcite-segmented-control-shadow": "*";
     /**
      * Specifies the component's corner radius.
      *
@@ -180,9 +186,8 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
   @property() selectedItem?: SegmentedControlItem["el"];
 
   /**
-   * Specifies the status of the validation message.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 

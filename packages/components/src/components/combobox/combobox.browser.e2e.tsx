@@ -23,7 +23,7 @@ import {
   accessible,
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
-import { defaultMenuPlacement } from "../../utils/floating-ui";
+import { defaultMenuPlacement } from "../../controllers/useFloatingUi";
 import { DEBOUNCE } from "../../utils/resources";
 import { logger } from "../../utils/logger";
 import { waitForEvent } from "../../tests/common/utils";

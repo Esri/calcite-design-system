@@ -98,11 +98,8 @@ export class Link extends LitElement {
   @property({ reflect: true }) disabled = false;
 
   /**
-   * When specified, prompts the user to save the linked URL instead of navigating to it. Can be used with or without a value:
-   * Without a value, the browser will suggest a filename/extension.
-   *
    * @public
-   * @see [MDN - Global download attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#download).
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) download: string | boolean = false;
 

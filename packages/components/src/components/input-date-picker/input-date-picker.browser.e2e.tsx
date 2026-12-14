@@ -23,7 +23,7 @@ import {
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
 import { defaultValidity } from "../../tests/common/defaults";
-import { FloatingCSS } from "../../utils/floating-ui";
+import { FloatingCSS } from "../../controllers/useFloatingUi";
 import { afterNextTask } from "../../tests/utils/timing";
 import { getDateFormatSupportedLocale } from "../../utils/locale";
 import { CSS as CLEAR_BUTTON_CSS } from "../functional/ClearButton";

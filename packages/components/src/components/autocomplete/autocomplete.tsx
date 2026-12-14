@@ -15,17 +15,15 @@ import { escapeRegExp } from "es-toolkit/compat";
 import { createRef, Ref } from "lit/directives/ref.js";
 import { isFocusable } from "tabbable";
 import {
-  FlipPlacement,
+  type FlipPlacement,
+  type FloatingLayout,
+  type FloatingUIComponent,
+  type MenuPlacement,
+  type OverlayPositioning,
   FloatingCSS,
-  FloatingLayout,
-  FloatingUIComponent,
-  MenuPlacement,
-  OverlayPositioning,
-  connectFloatingUI,
   defaultMenuPlacement,
-  disconnectFloatingUI,
-  reposition,
-} from "../../utils/floating-ui";
+  useFloatingUi,
+} from "../../controllers/useFloatingUi";
 import { Alignment, Scale, Status } from "../types";
 import { IconName } from "../icon/types";
 import { getLabelText } from "../../utils/label";
@@ -273,7 +271,11 @@ export class Autocomplete
 
   defaultValue!: Autocomplete["value"];
 
-  private direction = useDirection();
+  direction = useDirection();
+
+  private floatingUi = useFloatingUi<this>({
+    type: "menu",
+  })(this);
 
   floatingEl?: HTMLDivElement;
 
@@ -383,11 +385,8 @@ export class Autocomplete
   @property({ reflect: true }) form?: string;
 
   /**
-   * When `true` or not set, shows a default recommended icon. Alternatively, pass a Calcite UI Icon name to display a specific icon.
-   *
-   * To hide the default icon, set the property to `false` using JavaScript.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
@@ -417,9 +416,8 @@ export class Autocomplete
   @property() labelText?: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
@@ -465,12 +463,8 @@ export class Autocomplete
   @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
 
   /**
-   * When the component resides in a form,
-   * specifies a regular expression (regex) pattern the component's `value` must match for validation.
-   * Read the native attribute's documentation on MDN for more info.
-   *
    * @public
-   * @see [MDN - step](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/pattern)
+   * @copyDoc
    */
   @property() pattern?: string;
 
@@ -518,9 +512,8 @@ export class Autocomplete
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * Specifies the status of the input field, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 
@@ -570,28 +563,13 @@ export class Autocomplete
   //#region Public Methods
 
   /**
-   * Updates the position of the component.
-   *
    * @public
-   * @param delayed - `true` if the placement should be updated after the component is finished rendering.
+   * @copyDoc
+   * @param delayed
    */
   @method()
   async reposition(delayed = false): Promise<void> {
-    const { floatingEl, referenceEl, placement, overlayPositioning, flipPlacements } = this;
-
-    return reposition(
-      this,
-      {
-        direction: this.direction,
-        floatingEl,
-        referenceEl,
-        overlayPositioning,
-        placement,
-        flipPlacements,
-        type: "menu",
-      },
-      delayed,
-    );
+    return this.floatingUi.reposition(delayed);
   }
 
   /**
@@ -605,9 +583,8 @@ export class Autocomplete
   }
 
   /**
-   * Selects the text of the component's `value`.
-   *
    * @public
+   * @copyDoc
    */
   @method()
   async selectText(): Promise<void> {
@@ -696,10 +673,6 @@ export class Autocomplete
     );
   }
 
-  override connectedCallback(): void {
-    connectFloatingUI(this);
-  }
-
   load(): void {
     this.listenOn(document, "click", this.documentClickHandler);
   }
@@ -718,7 +691,6 @@ export class Autocomplete
     }
 
     if (
-      changes.has("flipPlacements") ||
       (changes.has("overlayPositioning") &&
         (this.hasUpdated || this.overlayPositioning !== "absolute")) ||
       (changes.has("placement") && (this.hasUpdated || this.placement !== defaultMenuPlacement))
@@ -758,12 +730,11 @@ export class Autocomplete
 
   loaded(): void {
     this.getAllItems();
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   override disconnectedCallback(): void {
     this.resizeObserver?.disconnect();
-    disconnectFloatingUI(this);
   }
 
   //#endregion
@@ -1000,7 +971,7 @@ export class Autocomplete
   private setReferenceEl(el: Input["el"]): void {
     updateRefObserver(this.resizeObserver, this.referenceEl, el);
     this.referenceEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   private keyDownHandler(event: KeyboardEvent): void {
@@ -1098,7 +1069,7 @@ export class Autocomplete
 
   private setFloatingEl(el: HTMLDivElement | undefined): void {
     this.floatingEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   //#endregion

@@ -200,9 +200,8 @@ export class Action extends LitElement {
   @property({ reflect: true }) form?: string;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 
@@ -227,9 +226,8 @@ export class Action extends LitElement {
   @property() label?: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
@@ -373,7 +371,7 @@ export class Action extends LitElement {
         ariaLive="polite"
         class={CSS_UTILITY.screenReaderText}
         ref={this.indicatorRef}
-        role="region"
+        role="status"
       >
         {indicator ? messages.indicator : null}
       </div>

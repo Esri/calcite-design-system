@@ -4,7 +4,7 @@ import { createRef } from "lit/directives/ref.js";
 import { useDirection } from "@arcgis/lumina/controllers";
 import { HeadingLevel } from "../functional/Heading";
 import { SLOTS as PANEL_SLOTS } from "../panel/resources";
-import { OverlayPositioning } from "../../utils/floating-ui";
+import { OverlayPositioning } from "../../controllers/useFloatingUi";
 import { CollapseDirection, Scale } from "../types";
 import { useT9n } from "../../controllers/useT9n";
 import type { Panel } from "../panel/panel";
@@ -392,9 +392,8 @@ export class FlowItem extends LitElement {
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 
@@ -405,9 +404,8 @@ export class FlowItem extends LitElement {
   @property({ reflect: true }) iconFlipRtl = false;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) loading = false;
 
@@ -449,9 +447,8 @@ export class FlowItem extends LitElement {
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * When `true`, the component is displayed within a parent `calcite-flow`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) selected = false;
 
@@ -497,9 +494,8 @@ export class FlowItem extends LitElement {
   }
 
   /**
-   * Updates the element(s) that are included in the focus-trap of the component.
-   *
-   * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
+   * @copyDoc
+   * @param extraContainers
    */
   @method()
   async updateFocusTrapElements(

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { h } from "@arcgis/lumina";
+import { Fragment, h } from "@arcgis/lumina";
 import { supportedLocales } from "@arcgis/toolkit/intl";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { page, userEvent } from "vitest/browser";
@@ -38,6 +38,86 @@ import { Input } from "./input";
 import { CSS, NUDGE_DELAY_IN_MS } from "./resources";
 
 const delayFor2UpdatesInMs = 2 * NUDGE_DELAY_IN_MS;
+
+describe("emits events when value is modified", () => {
+  it.each(["text", "number"] as const)("emits when type is %s", async (type) => {
+    const inputSpy = vi.fn();
+    const changeSpy = vi.fn();
+    const { el } = await mount<Input>(
+      <>
+        <calcite-input
+          oncalciteInputChange={changeSpy}
+          oncalciteInputInput={inputSpy}
+          type={type}
+        />
+        <button type="button">Next field</button>
+      </>,
+    );
+    const input = page.getByRole("textbox");
+    const nextField = page.getByRole("button", { name: "Next field" });
+
+    await userEvent.tab();
+    await expect.element(input).toHaveFocus();
+
+    const inputFirstPart = "12345";
+    await userEvent.keyboard(inputFirstPart);
+
+    await expect.element(el).toHaveProperty("value", inputFirstPart);
+    expect(inputSpy).toHaveBeenCalledTimes(5);
+    expect(changeSpy).not.toHaveBeenCalled();
+
+    await userEvent.keyboard("{Enter}");
+
+    expect(inputSpy).toHaveBeenCalledTimes(5);
+    expect(changeSpy).toHaveBeenCalledTimes(1);
+
+    await userEvent.keyboard("{Enter}");
+
+    expect(inputSpy).toHaveBeenCalledTimes(5);
+    expect(changeSpy).toHaveBeenCalledTimes(1);
+
+    const inputSecondPart = "67890";
+    await userEvent.keyboard(inputSecondPart);
+
+    await expect.element(el).toHaveProperty("value", `${inputFirstPart}${inputSecondPart}`);
+    expect(inputSpy).toHaveBeenCalledTimes(10);
+    expect(changeSpy).toHaveBeenCalledTimes(1);
+
+    await userEvent.tab();
+    await expect.element(nextField).toHaveFocus();
+
+    expect(inputSpy).toHaveBeenCalledTimes(10);
+    expect(changeSpy).toHaveBeenCalledTimes(2);
+    await expect.element(el).toHaveProperty("value", `${inputFirstPart}${inputSecondPart}`);
+
+    await userEvent.tab({ shift: true });
+    await expect.element(input).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(nextField).toHaveFocus();
+
+    expect(inputSpy).toHaveBeenCalledTimes(10);
+    expect(changeSpy).toHaveBeenCalledTimes(2);
+    await expect.element(el).toHaveProperty("value", `${inputFirstPart}${inputSecondPart}`);
+
+    const programmaticSetValue = "1337";
+    el.value = programmaticSetValue;
+
+    await expect.element(el).toHaveProperty("value", programmaticSetValue);
+    await expect.element(input).toHaveValue(programmaticSetValue);
+    expect(inputSpy).toHaveBeenCalledTimes(10);
+    expect(changeSpy).toHaveBeenCalledTimes(2);
+
+    await userEvent.tab({ shift: true });
+    await expect.element(input).toHaveFocus();
+    await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}{Backspace}");
+    await userEvent.tab();
+    await expect.element(nextField).toHaveFocus();
+
+    await expect.element(el).toHaveProperty("value", "");
+    expect(inputSpy).toHaveBeenCalledTimes(11);
+    expect(changeSpy).toHaveBeenCalledTimes(3);
+  });
+});
 
 describe("global props", () => {
   globalProps(
@@ -1999,6 +2079,26 @@ describe("number type", () => {
     await expect.element(el).toHaveProperty("value", "");
     await expect.element(input).toHaveDisplayValue("1--23");
   });
+
+  it.each(["-", ".", ",", "+", "e", "1.", "1.3e", "2-"])(
+    "resets validity for invalid value %s when default input event is prevented and input is optional",
+    async (value) => {
+      const inputSpy = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      const { el } = await mount<Input>(
+        <calcite-input oncalciteInputInput={inputSpy} type="number" />,
+      );
+
+      await expect.element(el).toHaveProperty("value", "");
+      await expect.element(el).toHaveValidity(validValidity);
+
+      await userEvent.keyboard(`{Tab}${value}`);
+
+      await expect.element(el).toHaveProperty("value", "");
+      await expect.element(el).toHaveValidity(validValidity);
+    },
+  );
 });
 
 it("input event fires when number ends with a decimal", async () => {
@@ -2176,6 +2276,189 @@ describe("number locale support", () => {
       const input = page.getBySelector("calcite-input input");
 
       await expect.element(input).toHaveProperty("value", "0");
+    });
+
+    describe.each([false, true])("group-separator=%s", (useGrouping) => {
+      it.each([
+        "12345",
+        "-12345",
+        "12.34",
+        "-12345.67",
+        "1234e5",
+        "-1234e5",
+        "12.34e5",
+        "-12.34e5",
+      ])(
+        `replaces entire selection of "%s" with localized decimal for ${locale} locale with group-separator=${useGrouping}`,
+        async (value) => {
+          numberStringFormatter.numberFormatOptions = {
+            locale,
+            numberingSystem: "latn",
+            useGrouping,
+          };
+          const decimalSeparator = numberStringFormatter.decimal;
+          const localizedValue = numberStringFormatter.localize(value);
+          const { el } = await mount<Input>(
+            <calcite-input
+              groupSeparator={useGrouping}
+              lang={locale}
+              type="number"
+              value={value}
+            />,
+          );
+          const input = page.getByRole("textbox");
+
+          await expect.element(el).toHaveProperty("value", value);
+          await expect.element(input).toHaveValue(localizedValue);
+
+          await el.selectText();
+          await userEvent.keyboard(decimalSeparator);
+
+          await expect.element(el).toHaveProperty("value", "");
+          await expect.element(input).toHaveDisplayValue(decimalSeparator);
+
+          await userEvent.keyboard("5");
+
+          await expect.element(el).toHaveProperty("value", "0.5");
+          await expect.element(input).toHaveDisplayValue(`0${decimalSeparator}5`);
+        },
+      );
+
+      it(`replaces selection of last integer digit with localized decimal for ${locale} locale with group-separator=${useGrouping}`, async () => {
+        numberStringFormatter.numberFormatOptions = {
+          locale,
+          numberingSystem: "latn",
+          useGrouping,
+        };
+        const groupSeparator = useGrouping ? numberStringFormatter.group : "";
+        const decimalSeparator = numberStringFormatter.decimal;
+        const minusSign = numberStringFormatter.minusSign;
+        const integerValue = "12345";
+        const localizedInteger = numberStringFormatter.localize(integerValue);
+        const localizedNegativeInteger = `${minusSign}${localizedInteger}`;
+
+        const { el } = await mount(
+          <calcite-input
+            groupSeparator={useGrouping}
+            lang={locale}
+            type="number"
+            value={integerValue}
+          />,
+        );
+        const input = page.getByRole("textbox");
+
+        await expect.element(input).toHaveDisplayValue(`12${groupSeparator}345`);
+
+        await userEvent.keyboard(`{Tab}{ArrowRight}{Shift>}{ArrowLeft}{Shift/}${decimalSeparator}`);
+
+        await expect.element(el).toHaveProperty("value", "1234");
+        await expect.element(input).toHaveDisplayValue(`1${groupSeparator}234${decimalSeparator}`);
+
+        await userEvent.fill(input, localizedNegativeInteger);
+        await userEvent.keyboard(`{Shift>}{ArrowLeft}{Shift/}${decimalSeparator}`);
+
+        await expect.element(el).toHaveProperty("value", "-1234");
+        await expect
+          .element(input)
+          .toHaveDisplayValue(`${minusSign}1${groupSeparator}234${decimalSeparator}`);
+      });
+
+      it(`replaces a decimal-including partial selection of a decimal with localized decimal for ${locale} locale with group-separator=${useGrouping}`, async () => {
+        numberStringFormatter.numberFormatOptions = {
+          locale,
+          numberingSystem: "latn",
+          useGrouping,
+        };
+        const groupSeparator = useGrouping ? numberStringFormatter.group : "";
+        const decimalSeparator = numberStringFormatter.decimal;
+
+        const { el } = await mount<Input>(
+          <calcite-input
+            groupSeparator={useGrouping}
+            lang={locale}
+            type="number"
+            value="12345.67"
+          />,
+        );
+        const input = page.getByRole("textbox");
+
+        await userEvent.keyboard(
+          `{Tab}{End}{ArrowLeft}{Shift>}{ArrowLeft}{ArrowLeft}{ArrowLeft}{Shift/}${decimalSeparator}`,
+        );
+
+        await expect.element(el).toHaveProperty("value", "1234.7");
+        await expect.element(input).toHaveDisplayValue(`1${groupSeparator}234${decimalSeparator}7`);
+      });
+
+      it(`replaces a decimal-including partial selection of a negative decimal with localized decimal for ${locale} locale with group-separator=${useGrouping}`, async () => {
+        numberStringFormatter.numberFormatOptions = {
+          locale,
+          numberingSystem: "latn",
+          useGrouping,
+        };
+        const groupSeparator = useGrouping ? numberStringFormatter.group : "";
+        const decimalSeparator = numberStringFormatter.decimal;
+        const minusSign = numberStringFormatter.minusSign;
+
+        const { el } = await mount<Input>(
+          <calcite-input
+            groupSeparator={useGrouping}
+            lang={locale}
+            type="number"
+            value="-12345.67"
+          />,
+        );
+        const input = page.getByRole("textbox");
+
+        await userEvent.keyboard(
+          `{Tab}{End}{ArrowLeft}{Shift>}{ArrowLeft}{ArrowLeft}{ArrowLeft}{Shift/}${decimalSeparator}`,
+        );
+
+        await expect.element(el).toHaveProperty("value", "-1234.7");
+        await expect
+          .element(input)
+          .toHaveDisplayValue(`${minusSign}1${groupSeparator}234${decimalSeparator}7`);
+      });
+
+      it(`does not replace selection if a decimal resides outside the selection for ${locale} locale with group-separator=${useGrouping}`, async () => {
+        numberStringFormatter.numberFormatOptions = {
+          locale,
+          numberingSystem: "latn",
+          useGrouping,
+        };
+        const groupSeparator = useGrouping ? numberStringFormatter.group : "";
+        const decimalSeparator = numberStringFormatter.decimal;
+        const minusSign = numberStringFormatter.minusSign;
+        const value = "-12345.67";
+        const localizedValue = `${minusSign}12${groupSeparator}345${decimalSeparator}67`;
+
+        const { el } = await mount<Input>(
+          <calcite-input groupSeparator={useGrouping} lang={locale} type="number" value={value} />,
+        );
+        const input = page.getByRole("textbox");
+
+        await expect.element(el).toHaveProperty("value", value);
+        await expect.element(input).toHaveDisplayValue(localizedValue);
+
+        await userEvent.keyboard(
+          `{Tab}{Home}{ArrowRight}{Shift>}{ArrowRight}{ArrowRight}{ArrowRight}{Shift/}${decimalSeparator}`,
+        );
+
+        await expect.element(el).toHaveProperty("value", value);
+        await expect.element(input).toHaveDisplayValue(localizedValue);
+
+        await userEvent.keyboard(
+          `{ArrowRight}{ArrowRight}{Shift>}{ArrowRight}{Shift/}${decimalSeparator}`,
+        );
+
+        await expect.element(el).toHaveProperty("value", value);
+        await expect.element(input).toHaveDisplayValue(localizedValue);
+
+        await userEvent.keyboard(`{ArrowRight}${decimalSeparator}`);
+
+        await expect.element(el).toHaveProperty("value", value);
+        await expect.element(input).toHaveDisplayValue(localizedValue);
+      });
     });
   });
 

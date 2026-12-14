@@ -12,7 +12,7 @@ import {
 import { createRef } from "lit/directives/ref.js";
 import { type LabelableComponent, useLabel } from "../../controllers/useLabel";
 import { Scale, Status } from "../types";
-import { OverlayPositioning } from "../../utils/floating-ui";
+import { OverlayPositioning } from "../../controllers/useFloatingUi";
 import { IconName } from "../icon/types";
 import { useT9n } from "../../controllers/useT9n";
 import type { Combobox } from "../combobox/combobox";
@@ -253,9 +253,8 @@ export class InputTimeZone extends LitElement implements LabelableComponent {
   @property({ reflect: true }) scale: Scale = "m";
 
   /**
-   * Specifies the input field's status, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 

@@ -91,9 +91,8 @@ export class ColorPickerHexInput extends LitElement {
   @property() messages!: ColorPicker["messages"]["_overrides"];
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @internal
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 

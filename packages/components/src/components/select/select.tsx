@@ -209,9 +209,8 @@ export class Select extends LitElement implements LabelableComponent {
   @property() selectedOption?: Option["el"];
 
   /**
-   * Specifies the status of the input field, which determines the message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 

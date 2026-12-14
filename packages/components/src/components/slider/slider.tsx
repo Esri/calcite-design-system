@@ -498,9 +498,8 @@ export class Slider extends LitElement implements LabelableComponent {
   @property({ reflect: true }) name?: string;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 
@@ -540,9 +539,8 @@ export class Slider extends LitElement implements LabelableComponent {
   @property({ reflect: true }) snap = false;
 
   /**
-   * Specifies the status of the input field, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) status: Status = "idle";
 

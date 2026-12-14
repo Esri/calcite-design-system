@@ -170,9 +170,8 @@ export class TreeItem extends LitElement {
   @property({ reflect: true }) scale!: Scale;
 
   /**
-   * When `true`, the component is selected.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) selected = false;
 
