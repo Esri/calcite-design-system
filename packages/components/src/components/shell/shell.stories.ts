@@ -420,7 +420,7 @@ const renderActionBarHTML = (layout?: ActionBar["layout"]): string => html`
 const actionBarHTML = renderActionBarHTML();
 
 const panelHTML = html`
-  <calcite-panel heading="Panel heading">
+  <calcite-panel heading="Panel heading" slot="custom-content">
     <calcite-block expandable heading="Block heading" description="Description">
       <calcite-notice open>
         <div slot="message">The viewers are going to love this</div>
