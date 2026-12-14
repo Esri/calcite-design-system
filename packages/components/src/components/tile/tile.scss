@@ -267,7 +267,3 @@ calcite-link {
 ::slotted(*) {
   max-inline-size: 100%;
 }
-
-:host([layout="horizontal"]) ::slotted(*) {
-  min-inline-size: 0;
-}

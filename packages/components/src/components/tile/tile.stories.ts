@@ -69,26 +69,6 @@ export const simple = (args: TileStoryArgs): string => html`
   </calcite-tile>
 `;
 
-export const layoutHorizontal = (): string => html`
-  <calcite-tile
-    description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
-    heading="Tile heading lorem ipsum"
-    href="#"
-    icon="layer"
-    layout="horizontal"
-  >
-  </calcite-tile>
-  <br />
-  <calcite-tile
-    description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall. Learn more about project management and technical exercises that provide the most bang for the bunk, so to speak. Add a bunch of additional text here to see how a Tile component might look with lots of text while using the horizontal layout."
-    heading="Tile heading lorem ipsum"
-    href="#"
-    icon="layer"
-    layout="horizontal"
-  >
-  </calcite-tile>
-`;
-
 export const headingLevelAllScales = (): string => html`
   <style>
     .container {
@@ -505,6 +485,45 @@ export const allVariants = (): string => html`
     </div>
   </div>
 
+  <!-- content-start slot layout horizontal -->
+  <div class="parent">
+    <div class="child right-aligned-text">content-start slot layout horizontal</div>
+
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        icon="layers"
+        layout="horizontal"
+        scale="s"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-start" scale="s">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        icon="layers"
+        layout="horizontal"
+        scale="m"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-start">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        icon="layers"
+        layout="horizontal"
+        scale="l"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-start" scale="l">New</calcite-chip>
+      </calcite-tile>
+    </div>
+  </div>
+
   <!-- content-bottom slot -->
   <div class="parent">
     <div class="child right-aligned-text">content-bottom slot</div>
@@ -541,6 +560,45 @@ export const allVariants = (): string => html`
     </div>
   </div>
 
+  <!-- content-bottom slot layout horizontal -->
+  <div class="parent">
+    <div class="child right-aligned-text">content-bottom slot layout horizontal</div>
+
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        icon="layers"
+        layout="horizontal"
+        scale="s"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-bottom" scale="s">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        icon="layers"
+        layout="horizontal"
+        scale="m"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-bottom">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        icon="layers"
+        layout="horizontal"
+        scale="l"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-bottom" scale="l">New</calcite-chip>
+      </calcite-tile>
+    </div>
+  </div>
+
   <!-- content-end slot -->
   <div class="parent">
     <div class="child right-aligned-text">content-end slot</div>
@@ -570,6 +628,45 @@ export const allVariants = (): string => html`
         description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
         heading="Tile title lorem ipsum"
         icon="layers"
+        scale="l"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-end" scale="l">New</calcite-chip>
+      </calcite-tile>
+    </div>
+  </div>
+
+  <!-- content-end slot layout horizontal -->
+  <div class="parent">
+    <div class="child right-aligned-text">content-end slot layout horizontal</div>
+
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        icon="layers"
+        layout="horizontal"
+        scale="s"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-end" scale="s">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        icon="layers"
+        layout="horizontal"
+        scale="m"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-end">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        icon="layers"
+        layout="horizontal"
         scale="l"
       >
         <calcite-chip class="new" kind="brand" slot="content-end" scale="l">New</calcite-chip>
@@ -616,6 +713,48 @@ export const allVariants = (): string => html`
     </div>
   </div>
 
+  <!-- link with content-top slot layout horizontal -->
+  <div class="parent">
+    <div class="child right-aligned-text">link with content-top slot layout horizontal</div>
+
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        href="/"
+        icon="layers"
+        layout="horizontal"
+        scale="s"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-top" scale="s">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        href="/"
+        icon="layers"
+        layout="horizontal"
+        scale="m"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-top">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        href="/"
+        icon="layers"
+        layout="horizontal"
+        scale="l"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-top" scale="l">New</calcite-chip>
+      </calcite-tile>
+    </div>
+  </div>
+
   <!-- link with content-start slot -->
   <div class="parent">
     <div class="child right-aligned-text">link with content-start slot</div>
@@ -648,6 +787,48 @@ export const allVariants = (): string => html`
         heading="Tile title lorem ipsum"
         href="/"
         icon="layers"
+        scale="l"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-start" scale="l">New</calcite-chip>
+      </calcite-tile>
+    </div>
+  </div>
+
+  <!-- link with content-start slot layout horizontal -->
+  <div class="parent">
+    <div class="child right-aligned-text">link with content-start slot layout horizontal</div>
+
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        href="/"
+        icon="layers"
+        layout="horizontal"
+        scale="s"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-start" scale="s">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        href="/"
+        icon="layers"
+        layout="horizontal"
+        scale="m"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-start">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        href="/"
+        icon="layers"
+        layout="horizontal"
         scale="l"
       >
         <calcite-chip class="new" kind="brand" slot="content-start" scale="l">New</calcite-chip>
@@ -694,6 +875,48 @@ export const allVariants = (): string => html`
     </div>
   </div>
 
+  <!-- link with content-bottom slot layout horizontal -->
+  <div class="parent">
+    <div class="child right-aligned-text">link with content-bottom slot layout horizontal</div>
+
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        href="/"
+        icon="layers"
+        layout="horizontal"
+        scale="s"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-bottom" scale="s">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        href="/"
+        icon="layers"
+        layout="horizontal"
+        scale="m"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-bottom">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        href="/"
+        icon="layers"
+        layout="horizontal"
+        scale="l"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-bottom" scale="l">New</calcite-chip>
+      </calcite-tile>
+    </div>
+  </div>
+
   <!-- link with content-end slot -->
   <div class="parent">
     <div class="child right-aligned-text">link with content-end slot</div>
@@ -726,6 +949,48 @@ export const allVariants = (): string => html`
         heading="Tile title lorem ipsum"
         href="/"
         icon="layers"
+        scale="l"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-end" scale="l">New</calcite-chip>
+      </calcite-tile>
+    </div>
+  </div>
+
+  <!-- link with content-end slot layout horizontal -->
+  <div class="parent">
+    <div class="child right-aligned-text">link with content-end slot layout horizontal</div>
+
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        href="/"
+        icon="layers"
+        layout="horizontal"
+        scale="s"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-end" scale="s">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        href="/"
+        icon="layers"
+        layout="horizontal"
+        scale="m"
+      >
+        <calcite-chip class="new" kind="brand" slot="content-end">New</calcite-chip>
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        href="/"
+        icon="layers"
+        layout="horizontal"
         scale="l"
       >
         <calcite-chip class="new" kind="brand" slot="content-end" scale="l">New</calcite-chip>
@@ -871,8 +1136,8 @@ export const allVariants = (): string => html`
 
     <div class="child">
       <calcite-tile layout="horizontal" scale="s">
-        <img src="${placeholderImage({ width: 100, height: 100 })}" slot="content-start" />
-        <img src="${placeholderImage({ width: 100, height: 100 })}" slot="content-end" />
+        <img src="${placeholderImage({ width: 200, height: 200 })}" slot="content-start" />
+        <img src="${placeholderImage({ width: 200, height: 200 })}" slot="content-end" />
       </calcite-tile>
     </div>
     <div class="child">
@@ -1089,19 +1354,20 @@ export const darkModeRTL = (): string => html`
 `;
 darkModeRTL.parameters = { themes: modesDarkDefault };
 
-export const contentTopButton = (): string => html`
-  <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" icon="layers">
+export const contentTopHref = (): string => html`
+  <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" icon="layers" href="#">
     <calcite-icon slot="content-top" icon="polygon"></calcite-icon>
     <calcite-icon slot="content-bottom" icon="launch"></calcite-icon>
   </calcite-tile>
 `;
 
-export const contentTopButtonLayoutHorizontal = (): string => html`
+export const contentTopHrefLayoutHorizontal = (): string => html`
   <calcite-tile
     description="polygon layer"
     heading="Percent of population that carpool to work"
     icon="layers"
     layout="horizontal"
+    href="#"
   >
     <calcite-icon slot="content-top" icon="polygon"></calcite-icon>
     <calcite-icon slot="content-bottom" icon="launch"></calcite-icon>
@@ -1179,19 +1445,20 @@ export const contentStartRTLLayoutHorizontal = (): string => html`
   </calcite-tile>
 `;
 
-export const contentStartButton = (): string => html`
-  <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" icon="layers">
+export const contentStartHref = (): string => html`
+  <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" icon="layers" href="#">
     <calcite-icon slot="content-start" icon="polygon"></calcite-icon>
     <calcite-icon slot="content-end" icon="launch"></calcite-icon>
   </calcite-tile>
 `;
 
-export const contentStartButtonLayoutHorizontal = (): string => html`
+export const contentStartHrefLayoutHorizontal = (): string => html`
   <calcite-tile
     description="polygon layer"
     heading="Percent of population that carpool to work"
     icon="layers"
     layout="horizontal"
+    href="#"
   >
     <calcite-icon slot="content-start" icon="polygon"></calcite-icon>
     <calcite-icon slot="content-end" icon="launch"></calcite-icon>
@@ -1288,12 +1555,26 @@ export const disabled = (): string => html`
   </calcite-tile>
 `;
 
-export const widthSetToBreakpoints = (): string =>
-  createBreakpointStories(
-    html` <calcite-tile
-      description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
-      heading="Tile title lorem ipsum"
-      icon="layers"
-      scale="{scale}"
-    ></calcite-tile>`,
-  );
+export const widthSetToBreakpoints = (): string => html`
+  <div style="display: flex; flex-direction: column;">
+    <h1 style="margin: 0;">Vertical</h1>
+    ${createBreakpointStories(
+      html`<calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        icon="layers"
+        scale="{scale}"
+      ></calcite-tile>`,
+    )}
+    <h1 style="margin: 20px 0 0;">Horizontal</h1>
+    ${createBreakpointStories(
+      html`<calcite-tile
+        description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+        heading="Tile title lorem ipsum"
+        icon="layers"
+        layout="horizontal"
+        scale="{scale}"
+      ></calcite-tile>`,
+    )}
+  </div>
+`;
