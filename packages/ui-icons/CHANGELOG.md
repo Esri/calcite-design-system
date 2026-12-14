@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.7.0-next.8](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.7...@esri/calcite-ui-icons@4.7.0-next.8) (2026-12-11)
+
+### Bug Fixes
+
+- correct missing font glyph mappings ([#15869](https://github.com/Esri/calcite-design-system/issues/15869)), closes [#15669](https://github.com/Esri/calcite-design-system/issues/15669)
+
 ## [4.7.0-next.7](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.6...@esri/calcite-ui-icons@4.7.0-next.7) (2026-12-10)
 
 ### Features
