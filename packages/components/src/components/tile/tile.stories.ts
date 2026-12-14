@@ -1106,6 +1106,30 @@ export const allVariants = (): string => html`
     </div>
   </div>
 
+  <!-- only content-top and content-bottom slots layout horizontal -->
+  <div class="parent">
+    <div class="child right-aligned-text">only content-top and content-bottom slots layout horizontal</div>
+
+    <div class="child">
+      <calcite-tile layout="horizontal" scale="s">
+        <img src="${placeholderImage({ width: 500, height: 500 })}" slot="content-top" />
+        <img src="${placeholderImage({ width: 500, height: 500 })}" slot="content-bottom" />
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile layout="horizontal" scale="m">
+        <img src="${placeholderImage({ width: 500, height: 500 })}" slot="content-top" />
+        <img src="${placeholderImage({ width: 500, height: 500 })}" slot="content-bottom" />
+      </calcite-tile>
+    </div>
+    <div class="child">
+      <calcite-tile layout="horizontal" scale="l">
+        <img src="${placeholderImage({ width: 500, height: 500 })}" slot="content-top" />
+        <img src="${placeholderImage({ width: 500, height: 500 })}" slot="content-bottom" />
+      </calcite-tile>
+    </div>
+  </div>
+
   <!-- only content-start and content-end slots -->
   <div class="parent">
     <div class="child right-aligned-text">only content-start and content-end slots</div>
@@ -1136,20 +1160,20 @@ export const allVariants = (): string => html`
 
     <div class="child">
       <calcite-tile layout="horizontal" scale="s">
-        <img src="${placeholderImage({ width: 200, height: 200 })}" slot="content-start" />
-        <img src="${placeholderImage({ width: 200, height: 200 })}" slot="content-end" />
+        <img src="${placeholderImage({ width: 500, height: 500 })}" slot="content-start" />
+        <img src="${placeholderImage({ width: 500, height: 500 })}" slot="content-end" />
       </calcite-tile>
     </div>
     <div class="child">
       <calcite-tile layout="horizontal" scale="m">
-        <img src="${placeholderImage({ width: 100, height: 100 })}" slot="content-start" />
-        <img src="${placeholderImage({ width: 100, height: 100 })}" slot="content-end" />
+        <img src="${placeholderImage({ width: 500, height: 500 })}" slot="content-start" />
+        <img src="${placeholderImage({ width: 500, height: 500 })}" slot="content-end" />
       </calcite-tile>
     </div>
     <div class="child">
       <calcite-tile layout="horizontal" scale="l">
-        <img src="${placeholderImage({ width: 100, height: 100 })}" slot="content-start" />
-        <img src="${placeholderImage({ width: 100, height: 100 })}" slot="content-end" />
+        <img src="${placeholderImage({ width: 500, height: 500 })}" slot="content-start" />
+        <img src="${placeholderImage({ width: 500, height: 500 })}" slot="content-end" />
       </calcite-tile>
     </div>
   </div>
@@ -1342,36 +1366,52 @@ export const allVariants = (): string => html`
 `;
 
 export const darkModeRTL = (): string => html`
-  <calcite-tile
-    description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
-    heading="Tile heading lorem ipsum"
-    href="#"
-    icon="layer"
-    class="calcite-mode-dark"
-    dir="rtl"
-  >
-  </calcite-tile>
+  <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <calcite-tile
+      description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+      heading="Tile heading lorem ipsum"
+      href="#"
+      icon="layer"
+      class="calcite-mode-dark"
+      dir="rtl"
+    >
+    </calcite-tile>
+    <calcite-tile
+      description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+      heading="Tile heading lorem ipsum"
+      href="#"
+      icon="layer"
+      class="calcite-mode-dark"
+      layout="horizontal"
+      dir="rtl"
+    >
+    </calcite-tile>
+  </div>
 `;
 darkModeRTL.parameters = { themes: modesDarkDefault };
 
 export const contentTopHref = (): string => html`
-  <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" icon="layers" href="#">
-    <calcite-icon slot="content-top" icon="polygon"></calcite-icon>
-    <calcite-icon slot="content-bottom" icon="launch"></calcite-icon>
-  </calcite-tile>
-`;
-
-export const contentTopHrefLayoutHorizontal = (): string => html`
-  <calcite-tile
-    description="polygon layer"
-    heading="Percent of population that carpool to work"
-    icon="layers"
-    layout="horizontal"
-    href="#"
-  >
-    <calcite-icon slot="content-top" icon="polygon"></calcite-icon>
-    <calcite-icon slot="content-bottom" icon="launch"></calcite-icon>
-  </calcite-tile>
+  <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <calcite-tile
+      description="polygon layer"
+      heading="Percent of population that carpool to work"
+      icon="layers"
+      href="#"
+    >
+      <calcite-icon slot="content-top" icon="polygon"></calcite-icon>
+      <calcite-icon slot="content-bottom" icon="launch"></calcite-icon>
+    </calcite-tile>
+    <calcite-tile
+      description="polygon layer"
+      heading="Percent of population that carpool to work"
+      icon="layers"
+      layout="horizontal"
+      href="#"
+    >
+      <calcite-icon slot="content-top" icon="polygon"></calcite-icon>
+      <calcite-icon slot="content-bottom" icon="launch"></calcite-icon>
+    </calcite-tile>
+  </div>
 `;
 
 export const contentTopFullWidth = (): string => html`
@@ -1427,132 +1467,59 @@ export const contentBottomFullWidth = (): string => html`
 `;
 
 export const contentStartRTL = (): string => html`
-  <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" dir="rtl">
-    <calcite-icon scale="s" slot="content-top" icon="polygon"></calcite-icon>
-    <calcite-icon scale="s" slot="content-bottom" icon="launch"></calcite-icon>
-  </calcite-tile>
-`;
-
-export const contentStartRTLLayoutHorizontal = (): string => html`
-  <calcite-tile
-    description="polygon layer"
-    heading="Percent of population that carpool to work"
-    dir="rtl"
-    layout="horizontal"
-  >
-    <calcite-icon scale="s" slot="content-top" icon="polygon"></calcite-icon>
-    <calcite-icon scale="s" slot="content-bottom" icon="launch"></calcite-icon>
-  </calcite-tile>
-`;
-
-export const contentStartHref = (): string => html`
-  <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" icon="layers" href="#">
-    <calcite-icon slot="content-start" icon="polygon"></calcite-icon>
-    <calcite-icon slot="content-end" icon="launch"></calcite-icon>
-  </calcite-tile>
-`;
-
-export const contentStartHrefLayoutHorizontal = (): string => html`
-  <calcite-tile
-    description="polygon layer"
-    heading="Percent of population that carpool to work"
-    icon="layers"
-    layout="horizontal"
-    href="#"
-  >
-    <calcite-icon slot="content-start" icon="polygon"></calcite-icon>
-    <calcite-icon slot="content-end" icon="launch"></calcite-icon>
-  </calcite-tile>
-`;
-
-export const contentStartFullWidth = (): string => html`
-  <style>
-    .slotted {
-      display: inline-flex;
-      justify-content: space-between;
-    }
-    .full-width {
-      inline-size: 100%;
-    }
-  </style>
-  <calcite-tile
-    icon="rangefinder"
-    heading="Field operator"
-    description="This role allows users in the field to create new Reports, and view and edit existing Reports and Attachments"
-  >
-    <div slot="content-start" class="slotted full-width">
-      <div>start side</div>
-      <div>end side</div>
-    </div>
-    <div slot="content-end" class="slotted">
-      <div>start side</div>
-      <div>end side</div>
-    </div>
-  </calcite-tile>
-`;
-
-export const contentEndFullWidth = (): string => html`
-  <style>
-    .slotted {
-      display: inline-flex;
-      justify-content: space-between;
-    }
-    .full-width {
-      inline-size: 100%;
-    }
-  </style>
-  <calcite-tile
-    icon="rangefinder"
-    heading="Field operator"
-    description="This role allows users in the field to create new Reports, and view and edit existing Reports and Attachments"
-  >
-    <div slot="content-start" class="slotted">
-      <div>start side</div>
-      <div>end side</div>
-    </div>
-    <div slot="content-end" class="slotted full-width">
-      <div>start side</div>
-      <div>end side</div>
-    </div>
-  </calcite-tile>
-`;
-
-export const contentStartAndEndRTL = (): string => html`
-  <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" dir="rtl">
-    <calcite-icon scale="s" slot="content-start" icon="polygon"></calcite-icon>
-    <calcite-icon scale="s" slot="content-end" icon="launch"></calcite-icon>
-  </calcite-tile>
-`;
-
-export const contentStartAndEndRTLLayoutHorizontal = (): string => html`
-  <calcite-tile
-    description="polygon layer"
-    heading="Percent of population that carpool to work"
-    dir="rtl"
-    layout="horizontal"
-  >
-    <calcite-icon scale="s" slot="content-start" icon="polygon"></calcite-icon>
-    <calcite-icon scale="s" slot="content-end" icon="launch"></calcite-icon>
-  </calcite-tile>
+  <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" dir="rtl">
+      <calcite-icon scale="s" slot="content-top" icon="polygon"></calcite-icon>
+      <calcite-icon scale="s" slot="content-bottom" icon="launch"></calcite-icon>
+    </calcite-tile>
+    <calcite-tile
+      description="polygon layer"
+      heading="Percent of population that carpool to work"
+      layout="horizontal"
+      dir="rtl"
+    >
+      <calcite-icon scale="s" slot="content-top" icon="polygon"></calcite-icon>
+      <calcite-icon scale="s" slot="content-bottom" icon="launch"></calcite-icon>
+    </calcite-tile>
+  </div>
 `;
 
 export const overflowingContent = (): string => html`
-  <calcite-tile
-    icon="2d-explore"
-    heading="Example long tile heading........................................................................................................................"
-    description="Example tile description content........................................................................................................................................"
-    style="width:200px"
-  ></calcite-tile>
+  <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <calcite-tile
+      icon="2d-explore"
+      heading="Example long tile heading........................................................................................................................"
+      description="Example tile description content........................................................................................................................................"
+      style="width:200px"
+    ></calcite-tile>
+    <calcite-tile
+      icon="2d-explore"
+      heading="Example long tile heading........................................................................................................................"
+      description="Example tile description content........................................................................................................................................"
+      layout="horizontal"
+      style="width:200px"
+    ></calcite-tile>
+  </div>
 `;
 
 export const disabled = (): string => html`
-  <calcite-tile
-    description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
-    disabled
-    heading="Tile heading lorem ipsum"
-    icon="layer"
-  >
-  </calcite-tile>
+  <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <calcite-tile
+      description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+      disabled
+      heading="Tile heading lorem ipsum"
+      icon="layer"
+    >
+    </calcite-tile>
+    <calcite-tile
+      description="Leverage agile frameworks to provide a robust synopsis for high level overviews. Iterative approaches to corporate strategy foster collaborative thinking to further the overall."
+      disabled
+      heading="Tile heading lorem ipsum"
+      icon="layer"
+      layout="horizontal"
+    >
+    </calcite-tile>
+  </div>
 `;
 
 export const widthSetToBreakpoints = (): string => html`

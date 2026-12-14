@@ -191,9 +191,23 @@ calcite-link {
 }
 
 :host([layout="horizontal"]) {
-  .content-container--has-only-content-start-and-end slot[name="content-start"]::slotted(*),
-  .content-container--has-only-content-start-and-end slot[name="content-top"]::slotted(*) {
-    margin-inline-end: var(--calcite-internal-tile-spacing);
+  .content-container--has-only-content-start-and-end {
+    .text-content-container {
+      display: none;
+    }
+
+    slot[name="content-start"]::slotted(*),
+    slot[name="content-top"]::slotted(*),
+    slot[name="content-end"]::slotted(*),
+    slot[name="content-bottom"]::slotted(*) {
+      flex: 1 1 0;
+      min-inline-size: 0;
+    }
+
+    slot[name="content-start"]::slotted(*),
+    slot[name="content-top"]::slotted(*) {
+      margin-inline-end: var(--calcite-internal-tile-spacing);
+    }
   }
 }
 
