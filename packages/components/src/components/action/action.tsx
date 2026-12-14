@@ -340,10 +340,11 @@ export class Action extends LitElement {
 
   override updated(changes: PropertyValues<this>): void {
     if (
-      changes.get("text") !== undefined ||
-      changes.has("icon") ||
-      changes.get("loading") !== undefined ||
-      changes.get("indicator") !== undefined
+      this.el.isConnected &&
+      (changes.get("text") !== undefined ||
+        changes.has("icon") ||
+        changes.get("loading") !== undefined ||
+        changes.get("indicator") !== undefined)
     ) {
       this.calciteInternalActionContentChange.emit();
     }
