@@ -358,7 +358,8 @@ export class Autocomplete
    *
    * @public
    */
-  @property({ reflect: true }) alignment: Extract<"start" | "end", Alignment> = "start";
+  @property({ reflect: true, useDefault: true }) alignment: Extract<"start" | "end", Alignment> =
+    "start";
 
   /**
    * @public
@@ -370,7 +371,7 @@ export class Autocomplete
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -394,7 +395,7 @@ export class Autocomplete
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * Specifies the text typed into the component and is used to filter slotted `autocomplete-item`s.
@@ -419,7 +420,7 @@ export class Autocomplete
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * When the component resides in a form,
@@ -454,13 +455,14 @@ export class Autocomplete
    *
    * @public
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * @public
@@ -481,7 +483,7 @@ export class Autocomplete
    *
    * @public
    */
-  @property({ reflect: true }) placement: MenuPlacement = defaultMenuPlacement;
+  @property({ reflect: true, useDefault: true }) placement: MenuPlacement = defaultMenuPlacement;
 
   /**
    * @public
@@ -495,7 +497,7 @@ export class Autocomplete
    * @public
    * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
@@ -503,19 +505,19 @@ export class Autocomplete
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * @public
@@ -528,7 +530,7 @@ export class Autocomplete
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the validation icon to display under the component.
@@ -556,7 +558,7 @@ export class Autocomplete
    *
    * @public
    */
-  @property() value = "";
+  @property({ useDefault: true }) value = "";
 
   //#endregion
 
@@ -682,7 +684,11 @@ export class Autocomplete
       this.handleDisabledChange(this.disabled);
     }
 
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 
@@ -762,7 +768,12 @@ export class Autocomplete
   }
 
   private selectedItemsHandler(): void {
-    this.items.forEach((item) => (item.selected = item.value === this.value));
+    this.items.forEach((item) => {
+      const selected = item.value === this.value;
+      if (item.selected !== selected) {
+        item.selected = selected;
+      }
+    });
   }
 
   private openHandler(): void {

@@ -94,7 +94,7 @@ export class Scrim extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public

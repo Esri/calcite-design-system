@@ -40,7 +40,7 @@
   );
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .header {
     gap: var(--calcite-theme-space-md, var(--calcite-spacing-md));
   }

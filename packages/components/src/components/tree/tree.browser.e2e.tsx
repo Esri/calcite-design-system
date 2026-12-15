@@ -55,6 +55,41 @@ describe("honors hidden attribute", () => {
   hidden(() => mount("calcite-tree"));
 });
 
+it("inherits parent values without rewriting unchanged defaults after reconnecting", async () => {
+  await mount(
+    <calcite-tree>
+      <calcite-tree-item data-testid="default-parent" expanded>
+        Default parent
+      </calcite-tree-item>
+    </calcite-tree>,
+  );
+  await mount(
+    <calcite-tree lines scale="l" selection-mode="multiple">
+      <calcite-tree-item data-testid="variant-parent" expanded>
+        Variant parent
+      </calcite-tree-item>
+    </calcite-tree>,
+  );
+  const { el, component } = await mount(<calcite-tree slot="children" />);
+  const defaultParent = page.getByTestId("default-parent");
+  const variantParent = page.getByTestId("variant-parent");
+
+  defaultParent.element().append(el);
+  await component.updateComplete;
+  await expect.element(el).not.toHaveAttribute("scale");
+  await expect.element(el).not.toHaveAttribute("selection-mode");
+
+  variantParent.element().append(el);
+  await expect.element(el).toHaveProperty("lines", true);
+  await expect.element(el).toHaveProperty("scale", "l");
+  await expect.element(el).toHaveProperty("selectionMode", "multiple");
+
+  defaultParent.element().append(el);
+  await expect.element(el).toHaveProperty("lines", false);
+  await expect.element(el).toHaveProperty("scale", "m");
+  await expect.element(el).toHaveProperty("selectionMode", "single");
+});
+
 describe("renders", () => {
   renders(
     () =>

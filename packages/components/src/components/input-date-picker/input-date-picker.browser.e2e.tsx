@@ -63,6 +63,10 @@ describe("defaults", () => {
         defaultValue: false,
       },
       {
+        propertyName: "open",
+        defaultValue: false,
+      },
+      {
         propertyName: "overlayPositioning",
         defaultValue: "absolute",
       },

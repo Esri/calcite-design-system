@@ -170,20 +170,20 @@ export class InlineEditable extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) controls = false;
+  @property({ reflect: true, useDefault: true }) controls = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, inline editing is enabled.
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get editingEnabled(): boolean {
     return this._editingEnabled;
   }
@@ -199,7 +199,7 @@ export class InlineEditable extends LitElement implements LabelableComponent {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -211,7 +211,7 @@ export class InlineEditable extends LitElement implements LabelableComponent {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   //#endregion
 

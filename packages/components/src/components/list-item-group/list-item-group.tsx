@@ -69,12 +69,12 @@ export class ListItemGroup extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * Hides the component when filtered.
    */
-  @property({ reflect: true }) filterHidden = false;
+  @property({ reflect: true, useDefault: true }) filterHidden = false;
 
   /**
    * @public
@@ -86,7 +86,7 @@ export class ListItemGroup extends LitElement {
    * @internal
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   //#endregion
 
