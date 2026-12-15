@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.84](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.83...@esri/calcite-components@6.0.0-next.84) (2026-12-15)
+
+### ⚠ BREAKING CHANGES
+
+- Calcite no longer supports locale-specific formatting
+  for Macedonian (`mk`) and Hindi (`hi`), aligning with supported ArcGIS
+  locales.
+- enable `useDefault` on component props (#15759)
+
+### Code Refactoring
+
+- drop unsupported `hi` and `mk` locale handling ([#15883](https://github.com/Esri/calcite-design-system/issues/15883)), closes [#15234](https://github.com/Esri/calcite-design-system/issues/15234)
+- enable `useDefault` on component props ([#15759](https://github.com/Esri/calcite-design-system/issues/15759)), closes [#14827](https://github.com/Esri/calcite-design-system/issues/14827)
+
 ## [6.0.0-next.83](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.82...@esri/calcite-components@6.0.0-next.83) (2026-12-14)
 
 ### Bug Fixes
