@@ -1,7 +1,10 @@
-import { resolve } from "node:path";
-import { readFileSync } from "node:fs";
+import { basename, dirname, resolve } from "node:path";
+import { globSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import StyleDictionary from "style-dictionary";
+import type { DesignTokens } from "style-dictionary/types";
+import { convertTokenData } from "style-dictionary/utils";
+import { dark, light, semantic } from "../../src/build/dictionaries/index.ts";
 import {
   PreprocessorDeprecatedMessage,
   registerPreprocessorDeprecatedMessage,
@@ -26,6 +29,71 @@ const platforms: {
 ];
 
 platforms.forEach(({ name, files, internal }) => generateTests(name, files, internal));
+
+describe("Token deprecation metadata", () => {
+  it("matches the removal target and replacement in each deprecation message", async () => {
+    const [semanticTokens, lightTokens, darkTokens] = await Promise.all([
+      semantic.getPlatformTokens("css"),
+      light.getPlatformTokens("css"),
+      dark.getPlatformTokens("css"),
+    ]);
+    const tokenDirectory = resolve(import.meta.dirname, "..", "..", "src", "tokens");
+    const files = globSync(["core/**/*.json", "semantic/**/*.json"], { cwd: tokenDirectory });
+
+    for (const file of files) {
+      if (basename(file).startsWith("$")) {
+        continue;
+      }
+
+      const source = JSON.parse(readFileSync(resolve(tokenDirectory, file), "utf-8")) as DesignTokens;
+      const tokens = convertTokenData(source, { output: "array", usesDtcg: true });
+      const dictionary =
+        basename(dirname(file)) === "color" && basename(file) === "light.json"
+          ? lightTokens
+          : basename(dirname(file)) === "color" && basename(file) === "dark.json"
+            ? darkTokens
+            : semanticTokens;
+
+      for (const token of tokens) {
+        const deprecated: unknown = token.$deprecated;
+        const context = `${file}: ${token.key}`;
+        if (!deprecated || typeof deprecated !== "object") {
+          if (token.attributes?.docs === "deprecated") {
+            throw new Error(`${context}: missing deprecation metadata`);
+          }
+          continue;
+        }
+
+        expect(deprecated, `${context}: deprecation metadata`).toMatchObject({
+          message: expect.any(String),
+          removeAfter: expect.any(String),
+          replacementToken: expect.any(String),
+        });
+        if (
+          !("message" in deprecated) ||
+          typeof deprecated.message !== "string" ||
+          !("removeAfter" in deprecated) ||
+          typeof deprecated.removeAfter !== "string" ||
+          !("replacementToken" in deprecated) ||
+          typeof deprecated.replacementToken !== "string"
+        ) {
+          throw new Error(`${context}: invalid deprecation metadata`);
+        }
+
+        const removal = deprecated.message.match(/\bremoval target\s+([^\s,]+)/i)?.[1].replace(/[.;:]$/, "");
+        expect(removal, `${context}: removal target in message`).toBe(deprecated.removeAfter || undefined);
+
+        const replacement = deprecated.message.match(/\bUse\s+`([^`]+)`\s+instead\b/i)?.[1];
+        const target = dictionary.allTokens.find((candidate) => candidate.key === deprecated.replacementToken);
+        expect(!!target, `${context}: replacement token ${deprecated.replacementToken} must exist`).toBe(
+          !!deprecated.replacementToken,
+        );
+        const expectedReplacement = target ? `${target.$type === "typography" ? "." : "--"}${target.name}` : undefined;
+        expect(replacement, `${context}: replacement in message`).toBe(expectedReplacement);
+      }
+    }
+  });
+});
 
 describe("Token metadata comments", () => {
   registerPreprocessorDeprecatedMessage();
