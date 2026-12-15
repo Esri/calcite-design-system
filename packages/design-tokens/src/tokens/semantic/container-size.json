@@ -366,7 +366,7 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-container-size-margin"
         },
-        "com.figma.hiddenFromPublishing": false,
+        "com.figma.hiddenFromPublishing": true,
         "com.figma.scopes": ["ALL_SCOPES"]
       },
       "$type": "spacing",
@@ -380,7 +380,7 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-container-size-gutter"
         },
-        "com.figma.hiddenFromPublishing": false,
+        "com.figma.hiddenFromPublishing": true,
         "com.figma.scopes": ["ALL_SCOPES"]
       },
       "$type": "spacing",
@@ -410,7 +410,7 @@
           "com.figma.codeSyntax": {
             "Web": "--calcite-container-size-content-fixed"
           },
-          "com.figma.hiddenFromPublishing": false,
+          "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["ALL_SCOPES"]
         },
         "$type": "sizing",

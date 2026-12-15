@@ -448,7 +448,7 @@
           "com.figma.scopes": [
             "ALL_SCOPES"
           ],
-          "com.figma.hiddenFromPublishing": false
+          "com.figma.hiddenFromPublishing": true
         },
         "$type": "color",
         "$value": "rgba({core.color.dark.blue.d-bb-420}, {core.opacity.40})"
@@ -834,7 +834,7 @@
           "com.figma.scopes": [
             "ALL_SCOPES"
           ],
-          "com.figma.hiddenFromPublishing": false
+          "com.figma.hiddenFromPublishing": true
         },
         "$type": "color",
         "$value": "rgba({core.color.neutral.blk-200}, {core.opacity.80})"
