@@ -5,6 +5,7 @@ import StyleDictionary from "style-dictionary";
 import type { Platform, PlatformConfig, RegisterFn, Stylesheet } from "../../types.ts";
 import { dark, light } from "../dictionaries/index.ts";
 import { isThemed } from "../utils/token-types.ts";
+import { getTokenComment } from "./token-comment.ts";
 import { createBlock, getStylesheetFormat } from "./utils/index.ts";
 
 interface ThemedTokenPair {
@@ -55,8 +56,8 @@ export async function getLightDarkDeclarations(args: Parameters<FormatFn>[0], fo
   return tokens.map((tokenPair) => {
     const { dark, light } = tokenPair;
     const prefix = format === "css" ? "--" : "$";
-    const description = light.$description;
-    const comment = description ? (format === "css" ? ` /** ${description} */` : ` // ${description} */`) : "";
+    const tokenComment = getTokenComment(light);
+    const comment = tokenComment ? (format === "css" ? ` /** ${tokenComment} */` : ` // ${tokenComment} */`) : "";
     const reference = getSharedReference(args, tokenPair, dictionaries);
     const value = reference
       ? format === "css"

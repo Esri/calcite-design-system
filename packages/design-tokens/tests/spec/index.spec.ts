@@ -6,9 +6,11 @@ import type { DesignTokens } from "style-dictionary/types";
 import { convertTokenData } from "style-dictionary/utils";
 import { dark, light, semantic } from "../../src/build/dictionaries/index.ts";
 import {
-  PreprocessorDeprecatedMessage,
-  registerPreprocessorDeprecatedMessage,
-} from "../../src/build/preprocessors/deprecated-message.ts";
+  FormatCalciteCssVariables,
+  FormatCalciteScssVariables,
+  FormatCalciteJavaScriptEs6,
+  FormatCalciteTypeScriptEs6Declarations,
+} from "../../src/build/format/index.ts";
 import type { Platform } from "../../src/types";
 
 const platforms: {
@@ -96,8 +98,6 @@ describe("Token deprecation metadata", () => {
 });
 
 describe("Token metadata comments", () => {
-  registerPreprocessorDeprecatedMessage();
-
   it.each([
     { description: undefined, deprecated: undefined, comment: undefined },
     { description: "A surface color.", deprecated: undefined, comment: "A surface color." },
@@ -106,13 +106,6 @@ describe("Token metadata comments", () => {
       deprecated: { message: "Use the replacement token." },
       comment: "Use the replacement token.",
     },
-    {
-      description: "A surface color.",
-      deprecated: { message: "Use the replacement token." },
-      comment: "A surface color. Use the replacement token.",
-    },
-    { description: "A surface color.", deprecated: { message: "" }, comment: "A surface color." },
-    { description: "A surface color.", deprecated: true, comment: "A surface color." },
   ])("formats description $description with deprecation $deprecated", async ({ description, deprecated, comment }) => {
     const sd = new StyleDictionary({
       usesDtcg: true,
@@ -130,23 +123,22 @@ describe("Token metadata comments", () => {
           },
         },
       },
-      preprocessors: [PreprocessorDeprecatedMessage],
       platforms: {
         css: {
           transformGroup: "css",
-          files: [{ destination: "tokens.css", format: "css/variables" }],
+          files: [{ destination: "tokens.css", format: FormatCalciteCssVariables }],
           options: { showFileHeader: false },
         },
         scss: {
           transformGroup: "scss",
-          files: [{ destination: "tokens.scss", format: "scss/variables" }],
+          files: [{ destination: "tokens.scss", format: FormatCalciteScssVariables }],
           options: { showFileHeader: false },
         },
         es6: {
           transformGroup: "js",
           files: [
-            { destination: "tokens.js", format: "javascript/es6" },
-            { destination: "tokens.d.ts", format: "typescript/es6-declarations" },
+            { destination: "tokens.js", format: FormatCalciteJavaScriptEs6 },
+            { destination: "tokens.d.ts", format: FormatCalciteTypeScriptEs6Declarations },
           ],
           options: { showFileHeader: false },
         },

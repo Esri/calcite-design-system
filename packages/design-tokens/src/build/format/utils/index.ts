@@ -20,6 +20,12 @@ export function getStylesheetFormat(platform: PlatformConfig): Stylesheet {
   return platform.options.platform;
 }
 
+export function getHeaderFormatting(
+  formatting: FormatFnArguments["options"]["formatting"],
+): NonNullable<FormatFnArguments["options"]["formatting"]> {
+  return structuredClone(formatting) ?? {};
+}
+
 /**
  * Helper function to remove extraneous token attributes
  *

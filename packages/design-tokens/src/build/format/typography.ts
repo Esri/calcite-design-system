@@ -7,6 +7,7 @@ import StyleDictionary from "style-dictionary";
 import type { RegisterFn, Stylesheet } from "../../types.ts";
 import { state } from "../shared/state.ts";
 import type { FlattenedTransformedToken } from "../../types.ts";
+import { getTokenComment } from "./token-comment.ts";
 
 function getValue(property: string, value: string, dictionary: Dictionary): string {
   if (!dictionary.unfilteredTokens) {
@@ -26,7 +27,7 @@ function getValue(property: string, value: string, dictionary: Dictionary): stri
     : mappedValue;
 }
 
-function outputComment(comment: string, format: Stylesheet): string {
+function outputComment(comment: string | undefined, format: Stylesheet): string {
   if (!comment) {
     return "";
   }
@@ -118,7 +119,7 @@ function getContent(args: FormatFnArguments, format: Stylesheet): string {
       return `${kebabCase(key)}: ${getValue(key, value, dictionary)}`;
     });
 
-    const comment = outputComment(token.comment ?? token.$description, format);
+    const comment = outputComment(getTokenComment(token), format);
     groupToDeclarations.set(`${comment ? `${comment}\n` : ""}${classGroupStrategy}${token.name}`, [
       include,
       ...declarations,

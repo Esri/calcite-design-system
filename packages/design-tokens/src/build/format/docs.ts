@@ -4,6 +4,7 @@ import StyleDictionary from "style-dictionary";
 import type { RegisterFn } from "../../types.ts";
 import { cleanAttributes } from "./utils/index.ts";
 import { isThemeableToken } from "../utils/token-types.ts";
+import { getTokenComment } from "./token-comment.ts";
 
 function themeNames(token: TransformedToken): { name: string } | undefined {
   const names = (token.attributes as { names?: { css?: string } } | undefined)?.names;
@@ -21,7 +22,14 @@ export const formatDocsPlatform: FormatFn = async ({ dictionary }) => {
   const output = {
     timestamp: Date.now(),
     tokens: dictionary.allTokens.map((token) => {
-      const docsToken = structuredClone(token);
+      const { name, path, ...tokenProperties } = structuredClone(token);
+      const comment = getTokenComment(token);
+      const docsToken: TransformedToken = {
+        ...tokenProperties,
+        ...(tokenProperties.$description === undefined && comment ? { $description: comment } : {}),
+        name,
+        path,
+      };
       const theme = isThemeableToken(docsToken) ? themeNames(docsToken) : undefined;
 
       docsToken.$value = typeof docsToken.$value !== "string" ? JSON.stringify(docsToken.$value) : docsToken.$value;
