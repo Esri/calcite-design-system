@@ -470,7 +470,7 @@ export class Sheet extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) closeDisabled = false;
+  @property({ reflect: true, useDefault: true }) closeDisabled = false;
 
   /**
    * @public
@@ -482,7 +482,7 @@ export class Sheet extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -507,14 +507,14 @@ export class Sheet extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * When `true`, a busy indicator is displayed.
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -526,26 +526,28 @@ export class Sheet extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) menuOpen = false;
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
   /**
    * Determines where the action menu will be positioned.
    *
    * @public
    */
-  @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
+  @property({ reflect: true, useDefault: true }) menuPlacement: LogicalPlacement =
+    defaultEndMenuPlacement;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the component's display mode.
@@ -796,7 +798,7 @@ export class Sheet extends LitElement {
       (changes.has("open") && (this.hasUpdated || this.open !== false)) ||
       (changes.has("position") && (this.hasUpdated || this.position !== "inline-start")) ||
       (changes.has("resizable") && (this.hasUpdated || this.resizable !== false)) ||
-      changes.has("disabled") ||
+      (changes.has("disabled") && changes.get("disabled") !== this.disabled) ||
       changes.has("direction")
     ) {
       this.refreshResize();
@@ -804,7 +806,9 @@ export class Sheet extends LitElement {
   }
 
   override updated(changes: PropertyValues<this>): void {
-    if (changes.has("disabled") && this.modal && this.open) {
+    const disabledChanged = changes.has("disabled") && changes.get("disabled") !== this.disabled;
+
+    if (disabledChanged && this.modal && this.open) {
       this.focusTrap.updateContainerElements();
 
       if (this.disabled) {
@@ -816,7 +820,7 @@ export class Sheet extends LitElement {
       !changes.has("open") &&
       (changes.has("focusTrapDisabled") ||
         changes.has("modal") ||
-        (changes.has("disabled") && !this.modal)) &&
+        (disabledChanged && !this.modal)) &&
       this.open
     ) {
       if (this.focusTrapDisabledOverride()) {

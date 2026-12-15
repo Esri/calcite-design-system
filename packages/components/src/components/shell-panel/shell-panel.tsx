@@ -519,7 +519,7 @@ export class ShellPanel extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) collapseDisabled = false;
+  @property({ reflect: true, useDefault: true }) collapseDisabled = false;
 
   /**
    * @public
@@ -531,14 +531,14 @@ export class ShellPanel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, prevents focus trapping.
    *
    * @public
    */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
   /**
    * @public
@@ -570,14 +570,14 @@ export class ShellPanel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * When `true`, a busy indicator is displayed.
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -589,33 +589,35 @@ export class ShellPanel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) menuOpen = false;
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
   /**
    * Determines where the action menu will be positioned.
    *
    * @public
    */
-  @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
+  @property({ reflect: true, useDefault: true }) menuPlacement: LogicalPlacement =
+    defaultEndMenuPlacement;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * @public
@@ -812,7 +814,7 @@ export class ShellPanel extends LitElement {
     if (
       (changes.has("collapsed") && (this.hasUpdated || this.collapsed !== false)) ||
       (changes.has("resizable") && (this.hasUpdated || this.resizable !== false)) ||
-      changes.has("disabled")
+      (changes.has("disabled") && changes.get("disabled") !== this.disabled)
     ) {
       shouldRefreshResize = !this.disabled && this.resizable && !this.collapsed;
 
@@ -845,8 +847,9 @@ export class ShellPanel extends LitElement {
   override updated(changes: PropertyValues<this>): void {
     if (
       (changes.has("collapsed") && changes.get("collapsed") !== this.collapsed) ||
-      changes.has("collapseDisabled") ||
-      changes.has("disabled")
+      (changes.has("collapseDisabled") &&
+        changes.get("collapseDisabled") !== this.collapseDisabled) ||
+      (changes.has("disabled") && changes.get("disabled") !== this.disabled)
     ) {
       this.updateFocusTrap();
     }
