@@ -69,6 +69,7 @@ describe("defaults", () => {
   defaults(
     () => mount("calcite-notice"),
     [
+      { propertyName: "kind", defaultValue: "brand" },
       { propertyName: "open", defaultValue: false },
       { propertyName: "scale", defaultValue: "m" },
     ],
