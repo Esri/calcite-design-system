@@ -3,6 +3,7 @@
   "clear": "נקה ערך",
   "confirmInlineEditingChanges": "שמור",
   "enableInlineEditing": "עריכה",
+  "invalidNumber": "Please enter a number.",
   "loading": "טוען",
   "required": "נדרש"
 }

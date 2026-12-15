@@ -245,21 +245,21 @@ export class List extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, `calcite-list-item`s are sortable via a draggable button.
    *
    * @public
    */
-  @property({ reflect: true }) dragEnabled = false;
+  @property({ reflect: true, useDefault: true }) dragEnabled = false;
 
   /**
    * When `true`, an input appears at the top of the component that can be used by end users to filter `calcite-list-item`s.
    *
    * @public
    */
-  @property({ reflect: true }) filterEnabled = false;
+  @property({ reflect: true, useDefault: true }) filterEnabled = false;
 
   /**
    * Specifies a function to control the filtering of `calcite-list-item`s.
@@ -303,7 +303,7 @@ export class List extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) filterText: string = "";
+  @property({ reflect: true, useDefault: true }) filterText: string = "";
 
   /**
    * The currently filtered `calcite-list-item` data.
@@ -311,7 +311,7 @@ export class List extends LitElement {
    * @public
    * @readonly
    */
-  @property() filteredData: ItemData[] = [];
+  @property({ useDefault: true }) filteredData: ItemData[] = [];
 
   /**
    * The currently filtered `calcite-list-item`s.
@@ -319,7 +319,7 @@ export class List extends LitElement {
    * @public
    * @readonly
    */
-  @property() filteredItems: ListItem["el"][] = [];
+  @property({ useDefault: true }) filteredItems: ListItem["el"][] = [];
 
   /**
    * Specifies the component's group identifier.
@@ -338,7 +338,7 @@ export class List extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) interactionMode: InteractionMode = "interactive";
+  @property({ reflect: true, useDefault: true }) interactionMode: InteractionMode = "interactive";
 
   /**
    * @public
@@ -348,11 +348,10 @@ export class List extends LitElement {
   @property() label!: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -370,12 +369,11 @@ export class List extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) displayMode: ListDisplayMode = "flat";
+  @property({ reflect: true, useDefault: true }) displayMode: ListDisplayMode = "flat";
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 
@@ -383,7 +381,7 @@ export class List extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * The currently selected items.
@@ -391,7 +389,7 @@ export class List extends LitElement {
    * @public
    * @readonly
    */
-  @property() selectedItems: ListItem["el"][] = [];
+  @property({ useDefault: true }) selectedItems: ListItem["el"][] = [];
 
   /**
    * Specifies the component's selection appearance.
@@ -402,7 +400,7 @@ export class List extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selectionAppearance: Extract<
+  @property({ reflect: true, useDefault: true }) selectionAppearance: Extract<
     "icon" | "border" | "highlight",
     SelectionAppearance
   > = "icon";
@@ -417,7 +415,7 @@ export class List extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "none" | "multiple" | "single" | "single-persist",
     SelectionMode
   > = "none";
@@ -427,7 +425,7 @@ export class List extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) sortDisabled = false;
+  @property({ reflect: true, useDefault: true }) sortDisabled = false;
 
   //#endregion
 

@@ -7,6 +7,36 @@
 @use "../../styles/shared";
 @use "@esri/calcite-design-tokens/dist/scss/core";
 
+calcite-panel {
+  --calcite-panel-corner-radius: var(--calcite-sheet-corner-radius);
+  --calcite-panel-heading-text-color: var(--calcite-sheet-heading-text-color);
+  --calcite-panel-icon-color: var(--calcite-sheet-icon-color);
+  --calcite-panel-description-text-color: var(--calcite-sheet-description-text-color);
+  --calcite-panel-border-color: var(--calcite-sheet-border-color);
+  --calcite-panel-background-color: var(
+    --calcite-sheet-background-color,
+    var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
+  );
+  --calcite-panel-content-top-space: var(--calcite-sheet-content-top-space);
+  --calcite-panel-content-bottom-space: var(--calcite-sheet-content-bottom-space);
+  --calcite-panel-header-top-space: var(--calcite-sheet-header-top-space);
+  --calcite-panel-header-background-color: var(--calcite-sheet-header-background-color);
+  --calcite-panel-header-action-background-color: var(--calcite-sheet-header-action-background-color);
+  --calcite-panel-header-action-background-color-hover: var(--calcite-sheet-header-action-background-color-hover);
+  --calcite-panel-header-action-background-color-press: var(--calcite-sheet-header-action-background-color-press);
+  --calcite-panel-header-action-text-color: var(--calcite-sheet-header-action-text-color);
+  --calcite-panel-header-action-text-color-press: var(--calcite-sheet-header-action-text-color-press);
+  --calcite-panel-footer-background-color: var(--calcite-sheet-footer-background-color);
+  --calcite-panel-space: var(--calcite-sheet-space);
+  --calcite-panel-header-content-space: var(--calcite-sheet-header-content-space);
+  --calcite-panel-footer-space: var(--calcite-sheet-footer-space);
+  --calcite-popover-border-color: var(--calcite-sheet-action-menu-border-color, var(--calcite-color-border-1));
+}
+
+slot:not([name]) {
+  color: var(--calcite-sheet-text-color, var(--calcite-color-text-2));
+}
+
 :host {
   display: flex;
   position: absolute;
@@ -28,6 +58,11 @@
   --calcite-scrim-shadow-inline-start-internal:
     -4px 0 8px -1px rgba(0, 0, 0, 0.08), -2px 0 4px -1px rgba(0, 0, 0, 0.04);
   --calcite-scrim-shadow-inline-end-internal: 4px 0 8px -1px rgba(0, 0, 0, 0.08), 2px 0 4px -1px rgba(0, 0, 0, 0.04);
+}
+
+:host([opened]),
+:host([data-closing]) {
+  visibility: visible !important;
 }
 
 .container {
@@ -52,7 +87,7 @@
   pointer-events: none;
 }
 
-:host([position="inline-start"]) .container {
+:host(:is([position="inline-start"], :not([position]))) .container {
   justify-content: flex-start;
   inset-block: 0;
   inset-inline: 0 auto;
@@ -84,23 +119,23 @@
   box-shadow: var(--calcite-sheet-shadow, var(--calcite-shadow-sm));
 }
 
-:host([display-mode="overlay"][position="inline-start"]) .content {
+:host(:is([display-mode="overlay"], :not([display-mode])):is([position="inline-start"], :not([position]))) .content {
   box-shadow: var(--calcite-scrim-shadow-inline-start-internal);
 }
 
-:host([display-mode="overlay"][position="inline-end"]) .content {
+:host(:is([display-mode="overlay"], :not([display-mode]))[position="inline-end"]) .content {
   box-shadow: var(--calcite-scrim-shadow-inline-end-internal);
 }
 
-:host([display-mode="overlay"][position="block-start"]) .content {
+:host(:is([display-mode="overlay"], :not([display-mode]))[position="block-start"]) .content {
   box-shadow: var(--calcite-scrim-shadow-block-start-internal);
 }
 
-:host([display-mode="overlay"][position="block-end"]) .content {
+:host(:is([display-mode="overlay"], :not([display-mode]))[position="block-end"]) .content {
   box-shadow: var(--calcite-scrim-shadow-block-end-internal);
 }
 
-:host([position^="inline"]) .content {
+:host(:is([position^="inline"], :not([position]))) .content {
   inline-size: var(--calcite-sheet-width-internal);
   max-inline-size: var(--calcite-sheet-max-width-internal);
   min-inline-size: var(--calcite-sheet-min-width-internal);
@@ -112,19 +147,19 @@
   min-block-size: var(--calcite-sheet-min-height-internal);
 }
 
-:host([position^="inline"]) .width-s {
+:host(:is([position^="inline"], :not([position]))) .width-s {
   --calcite-sheet-width-internal: var(--calcite-sheet-width, 15vw);
   --calcite-sheet-max-width-internal: var(--calcite-sheet-max-width, 360px);
   --calcite-sheet-min-width-internal: var(--calcite-sheet-min-width, 260px);
 }
 
-:host([position^="inline"]) .width-m {
+:host(:is([position^="inline"], :not([position]))) .width-m {
   --calcite-sheet-width-internal: var(--calcite-sheet-width, 25vw);
   --calcite-sheet-max-width-internal: var(--calcite-sheet-max-width, 420px);
   --calcite-sheet-min-width-internal: var(--calcite-sheet-min-width, 300px);
 }
 
-:host([position^="inline"]) .width-l {
+:host(:is([position^="inline"], :not([position]))) .width-l {
   --calcite-sheet-width-internal: var(--calcite-sheet-width, 45vw);
   --calcite-sheet-max-width-internal: var(--calcite-sheet-max-width, 680px);
   --calcite-sheet-min-width-internal: var(--calcite-sheet-min-width, 340px);
@@ -176,10 +211,6 @@
   display: flex;
 }
 
-:host([opened]) {
-  visibility: visible !important;
-}
-
 .content {
   display: flex;
   position: relative;
@@ -197,6 +228,15 @@
     visibility 0ms linear var(--calcite-internal-animation-timing-medium),
     opacity var(--calcite-internal-animation-timing-medium) shared.$easing-function;
   transform: var(--calcite-sheet-hidden-position-internal);
+}
+
+@include shared.disabled-host(".content") {
+  opacity: var(--calcite-opacity-full);
+
+  .content-container,
+  .resize-handle {
+    opacity: var(--calcite-opacity-disabled);
+  }
 }
 
 :host([top-layer-disabled]),
@@ -259,12 +299,12 @@
   }
 }
 
-:host([position="inline-start"]) .content,
+:host(:is([position="inline-start"], :not([position]))) .content,
 :host([position="inline-end"]) .content {
   block-size: 100%;
 }
 
-:host([position="inline-start"]) .content {
+:host(:is([position="inline-start"], :not([position]))) .content {
   flex-direction: row;
 }
 
@@ -285,7 +325,7 @@
   flex-direction: column-reverse;
 }
 
-:host([resizable][position="inline-start"]) {
+:host([resizable]:is([position="inline-start"], :not([position]))) {
   .content {
     padding-inline-end: var(--calcite-size-fixed-sm-plus);
   }
@@ -352,7 +392,7 @@
   @include shared.focus-normal();
 }
 
-:host([position="inline-start"]) {
+:host(:is([position="inline-start"], :not([position]))) {
   .resize-handle {
     inline-size: var(--calcite-size-fixed-xxl);
     inset-inline-end: var(--calcite-internal-sheet-resize-handle-offset);
@@ -447,7 +487,7 @@
 /**
  * Conditional styles for when Sheet is slotted in Shell
  */
-:host([position]) .container--embedded {
+:host .container.container--embedded {
   position: absolute;
   pointer-events: auto;
   inline-size: 100%;

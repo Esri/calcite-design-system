@@ -28,6 +28,7 @@ createelement
 ## events
 dragmove
 formdata
+oncalcite
 
 ## frameworks/libs
 preact

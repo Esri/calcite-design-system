@@ -26,7 +26,7 @@
 }
 
 :host([disabled]) .content {
-  @extend %disabled-host-only;
+  @extend %disabled-container;
 }
 
 .content-start {

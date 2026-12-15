@@ -21628,5 +21628,55 @@
     "category": "Objects",
     "release": "4.7.0",
     "codepoint": 61964
+  },
+  "toggle-intermediate": {
+    "alias": [
+      "4.7.0",
+      "generic",
+      "data",
+      "setting",
+      "layer",
+      "variable",
+      "analysis",
+      "output",
+      "input",
+      "code"
+    ],
+    "category": "Generic",
+    "release": "4.7.0",
+    "codepoint": 61965
+  },
+  "drawing-tooltip": {
+    "alias": [
+      "4.7.0",
+      "generic",
+      "readout",
+      "area",
+      "features",
+      "float",
+      "edit",
+      "length",
+      "latitude",
+      "longitude",
+      "distance"
+    ],
+    "category": "Generic",
+    "release": "4.7.0",
+    "codepoint": 61967
+  },
+  "geometry-snapping": {
+    "alias": [
+      "4.7.0",
+      "generic",
+      "align",
+      "points",
+      "vertices",
+      "edges",
+      "intersections",
+      "features"
+    ],
+    "category": "Generic",
+    "release": "4.7.0",
+    "codepoint": 61966
   }
 }

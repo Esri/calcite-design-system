@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Suuruse muutmine lubatud Kasutage dialoogi suuruse muutmiseks klahvi Shift ja nooleklahve."
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }

@@ -1,4 +1,7 @@
 {
+  "close": "Close",
+  "collapse": "Collapse",
+  "expand": "Expand",
   "filterEnabled": "Το φιλτράρισμα είναι ενεργοποιημένο.",
   "total": "Σύνολο Αντικειμένων: {count}."
 }

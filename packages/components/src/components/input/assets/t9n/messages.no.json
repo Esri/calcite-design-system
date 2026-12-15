@@ -3,6 +3,7 @@
   "clear": "Fjern verdi",
   "confirmInlineEditingChanges": "Lagre",
   "enableInlineEditing": "Rediger",
+  "invalidNumber": "Please enter a number.",
   "loading": "Laster inn",
   "required": "Obligatorisk"
 }

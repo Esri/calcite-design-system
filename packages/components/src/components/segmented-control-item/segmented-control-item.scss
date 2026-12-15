@@ -23,9 +23,8 @@
   flex: 1 1 0%;
   align-items: center;
   color: var(--calcite-segmented-control-color, var(--calcite-theme-color-text-3, var(--calcite-color-text-3)));
-  background-color: var(--calcite-segmented-control-background-color);
+  background-color: var(--calcite-segmented-control-item-background-color);
   border: var(--calcite-border-width-sm) solid transparent;
-  box-shadow: var(--calcite-segmented-control-shadow);
   // Offsets the item radius to stay consistent with segmented-control roundness
   border-radius: max(0px, calc(var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius))));
   transition:
@@ -69,18 +68,18 @@
 }
 
 :host(:hover) .label {
-  background-color: var(--calcite-segmented-control-background-color, var(--calcite-color-transparent-hover));
+  background-color: var(--calcite-segmented-control-item-background-color, var(--calcite-color-transparent-hover));
   color: var(--calcite-segmented-control-color, var(--calcite-color-text-1));
 }
 
 :host(:active) .label {
-  background-color: var(--calcite-segmented-control-background-color, var(--calcite-color-transparent-press));
+  background-color: var(--calcite-segmented-control-item-background-color, var(--calcite-color-transparent-press));
   color: var(--calcite-segmented-control-color, var(--calcite-color-text-1));
 }
 
 :host([checked]) .label {
   cursor: default;
-  background-color: var(--calcite-segmented-control-background-color, var(--calcite-color-brand));
+  background-color: var(--calcite-segmented-control-item-background-color, var(--calcite-color-brand));
   color: var(--calcite-segmented-control-color, var(--calcite-color-text-inverse));
   border-color: var(--calcite-segmented-control-item-border-color, var(--calcite-color-brand));
 }
@@ -88,7 +87,7 @@
 :host([checked]) .label--neutral {
   border-color: var(--calcite-segmented-control-item-border-color, var(--calcite-color-border-input));
   background-color: var(
-    --calcite-segmented-control-background-color,
+    --calcite-segmented-control-item-background-color,
     var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
   );
   color: var(--calcite-segmented-control-color, var(--calcite-color-text-1));
@@ -96,7 +95,7 @@
 
 :host([checked]) .label--highlight {
   border-color: var(--calcite-segmented-control-item-border-color, var(--calcite-color-brand));
-  background-color: var(--calcite-segmented-control-background-color, var(--calcite-color-surface-highlight));
+  background-color: var(--calcite-segmented-control-item-background-color, var(--calcite-color-surface-highlight));
   color: var(--calcite-segmented-control-color, var(--calcite-color-text-highlight));
 }
 
