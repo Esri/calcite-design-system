@@ -11,7 +11,8 @@
           "com.figma.codeSyntax": {
             "Web": "--calcite-border-width-none"
           },
-          "com.figma.hiddenFromPublishing": false
+          "com.figma.hiddenFromPublishing": false,
+          "com.figma.scopes": ["WIDTH_HEIGHT", "STROKE_FLOAT", "EFFECT_FLOAT"]
         },
         "$type": "borderWidth",
         "$value": "{core.size.default.none}"
@@ -26,7 +27,8 @@
           "com.figma.codeSyntax": {
             "Web": "--calcite-border-width-sm"
           },
-          "com.figma.hiddenFromPublishing": false
+          "com.figma.hiddenFromPublishing": false,
+          "com.figma.scopes": ["WIDTH_HEIGHT", "STROKE_FLOAT", "EFFECT_FLOAT"]
         },
         "$type": "borderWidth",
         "$value": "{core.size.default.1}"
@@ -41,7 +43,8 @@
           "com.figma.codeSyntax": {
             "Web": "--calcite-border-width-md"
           },
-          "com.figma.hiddenFromPublishing": false
+          "com.figma.hiddenFromPublishing": false,
+          "com.figma.scopes": ["WIDTH_HEIGHT", "STROKE_FLOAT", "EFFECT_FLOAT"]
         },
         "$type": "borderWidth",
         "$value": "{core.size.default.2}"
@@ -56,7 +59,8 @@
           "com.figma.codeSyntax": {
             "Web": "--calcite-border-width-lg"
           },
-          "com.figma.hiddenFromPublishing": false
+          "com.figma.hiddenFromPublishing": false,
+          "com.figma.scopes": ["WIDTH_HEIGHT", "STROKE_FLOAT", "EFFECT_FLOAT"]
         },
         "$type": "borderWidth",
         "$value": "{core.size.default.4}"

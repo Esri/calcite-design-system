@@ -8,7 +8,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-opacity-disabled"
         },
-        "com.figma.hiddenFromPublishing": false
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["OPACITY", "COLOR_OPACITY"]
       },
       "$type": "opacity",
       "$value": "{core.opacity.50}"
@@ -21,7 +22,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-opacity-light"
         },
-        "com.figma.hiddenFromPublishing": false
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["OPACITY", "COLOR_OPACITY"]
       },
       "$type": "opacity",
       "$value": "{core.opacity.40}"
@@ -34,7 +36,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-opacity-half"
         },
-        "com.figma.hiddenFromPublishing": false
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["OPACITY", "COLOR_OPACITY"]
       },
       "$type": "opacity",
       "$value": "{core.opacity.50}"
@@ -47,7 +50,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-opacity-dark"
         },
-        "com.figma.hiddenFromPublishing": false
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["OPACITY", "COLOR_OPACITY"]
       },
       "$type": "opacity",
       "$value": "{core.opacity.85}"
@@ -60,7 +64,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-opacity-full"
         },
-        "com.figma.hiddenFromPublishing": false
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["OPACITY", "COLOR_OPACITY"]
       },
       "$type": "opacity",
       "$value": "{core.opacity.100}"

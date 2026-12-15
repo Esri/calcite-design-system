@@ -9,7 +9,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-corner-radius"
         },
-        "com.figma.hiddenFromPublishing": false
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["CORNER_RADIUS"]
       },
       "$type": "borderRadius",
       "$value": "{core.size.default.none}"
@@ -23,7 +24,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-corner-radius-sharp"
         },
-        "com.figma.hiddenFromPublishing": true
+        "com.figma.hiddenFromPublishing": true,
+        "com.figma.scopes": ["CORNER_RADIUS"]
       },
       "$type": "borderRadius",
       "$value": "{core.size.default.none}",
@@ -43,7 +45,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-corner-radius-none"
         },
-        "com.figma.hiddenFromPublishing": false
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["CORNER_RADIUS"]
       },
       "$type": "borderRadius",
       "$value": "{core.size.default.none}",
@@ -58,7 +61,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-corner-radius-xs"
         },
-        "com.figma.hiddenFromPublishing": false
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["CORNER_RADIUS"]
       },
       "$type": "borderRadius",
       "$value": "{core.size.default.2}"
@@ -72,7 +76,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-corner-radius-sm"
         },
-        "com.figma.hiddenFromPublishing": false
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["CORNER_RADIUS"]
       },
       "$type": "borderRadius",
       "$value": "{core.size.default.4}",
@@ -87,7 +92,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-corner-radius-round"
         },
-        "com.figma.hiddenFromPublishing": true
+        "com.figma.hiddenFromPublishing": true,
+        "com.figma.scopes": ["CORNER_RADIUS"]
       },
       "$type": "borderRadius",
       "$value": "{core.size.default.4}",
@@ -107,7 +113,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-corner-radius-pill"
         },
-        "com.figma.hiddenFromPublishing": false
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["CORNER_RADIUS"]
       },
       "$type": "borderRadius",
       "$value": "{core.size.default.9999}"

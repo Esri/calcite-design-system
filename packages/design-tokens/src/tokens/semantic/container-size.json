@@ -10,7 +10,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-height-2xs-min"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.0}",
@@ -24,7 +25,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-height-2xs-max"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.154}",
@@ -40,7 +42,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-height-xs-min"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.154} + 1",
@@ -54,7 +57,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-height-xs-max"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.328}",
@@ -70,7 +74,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-height-sm-min"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.328} + 1",
@@ -84,7 +89,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-height-sm-max"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.504}",
@@ -100,7 +106,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-height-md-min"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.504} + 1",
@@ -114,7 +121,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-height-md-max"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.678}",
@@ -130,7 +138,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-height-lg-min"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.678} + 1",
@@ -144,7 +153,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-height-lg-max"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.854}",
@@ -160,7 +170,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-height-xl-min"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.854} + 1",
@@ -178,7 +189,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-width-2xs-min"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.0}",
@@ -192,7 +204,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-width-2xs-max"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.320}",
@@ -208,7 +221,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-width-xs-min"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.320} + 1",
@@ -222,7 +236,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-width-xs-max"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.476}",
@@ -238,7 +253,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-width-sm-min"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.476} + 1",
@@ -252,7 +268,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-width-sm-max"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.768}",
@@ -268,7 +285,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-width-md-min"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.768} + 1",
@@ -282,7 +300,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-width-md-max"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.1152}",
@@ -298,7 +317,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-width-lg-min"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.1152} + 1",
@@ -312,7 +332,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-width-lg-max"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.1440}",
@@ -328,7 +349,8 @@
             "com.figma.codeSyntax": {
               "Web": "--calcite-container-size-width-xl-min"
             },
-            "com.figma.hiddenFromPublishing": false
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.1440} + 1",
@@ -344,7 +366,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-container-size-margin"
         },
-        "com.figma.hiddenFromPublishing": false
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["ALL_SCOPES"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.24}"
@@ -357,7 +380,8 @@
         "com.figma.codeSyntax": {
           "Web": "--calcite-container-size-gutter"
         },
-        "com.figma.hiddenFromPublishing": false
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["ALL_SCOPES"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.16}"
@@ -371,7 +395,8 @@
           "com.figma.codeSyntax": {
             "Web": "--calcite-container-size-content-fluid"
           },
-          "com.figma.hiddenFromPublishing": false
+          "com.figma.hiddenFromPublishing": false,
+          "com.figma.scopes": ["ALL_SCOPES"]
         },
         "$type": "sizing",
         "$value": "{core.size.relative.100}",
@@ -385,7 +410,8 @@
           "com.figma.codeSyntax": {
             "Web": "--calcite-container-size-content-fixed"
           },
-          "com.figma.hiddenFromPublishing": false
+          "com.figma.hiddenFromPublishing": false,
+          "com.figma.scopes": ["ALL_SCOPES"]
         },
         "$type": "sizing",
         "$value": "{core.container-size.1440}",
