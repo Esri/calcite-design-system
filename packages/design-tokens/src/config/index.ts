@@ -1,4 +1,9 @@
-import { logBrokenReferenceLevels, logWarningLevels, logVerbosityLevels } from "style-dictionary/enums";
+import {
+  formats as sdFormats,
+  logBrokenReferenceLevels,
+  logWarningLevels,
+  logVerbosityLevels,
+} from "style-dictionary/enums";
 import { expandTypesMap as sdTypes } from "@tokens-studio/sd-transforms";
 import type { Config } from "../types.ts";
 import { preprocessors, transformers, filters, headers, formats } from "../build/registry/index.ts";
@@ -16,6 +21,7 @@ const config: Config = {
   include: ["src/tokens/core/[!$]*.json", "src/tokens/semantic/color/[!$]*.json"],
   preprocessors: [
     "tokens-studio",
+    preprocessors.PreprocessorDeprecatedMessage,
     preprocessors.PreprocessorStorePostMergeDictionary,
     preprocessors.PreprocessorStoreSameValueThemeTokens,
   ],
@@ -27,17 +33,17 @@ const config: Config = {
       files: [
         {
           destination: "semantic.scss",
-          format: formats.FormatCalciteScssVariables,
+          format: sdFormats.scssVariables,
           filter: filters.FilterSemanticTokens,
         },
         {
           destination: "core.scss",
-          format: formats.FormatCalciteScssVariables,
+          format: sdFormats.scssVariables,
           filter: filters.FilterCoreTokens,
         },
         {
           destination: "breakpoints.scss",
-          format: formats.FormatCalciteScssVariables,
+          format: sdFormats.scssVariables,
           filter: filters.FilterBreakpointTokens,
         },
         {
@@ -79,17 +85,17 @@ const config: Config = {
       files: [
         {
           destination: "semantic.css",
-          format: formats.FormatCalciteCssVariables,
+          format: sdFormats.cssVariables,
           filter: filters.FilterSemanticTokens,
         },
         {
           destination: "core.css",
-          format: formats.FormatCalciteCssVariables,
+          format: sdFormats.cssVariables,
           filter: filters.FilterCoreTokens,
         },
         {
           destination: "breakpoints.css",
-          format: formats.FormatCalciteCssVariables,
+          format: sdFormats.cssVariables,
           filter: filters.FilterBreakpointTokens,
         },
         {
@@ -148,32 +154,32 @@ const config: Config = {
       files: [
         {
           destination: "semantic.js",
-          format: formats.FormatCalciteJavaScriptEs6,
+          format: sdFormats.javascriptEs6,
           filter: filters.FilterSemanticTokens,
         },
         {
           destination: "semantic.d.ts",
-          format: formats.FormatCalciteTypeScriptEs6Declarations,
+          format: sdFormats.typescriptEs6Declarations,
           filter: filters.FilterSemanticTokens,
         },
         {
           destination: "core.js",
-          format: formats.FormatCalciteJavaScriptEs6,
+          format: sdFormats.javascriptEs6,
           filter: filters.FilterCoreTokens,
         },
         {
           destination: "core.d.ts",
-          format: formats.FormatCalciteTypeScriptEs6Declarations,
+          format: sdFormats.typescriptEs6Declarations,
           filter: filters.FilterCoreTokens,
         },
         {
           destination: "breakpoints.js",
-          format: formats.FormatCalciteJavaScriptEs6,
+          format: sdFormats.javascriptEs6,
           filter: filters.FilterEs6BreakpointTokens,
         },
         {
           destination: "breakpoints.d.ts",
-          format: formats.FormatCalciteTypeScriptEs6Declarations,
+          format: sdFormats.typescriptEs6Declarations,
           filter: filters.FilterEs6BreakpointTokens,
         },
       ],

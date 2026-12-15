@@ -6,11 +6,9 @@ import type { DesignTokens } from "style-dictionary/types";
 import { convertTokenData } from "style-dictionary/utils";
 import { dark, light, semantic } from "../../src/build/dictionaries/index.ts";
 import {
-  FormatCalciteCssVariables,
-  FormatCalciteScssVariables,
-  FormatCalciteJavaScriptEs6,
-  FormatCalciteTypeScriptEs6Declarations,
-} from "../../src/build/format/index.ts";
+  PreprocessorDeprecatedMessage,
+  registerPreprocessorDeprecatedMessage,
+} from "../../src/build/preprocessors/deprecated-message.ts";
 import type { Platform } from "../../src/types";
 
 const platforms: {
@@ -98,6 +96,8 @@ describe("Token deprecation metadata", () => {
 });
 
 describe("Token metadata comments", () => {
+  registerPreprocessorDeprecatedMessage();
+
   it.each([
     { description: undefined, deprecated: undefined, comment: undefined },
     { description: "A surface color.", deprecated: undefined, comment: "A surface color." },
@@ -123,22 +123,23 @@ describe("Token metadata comments", () => {
           },
         },
       },
+      preprocessors: [PreprocessorDeprecatedMessage],
       platforms: {
         css: {
           transformGroup: "css",
-          files: [{ destination: "tokens.css", format: FormatCalciteCssVariables }],
+          files: [{ destination: "tokens.css", format: "css/variables" }],
           options: { showFileHeader: false },
         },
         scss: {
           transformGroup: "scss",
-          files: [{ destination: "tokens.scss", format: FormatCalciteScssVariables }],
+          files: [{ destination: "tokens.scss", format: "scss/variables" }],
           options: { showFileHeader: false },
         },
         es6: {
           transformGroup: "js",
           files: [
-            { destination: "tokens.js", format: FormatCalciteJavaScriptEs6 },
-            { destination: "tokens.d.ts", format: FormatCalciteTypeScriptEs6Declarations },
+            { destination: "tokens.js", format: "javascript/es6" },
+            { destination: "tokens.d.ts", format: "typescript/es6-declarations" },
           ],
           options: { showFileHeader: false },
         },
