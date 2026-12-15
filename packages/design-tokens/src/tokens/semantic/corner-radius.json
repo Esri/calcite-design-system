@@ -7,7 +7,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-corner-radius"
+          "Web": "var(--calcite-corner-radius)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["CORNER_RADIUS"]
@@ -22,7 +22,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-corner-radius-sharp"
+          "Web": "var(--calcite-corner-radius-sharp)"
         },
         "com.figma.hiddenFromPublishing": true,
         "com.figma.scopes": ["CORNER_RADIUS"]
@@ -43,7 +43,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-corner-radius-none"
+          "Web": "var(--calcite-corner-radius-none)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["CORNER_RADIUS"]
@@ -59,7 +59,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-corner-radius-xs"
+          "Web": "var(--calcite-corner-radius-xs)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["CORNER_RADIUS"]
@@ -74,7 +74,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-corner-radius-sm"
+          "Web": "var(--calcite-corner-radius-sm)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["CORNER_RADIUS"]
@@ -90,7 +90,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-corner-radius-round"
+          "Web": "var(--calcite-corner-radius-round)"
         },
         "com.figma.hiddenFromPublishing": true,
         "com.figma.scopes": ["CORNER_RADIUS"]
@@ -111,7 +111,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-corner-radius-pill"
+          "Web": "var(--calcite-corner-radius-pill)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["CORNER_RADIUS"]

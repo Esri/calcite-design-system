@@ -8,7 +8,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-size-fixed-sm-plus"
+            "Web": "var(--calcite-size-fixed-sm-plus)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -29,7 +29,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-size-fixed-md"
+            "Web": "var(--calcite-size-fixed-md)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -50,7 +50,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-size-fixed-md-plus"
+            "Web": "var(--calcite-size-fixed-md-plus)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -71,7 +71,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-size-fixed-lg"
+            "Web": "var(--calcite-size-fixed-lg)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -92,7 +92,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-size-fixed-xxl"
+            "Web": "var(--calcite-size-fixed-xxl)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -113,7 +113,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-size-fixed-xxxl"
+            "Web": "var(--calcite-size-fixed-xxxl)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -134,7 +134,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-size-px"
+          "Web": "var(--calcite-size-px)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -149,7 +149,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-size-4xs"
+          "Web": "var(--calcite-size-4xs)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -165,7 +165,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-size-3xs"
+          "Web": "var(--calcite-size-3xs)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -181,7 +181,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-size-2xs"
+          "Web": "var(--calcite-size-2xs)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -197,7 +197,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-size-xs"
+          "Web": "var(--calcite-size-xs)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -213,7 +213,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-size-sm"
+          "Web": "var(--calcite-size-sm)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -229,7 +229,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-size-md"
+          "Web": "var(--calcite-size-md)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -245,7 +245,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-size-lg"
+          "Web": "var(--calcite-size-lg)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -260,7 +260,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-size-xl"
+          "Web": "var(--calcite-size-xl)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -275,7 +275,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-size-2xl"
+          "Web": "var(--calcite-size-2xl)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["WIDTH_HEIGHT"]
@@ -290,7 +290,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-size-3xl"
+          "Web": "var(--calcite-size-3xl)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["WIDTH_HEIGHT"]

@@ -9,7 +9,7 @@
         "$extensions": {
           "calcite.theme": true,
           "com.figma.codeSyntax": {
-            "Web": "--calcite-border-width-none"
+            "Web": "var(--calcite-border-width-none)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["WIDTH_HEIGHT", "STROKE_FLOAT", "EFFECT_FLOAT"]
@@ -25,7 +25,7 @@
         "$extensions": {
           "calcite.theme": true,
           "com.figma.codeSyntax": {
-            "Web": "--calcite-border-width-sm"
+            "Web": "var(--calcite-border-width-sm)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["WIDTH_HEIGHT", "STROKE_FLOAT", "EFFECT_FLOAT"]
@@ -41,7 +41,7 @@
         "$extensions": {
           "calcite.theme": true,
           "com.figma.codeSyntax": {
-            "Web": "--calcite-border-width-md"
+            "Web": "var(--calcite-border-width-md)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["WIDTH_HEIGHT", "STROKE_FLOAT", "EFFECT_FLOAT"]
@@ -57,7 +57,7 @@
         "$extensions": {
           "calcite.theme": true,
           "com.figma.codeSyntax": {
-            "Web": "--calcite-border-width-lg"
+            "Web": "var(--calcite-border-width-lg)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["WIDTH_HEIGHT", "STROKE_FLOAT", "EFFECT_FLOAT"]

@@ -8,7 +8,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-none"
+            "Web": "var(--calcite-spacing-none)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -29,7 +29,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-px"
+            "Web": "var(--calcite-spacing-px)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -50,7 +50,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-base"
+            "Web": "var(--calcite-spacing-base)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -71,7 +71,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-xxs"
+            "Web": "var(--calcite-spacing-xxs)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -92,7 +92,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-xs"
+            "Web": "var(--calcite-spacing-xs)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -113,7 +113,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-sm"
+            "Web": "var(--calcite-spacing-sm)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -134,7 +134,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-sm-plus"
+            "Web": "var(--calcite-spacing-sm-plus)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -155,7 +155,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-md"
+            "Web": "var(--calcite-spacing-md)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -176,7 +176,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-md-plus"
+            "Web": "var(--calcite-spacing-md-plus)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -197,7 +197,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-lg"
+            "Web": "var(--calcite-spacing-lg)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -218,7 +218,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-xl"
+            "Web": "var(--calcite-spacing-xl)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -239,7 +239,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-xxl"
+            "Web": "var(--calcite-spacing-xxl)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -260,7 +260,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-spacing-xxxl"
+            "Web": "var(--calcite-spacing-xxxl)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["GAP"]
@@ -284,7 +284,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-none"
+          "Web": "var(--calcite-space-none)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -300,7 +300,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-px"
+          "Web": "var(--calcite-space-px)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -316,7 +316,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-base"
+          "Web": "var(--calcite-space-base)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -332,7 +332,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-2xs"
+          "Web": "var(--calcite-space-2xs)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -348,7 +348,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-xs"
+          "Web": "var(--calcite-space-xs)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -364,7 +364,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-sm"
+          "Web": "var(--calcite-space-sm)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -380,7 +380,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-sm-plus"
+          "Web": "var(--calcite-space-sm-plus)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -396,7 +396,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-md"
+          "Web": "var(--calcite-space-md)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -412,7 +412,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-md-plus"
+          "Web": "var(--calcite-space-md-plus)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -428,7 +428,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-lg"
+          "Web": "var(--calcite-space-lg)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -444,7 +444,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-xl"
+          "Web": "var(--calcite-space-xl)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -460,7 +460,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-2xl"
+          "Web": "var(--calcite-space-2xl)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -476,7 +476,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-3xl"
+          "Web": "var(--calcite-space-3xl)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]
@@ -492,7 +492,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-space-4xl"
+          "Web": "var(--calcite-space-4xl)"
         },
         "com.figma.hiddenFromPublishing": false,
         "com.figma.scopes": ["GAP"]

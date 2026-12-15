@@ -8,7 +8,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-family"
+            "Web": "var(--calcite-font-family)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_FAMILY"]
@@ -24,7 +24,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-family-code"
+            "Web": "var(--calcite-font-family-code)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_FAMILY"]
@@ -43,7 +43,7 @@
         "$extensions": {
           "calcite.theme": true,
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-weight-light"
+            "Web": "var(--calcite-font-weight-light)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_WEIGHT"]
@@ -63,7 +63,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-weight-normal"
+            "Web": "var(--calcite-font-weight-normal)"
           },
           "com.figma.hiddenFromPublishing": true,
           "com.figma.scopes": ["FONT_WEIGHT"]
@@ -85,7 +85,7 @@
         "$extensions": {
           "calcite.theme": true,
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-weight-regular"
+            "Web": "var(--calcite-font-weight-regular)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_WEIGHT"]
@@ -102,7 +102,7 @@
         "$extensions": {
           "calcite.theme": true,
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-weight-medium"
+            "Web": "var(--calcite-font-weight-medium)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_WEIGHT"]
@@ -118,7 +118,7 @@
         "$extensions": {
           "calcite.theme": true,
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-weight-semibold"
+            "Web": "var(--calcite-font-weight-semibold)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_WEIGHT"]
@@ -134,7 +134,7 @@
         "$extensions": {
           "calcite.theme": true,
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-weight-bold"
+            "Web": "var(--calcite-font-weight-bold)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_WEIGHT"]
@@ -151,7 +151,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-size-xs"
+            "Web": "var(--calcite-font-size-xs)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_SIZE"]
@@ -166,7 +166,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-size-sm"
+            "Web": "var(--calcite-font-size-sm)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_SIZE"]
@@ -181,7 +181,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-size"
+            "Web": "var(--calcite-font-size)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_SIZE"]
@@ -196,7 +196,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-size-md"
+            "Web": "var(--calcite-font-size-md)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_SIZE"]
@@ -211,7 +211,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-size-lg"
+            "Web": "var(--calcite-font-size-lg)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_SIZE"]
@@ -226,7 +226,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-size-xl"
+            "Web": "var(--calcite-font-size-xl)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_SIZE"]
@@ -241,7 +241,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-size-2xl"
+            "Web": "var(--calcite-font-size-2xl)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_SIZE"]
@@ -258,7 +258,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-size-relative-xs"
+              "Web": "var(--calcite-font-size-relative-xs)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["FONT_SIZE"]
@@ -274,7 +274,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-size-relative-sm"
+              "Web": "var(--calcite-font-size-relative-sm)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["FONT_SIZE"]
@@ -290,7 +290,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-size-relative-base"
+              "Web": "var(--calcite-font-size-relative-base)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["FONT_SIZE"]
@@ -306,7 +306,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-size-relative-md"
+              "Web": "var(--calcite-font-size-relative-md)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["FONT_SIZE"]
@@ -322,7 +322,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-size-relative-lg"
+              "Web": "var(--calcite-font-size-relative-lg)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["FONT_SIZE"]
@@ -338,7 +338,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-size-relative-xl"
+              "Web": "var(--calcite-font-size-relative-xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["FONT_SIZE"]
@@ -354,7 +354,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-size-relative-2xl"
+              "Web": "var(--calcite-font-size-relative-2xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["FONT_SIZE"]
@@ -370,7 +370,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-size-relative-3xl"
+              "Web": "var(--calcite-font-size-relative-3xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["FONT_SIZE"]
@@ -386,7 +386,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-size-relative-4xl"
+              "Web": "var(--calcite-font-size-relative-4xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["FONT_SIZE"]
@@ -402,7 +402,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-size-relative-5xl"
+              "Web": "var(--calcite-font-size-relative-5xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["FONT_SIZE"]
@@ -418,7 +418,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-size-relative-6xl"
+              "Web": "var(--calcite-font-size-relative-6xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["FONT_SIZE"]
@@ -434,7 +434,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-size-relative-7xl"
+              "Web": "var(--calcite-font-size-relative-7xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["FONT_SIZE"]
@@ -452,7 +452,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-style-emphasis"
+            "Web": "var(--calcite-font-style-emphasis)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["FONT_STYLE"]
@@ -472,7 +472,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-fixed-sm"
+              "Web": "var(--calcite-font-line-height-fixed-sm)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -488,7 +488,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-fixed-base"
+              "Web": "var(--calcite-font-line-height-fixed-base)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -504,7 +504,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-fixed-lg"
+              "Web": "var(--calcite-font-line-height-fixed-lg)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -520,7 +520,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-fixed-xl"
+              "Web": "var(--calcite-font-line-height-fixed-xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -536,7 +536,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-fixed-2xl"
+              "Web": "var(--calcite-font-line-height-fixed-2xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -552,7 +552,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-fixed-3xl"
+              "Web": "var(--calcite-font-line-height-fixed-3xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -568,7 +568,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-fixed-4xl"
+              "Web": "var(--calcite-font-line-height-fixed-4xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -584,7 +584,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-fixed-5xl"
+              "Web": "var(--calcite-font-line-height-fixed-5xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -600,7 +600,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-fixed-6xl"
+              "Web": "var(--calcite-font-line-height-fixed-6xl)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -618,7 +618,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-relative"
+              "Web": "var(--calcite-font-line-height-relative)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -634,7 +634,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-relative-base"
+              "Web": "var(--calcite-font-line-height-relative-base)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -650,7 +650,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-relative-tight"
+              "Web": "var(--calcite-font-line-height-relative-tight)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -666,7 +666,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-relative-snug"
+              "Web": "var(--calcite-font-line-height-relative-snug)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -682,7 +682,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-relative-normal"
+              "Web": "var(--calcite-font-line-height-relative-normal)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -698,7 +698,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-relative-relaxed"
+              "Web": "var(--calcite-font-line-height-relative-relaxed)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -714,7 +714,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-font-line-height-relative-loose"
+              "Web": "var(--calcite-font-line-height-relative-loose)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["LINE_HEIGHT"]
@@ -730,7 +730,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-line-height-xs"
+            "Web": "var(--calcite-font-line-height-xs)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["LINE_HEIGHT"]
@@ -745,7 +745,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-line-height-sm"
+            "Web": "var(--calcite-font-line-height-sm)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["LINE_HEIGHT"]
@@ -760,7 +760,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-line-height-base"
+            "Web": "var(--calcite-font-line-height-base)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["LINE_HEIGHT"]
@@ -775,7 +775,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-line-height-md"
+            "Web": "var(--calcite-font-line-height-md)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["LINE_HEIGHT"]
@@ -790,7 +790,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-line-height-lg"
+            "Web": "var(--calcite-font-line-height-lg)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["LINE_HEIGHT"]
@@ -805,7 +805,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-line-height-xl"
+            "Web": "var(--calcite-font-line-height-xl)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["LINE_HEIGHT"]
@@ -820,7 +820,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-line-height-2xl"
+            "Web": "var(--calcite-font-line-height-2xl)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["LINE_HEIGHT"]
@@ -835,7 +835,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-line-height-3xl"
+            "Web": "var(--calcite-font-line-height-3xl)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["LINE_HEIGHT"]
@@ -850,7 +850,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-line-height-4xl"
+            "Web": "var(--calcite-font-line-height-4xl)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["LINE_HEIGHT"]
@@ -865,7 +865,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-line-height-5xl"
+            "Web": "var(--calcite-font-line-height-5xl)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["LINE_HEIGHT"]
@@ -880,7 +880,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-line-height-6xl"
+            "Web": "var(--calcite-font-line-height-6xl)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["LINE_HEIGHT"]
@@ -895,7 +895,7 @@
         },
         "$extensions": {
           "com.figma.codeSyntax": {
-            "Web": "--calcite-font-line-height-7xl"
+            "Web": "var(--calcite-font-line-height-7xl)"
           },
           "com.figma.hiddenFromPublishing": false,
           "com.figma.scopes": ["LINE_HEIGHT"]

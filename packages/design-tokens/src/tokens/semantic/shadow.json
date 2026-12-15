@@ -7,7 +7,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-shadow-none"
+          "Web": "var(--calcite-shadow-none)"
         },
         "com.figma.hiddenFromPublishing": false
       },
@@ -27,7 +27,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-shadow-sm"
+          "Web": "var(--calcite-shadow-sm)"
         },
         "com.figma.hiddenFromPublishing": false
       },
@@ -56,7 +56,7 @@
       "$extensions": {
         "calcite.theme": true,
         "com.figma.codeSyntax": {
-          "Web": "--calcite-shadow-md"
+          "Web": "var(--calcite-shadow-md)"
         },
         "com.figma.hiddenFromPublishing": false
       },

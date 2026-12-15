@@ -6,7 +6,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-z-index-deep"
+          "Web": "var(--calcite-z-index-deep)"
         },
         "com.figma.hiddenFromPublishing": false
       },
@@ -19,7 +19,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-z-index"
+          "Web": "var(--calcite-z-index)"
         },
         "com.figma.hiddenFromPublishing": false
       },
@@ -32,7 +32,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-z-index-sticky"
+          "Web": "var(--calcite-z-index-sticky)"
         },
         "com.figma.hiddenFromPublishing": false
       },
@@ -45,7 +45,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-z-index-header"
+          "Web": "var(--calcite-z-index-header)"
         },
         "com.figma.hiddenFromPublishing": false
       },
@@ -58,7 +58,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-z-index-toast"
+          "Web": "var(--calcite-z-index-toast)"
         },
         "com.figma.hiddenFromPublishing": false
       },
@@ -71,7 +71,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-z-index-dropdown"
+          "Web": "var(--calcite-z-index-dropdown)"
         },
         "com.figma.hiddenFromPublishing": false
       },
@@ -84,7 +84,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-z-index-overlay"
+          "Web": "var(--calcite-z-index-overlay)"
         },
         "com.figma.hiddenFromPublishing": false
       },
@@ -97,7 +97,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-z-index-modal"
+          "Web": "var(--calcite-z-index-modal)"
         },
         "com.figma.hiddenFromPublishing": false
       },
@@ -110,7 +110,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-z-index-popup"
+          "Web": "var(--calcite-z-index-popup)"
         },
         "com.figma.hiddenFromPublishing": false
       },
@@ -123,7 +123,7 @@
       },
       "$extensions": {
         "com.figma.codeSyntax": {
-          "Web": "--calcite-z-index-tooltip"
+          "Web": "var(--calcite-z-index-tooltip)"
         },
         "com.figma.hiddenFromPublishing": false
       },
