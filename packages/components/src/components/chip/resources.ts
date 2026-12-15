@@ -3,6 +3,8 @@ import { IconName } from "../icon/types";
 export const CSS = {
   title: "title",
   close: "close",
+  closeArea: "close-area",
+  primary: "primary",
   imageContainer: "image-container",
   chipIcon: "chip-icon",
   textSlotted: "text--slotted",
