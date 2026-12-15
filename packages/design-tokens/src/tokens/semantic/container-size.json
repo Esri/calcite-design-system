@@ -40,7 +40,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-container-size-height-xs-min"
+              "Web": "var(--calcite-container-size-height-xs-min)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["ALL_SCOPES"]
@@ -72,7 +72,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-container-size-height-sm-min"
+              "Web": "var(--calcite-container-size-height-sm-min)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["ALL_SCOPES"]
@@ -104,7 +104,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-container-size-height-md-min"
+              "Web": "var(--calcite-container-size-height-md-min)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["ALL_SCOPES"]
@@ -136,7 +136,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-container-size-height-lg-min"
+              "Web": "var(--calcite-container-size-height-lg-min)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["ALL_SCOPES"]
@@ -168,7 +168,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-container-size-height-xl-min"
+              "Web": "var(--calcite-container-size-height-xl-min)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["ALL_SCOPES"]
@@ -219,7 +219,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-container-size-width-xs-min"
+              "Web": "var(--calcite-container-size-width-xs-min)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["ALL_SCOPES"]
@@ -251,7 +251,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-container-size-width-sm-min"
+              "Web": "var(--calcite-container-size-width-sm-min)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["ALL_SCOPES"]
@@ -283,7 +283,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-container-size-width-md-min"
+              "Web": "var(--calcite-container-size-width-md-min)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["ALL_SCOPES"]
@@ -315,7 +315,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-container-size-width-lg-min"
+              "Web": "var(--calcite-container-size-width-lg-min)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["ALL_SCOPES"]
@@ -347,7 +347,7 @@
           },
           "$extensions": {
             "com.figma.codeSyntax": {
-              "Web": "--calcite-container-size-width-xl-min"
+              "Web": "var(--calcite-container-size-width-xl-min)"
             },
             "com.figma.hiddenFromPublishing": false,
             "com.figma.scopes": ["ALL_SCOPES"]
