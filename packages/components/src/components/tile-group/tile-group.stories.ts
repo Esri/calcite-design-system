@@ -3,6 +3,7 @@ import { placeholderImage } from "../../../.storybook/placeholder-image";
 import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { allModes } from "../../../.storybook/modes";
+import type { Tile } from "../tile/tile";
 import type { TileGroup } from "./tile-group";
 import "../tile/tile"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 import "./tile-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
@@ -14,6 +15,7 @@ interface TileGroupStoryArgs extends Pick<
   "alignment" | "disabled" | "layout" | "scale" | "selectionAppearance" | "selectionMode"
 > {
   dir: string;
+  tileLayout: Tile["layout"];
 }
 
 export default {
@@ -23,6 +25,7 @@ export default {
     alignment: alignment.defaultValue,
     disabled: false,
     layout: layout.defaultValue,
+    tileLayout: "vertical",
     scale: scale.defaultValue,
     selectionAppearance: "icon",
     selectionMode: "none",
@@ -43,6 +46,11 @@ export default {
           option !== "none" &&
           option !== "horizontal-single",
       ),
+      control: { type: "select" },
+    },
+    tileLayout: {
+      name: "tile layout",
+      options: ["vertical", "horizontal"],
       control: { type: "select" },
     },
     alignment: {
@@ -73,6 +81,7 @@ interface TileHtmlOptions {
   description: boolean;
   heading: boolean;
   icon: boolean;
+  layout: Tile["layout"];
   link: boolean;
   selected: boolean;
 }
@@ -124,6 +133,7 @@ function getTileHtml(options: Partial<TileHtmlOptions> = {}): string {
     description = false,
     heading = false,
     icon = false,
+    layout,
     link = false,
     selected = false,
   } = options;
@@ -145,6 +155,7 @@ function getTileHtml(options: Partial<TileHtmlOptions> = {}): string {
       ${description ? 'description="This is sort of a medium length description."' : ""}
       ${link ? 'href="/"' : ""}
       ${icon ? 'icon="layers"' : ""}
+      ${layout ? `layout="${layout}"` : ""}
       ${selected ? "selected" : ""}
     >
       ${content.length > 0 ? content.join("\n") : ""}
@@ -162,14 +173,18 @@ export const simple = (args: TileGroupStoryArgs): string => html`
     selection-mode="${args.selectionMode}"
     selection-appearance="${args.selectionAppearance}"
   >
-    ${getTileHtml({ heading: true, description: true, icon: true })}
-    ${getTileHtml({ heading: true, description: true, icon: true })}
-    ${getTileHtml({ heading: true, description: true, icon: true })}
-    ${getTileHtml({ heading: true, description: true, icon: true })}
+    ${getTileHtml({ heading: true, description: true, icon: true, layout: args.tileLayout })}
+    ${getTileHtml({ heading: true, description: true, icon: true, layout: args.tileLayout })}
+    ${getTileHtml({ heading: true, description: true, icon: true, layout: args.tileLayout })}
+    ${getTileHtml({ heading: true, description: true, icon: true, layout: args.tileLayout })}
   </calcite-tile-group>
 `;
 
-function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
+function createVariantsHtmlStory(
+  layout: TileGroup["layout"],
+  tileLayout?: Tile["layout"],
+  columnWidth?: string,
+): () => string {
   return () => html`
     <style>
       .parent {
@@ -209,6 +224,15 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
       }
     </style>
 
+    ${columnWidth
+      ? html`<style>
+          .child:not(.right-aligned-text) {
+            box-sizing: border-box;
+            flex: 0 0 ${columnWidth};
+          }
+        </style>`
+      : ""}
+
     <div class="parent">
       <div class="child right-aligned-text"><h2>${layout}</h2></div>
     </div>
@@ -229,6 +253,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "single",
@@ -241,6 +266,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "single",
@@ -253,6 +279,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "single",
@@ -270,6 +297,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "single",
@@ -283,6 +311,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "single",
@@ -296,6 +325,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "single",
@@ -314,6 +344,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "multiple",
@@ -326,6 +357,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "multiple",
@@ -338,6 +370,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "multiple",
@@ -355,6 +388,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "multiple",
@@ -368,6 +402,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "multiple",
@@ -381,6 +416,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "multiple",
@@ -399,6 +435,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "single-persist",
@@ -411,6 +448,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "single-persist",
@@ -423,6 +461,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "single-persist",
@@ -440,6 +479,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -452,6 +492,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -464,6 +505,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -482,6 +524,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             description: true,
             icon: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -495,6 +538,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             description: true,
             icon: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -508,6 +552,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             description: true,
             icon: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -525,6 +570,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -537,6 +583,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -549,6 +596,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -560,9 +608,9 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
     <!-- heading -->
     <div class="parent">
       <div class="child right-aligned-text">heading</div>
-      <div class="child">${getTileGroupHtml({ heading: true }, layout, "none", "s")}</div>
-      <div class="child">${getTileGroupHtml({ heading: true }, layout, "none", "m")}</div>
-      <div class="child">${getTileGroupHtml({ heading: true }, layout, "none", "l")}</div>
+      <div class="child">${getTileGroupHtml({ heading: true, layout: tileLayout }, layout, "none", "s")}</div>
+      <div class="child">${getTileGroupHtml({ heading: true, layout: tileLayout }, layout, "none", "m")}</div>
+      <div class="child">${getTileGroupHtml({ heading: true, layout: tileLayout }, layout, "none", "l")}</div>
     </div>
 
     <!-- heading links -->
@@ -573,6 +621,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             heading: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -584,6 +633,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             heading: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -595,6 +645,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             heading: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -606,9 +657,9 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
     <!-- description -->
     <div class="parent">
       <div class="child right-aligned-text">description</div>
-      <div class="child">${getTileGroupHtml({ description: true }, layout, "none", "s")}</div>
-      <div class="child">${getTileGroupHtml({ description: true }, layout, "none", "m")}</div>
-      <div class="child">${getTileGroupHtml({ description: true }, layout, "none", "l")}</div>
+      <div class="child">${getTileGroupHtml({ description: true, layout: tileLayout }, layout, "none", "s")}</div>
+      <div class="child">${getTileGroupHtml({ description: true, layout: tileLayout }, layout, "none", "m")}</div>
+      <div class="child">${getTileGroupHtml({ description: true, layout: tileLayout }, layout, "none", "l")}</div>
     </div>
 
     <!-- description links -->
@@ -619,6 +670,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             description: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -630,6 +682,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             description: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -641,6 +694,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             description: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -657,6 +711,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             heading: true,
             description: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -668,6 +723,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             heading: true,
             description: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -679,6 +735,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             heading: true,
             description: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -696,6 +753,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -708,6 +766,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -720,6 +779,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             description: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -735,6 +795,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             heading: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -746,6 +807,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             heading: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -757,6 +819,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             heading: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -772,6 +835,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             heading: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "multiple",
@@ -783,6 +847,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             heading: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "multiple",
@@ -794,6 +859,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
           {
             heading: true,
             icon: true,
+            layout: tileLayout,
           },
           layout,
           "multiple",
@@ -811,6 +877,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             icon: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -823,6 +890,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             icon: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -835,6 +903,7 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
             heading: true,
             icon: true,
             link: true,
+            layout: tileLayout,
           },
           layout,
           "none",
@@ -846,28 +915,36 @@ function createVariantsHtmlStory(layout: TileGroup["layout"]): () => string {
     <!-- content-top slotted images -->
     <div class="parent">
       <div class="child right-aligned-text">content-top slotted images</div>
-      <div class="child">${getTileGroupHtml({ contentTop: true }, layout, "none", "s")}</div>
-      <div class="child">${getTileGroupHtml({ contentTop: true }, layout, "none", "m")}</div>
-      <div class="child">${getTileGroupHtml({ contentTop: true }, layout, "none", "l")}</div>
+      <div class="child">${getTileGroupHtml({ contentTop: true, layout: tileLayout }, layout, "none", "s")}</div>
+      <div class="child">${getTileGroupHtml({ contentTop: true, layout: tileLayout }, layout, "none", "m")}</div>
+      <div class="child">${getTileGroupHtml({ contentTop: true, layout: tileLayout }, layout, "none", "l")}</div>
     </div>
 
     <!-- content-bottom slotted images -->
     <div class="parent">
       <div class="child right-aligned-text">content-bottom slotted images</div>
-      <div class="child">${getTileGroupHtml({ contentBottom: true }, layout, "none", "s")}</div>
-      <div class="child">${getTileGroupHtml({ contentBottom: true }, layout, "none", "m")}</div>
-      <div class="child">${getTileGroupHtml({ contentBottom: true }, layout, "none", "l")}</div>
+      <div class="child">${getTileGroupHtml({ contentBottom: true, layout: tileLayout }, layout, "none", "s")}</div>
+      <div class="child">${getTileGroupHtml({ contentBottom: true, layout: tileLayout }, layout, "none", "m")}</div>
+      <div class="child">${getTileGroupHtml({ contentBottom: true, layout: tileLayout }, layout, "none", "l")}</div>
     </div>
 
     <!-- slotted images in both slots -->
     <div class="parent">
       <div class="child right-aligned-text">slotted images in both slots</div>
-      <div class="child">${getTileGroupHtml({ contentBottom: true, contentTop: true }, layout, "none", "s")}</div>
-      <div class="child">${getTileGroupHtml({ contentBottom: true, contentTop: true }, layout, "none", "m")}</div>
-      <div class="child">${getTileGroupHtml({ contentBottom: true, contentTop: true }, layout, "none", "l")}</div>
+      <div class="child">
+        ${getTileGroupHtml({ contentBottom: true, contentTop: true, layout: tileLayout }, layout, "none", "s")}
+      </div>
+      <div class="child">
+        ${getTileGroupHtml({ contentBottom: true, contentTop: true, layout: tileLayout }, layout, "none", "m")}
+      </div>
+      <div class="child">
+        ${getTileGroupHtml({ contentBottom: true, contentTop: true, layout: tileLayout }, layout, "none", "l")}
+      </div>
     </div>
   `;
 }
 
 export const allVariantsHorizontal = createVariantsHtmlStory("horizontal");
+export const allVariantsHorizontalTileHorizontal = createVariantsHtmlStory("horizontal", "horizontal", "800px");
 export const allVariantsVertical = createVariantsHtmlStory("vertical");
+export const allVariantsVerticalTileHorizontal = createVariantsHtmlStory("vertical", "horizontal");
