@@ -219,7 +219,7 @@ export class Tile extends LitElement implements SelectableComponent {
   @property({ reflect: true, useDefault: true }) layout: Extract<
     Layout,
     "horizontal" | "vertical"
-  > = "horizontal";
+  > = "vertical";
 
   /**
    * @public

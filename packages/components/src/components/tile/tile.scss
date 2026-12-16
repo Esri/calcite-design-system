@@ -80,7 +80,7 @@ calcite-link {
   inline-size: var(--calcite-container-size-content-fluid);
 }
 
-:host([layout="vertical"]) .content-container {
+:host(:is([layout="vertical"], :not([layout]))) .content-container {
   flex-direction: column;
   align-items: flex-start;
 }
@@ -183,7 +183,7 @@ calcite-link {
   gap: var(--calcite-internal-tile-spacing);
 }
 
-:host([layout="vertical"]) {
+:host(:is([layout="vertical"], :not([layout]))) {
   .content-container--has-only-content-start-and-end slot[name="content-start"]::slotted(*),
   .content-container--has-only-content-start-and-end slot[name="content-top"]::slotted(*) {
     margin-block-end: var(--calcite-internal-tile-spacing);
