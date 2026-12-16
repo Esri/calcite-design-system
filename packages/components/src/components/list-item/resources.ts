@@ -43,6 +43,7 @@ export const SLOTS = {
   content: "content",
   contentBottom: "content-bottom",
   contentEnd: "content-end",
+  description: "description",
   actionsEnd: "actions-end",
 };
 

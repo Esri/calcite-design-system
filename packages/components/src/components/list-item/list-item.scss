@@ -199,8 +199,7 @@
   color: var(--calcite-list-label-text-color, var(--calcite-color-text-1));
 }
 
-.description,
-slot[name="description"]::slotted(*) {
+.description {
   color: var(--calcite-list-description-text-color, var(--calcite-color-text-3));
 }
 
