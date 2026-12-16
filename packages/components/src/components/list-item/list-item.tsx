@@ -783,11 +783,9 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
   private handleDescriptionSlotChange(event: Event): void {
     this.hasSlottedDescription = slotChangeHasAssignedElement(event);
-    if (this.hasSlottedDescription) {
-      this.slottedDescription = slotChangeGetAssignedElements(event)
-        .map((el) => el.textContent?.trim())
-        .join(" ");
-    }
+    this.slottedDescription = slotChangeGetAssignedElements(event)
+      .map((el) => el.textContent?.trim())
+      .join(" ");
   }
 
   private handleToggleClick(): void {
@@ -1175,10 +1173,14 @@ export class ListItem extends LitElement implements SortableComponentItem {
   }
 
   private renderContentProperties(): JsxNode {
-    const { label, description, hasCustomContent, slottedDescription } = this;
+    const { label, description, hasCustomContent, hasSlottedDescription } = this;
 
-    return !hasCustomContent && (!!label || !!slottedDescription || !!description) ? (
-      <div class={CSS.content} key="content">
+    return (
+      <div
+        class={CSS.content}
+        hidden={hasCustomContent && !(hasSlottedDescription || description || label)}
+        key="content"
+      >
         {label ? (
           <div class={CSS.label} key="label">
             {label}
@@ -1187,14 +1189,15 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
         <div
           class={CSS.description}
-          hidden={!(slottedDescription || description)}
+          hidden={!(hasSlottedDescription || description)}
           key="description"
         >
-          <slot name={SLOTS.description} onSlotChange={this.handleDescriptionSlotChange} />
-          {description}
+          <slot name={SLOTS.description} onSlotChange={this.handleDescriptionSlotChange}>
+            {description}
+          </slot>
         </div>
       </div>
-    ) : null;
+    );
   }
 
   private renderContentContainer(): JsxNode {
