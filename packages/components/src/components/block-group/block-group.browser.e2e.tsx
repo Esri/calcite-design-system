@@ -17,7 +17,6 @@ import { page, userEvent } from "vitest/browser";
 import { TemplateResult } from "lit";
 import type { Block } from "../block/block";
 import type { BlockGroup } from "./block-group";
-import type { SortHandle } from "../sort-handle/sort-handle";
 import { dragAndDrop } from "../../tests/utils/interactions";
 import { commands } from "../../tests/utils/commands";
 import { afterNextTask } from "../../tests/utils/timing";
