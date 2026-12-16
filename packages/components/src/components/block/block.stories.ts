@@ -117,9 +117,6 @@ export const simple = (args: BlockStoryArgs): string => html`
   </calcite-block>
 `;
 
-export const collapsed = (args: BlockStoryArgs): string => simple(args);
-collapsed.args = { expanded: false };
-
 export const disabled = (): string => html`
   <calcite-block heading="heading" description="description" expanded expandable disabled>
     <calcite-block-section text="Nature" expanded>
