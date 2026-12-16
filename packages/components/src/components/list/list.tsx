@@ -606,7 +606,7 @@ export class List extends LitElement {
     this.propagatedMessages = this.messages;
     for (const item of this.el.querySelectorAll(listItemSelector)) {
       if (item.closest(listSelector) === this.el) {
-        item.internalMessages = this.messages;
+        item.messages = this.messages;
       }
     }
   }
@@ -644,7 +644,7 @@ export class List extends LitElement {
     items.forEach((item) => {
       if (item.closest(listSelector) === el) {
         if (!this.messages._loading) {
-          item.internalMessages = this.messages;
+          item.messages = this.messages;
         }
         item.scale = scale;
         item.selectionAppearance = selectionAppearance;

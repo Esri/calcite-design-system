@@ -297,7 +297,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property() messageOverrides?: Partial<Pick<typeof T9nStrings, "close" | "collapse" | "expand">>;
 
   /** @internal */
-  @property({ attribute: false }) internalMessages?: Pick<
+  @property({ attribute: false }) messages?: Pick<
     typeof T9nStrings,
     "close" | "collapse" | "expand"
   >;
@@ -550,7 +550,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
   override connectedCallback(): void {
     const { el } = this;
-    this.internalMessages = undefined;
+    this.messages = undefined;
     this.parentListEl = el.closest(listSelector) || undefined;
     this.level = getDepth(el) + 1;
     this.setSelectionDefaults();
@@ -1006,12 +1006,11 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
     const iconScale = getIconScale(scale);
 
+    const messageKey = expanded ? "collapse" : "expand";
     const tooltip = expandable
-      ? expanded
-        ? (this.messageOverrides?.collapse ??
-          this.internalMessages?.collapse ??
-          T9nStrings.collapse)
-        : (this.messageOverrides?.expand ?? this.internalMessages?.expand ?? T9nStrings.expand)
+      ? (this.messageOverrides?.[messageKey] ??
+        this.messages?.[messageKey] ??
+        T9nStrings[messageKey])
       : undefined;
 
     const expandedClickHandler = expandable ? this.handleToggleClick : undefined;
@@ -1046,7 +1045,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
   private renderActionsEnd(): JsxNode {
     const { label, hasActionsEnd, closable } = this;
-    const close = this.messageOverrides?.close ?? this.internalMessages?.close ?? T9nStrings.close;
+    const close = this.messageOverrides?.close ?? this.messages?.close ?? T9nStrings.close;
     return (
       <div
         ariaLabel={label}
