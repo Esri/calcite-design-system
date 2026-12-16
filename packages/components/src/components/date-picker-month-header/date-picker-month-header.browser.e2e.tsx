@@ -144,16 +144,20 @@ describe("month navigation", () => {
   );
 
   it("keeps focus on Previous when navigating back to the maximum month without a minimum", async () => {
-    await mount("calcite-date-picker-month-header", {
-      afterConnect: async (el) => {
-        await setupDatePickerMonthHeader(el);
-        el.activeDate = new Date(2026, 0, 20);
-        el.max = new Date(2025, 11, 15);
-        el.addEventListener("calciteInternalDatePickerMonthHeaderSelectChange", (event) => {
-          el.activeDate = (event as CustomEvent<Date>).detail;
-        });
+    await mount<"calcite-date-picker-month-header">(
+      <calcite-date-picker-month-header
+        oncalciteInternalDatePickerMonthHeaderSelectChange={(event) => {
+          (event.currentTarget as DatePickerMonthHeader["el"]).activeDate = event.detail;
+        }}
+      />,
+      {
+        afterConnect: async (el) => {
+          await setupDatePickerMonthHeader(el);
+          el.activeDate = new Date(2026, 0, 20);
+          el.max = new Date(2025, 11, 15);
+        },
       },
-    });
+    );
 
     const previous = page.getBySelector("calcite-action[aria-label='Previous month']");
     const next = page.getBySelector("calcite-action[aria-label='Next month']");
@@ -171,6 +175,7 @@ describe("month navigation", () => {
     await expect
       .element(page.getByRole("combobox", { name: "Month menu" }))
       .toHaveProperty("value", "diciembre");
+    await expect.element(page.getBySelector("calcite-option").nth(11)).toHaveAttribute("selected");
     await expect.element(focusedPrevious).toBeInTheDocument();
     await expect.element(next).toHaveProperty("disabled", true);
   });

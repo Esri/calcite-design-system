@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Tilpasning af størrelse aktiveret. Brug skift- og pileknapperne til at tilpasse størrelsen på dialogboksen."
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }

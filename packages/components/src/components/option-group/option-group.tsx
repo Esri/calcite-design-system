@@ -37,6 +37,7 @@ export class OptionGroup extends LitElement {
    */
   @property({
     reflect: true,
+    useDefault: true,
   })
   disabled = false;
 

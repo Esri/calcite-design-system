@@ -22,18 +22,14 @@ import {
   inRange,
 } from "../../utils/date";
 import {
-  connectFloatingUI,
   defaultMenuPlacement,
-  disconnectFloatingUI,
-  filterValidFlipPlacements,
   FlipPlacement,
   FloatingCSS,
   FloatingUIComponent,
-  hideFloatingUI,
   MenuPlacement,
   OverlayPositioning,
-  reposition,
-} from "../../utils/floating-ui";
+  useFloatingUi,
+} from "../../controllers/useFloatingUi";
 import { numberKeys } from "../../utils/key";
 import { getLabelText } from "../../utils/label";
 import { getIconScale } from "../../utils/component";
@@ -377,13 +373,15 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   private dialogId = IDS.dialog(guid());
 
-  private direction = useDirection();
+  direction = useDirection();
+
+  private floatingUi = useFloatingUi<this>({
+    type: "menu",
+  })(this);
 
   private endInputRef = createRef<InputText["el"]>();
 
   private endWrapper?: HTMLDivElement;
-
-  private filteredFlipPlacements?: FlipPlacement[];
 
   floatingEl?: HTMLDivElement;
 
@@ -404,7 +402,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
       initialFocus: false,
       setReturnFocus: false,
       onDeactivate: () => {
-        this.open = false;
+        this.open &&= false;
       },
     },
   })(this);
@@ -466,20 +464,20 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    * @public
    * @copyDoc
    */
-  @property({ type: Number, reflect: true }) calendars: 1 | 2 = 2;
+  @property({ reflect: true, type: Number, useDefault: true }) calendars: 1 | 2 = 2;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, displays a clear button when the component has a value.
    *
    * @public
    */
-  @property({ reflect: true }) clearable = false;
+  @property({ reflect: true, useDefault: true }) clearable = false;
 
   /**
    * @public
@@ -492,7 +490,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
   /**
    * @public
@@ -523,7 +521,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property({ reflect: true }) layout: "horizontal" | "vertical" = "horizontal";
+  @property({ reflect: true, useDefault: true }) layout: "horizontal" | "vertical" = "horizontal";
 
   /**
    * When the component resides in a form,
@@ -565,7 +563,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    * @public
    * @copyDoc
    */
-  @property() monthStyle: "abbreviated" | "wide" = "wide";
+  @property({ useDefault: true }) monthStyle: "abbreviated" | "wide" = "wide";
 
   /**
    * @public
@@ -574,9 +572,8 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   @property({ reflect: true }) name?: string;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization. This property cannot be dynamically changed.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 
@@ -585,13 +582,14 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Specifies placeholder text for the component.
@@ -606,7 +604,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property({ reflect: true }) placement: MenuPlacement = defaultMenuPlacement;
+  @property({ reflect: true, useDefault: true }) placement: MenuPlacement = defaultMenuPlacement;
 
   /**
    * When `true`, disables the default behavior on the third click of narrowing or extending the range.
@@ -614,13 +612,13 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property() proximitySelectionDisabled = false;
+  @property({ useDefault: true }) proximitySelectionDisabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) range = false;
+  @property({ reflect: true, useDefault: true }) range = false;
 
   /**
    * When `true`, the component's `value` can be read, but controls are not accessible and the `value` cannot be modified.
@@ -628,7 +626,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    * @public
    * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
@@ -636,27 +634,26 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: "s" | "m" | "l" = "m";
+  @property({ reflect: true, useDefault: true }) scale: "s" | "m" | "l" = "m";
 
   /**
-   * Specifies the input field's status, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the validation icon to display under the component.
@@ -684,7 +681,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    *
    * @public
    */
-  @property()
+  @property({ useDefault: true })
   get value(): string | string[] {
     return this._value;
   }
@@ -712,29 +709,14 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   //#region Public Methods
 
   /**
-   * Updates the component's position.
-   *
    * @public
-   * @param delayed If true, the repositioning is delayed.
+   * @copyDoc
+   * @param delayed
    * @returns void
    */
   @method()
   async reposition(delayed = false): Promise<void> {
-    const { floatingEl, referenceEl, placement, overlayPositioning, filteredFlipPlacements } = this;
-
-    return reposition(
-      this,
-      {
-        direction: this.direction,
-        floatingEl,
-        referenceEl,
-        overlayPositioning,
-        placement,
-        flipPlacements: filteredFlipPlacements,
-        type: "menu",
-      },
-      delayed,
-    );
+    return this.floatingUi.reposition(delayed);
   }
 
   /**
@@ -806,9 +788,6 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
     if (open) {
       this.openHandler();
     }
-
-    this.setFilteredPlacements();
-    connectFloatingUI(this);
   }
 
   async load(): Promise<void> {
@@ -827,10 +806,6 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
     if (changes.has("readOnly") && (this.hasUpdated || this.readOnly !== false)) {
       this.handleDisabledAndReadOnlyChange(this.readOnly);
-    }
-
-    if (changes.has("flipPlacements")) {
-      this.flipPlacementsHandler();
     }
 
     const minSource = getMinMaxSource(changes, "min");
@@ -855,7 +830,11 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
       }
     }
 
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 
@@ -886,11 +865,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   loaded(): void {
     this.localizeInputValues();
-    connectFloatingUI(this);
-  }
-
-  override disconnectedCallback(): void {
-    disconnectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   //#endregion
@@ -940,11 +915,6 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
       this.value = newValue;
       this.valueAsDateChangedExternally = false;
     }
-  }
-
-  private flipPlacementsHandler(): void {
-    this.setFilteredPlacements();
-    this.reposition(true);
   }
 
   private openHandler(): void {
@@ -1002,7 +972,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
         ? endWrapper || startWrapper
         : startWrapper || endWrapper;
 
-    requestAnimationFrame(() => connectFloatingUI(this));
+    requestAnimationFrame(() => this.floatingUi.connect());
   }
 
   private onInputWrapperPointerDown(): void {
@@ -1081,14 +1051,6 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
     this.localizeInputValues();
   }
 
-  private setFilteredPlacements(): void {
-    const { el, flipPlacements } = this;
-
-    this.filteredFlipPlacements = flipPlacements
-      ? filterValidFlipPlacements(flipPlacements, el)
-      : undefined;
-  }
-
   onLabelClick(): void {
     this.setFocus();
   }
@@ -1109,7 +1071,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   onClose(): void {
     this.calciteInputDatePickerClose.emit();
-    hideFloatingUI(this);
+    this.floatingUi.hide();
     this.focusTrap.deactivate();
     this.focusOnOpen = false;
     this.datePickerEl?.reset();
@@ -1117,7 +1079,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   }
 
   private blurHandler(): void {
-    this.open = false;
+    this.open &&= false;
   }
 
   private commitValue(): void {
@@ -1244,7 +1206,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   private setFloatingEl(el: HTMLDivElement): void {
     this.floatingEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   private setStartWrapper(el: HTMLDivElement): void {

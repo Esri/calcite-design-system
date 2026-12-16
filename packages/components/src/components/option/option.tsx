@@ -41,6 +41,7 @@ export class Option extends LitElement {
    */
   @property({
     reflect: true,
+    useDefault: true,
   })
   disabled = false;
 
@@ -57,6 +58,7 @@ export class Option extends LitElement {
    */
   @property({
     reflect: true,
+    useDefault: true,
   })
   selected = false;
 

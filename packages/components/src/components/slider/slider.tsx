@@ -43,11 +43,7 @@ import { styles } from "./slider.scss";
 import T9nStrings from "./assets/t9n/messages.en.json";
 import { isEqual } from "es-toolkit";
 import { createObserver } from "../../utils/observers";
-import {
-  getHandleLabelOffsets,
-  getVisibleTickLabels,
-  type HorizontalBounds,
-} from "./utils";
+import { getHandleLabelOffsets, getVisibleTickLabels, type HorizontalBounds } from "./utils";
 
 declare global {
   interface DeclareElements {
@@ -342,7 +338,7 @@ export class Slider extends LitElement implements LabelableComponent {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `value` is specified for single values, determines the track's fill relative to the component's handle.
@@ -351,7 +347,7 @@ export class Slider extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) fillPlacement: "start" | "none" | "end" = "start";
+  @property({ reflect: true, useDefault: true }) fillPlacement: "start" | "none" | "end" = "start";
 
   /**
    * @public
@@ -364,14 +360,14 @@ export class Slider extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) groupSeparator = false;
+  @property({ reflect: true, useDefault: true }) groupSeparator = false;
 
   /**
    * When `true`, indicates a histogram is present.
    *
    * @public
    */
-  @property({ reflect: true }) hasHistogram = false;
+  @property({ reflect: true, useDefault: true }) hasHistogram = false;
 
   /**
    * Specifies a list of the histogram's x,y coordinates within the component's `min` and `max`. Displays above the component's track.
@@ -418,7 +414,7 @@ export class Slider extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) labelHandles = false;
+  @property({ reflect: true, useDefault: true }) labelHandles = false;
 
   /**
    * When `true` and `ticks` is specified, displays label tick marks with their numeric value.
@@ -430,14 +426,14 @@ export class Slider extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) labelTicks = false;
+  @property({ reflect: true, useDefault: true }) labelTicks = false;
 
   /**
    * The component's maximum selectable value.
    *
    * @public
    */
-  @property({ reflect: true }) max = 100;
+  @property({ reflect: true, useDefault: true }) max = 100;
 
   /**
    * When `minValue` and `maxValue` are specified for multiple values, specifies the accessible name for the `maxValue` handle, such as `"Temperature, upper bound"`.
@@ -458,7 +454,7 @@ export class Slider extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) min = 0;
+  @property({ reflect: true, useDefault: true }) min = 0;
 
   /**
    * Specifies the accessible name associated with the `value` handle (for single values) or `minValue` handle (for multiple values). For instance, `"Temperature, lower bound"`.
@@ -493,7 +489,7 @@ export class Slider extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) mirrored = false;
+  @property({ reflect: true, useDefault: true }) mirrored = false;
 
   /**
    * @public
@@ -502,9 +498,8 @@ export class Slider extends LitElement implements LabelableComponent {
   @property({ reflect: true }) name?: string;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 
@@ -520,7 +515,7 @@ export class Slider extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) precise = false;
+  @property({ reflect: true, useDefault: true }) precise = false;
 
   /**
    * When `true` and the component resides in a form,
@@ -528,34 +523,33 @@ export class Slider extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true` and `step` is specified, enables snap selection via a mouse.
    *
    * @public
    */
-  @property({ reflect: true }) snap = false;
+  @property({ reflect: true, useDefault: true }) snap = false;
 
   /**
-   * Specifies the status of the input field, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * Specifies the interval to move with the `Arrow up` or `Arrow down` keys.
    *
    * @public
    */
-  @property({ reflect: true }) step = 1;
+  @property({ reflect: true, useDefault: true }) step = 1;
 
   /**
    * Specifies the interval between tick marks on the number line.
@@ -590,7 +584,7 @@ export class Slider extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get value(): number | number[] {
     return this._value;
   }

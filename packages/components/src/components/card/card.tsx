@@ -173,7 +173,7 @@ export class Card extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -182,11 +182,10 @@ export class Card extends LitElement {
   @property() label?: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -198,20 +197,19 @@ export class Card extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * When `true`, the component is selected.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * This internal property, managed by a containing `calcite-card-group`, is
    * conditionally set based on the `selectionMode` of the parent
    */
-  @property() selectionMode: Extract<
+  @property({ useDefault: true }) selectionMode: Extract<
     "multiple" | "single" | "single-persist" | "none",
     SelectionMode
   > = "none";
@@ -221,7 +219,8 @@ export class Card extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) thumbnailPosition: LogicalFlowPosition = "block-start";
+  @property({ reflect: true, useDefault: true }) thumbnailPosition: LogicalFlowPosition =
+    "block-start";
 
   //#endregion
 
@@ -247,7 +246,10 @@ export class Card extends LitElement {
   //#region Events
 
   /**
-   * Fires when the component is selected.
+   * Fires when the component resides in a parent `calcite-card-group` with a `selectionMode` that is not `"none"`
+   * and its `selected` state changes.
+   *
+   * Setting `selected` directly on the component does not fire the event.
    *
    * @public
    */
