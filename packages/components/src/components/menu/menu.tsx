@@ -300,7 +300,7 @@ export class Menu extends LitElement {
 
           locale.lang = lang;
           locale.messages = t9nStrings;
-          item.internalMessages = t9nStrings;
+          item.messages = t9nStrings;
         },
         "menu",
       ),
@@ -320,9 +320,9 @@ export class Menu extends LitElement {
     items.forEach((item) => {
       const messages = this.itemLocales.get(item)?.messages;
       if (messages) {
-        item.internalMessages = messages;
+        item.messages = messages;
       }
-      item.internalMessageOverrides = this.messageOverrides;
+      item.parentMessageOverrides = this.messageOverrides;
       item.layout = this.layout;
       item.scale = this.scale;
       if (this.getEffectiveRole() === "menubar") {

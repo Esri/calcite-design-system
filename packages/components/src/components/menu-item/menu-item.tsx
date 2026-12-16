@@ -16,6 +16,7 @@ import { getIconScale } from "../../utils/component";
 import { CSS_UTILITY } from "../../utils/resources";
 import { IconName } from "../icon/types";
 import type { Action } from "../action/action";
+import type { Menu } from "../menu/menu";
 import { useFocusable } from "../../controllers/useFocusable";
 import { CSS, SLOTS, ICONS } from "./resources";
 import T9nStrings from "../menu/assets/t9n/messages.en.json";
@@ -172,12 +173,10 @@ export class MenuItem extends LitElement {
   @property() messageOverrides?: Partial<Pick<typeof T9nStrings, "open" | "submenu">>;
 
   /** @internal */
-  @property({ attribute: false }) internalMessages?: Partial<
-    Pick<typeof T9nStrings, "open" | "submenu">
-  >;
+  @property({ attribute: false }) messages?: Menu["messages"]["_overrides"];
 
   /** @internal */
-  @property({ attribute: false }) internalMessageOverrides?: Partial<
+  @property({ attribute: false }) parentMessageOverrides?: Partial<
     Pick<typeof T9nStrings, "open" | "submenu">
   >;
 
@@ -262,8 +261,8 @@ export class MenuItem extends LitElement {
   }
 
   override disconnectedCallback(): void {
-    this.internalMessages = undefined;
-    this.internalMessageOverrides = undefined;
+    this.messages = undefined;
+    this.parentMessageOverrides = undefined;
   }
 
   //#endregion
@@ -429,8 +428,8 @@ export class MenuItem extends LitElement {
     const dirChevron = dir === "rtl" ? "chevron-left" : "chevron-right";
     const open =
       this.messageOverrides?.open ??
-      (this.internalMessages && this.internalMessageOverrides?.open) ??
-      this.internalMessages?.open ??
+      (this.messages && this.parentMessageOverrides?.open) ??
+      this.messages?.open ??
       T9nStrings.open;
     return (
       <calcite-action
@@ -456,8 +455,8 @@ export class MenuItem extends LitElement {
   private renderSubmenuItems(dir: Direction): JsxNode {
     const submenu =
       this.messageOverrides?.submenu ??
-      (this.internalMessages && this.internalMessageOverrides?.submenu) ??
-      this.internalMessages?.submenu ??
+      (this.messages && this.parentMessageOverrides?.submenu) ??
+      this.messages?.submenu ??
       T9nStrings.submenu;
     return (
       <calcite-menu
@@ -470,7 +469,7 @@ export class MenuItem extends LitElement {
         }}
         label={submenu}
         layout="vertical"
-        messageOverrides={this.internalMessageOverrides}
+        messageOverrides={this.parentMessageOverrides}
         role="menu"
         scale={this.scale}
       >
