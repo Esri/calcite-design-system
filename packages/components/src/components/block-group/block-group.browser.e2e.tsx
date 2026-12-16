@@ -480,6 +480,44 @@ describe("drag and drop", () => {
     await expect.element(handle).toHaveProperty("open", false);
   });
 
+  it("keeps a block in its source when a menu destination is removed", async () => {
+    const { el: source } = await mount<BlockGroup>(
+      <div>
+        <calcite-block-group
+          drag-enabled
+          group="removed-menu-destination"
+          id="source"
+          label="Source"
+        >
+          <calcite-block heading="Source block" id="removed-menu-source-block" />
+        </calcite-block-group>
+        <calcite-block-group
+          drag-enabled
+          group="removed-menu-destination"
+          id="destination"
+          label="Destination"
+        >
+          <calcite-block heading="Destination block" />
+        </calcite-block-group>
+      </div>,
+    );
+    const destination = page.getBySelector("#destination").element() as BlockGroup["el"];
+    const sourceBlock = page.getBySelector("#removed-menu-source-block").element();
+    const handle = page.getBySelector("#source #removed-menu-source-block calcite-sort-handle");
+    const destinationOption = handle.getByRole("menuitem", { name: "Destination" });
+    const orderChange = vi.fn();
+    source.addEventListener("calciteBlockGroupOrderChange", orderChange);
+    await expect.element(handle.getByRole("button")).toBeEnabled();
+
+    await userEvent.keyboard("{Tab}{ArrowRight}{Enter}");
+    await expect.element(destinationOption).toHaveFocus();
+    destination.remove();
+    await userEvent.keyboard("{Enter}");
+
+    expect(sourceBlock.parentElement).toBe(source);
+    expect(orderChange).not.toHaveBeenCalled();
+  });
+
   it("updates sorting when a block's dragDisabled state changes", async () => {
     const { el } = await mount(
       <calcite-block-group drag-enabled id="block-group">
@@ -702,6 +740,8 @@ describe("drag and drop", () => {
     );
     onTestFinished(() => commands.mouseUp());
 
+    const destination = page.getBySelector("#destination").element() as BlockGroup["el"];
+    destination.canPut = ({ newIndex }) => newIndex === 1;
     const sourceBlock = page.getBySelector("#source-block").element();
     const firstBlock = page.getBySelector("#first-block").element();
     const secondBlock = page.getBySelector("#second-block").element();
@@ -724,7 +764,7 @@ describe("drag and drop", () => {
           .map((block) => (block as Block["el"]).heading),
       ).toEqual(["First", "Source", "Second"]),
     );
-    expect(sourceBlock.parentElement).toBe(page.getBySelector("#destination").element());
+    expect(sourceBlock.parentElement).toBe(destination);
   });
 
   it("preserves horizontal layout for copy placeholders", async () => {
@@ -986,7 +1026,7 @@ describe("drag and drop", () => {
     canPut.mockReset().mockReturnValue(true);
     destination.canPut = canPut;
     const acceptedDragEnd = waitForDragEnd();
-    await dragAndDrop(handle.element(), destinationBlock);
+    await dragAndDrop(handle.element(), destinationBlock, "bottom");
     await acceptedDragEnd;
     expect(canPut).toHaveBeenCalled();
     await vi.waitFor(() => expect(sourceBlock.parentElement).toBe(destination));

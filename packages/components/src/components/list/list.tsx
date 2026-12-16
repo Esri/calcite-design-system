@@ -227,8 +227,8 @@ export class List extends LitElement {
   /**
    * When provided, the method will be called to determine whether the element can be moved from the component.
    * During drag-and-drop, returning `"clone"` leaves a deep DOM clone in the source and moves the original item
-   * to the destination. The clone preserves light DOM and attributes other than the item's `id`, but not
-   * non-reflected properties or listeners.
+   * to the destination. The clone captures the light DOM and attributes at drag start, except for the item's
+   * `id`. It does not preserve non-reflected properties or listeners.
    * The sort menu instead creates a shallow clone in the destination and leaves the original in the source.
    *
    * @public
@@ -905,6 +905,10 @@ export class List extends LitElement {
     this.updateListItemsDebounced();
   }
 
+  onSortDestinationChange(): void {
+    this.updateListItemsDebounced();
+  }
+
   onDragEnd(detail: ListDragDetail): void {
     this.calciteListDragEnd.emit(detail);
   }
@@ -1260,7 +1264,7 @@ export class List extends LitElement {
         oldIndex,
       }) ?? toEl.group === fromEl.group;
 
-    return (type === "add" ? canPull === "clone" : canPull === true) && canPut;
+    return toEl.isConnected && (type === "add" ? canPull === "clone" : canPull === true) && canPut;
   }
 
   private handleAdd(event: ToEvents<SortHandle>["calciteSortHandleAdd"]): void {
