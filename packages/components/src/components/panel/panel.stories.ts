@@ -37,19 +37,18 @@ export const loadingNestedContent = (): string => html`
   </calcite-panel>
 `;
 
-export const loaderTextAndScale = (): string => html`
+export const loaderTextAndSize = (): string => html`
   <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
     <section>
       <h3>Automatic scale</h3>
       <calcite-panel loading style="inline-size: 280px; block-size: 220px;"></calcite-panel>
     </section>
     <section>
-      <h3>Large scale with text</h3>
+      <h3>Custom size with text</h3>
       <calcite-panel
         loading
-        loader-scale="l"
         loader-text="Loading layers"
-        style="inline-size: 280px; block-size: 220px;"
+        style="inline-size: 280px; block-size: 220px; --calcite-panel-loader-size: 96px;"
       ></calcite-panel>
     </section>
   </div>

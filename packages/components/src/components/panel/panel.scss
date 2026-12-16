@@ -27,6 +27,10 @@ slot[name="alerts"]::slotted(calcite-alert) {
   block-size: 0;
 }
 
+calcite-scrim {
+  --calcite-scrim-loader-size: var(--calcite-panel-loader-size, inherit);
+}
+
 @include shared.disabled();
 
 :host([scale="s"]) {
