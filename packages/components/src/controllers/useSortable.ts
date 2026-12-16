@@ -1149,6 +1149,8 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         await record.manager.renderer.rendering;
 
         record.activeDrag = undefined;
+        const outsideTarget =
+          !overCopyPlaceholder && !!targetComponent && !containsDragPoint(getDragBounds(targetComponent.el), position);
         clearDropPosition(record);
 
         if (!activeDrag) {
@@ -1157,8 +1159,6 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         }
 
         activeDrag.item.style.removeProperty(placeholderBlockSizeProperty);
-        const outsideTarget =
-          !overCopyPlaceholder && !!targetComponent && !containsDragPoint(getDragBounds(targetComponent.el), position);
         try {
           finishAutomaticDrop(activeDrag, dropPosition, canceled || outsideTarget, position);
         } finally {
