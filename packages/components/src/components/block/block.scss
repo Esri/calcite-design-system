@@ -289,11 +289,6 @@ calcite-sort-handle {
   flex: 1 1 0%;
   position: relative;
   min-block-size: 0;
-  opacity: 0;
-  display: none;
-  transition:
-    opacity var(--calcite-animation-timing) shared.$easing-function,
-    display var(--calcite-animation-timing) shared.$easing-function allow-discrete;
 }
 
 .has-slotted-content {
@@ -331,15 +326,6 @@ calcite-action-menu {
 
   .icon--end {
     color: var(--calcite-block-icon-end-color, var(--calcite-block-icon-color, var(--calcite-color-text-1)));
-  }
-
-  .content {
-    display: block;
-    opacity: 1;
-
-    @starting-style {
-      opacity: 0;
-    }
   }
 }
 
