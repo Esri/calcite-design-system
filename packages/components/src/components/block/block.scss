@@ -216,7 +216,7 @@ calcite-sort-handle {
 
   padding: 0;
   color: var(--calcite-block-heading-text-color, var(--calcite-color-text-1));
-  font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-normal));
+  font-weight: var(--calcite-theme-font-weight-medium, var(--calcite-font-weight-medium));
   line-height: var(--calcite-font-line-height-relative-snug);
 }
 
@@ -225,7 +225,7 @@ calcite-sort-handle {
 
   padding: 0;
   color: var(--calcite-block-description-text-color, var(--calcite-color-text-3));
-  font-weight: var(--calcite-font-weight-regular);
+  font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-regular));
   line-height: var(--calcite-font-line-height-relative-snug);
 }
 
@@ -318,11 +318,6 @@ calcite-action-menu {
 
 :host([expanded]) {
   margin-block: var(--calcite-space-sm);
-
-  .header .title .heading {
-    color: var(--calcite-block-heading-text-color, var(--calcite-color-text-1));
-    font-weight: var(--calcite-font-weight-medium);
-  }
 
   .description {
     color: var(--calcite-block-description-text-color, var(--calcite-color-text-2));
