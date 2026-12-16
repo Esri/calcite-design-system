@@ -89,7 +89,7 @@ describe("drag and drop", () => {
     calledTimes: number;
     component1CalledTimes: number;
     component2CalledTimes: number;
-    newIndex?: number;
+    newIndex?: number | null;
     oldIndex?: number;
     fromEl: string;
     toEl: string;

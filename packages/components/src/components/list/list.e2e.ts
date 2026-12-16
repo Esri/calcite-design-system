@@ -1385,7 +1385,7 @@ describe("drag and drop", () => {
     calledTimes: number;
     list1CalledTimes: number;
     list2CalledTimes: number;
-    newIndex?: number;
+    newIndex?: number | null;
     oldIndex?: number;
     fromEl: string;
     toEl: string;

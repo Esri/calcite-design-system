@@ -226,16 +226,18 @@ export class List extends LitElement {
 
   /**
    * When provided, the method will be called to determine whether the element can be moved from the component.
-   * Returning `"clone"` keeps the item visible in the source while dragging and copies it on drop.
-   * Drag-and-drop copies use native `cloneNode(true)` behavior, preserving attributes and light DOM.
-   * Non-reflected custom element properties and event listeners are not copied.
+   * During drag-and-drop, returning `"clone"` leaves a deep DOM clone in the source and moves the original item
+   * to the destination. The clone preserves light DOM and attributes other than the item's `id`, but not
+   * non-reflected properties or listeners.
+   * The sort menu instead creates a shallow clone in the destination and leaves the original in the source.
    *
    * @public
    */
   @property() canPull?: (detail: ListDragDetail) => boolean | "clone";
 
   /**
-   * When provided, the method will be called to determine whether the element can be added from another `calcite-list`.
+   * When provided and this list has a group, the method determines whether an item can be added
+   * from another `calcite-list`, including one with a different group.
    *
    * @public
    */
@@ -324,7 +326,8 @@ export class List extends LitElement {
   /**
    * Specifies the component's group identifier.
    *
-   * To drag elements from one `calcite-list` into another, both must have the same group value.
+   * To drag elements from one `calcite-list` into another, both must have the same group value,
+   * unless the destination has a group and its `canPut` method allows the transfer.
    *
    * @public
    */
@@ -1110,14 +1113,16 @@ export class List extends LitElement {
   }
 
   private updateGroupItems(): void {
-    const { el, group, scale } = this;
+    const { dragEnabled, el, group, scale } = this;
 
-    const rootNode = getRootNode(el);
-
-    const lists = group
-      ? Array.from(
-          rootNode.querySelectorAll<List["el"]>(`${listSelector}[group="${group}"]`),
-        ).filter((list) => !list.disabled && list.dragEnabled)
+    const lists = dragEnabled
+      ? Array.from(getRootNode(el).querySelectorAll<List["el"]>(`${listSelector}[group]`)).filter(
+          (list) =>
+            list.group &&
+            !list.disabled &&
+            list.dragEnabled &&
+            (list.group === group || !!list.canPut),
+        )
       : [];
 
     this.sortHandleMenuItems = lists.map((element) => ({
@@ -1226,7 +1231,14 @@ export class List extends LitElement {
     oldIndex: number;
     type: "move" | "add";
   }): boolean {
-    if (!fromEl || !toEl || toEl === fromEl || dragEl.contains(toEl)) {
+    if (
+      !fromEl ||
+      !toEl?.group ||
+      toEl === fromEl ||
+      toEl.disabled ||
+      !toEl.dragEnabled ||
+      dragEl.contains(toEl)
+    ) {
       return false;
     }
 
@@ -1246,7 +1258,7 @@ export class List extends LitElement {
         dragEl,
         newIndex,
         oldIndex,
-      }) ?? true;
+      }) ?? toEl.group === fromEl.group;
 
     return (type === "add" ? canPull === "clone" : canPull === true) && canPut;
   }
