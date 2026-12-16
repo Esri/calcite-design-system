@@ -1741,9 +1741,10 @@ describe("drag and drop", () => {
     await commands.mouseUp();
     await expect.element(gap).not.toBeInTheDocument();
     expect(
-      destination
+      page
+        .getBySelector("#source-item")
         .element()
-        .style.getPropertyValue("--calcite-internal-sortable-placeholder-height"),
+        .style.getPropertyValue("--calcite-internal-sortable-placeholder-block-size"),
     ).toBe("");
     await expect.element(destination.getBySelector("calcite-list-item")).toBeInTheDocument();
   });
