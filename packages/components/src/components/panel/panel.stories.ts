@@ -41,14 +41,14 @@ export const loaderTextAndSize = (): string => html`
   <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
     <section>
       <h3>Automatic scale</h3>
-      <calcite-panel loading style="inline-size: 280px; block-size: 220px;"></calcite-panel>
+      <calcite-panel loading style="inline-size: 280px; block-size: 280px;"></calcite-panel>
     </section>
     <section>
       <h3>Custom size with text</h3>
       <calcite-panel
         loading
         loader-text="Loading layers"
-        style="inline-size: 280px; block-size: 220px; --calcite-panel-loader-size: 96px;"
+        style="inline-size: 280px; block-size: 280px; --calcite-panel-loader-size: 96px;"
       ></calcite-panel>
     </section>
   </div>
