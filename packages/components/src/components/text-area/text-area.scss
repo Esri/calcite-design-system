@@ -2,7 +2,6 @@
 //
 // Internal CSS custom properties for component use only. Overwriting is not recommended.
 //
-// --calcite-internal-text-area-block-size
 // --calcite-internal-text-area-border-block-end-color
 // --calcite-internal-text-area-border-color
 // --calcite-internal-text-area-corner-radius
@@ -32,7 +31,6 @@
     --calcite-text-area-footer-background-color,
     var(--calcite-text-area-background-color, var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1)))
   );
-  --calcite-internal-text-area-block-size: inherit;
 
   // avoids host to shrink beyond the textarea
   min-block-size: var(
@@ -43,6 +41,8 @@
 }
 
 .wrapper {
+  display: flex;
+  flex-direction: column;
   block-size: 100%;
   inline-size: 100%;
   box-sizing: border-box;
@@ -63,6 +63,7 @@
 }
 
 .text-area {
+  flex: 1 1 auto;
   position: relative;
   display: block;
   box-sizing: border-box;
@@ -123,7 +124,11 @@
 
 .loader-container {
   position: relative;
-  block-size: inherit;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
 }
 
 .loader {
@@ -135,6 +140,7 @@
 
 .footer {
   display: flex;
+  flex-shrink: 0;
   box-sizing: border-box;
   align-items: center;
   line-height: var(--calcite-font-line-height-base);
@@ -191,7 +197,6 @@
 }
 
 .text-area.text-area--only {
-  block-size: var(--calcite-internal-text-area-block-size, 100%);
   min-block-size: var(--calcite-text-area-min-height, 0);
 }
 

@@ -1,5 +1,3 @@
-import { throttle } from "es-toolkit";
-import { createRef } from "lit/directives/ref.js";
 import {
   LitElement,
   property,
@@ -16,7 +14,7 @@ import { getLabelText } from "../../utils/label";
 import { type LabelableComponent, useLabel } from "../../controllers/useLabel";
 import { slotChangeHasAssignedElement } from "../../utils/dom";
 import { NumberingSystem, numberStringFormatter } from "../../utils/locale";
-import { createObserver, updateRefObserver } from "../../utils/observers";
+import { createObserver } from "../../utils/observers";
 import { guid } from "../../utils/guid";
 import { CSS_UTILITY } from "../../utils/resources";
 import { Status } from "../types";
@@ -25,14 +23,13 @@ import { Validation } from "../functional/Validation";
 import { TextualInputComponent } from "../input/common/input";
 import { IconName } from "../icon/types";
 import { useT9n } from "../../controllers/useT9n";
-import { useCancelable } from "../../controllers/useCancelable";
 import type { Label } from "../label/label";
 import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { useForm } from "../../controllers/useForm";
 import { CharacterLengthObj } from "./types";
 import T9nStrings from "./assets/t9n/messages.en.json";
-import { CSS, IDS, NO_DIMENSIONS, RESIZE_TIMEOUT, SLOTS } from "./resources";
+import { CSS, IDS, SLOTS } from "./resources";
 import { styles } from "./text-area.scss";
 import { styles as screenReaderStyles } from "../../styles/component/screen-reader.scss";
 
@@ -188,10 +185,6 @@ export class TextArea
 
   defaultValue?: TextArea["value"];
 
-  private footerRef = createRef<HTMLElement>();
-
-  private loaderContainerRef = createRef<HTMLDivElement>();
-
   formSupport = useForm<this>({
     inputType: "text",
   })(this);
@@ -204,44 +197,26 @@ export class TextArea
 
   private localizedCharacterLengthObj!: CharacterLengthObj;
 
-  private resizeObserver = createObserver("resize", async () => {
-    await this.componentOnReady();
-    const { textAreaHeight, textAreaWidth, loaderHeight, elWidth, footerHeight, footerWidth } =
-      this.getHeightAndWidthOfElements();
-    if (footerWidth > 0 && footerWidth !== textAreaWidth) {
-      this.footerRef.value!.style.width = `${textAreaWidth}px`;
-    }
+  private resizeDimensions = { width: "", height: "" };
 
-    if (this.resize === "none") {
-      return;
-    }
-
-    const { width: elStyleWidth, height: elStyleHeight } = getComputedStyle(this.el);
-    if (this.dimensionsDiffer(elWidth, textAreaWidth) && elStyleWidth !== "auto") {
-      this.updateSizeToAuto("width");
+  // Let the host and footer follow native resizing, not ordinary parent layout changes.
+  // Browsers write inline dimensions when the textarea's resize handle is dragged.
+  private resizeObserver = createObserver("mutation", () => {
+    const { width, height } = this.textAreaEl!.style;
+    if (
+      width !== this.resizeDimensions.width &&
+      (this.resize === "both" || this.resize === "horizontal")
+    ) {
+      this.el.style.width = "auto";
     }
     if (
-      loaderHeight > 0 &&
-      textAreaHeight > 0 &&
-      footerHeight > 0 &&
-      this.dimensionsDiffer(loaderHeight, textAreaHeight + footerHeight) &&
-      elStyleHeight !== "auto"
+      height !== this.resizeDimensions.height &&
+      (this.resize === "both" || this.resize === "vertical")
     ) {
-      this.updateSizeToAuto("height");
+      this.el.style.height = "auto";
     }
+    this.resizeDimensions = { width, height };
   });
-
-  private cancelable = useCancelable<this>()(this);
-
-  // height and width are set to auto here to avoid overlapping on to neighboring elements in the layout when user starts resizing.
-  // throttle is used to avoid flashing of textarea when user resizes.
-  private updateSizeToAuto = throttle(
-    (dimension: "height" | "width"): void => {
-      this.el.style[dimension] = "auto";
-    },
-    RESIZE_TIMEOUT,
-    { edges: ["trailing"] },
-  );
 
   /**
    * Made into a prop for testing purposes only
@@ -495,10 +470,6 @@ export class TextArea
     useLabel(this);
   }
 
-  override connectedCallback(): void {
-    this.cancelable.add(this.updateSizeToAuto);
-  }
-
   override willUpdate(changes: PropertyValues<this>): void {
     let numberFormatOptionsChanged = false;
 
@@ -520,22 +491,9 @@ export class TextArea
     }
   }
 
-  override updated(): void {
-    this.setTextAreaHeight();
-  }
-
-  override disconnectedCallback(): void {
-    this.resizeObserver?.disconnect();
-  }
-
   //#endregion
 
   //#region Private Methods
-
-  private dimensionsDiffer(dimensionA: number, dimensionB: number): boolean {
-    const dimensionTolerance = 1;
-    return Math.abs(dimensionA - dimensionB) > dimensionTolerance;
-  }
 
   private updateNumberFormatter(): void {
     numberStringFormatter.numberFormatOptions = {
@@ -587,49 +545,12 @@ export class TextArea
     };
   }
 
-  private setTextAreaEl(el: HTMLTextAreaElement): void {
-    updateRefObserver(this.resizeObserver, this.textAreaEl, el);
+  private setTextAreaEl(el: HTMLTextAreaElement | undefined): void {
+    this.resizeObserver?.disconnect();
     this.textAreaEl = el;
-  }
-
-  private setTextAreaHeight(): void {
-    const { textAreaHeight, loaderHeight, footerHeight } = this.getHeightAndWidthOfElements();
-    if (loaderHeight <= 0 || textAreaHeight <= 0 || footerHeight <= 0) {
-      return;
+    if (el) {
+      this.resizeObserver?.observe(el, { attributeFilter: ["style"] });
     }
-
-    if (this.dimensionsDiffer(textAreaHeight + footerHeight, loaderHeight)) {
-      this.textAreaEl!.style.height = `${loaderHeight - footerHeight}px`;
-    }
-  }
-
-  private getHeightAndWidthOfElements(): {
-    textAreaHeight: number;
-    textAreaWidth: number;
-    loaderHeight: number;
-    elWidth: number;
-    footerHeight: number;
-    footerWidth: number;
-  } {
-    const { height: textAreaHeight, width: textAreaWidth } = this.textAreaEl
-      ? this.textAreaEl.getBoundingClientRect()
-      : NO_DIMENSIONS;
-    const { height: loaderHeight } = this.loaderContainerRef.value
-      ? this.loaderContainerRef.value.getBoundingClientRect()
-      : NO_DIMENSIONS;
-    const { width: elWidth } = this.el.getBoundingClientRect();
-    const { height: footerHeight, width: footerWidth } = this.footerRef.value
-      ? this.footerRef.value.getBoundingClientRect()
-      : NO_DIMENSIONS;
-
-    return {
-      textAreaHeight,
-      textAreaWidth,
-      loaderHeight,
-      elWidth,
-      footerHeight,
-      footerWidth,
-    };
   }
 
   private replacePlaceholdersInMessages(): string {
@@ -664,7 +585,7 @@ export class TextArea
               tooltipText={this.messages.required}
             />
           )}
-          <div class={CSS.loaderContainer} ref={this.loaderContainerRef}>
+          <div class={CSS.loaderContainer}>
             {this.loading ? loader : null}
             <textarea
               aria-describedby={this.guid}
@@ -703,7 +624,6 @@ export class TextArea
                 [CSS.readOnly]: this.readOnly,
                 [CSS.hide]: !hasFooter,
               }}
-              ref={this.footerRef}
             >
               <div
                 class={{
