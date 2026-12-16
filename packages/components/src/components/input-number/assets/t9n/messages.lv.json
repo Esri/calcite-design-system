@@ -3,6 +3,7 @@
   "clear": "Notīrīt vērtību",
   "confirmInlineEditingChanges": "Saglabāt",
   "enableInlineEditing": "Rediģēt",
+  "invalidNumber": "Please enter a number.",
   "loading": "Ielādē",
   "required": "Obligāts"
 }

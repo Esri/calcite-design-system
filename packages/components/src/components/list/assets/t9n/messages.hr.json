@@ -1,4 +1,7 @@
 {
+  "close": "Close",
+  "collapse": "Collapse",
+  "expand": "Expand",
   "filterEnabled": "Filtar omogućen.",
   "total": "Ukupno stavki: {count}."
 }

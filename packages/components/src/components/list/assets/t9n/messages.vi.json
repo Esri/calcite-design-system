@@ -1,4 +1,7 @@
 {
+  "close": "Close",
+  "collapse": "Collapse",
+  "expand": "Expand",
   "filterEnabled": "Bộ lọc đã được bật.",
   "total": "Tổng số mục: {count}."
 }

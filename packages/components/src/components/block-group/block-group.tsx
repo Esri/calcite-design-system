@@ -114,16 +114,18 @@ export class BlockGroup extends LitElement {
 
   /**
    * When provided, the method will be called to determine whether the element can be moved from the component.
-   * Returning `"clone"` keeps the item visible in the source while dragging and copies it on drop in automatic sort mode.
-   * Drag-and-drop copies use native `cloneNode(true)` behavior, preserving attributes and light DOM.
-   * Non-reflected custom element properties and event listeners are not copied.
+   * During automatic drag-and-drop, returning `"clone"` leaves a deep DOM clone in the source and moves the original item
+   * to the destination. The clone captures the light DOM and attributes at drag start, except for the block's
+   * `id`. It does not preserve non-reflected properties or listeners.
+   * In automatic mode, the sort menu instead creates a shallow clone in the destination and leaves the original in the source.
    *
    * @public
    */
   @property() canPull?: (detail: BlockDragDetail) => boolean | "clone";
 
   /**
-   * When provided, the method will be called to determine whether the element can be added from another `calcite-block-group`.
+   * When provided and this block group has a group, the method determines whether an item can be added
+   * from another `calcite-block-group`, including one with a different group.
    *
    * @public
    */
@@ -133,19 +135,20 @@ export class BlockGroup extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, `calcite-block`s are sortable via a draggable button.
    *
    * @public
    */
-  @property({ reflect: true }) dragEnabled = false;
+  @property({ reflect: true, useDefault: true }) dragEnabled = false;
 
   /**
    * Specifies the component's group identifier.
    *
-   * To drag elements from one `calcite-block-group` into another, both must have the same group value.
+   * To drag elements from one `calcite-block-group` into another, both must have the same group value,
+   * unless the destination has a group and its `canPut` method allows the transfer.
    *
    * @public
    */
@@ -159,17 +162,16 @@ export class BlockGroup extends LitElement {
   @property() label!: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the expansion mode of the component, where:
@@ -182,7 +184,7 @@ export class BlockGroup extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) expandMode: Extract<
+  @property({ reflect: true, useDefault: true }) expandMode: Extract<
     "single" | "single-persist" | "multiple",
     SelectionMode
   > = "multiple";
@@ -192,7 +194,7 @@ export class BlockGroup extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) sortDisabled = false;
+  @property({ reflect: true, useDefault: true }) sortDisabled = false;
 
   /**
    * Specifies who manages item order.
@@ -386,14 +388,18 @@ export class BlockGroup extends LitElement {
   }
 
   private updateGroupItems(): void {
-    const { el, group } = this;
+    const { dragEnabled, el, group } = this;
 
-    const rootNode = getRootNode(el);
-
-    const blockGroups = group
+    const blockGroups = dragEnabled
       ? Array.from(
-          rootNode.querySelectorAll<BlockGroup["el"]>(`${blockGroupSelector}[group="${group}"]`),
-        ).filter((blockGroup) => !blockGroup.disabled && blockGroup.dragEnabled)
+          getRootNode(el).querySelectorAll<BlockGroup["el"]>(`${blockGroupSelector}[group]`),
+        ).filter(
+          (blockGroup) =>
+            blockGroup.group &&
+            !blockGroup.disabled &&
+            blockGroup.dragEnabled &&
+            (blockGroup.group === group || !!blockGroup.canPut),
+        )
       : [];
 
     this.sortHandleMenuItems = blockGroups.map((element) => ({
@@ -465,6 +471,10 @@ export class BlockGroup extends LitElement {
     if (this.sortMode !== "manual") {
       this.updateBlockItemsDebounced();
     }
+  }
+
+  onSortDestinationChange(): void {
+    this.updateBlockItemsDebounced();
   }
 
   onDragEnd(detail: BlockDragDetail): void {

@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-next.0](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-tailwind-preset@1.2.0-next.7...@esri/calcite-tailwind-preset@2.0.0-next.0) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+- **icon:** Removes deprecated `--calcite-ui-icon-color` token.
+
+- Use `--calcite-icon-color` token instead.
+
+### Code Refactoring
+
+- **icon:** remove deprecated token ([#15559](https://github.com/Esri/calcite-design-system/issues/15559)), closes [#15208](https://github.com/Esri/calcite-design-system/issues/15208)
+
+## [1.2.0-next.7](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-tailwind-preset@1.2.0-next.6...@esri/calcite-tailwind-preset@1.2.0-next.7) (2026-12-03)
+
+**Note:** Version bump only for package @esri/calcite-tailwind-preset
+
 ## [1.2.0-next.6](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-tailwind-preset@1.2.0-next.5...@esri/calcite-tailwind-preset@1.2.0-next.6) (2026-12-02)
 
 **Note:** Version bump only for package @esri/calcite-tailwind-preset

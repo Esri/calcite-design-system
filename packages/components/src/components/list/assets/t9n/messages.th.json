@@ -1,4 +1,7 @@
 {
+  "close": "Close",
+  "collapse": "Collapse",
+  "expand": "Expand",
   "filterEnabled": "เปิดใช้งานตัวกรองแล้ว",
   "total": "รายการทั้งหมด: {count}"
 }

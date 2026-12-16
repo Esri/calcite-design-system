@@ -5,6 +5,11 @@
   overflow: hidden;
 }
 
+:host([data-dnd-placeholder]) {
+  box-sizing: border-box;
+  min-block-size: var(--calcite-internal-sortable-placeholder-block-size);
+}
+
 :host([data-dnd-placeholder="hidden"])::before,
 ::slotted([data-dnd-placeholder="hidden"])::before,
 :host([data-calcite-sort-position="before"])::after,

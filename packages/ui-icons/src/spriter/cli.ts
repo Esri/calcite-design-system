@@ -1,15 +1,16 @@
-"use strict";
 import spriter from "./index.js";
+import type { Config } from "./index.js";
 import { readFileSync } from "node:fs";
 const args = process.argv.slice(2); // skip runtime & script args
-function hasArg(name, shorthand) {
+function hasArg(name: string, shorthand: string): boolean {
   return getArgIndex(name, shorthand) > -1;
 }
-function getArgIndex(name, shorthand) {
+function getArgIndex(name: string, shorthand: string): number {
   return args.findIndex((arg) => arg === `--${name}` || arg === `-${shorthand}`);
 }
-function getArg(name, shorthand) {
-  return args[getArgIndex(name, shorthand) + 1];
+function getArg(name: string, shorthand: string): string | undefined {
+  const index = getArgIndex(name, shorthand);
+  return index === -1 ? undefined : args[index + 1];
 }
 if (hasArg("help", "h")) {
   process.stdout.write(`
@@ -19,12 +20,14 @@ if (hasArg("help", "h")) {
   `);
   process.exit(0);
 }
-function getConfig() {
-  let input = getArg("input", "i");
-  if (input) {
+function getConfig(): Config {
+  const configPath = getArg("input", "i");
+  let input: Config["input"];
+  if (configPath) {
     try {
-      const configFileContents = readFileSync(input);
-      input = JSON.parse(configFileContents).input;
+      const configFileContents = readFileSync(configPath, "utf8");
+      const config: Config = JSON.parse(configFileContents);
+      input = config.input;
     } catch (error) {
       process.stderr.write(`config - could not read input: ${error}`);
       process.exit(1);

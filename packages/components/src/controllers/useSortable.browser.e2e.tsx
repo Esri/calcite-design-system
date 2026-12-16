@@ -53,26 +53,11 @@ describe("non-mouse drag activation", () => {
     expect(Array.from(state.el.children)).toEqual([state.items[1], state.items[2], state.items[0]]);
   }
 
-  it("activates touch after the hold delay and commits the drop", async () => {
+  it("does not activate touch below the drag distance threshold", async () => {
     const state = await setup("touch");
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     await commands.pointerInput("touch", "down", state.x, state.y);
-    await vi.advanceTimersByTimeAsync(249);
-    expect(state.started).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(1);
-    vi.useRealTimers();
-    await vi.waitFor(() => expect(state.started).toHaveBeenCalledTimes(1));
-    await drop("touch", state);
-  });
-
-  it("cancels touch activation when movement exceeds the delay tolerance", async () => {
-    const state = await setup("touch");
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    await commands.pointerInput("touch", "down", state.x, state.y);
-    await commands.pointerInput("touch", "move", state.x + 15, state.y);
-    await vi.advanceTimersByTimeAsync(300);
-    vi.useRealTimers();
-    await commands.pointerInput("touch", "up", state.x + 15, state.y);
+    await commands.pointerInput("touch", "move", state.x + 2, state.y);
+    await commands.pointerInput("touch", "up", state.x + 2, state.y);
     expect(state.started).not.toHaveBeenCalled();
     expect(state.changed).not.toHaveBeenCalled();
     expect(Array.from(state.el.children)).toEqual(state.items);

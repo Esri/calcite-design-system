@@ -2,8 +2,7 @@ import { E2EPage, newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { beforeEach, describe, expect, it } from "vitest";
 import { html } from "../../../support/formatting";
 import { numberStringFormatter } from "../../utils/locale";
-import { assertCaretPosition, findAll, isElementFocused, selectText } from "../../tests/utils/puppeteer";
-import { DEBOUNCE } from "../../utils/resources";
+import { assertCaretPosition, findAll, isElementFocused } from "../../tests/utils/puppeteer";
 import type { InputMessage } from "../input-message/input-message";
 import { mockConsole } from "../../tests/utils/logging";
 import type { Input } from "./input";
@@ -19,90 +18,6 @@ const delayFor2UpdatesInMs = 200;
 async function typeNumberValue(page: E2EPage, numberAsText: string): Promise<void> {
   await page.keyboard.type(numberAsText, numberAsText.length > 1 ? { delay: 100 } : undefined);
 }
-
-describe("emits events when value is modified", () => {
-  type CodeBranchingTypes = Extract<Input["el"]["type"], "text" | "number">;
-
-  async function assertChangeEvents(type: CodeBranchingTypes): Promise<void> {
-    const page = await newE2EPage();
-    await page.setContent(html`<calcite-input type="${type}"></calcite-input>`);
-
-    const element = await page.find("calcite-input");
-    const calciteInputInput = await element.spyOnEvent("calciteInputInput");
-    const calciteInputChange = await element.spyOnEvent("calciteInputChange");
-
-    const inputFirstPart = "12345";
-    await element.callMethod("setFocus");
-    await page.waitForChanges();
-    await typeNumberValue(page, inputFirstPart);
-
-    await page.waitForChanges();
-    await page.waitForTimeout(DEBOUNCE.filter);
-
-    expect(await element.getProperty("value")).toBe(inputFirstPart);
-    expect(calciteInputInput).toHaveReceivedEventTimes(5);
-    expect(calciteInputChange).toHaveReceivedEventTimes(0);
-
-    await element.callMethod("setFocus");
-    await page.waitForChanges();
-    await page.keyboard.press("Enter");
-    expect(calciteInputInput).toHaveReceivedEventTimes(5);
-    expect(calciteInputChange).toHaveReceivedEventTimes(1);
-
-    await element.callMethod("setFocus");
-    await page.waitForChanges();
-    await page.keyboard.press("Enter");
-    expect(calciteInputInput).toHaveReceivedEventTimes(5);
-    expect(calciteInputChange).toHaveReceivedEventTimes(1);
-
-    const textSecondPart = "67890";
-    await element.callMethod("setFocus");
-    await page.waitForChanges();
-    await typeNumberValue(page, textSecondPart);
-
-    await page.waitForChanges();
-    await page.waitForTimeout(DEBOUNCE.filter);
-
-    expect(calciteInputInput).toHaveReceivedEventTimes(10);
-    expect(calciteInputChange).toHaveReceivedEventTimes(1);
-
-    await element.callMethod("setFocus");
-    await page.waitForChanges();
-    await page.keyboard.press("Tab");
-    expect(calciteInputInput).toHaveReceivedEventTimes(10);
-    expect(calciteInputChange).toHaveReceivedEventTimes(2);
-    expect(await element.getProperty("value")).toBe(`${inputFirstPart}${textSecondPart}`);
-
-    await element.callMethod("setFocus");
-    await page.waitForChanges();
-    await page.keyboard.press("Tab");
-    expect(calciteInputInput).toHaveReceivedEventTimes(10);
-    expect(calciteInputChange).toHaveReceivedEventTimes(2);
-    expect(await element.getProperty("value")).toBe(`${inputFirstPart}${textSecondPart}`);
-
-    const programmaticSetValue = "1337";
-    element.setProperty("value", programmaticSetValue);
-    await page.waitForChanges();
-
-    expect(await element.getProperty("value")).toBe(programmaticSetValue);
-    expect(calciteInputInput).toHaveReceivedEventTimes(10);
-    expect(calciteInputChange).toHaveReceivedEventTimes(2);
-
-    await element.callMethod("setFocus");
-    await page.waitForChanges();
-    await selectText(element);
-    await page.keyboard.press("Backspace");
-    await page.keyboard.press("Tab");
-
-    expect(await element.getProperty("value")).toBe("");
-    expect(calciteInputInput).toHaveReceivedEventTimes(11);
-    expect(calciteInputChange).toHaveReceivedEventTimes(3);
-  }
-
-  it("emits when type is text", () => assertChangeEvents("text"));
-
-  it("emits when type is number", () => assertChangeEvents("number"));
-});
 
 it("allows restricting input length", async () => {
   const page = await newE2EPage();
@@ -409,26 +324,6 @@ it("sanitize leading zeros from number input value", async () => {
   await typeNumberValue(page, "0000000");
   await page.waitForChanges();
   expect(await element.getProperty("value")).toBe("10000000");
-});
-
-it("sanitize extra dashes from number input value", async () => {
-  const page = await newE2EPage();
-  await page.setContent(`<calcite-input type="number"></calcite-input>`);
-
-  const element = await page.find("calcite-input");
-  await element.callMethod("setFocus");
-  await page.waitForChanges();
-
-  await typeNumberValue(page, "1--2---3");
-  await page.waitForChanges();
-  expect(await element.getProperty("value")).toBe("123");
-
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowLeft");
-  await typeNumberValue(page, "----");
-  await page.waitForChanges();
-  expect(await element.getProperty("value")).toBe("-123");
 });
 
 describe("ArrowUp/ArrowDown function of moving caret to the beginning/end of text within calcite-input", () => {

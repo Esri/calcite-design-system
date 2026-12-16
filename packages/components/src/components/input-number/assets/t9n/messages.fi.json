@@ -3,6 +3,7 @@
   "clear": "Tyhjennä arvo",
   "confirmInlineEditingChanges": "Tallenna",
   "enableInlineEditing": "Muokkaa",
+  "invalidNumber": "Please enter a number.",
   "loading": "Ladataan",
   "required": "Pakollinen"
 }

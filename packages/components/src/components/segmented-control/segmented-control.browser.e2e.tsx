@@ -277,6 +277,14 @@ describe("disabled", () => {
 
 describe("theme", () => {
   themed(() => mount("calcite-segmented-control"), {
+    "--calcite-segmented-control-background-color": {
+      shadowSelector: `.${CSS.itemWrapper}`,
+      targetProp: "backgroundColor",
+    },
+    "--calcite-segmented-control-shadow": {
+      shadowSelector: `.${CSS.itemWrapper}`,
+      targetProp: "boxShadow",
+    },
     "--calcite-segmented-control-corner-radius": {
       shadowSelector: `.${CSS.itemWrapper}`,
       targetProp: "borderRadius",

@@ -4,8 +4,10 @@ import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storyboo
 import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Chip } from "./chip";
+import type { ChipGroup } from "../chip-group/chip-group";
 import "./chip"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 import "../avatar/avatar"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import "../chip-group/chip-group"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
 const { scale, appearance, kind } = ATTRIBUTES;
 
@@ -186,6 +188,35 @@ export const withAvatarAndIconAndClosable = (): string => {
     </div>
   `;
 };
+
+export const closablePrimaryFocus = (): string => html`
+  <calcite-chip-group label="Layers" selection-mode="multiple">
+    <calcite-chip closable label="Roads">Roads</calcite-chip>
+  </calcite-chip-group>
+  <script>
+    (async () => {
+      await customElements.whenDefined("calcite-chip-group");
+      await document.querySelector("calcite-chip-group").setFocus();
+    })();
+  </script>
+`;
+closablePrimaryFocus.parameters = { chromatic: { delay: 1000 } };
+
+export const closableCloseFocus = (): string => html`
+  <calcite-chip-group label="Layers" selection-mode="multiple">
+    <calcite-chip closable label="Roads">Roads</calcite-chip>
+  </calcite-chip-group>
+`;
+closableCloseFocus.play = async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
+  const group = canvasElement.querySelector<ChipGroup["el"]>("calcite-chip-group")!;
+  await group.componentOnReady();
+  await group.setFocus();
+  const chip = group.querySelector("calcite-chip")!;
+  await chip.componentOnReady();
+  // Storybook's simulated Tab navigation does not traverse shadow roots.
+  await chip.shadowRoot!.querySelector("calcite-action")!.setFocus();
+};
+closableCloseFocus.parameters = { chromatic: { delay: 1000 } };
 
 export const overriddenIconColor = (): string =>
   html`<calcite-chip icon="banana" style="--calcite-icon-color: #ac9f42" label="Banana" closable>Banana</calcite-chip>`;

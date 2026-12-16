@@ -21,7 +21,7 @@ it("renders default props when none are provided", async () => {
   const element = await page.find("calcite-notice");
   const close = await page.find(`calcite-notice >>> .${CSS.close}`);
   const icon = await page.find(`calcite-notice >>> .${CSS.icon}`);
-  expect(element).toEqualAttribute("kind", "brand");
+  expect(await element.getProperty("kind")).toBe("brand");
   expect(close).toBeNull();
   expect(icon).toBeNull();
 });

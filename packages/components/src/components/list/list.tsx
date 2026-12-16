@@ -243,16 +243,18 @@ export class List extends LitElement {
 
   /**
    * When provided, the method will be called to determine whether the element can be moved from the component.
-   * Returning `"clone"` keeps the item visible in the source while dragging and copies it on drop in automatic sort mode.
-   * Drag-and-drop copies use native `cloneNode(true)` behavior, preserving attributes and light DOM.
-   * Non-reflected custom element properties and event listeners are not copied.
+   * During automatic drag-and-drop, returning `"clone"` leaves a deep DOM clone in the source and moves the original item
+   * to the destination. The clone captures the light DOM and attributes at drag start, except for the item's
+   * `id`. It does not preserve non-reflected properties or listeners.
+   * In automatic mode, the sort menu instead creates a shallow clone in the destination and leaves the original in the source.
    *
    * @public
    */
   @property() canPull?: (detail: ListDragDetail) => boolean | "clone";
 
   /**
-   * When provided, the method will be called to determine whether the element can be added from another `calcite-list`.
+   * When provided and this list has a group, the method determines whether an item can be added
+   * from another `calcite-list`, including one with a different group.
    *
    * @public
    */
@@ -262,21 +264,21 @@ export class List extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, `calcite-list-item`s are sortable via a draggable button.
    *
    * @public
    */
-  @property({ reflect: true }) dragEnabled = false;
+  @property({ reflect: true, useDefault: true }) dragEnabled = false;
 
   /**
    * When `true`, an input appears at the top of the component that can be used by end users to filter `calcite-list-item`s.
    *
    * @public
    */
-  @property({ reflect: true }) filterEnabled = false;
+  @property({ reflect: true, useDefault: true }) filterEnabled = false;
 
   /**
    * Specifies a function to control the filtering of `calcite-list-item`s.
@@ -320,7 +322,7 @@ export class List extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) filterText: string = "";
+  @property({ reflect: true, useDefault: true }) filterText: string = "";
 
   /**
    * The currently filtered `calcite-list-item` data.
@@ -328,7 +330,7 @@ export class List extends LitElement {
    * @public
    * @readonly
    */
-  @property() filteredData: ItemData[] = [];
+  @property({ useDefault: true }) filteredData: ItemData[] = [];
 
   /**
    * The currently filtered `calcite-list-item`s.
@@ -336,12 +338,13 @@ export class List extends LitElement {
    * @public
    * @readonly
    */
-  @property() filteredItems: ListItem["el"][] = [];
+  @property({ useDefault: true }) filteredItems: ListItem["el"][] = [];
 
   /**
    * Specifies the component's group identifier.
    *
-   * To drag elements from one `calcite-list` into another, both must have the same group value.
+   * To drag elements from one `calcite-list` into another, both must have the same group value,
+   * unless the destination has a group and its `canPut` method allows the transfer.
    *
    * @public
    */
@@ -355,7 +358,7 @@ export class List extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) interactionMode: InteractionMode = "interactive";
+  @property({ reflect: true, useDefault: true }) interactionMode: InteractionMode = "interactive";
 
   /**
    * @public
@@ -365,11 +368,10 @@ export class List extends LitElement {
   @property() label!: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -387,12 +389,11 @@ export class List extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) displayMode: ListDisplayMode = "flat";
+  @property({ reflect: true, useDefault: true }) displayMode: ListDisplayMode = "flat";
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 
@@ -400,7 +401,7 @@ export class List extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * The currently selected items.
@@ -408,7 +409,7 @@ export class List extends LitElement {
    * @public
    * @readonly
    */
-  @property() selectedItems: ListItem["el"][] = [];
+  @property({ useDefault: true }) selectedItems: ListItem["el"][] = [];
 
   /**
    * Specifies the component's selection appearance.
@@ -419,7 +420,7 @@ export class List extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selectionAppearance: Extract<
+  @property({ reflect: true, useDefault: true }) selectionAppearance: Extract<
     "icon" | "border" | "highlight",
     SelectionAppearance
   > = "icon";
@@ -434,7 +435,7 @@ export class List extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "none" | "multiple" | "single" | "single-persist",
     SelectionMode
   > = "none";
@@ -444,7 +445,7 @@ export class List extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) sortDisabled = false;
+  @property({ reflect: true, useDefault: true }) sortDisabled = false;
 
   /**
    * Specifies who manages item order.
@@ -957,6 +958,10 @@ export class List extends LitElement {
     }
   }
 
+  onSortDestinationChange(): void {
+    this.updateListItemsDebounced();
+  }
+
   onDragEnd(detail: ListDragDetail): void {
     this.calciteListDragEnd.emit(detail);
   }
@@ -1173,14 +1178,16 @@ export class List extends LitElement {
   }
 
   private updateGroupItems(): void {
-    const { el, group, scale } = this;
+    const { dragEnabled, el, group, scale } = this;
 
-    const rootNode = getRootNode(el);
-
-    const lists = group
-      ? Array.from(
-          rootNode.querySelectorAll<List["el"]>(`${listSelector}[group="${group}"]`),
-        ).filter((list) => !list.disabled && list.dragEnabled)
+    const lists = dragEnabled
+      ? Array.from(getRootNode(el).querySelectorAll<List["el"]>(`${listSelector}[group]`)).filter(
+          (list) =>
+            list.group &&
+            !list.disabled &&
+            list.dragEnabled &&
+            (list.group === group || !!list.canPut),
+        )
       : [];
 
     this.sortHandleMenuItems = lists.map((element) => ({

@@ -16,7 +16,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-notice-spacing-token-small: var(--calcite-space-md);
   --calcite-notice-spacing-token-large: var(--calcite-space-lg);
   @include shared.slotted("title", "*", ".container") {
@@ -51,7 +51,7 @@
   }
 }
 
-:host([width="auto"]) {
+:host(:is([width="auto"], :not([width]))) {
   inline-size: auto;
 }
 
@@ -99,7 +99,7 @@
   }
 }
 
-:host([open][appearance="outline-fill"]) .container {
+:host([open]:is([appearance="outline-fill"], :not([appearance]))) .container {
   border: var(--calcite-border-width-sm) solid;
 }
 
@@ -195,8 +195,13 @@ $notice-kinds:
 @each $notice-kind in $notice-kinds {
   $name: list.nth($notice-kind, 1);
   $kind: list.nth($notice-kind, 2);
+  $kind-selector: '[kind="#{$name}"]';
 
-  :host([kind="#{$name}"][appearance="outline-fill"]) .container {
+  @if $name == "brand" {
+    $kind-selector: ":is(#{$kind-selector}, :not([kind]))";
+  }
+
+  :host(#{$kind-selector}:is([appearance="outline-fill"], :not([appearance]))) .container {
     border-color: var(--calcite-notice-border-color, rgb(from $kind r g b / var(--calcite-opacity-half)));
     background-color: var(
       --calcite-notice-background-color,
@@ -204,13 +209,13 @@ $notice-kinds:
     );
   }
 
-  :host([kind="#{$name}"][appearance="outline-fill"]) .notice-icon,
-  :host([kind="#{$name}"][appearance="transparent"]) .notice-icon {
+  :host(#{$kind-selector}:is([appearance="outline-fill"], :not([appearance]))) .notice-icon,
+  :host(#{$kind-selector}[appearance="transparent"]) .notice-icon {
     color: $kind;
   }
 }
 
-:host([kind="neutral"][appearance="outline-fill"]) .container {
+:host([kind="neutral"]:is([appearance="outline-fill"], :not([appearance]))) .container {
   border-color: var(--calcite-color-border-2);
   background-color: var(
     --calcite-notice-background-color,
