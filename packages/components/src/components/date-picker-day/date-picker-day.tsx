@@ -47,12 +47,12 @@ export class DatePickerDay extends LitElement {
   /**
    * When `true`, the component is active.
    */
-  @property({ reflect: true }) active = false;
+  @property({ reflect: true, useDefault: true }) active = false;
 
   /**
    * Date is in the current month.
    */
-  @property({ reflect: true }) currentMonth = false;
+  @property({ reflect: true, useDefault: true }) currentMonth = false;
 
   /**
    * The DateTimeFormat used to provide screen reader labels.
@@ -67,29 +67,29 @@ export class DatePickerDay extends LitElement {
   @property() day!: number;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * Date is the end of date range.
    */
-  @property({ reflect: true }) endOfRange = false;
+  @property({ reflect: true, useDefault: true }) endOfRange = false;
 
   /**
    * Date is currently highlighted as part of the range,
    */
-  @property({ reflect: true }) highlighted = false;
+  @property({ reflect: true, useDefault: true }) highlighted = false;
 
   /**
-   * When `true`, activates the component's range mode to allow a start and end date.
+   * @copyDoc
    */
-  @property({ reflect: true }) range = false;
+  @property({ reflect: true, useDefault: true }) range = false;
 
   /**
    * Date is being hovered and within the set range.
    */
-  @property({ reflect: true }) rangeHover = false;
+  @property({ reflect: true, useDefault: true }) rangeHover = false;
 
   /**
    * Specifies the size of the component.
@@ -97,17 +97,17 @@ export class DatePickerDay extends LitElement {
   @property({ reflect: true }) scale!: Scale;
 
   /**
-   * When `true`, the component is selected.
+   * @copyDoc
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * Date is the start of date range.
    */
-  @property({ reflect: true }) startOfRange = false;
+  @property({ reflect: true, useDefault: true }) startOfRange = false;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    */
   @property() value!: Date;
 

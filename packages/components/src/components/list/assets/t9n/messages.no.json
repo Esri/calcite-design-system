@@ -1,4 +1,7 @@
 {
+  "close": "Close",
+  "collapse": "Collapse",
+  "expand": "Expand",
   "filterEnabled": "Filter aktivert.",
   "total": "Samlet antall elementer: {count}."
 }

@@ -1,21 +1,11 @@
 import { createRef } from "lit/directives/ref.js";
-import {
-  createEvent,
-  h,
-  JsxNode,
-  LitElement,
-  method,
-  property,
-  state,
-  ToEvents,
-} from "@arcgis/lumina";
+import { createEvent, h, JsxNode, LitElement, method, property, state } from "@arcgis/lumina";
 import { getIconScale } from "../../utils/component";
 import { slotChangeHasAssignedElement } from "../../utils/dom";
 import { LogicalFlowPosition, Scale, SelectionMode } from "../types";
 import { isActivationKey } from "../../utils/key";
 import { IconName } from "../icon/types";
 import { useT9n } from "../../controllers/useT9n";
-import type { Checkbox } from "../checkbox/checkbox";
 import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { CSS, ICONS, SLOTS } from "./resources";
@@ -180,11 +170,10 @@ export class Card extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -193,11 +182,10 @@ export class Card extends LitElement {
   @property() label?: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -206,32 +194,22 @@ export class Card extends LitElement {
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * Specifies the size of the component. When contained in a parent `calcite-card-group`, inherits the parent's `scale` value, but can be overridden if needed.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * When `true`, the component is selectable.
-   *
    * @public
-   * @deprecated in v3.0.0, removal target v6.0.0 - Use the `selectionMode` property on a parent `calcite-card-group` instead.
+   * @copyDoc
    */
-  @property({ reflect: true }) selectable = false;
-
-  /**
-   * When `true`, the component is selected.
-   *
-   * @public
-   */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * This internal property, managed by a containing `calcite-card-group`, is
    * conditionally set based on the `selectionMode` of the parent
    */
-  @property() selectionMode: Extract<
+  @property({ useDefault: true }) selectionMode: Extract<
     "multiple" | "single" | "single-persist" | "none",
     SelectionMode
   > = "none";
@@ -241,7 +219,8 @@ export class Card extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) thumbnailPosition: LogicalFlowPosition = "block-start";
+  @property({ reflect: true, useDefault: true }) thumbnailPosition: LogicalFlowPosition =
+    "block-start";
 
   //#endregion
 
@@ -267,7 +246,10 @@ export class Card extends LitElement {
   //#region Events
 
   /**
-   * Fires when the deprecated `selectable` is true, or `selectionMode` set on parent `calcite-card-group` is not `none` and the component is selected.
+   * Fires when the component resides in a parent `calcite-card-group` with a `selectionMode` that is not `"none"`
+   * and its `selected` state changes.
+   *
+   * Setting `selected` directly on the component does not fire the event.
    *
    * @public
    */
@@ -302,7 +284,7 @@ export class Card extends LitElement {
   }
 
   private keyDownHandler(event: KeyboardEvent): void {
-    if (event.target === this.containerRef.value && !this.selectable && !this.disabled) {
+    if (event.target === this.containerRef.value && !this.disabled) {
       if (isActivationKey(event.key) && this.selectionMode !== "none") {
         this.calciteCardSelect.emit();
         event.preventDefault();
@@ -312,14 +294,9 @@ export class Card extends LitElement {
 
   private cardBodyClickHandler(event: MouseEvent): void {
     const isFromScreenReader = event.target === this.containerRef.value;
-    if (isFromScreenReader && !this.selectable && !this.disabled && this.selectionMode !== "none") {
+    if (isFromScreenReader && !this.disabled && this.selectionMode !== "none") {
       this.calciteCardSelect.emit();
     }
-  }
-
-  private selectCardDeprecated(event: ToEvents<Checkbox>["calciteCheckboxChange"]): void {
-    this.selected = event.currentTarget.checked;
-    this.calciteCardSelect.emit();
   }
 
   private cardSelectClick(event: PointerEvent): void {
@@ -333,18 +310,6 @@ export class Card extends LitElement {
   //#endregion
 
   //#region Rendering
-
-  private renderCheckboxDeprecated(): JsxNode {
-    return (
-      <calcite-label class={CSS.checkboxWrapperDeprecated}>
-        <calcite-checkbox
-          checked={this.selected}
-          label={this.messages.select}
-          oncalciteCheckboxChange={this.selectCardDeprecated}
-        />
-      </calcite-label>
-    );
-  }
 
   private renderThumbnail(): JsxNode {
     return (
@@ -376,7 +341,6 @@ export class Card extends LitElement {
 
     return (
       <header class={CSS.header} hidden={!showHeader}>
-        {this.selectable ? this.renderCheckboxDeprecated() : null}
         <div class={CSS.headerTextContainer}>
           <slot name={SLOTS.heading} onSlotChange={this.handleHeadingSlotChange} />
           <slot name={SLOTS.description} onSlotChange={this.handleDescriptionSlotChange} />
@@ -415,7 +379,7 @@ export class Card extends LitElement {
           onKeyDown={this.keyDownHandler}
           ref={this.containerRef}
           role={role}
-          tabIndex={!this.selectable || this.disabled ? 0 : -1}
+          tabIndex={0}
         >
           {this.loading ? (
             <div ariaLive="polite" class="calcite-card-loader-container">

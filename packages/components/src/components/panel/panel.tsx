@@ -25,7 +25,7 @@ import {
   FlipPlacement,
   LogicalPlacement,
   OverlayPositioning,
-} from "../../utils/floating-ui";
+} from "../../controllers/useFloatingUi";
 import { CollapseDirection, Scale } from "../types";
 import { useT9n } from "../../controllers/useT9n";
 import type { Alert } from "../alert/alert";
@@ -377,9 +377,8 @@ export class Panel extends LitElement {
   //#region Public Properties
 
   /**
-   * Passes a function to run before the component closes.
-   *
    * @public
+   * @copyDoc
    */
   @property() beforeClose?: () => Promise<void>;
 
@@ -387,13 +386,13 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property({ reflect: true, useDefault: true }) closable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get closed(): boolean {
     return this._closed;
   }
@@ -409,21 +408,19 @@ export class Panel extends LitElement {
    *
    * @public
    */
-  @property() collapseDirection: CollapseDirection = "down";
+  @property({ useDefault: true }) collapseDirection: CollapseDirection = "down";
 
   /**
-   * When `true`, hides the component's content area.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) collapsed = false;
+  @property({ reflect: true, useDefault: true }) collapsed = false;
 
   /**
-   * When `true`, the component is collapsible.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) collapsible = false;
+  @property({ reflect: true, useDefault: true }) collapsible = false;
 
   /**
    * @public
@@ -432,15 +429,15 @@ export class Panel extends LitElement {
   @property() description?: string;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
    * @copyDoc
+   * @remarks Nonempty content assigned to the `heading` slot takes precedence over this property for the rendered heading.
    */
   @property() heading?: string;
 
@@ -451,32 +448,43 @@ export class Panel extends LitElement {
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 
   /**
-   * When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
-   * When `true`, a busy indicator is displayed.
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) loading = false;
+
+  /**
+   * Specifies the size of the loader. When omitted, the size adapts to the component's dimensions.
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property() loaderScale?: Scale;
+
+  /**
+   * Specifies the text displayed by the loader.
+   *
+   * @public
+   */
+  @property() loaderText?: string;
 
   /**
    * When `true`, enables focus trapping and dialog semantics on behalf of a parent component.
    *
    * @internal
    */
-  @property() focusTrapEnabledByParent = false;
+  @property({ useDefault: true }) focusTrapEnabledByParent = false;
 
   /**
    * When `true`, disables focus trapping and dialog semantics.
@@ -484,16 +492,10 @@ export class Panel extends LitElement {
    * @public
    * @since 6.0
    */
-  @property() focusTrapDisabled = false;
+  @property({ useDefault: true }) focusTrapDisabled = false;
 
   /**
-   * Specifies custom focus trap configuration on the component.
-   *
-   * - `"allowOutsideClick"` allows outside clicks.
-   * - `"initialFocus"` enables initial focus.
-   * - `"returnFocusOnDeactivate"` returns focus when not active.
-   * - `"extraContainers"` specifies additional focusable elements external to the trap, such as 3rd-party components appending elements to the document body.
-   * - `"setReturnFocus"` customizes the element to which focus is returned when the trap is deactivated. Return `false` to prevent focus return, or `undefined` to use the default behavior (returning focus to the element focused before activation).
+   * @copyDoc
    */
   @property() focusTrapOptions?: Partial<FocusTrapOptions>;
 
@@ -504,18 +506,17 @@ export class Panel extends LitElement {
   @property() menuFlipPlacements?: FlipPlacement[];
 
   /**
-   * When `true`, the action menu items in the `header-menu-actions` slot are open.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) menuOpen = false;
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
   /**
-   * Determines where the action menu will be positioned.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
+  @property({ reflect: true, useDefault: true }) menuPlacement: LogicalPlacement =
+    defaultEndMenuPlacement;
 
   /**
    * @public
@@ -527,38 +528,30 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   //#endregion
 
   //#region Public Methods
 
   /**
-   * Scrolls the component's content to a specified set of coordinates.
-   *
    * @public
-   * @example
-   * myCalciteFlowItem.scrollContentTo({
-   *   left: 0, // Specifies the number of pixels along the X axis to scroll the window or element.
-   *   top: 0, // Specifies the number of pixels along the Y axis to scroll the window or element
-   *   behavior: "auto" // Specifies whether the scrolling should animate smoothly (smooth), or happen instantly in a single jump (auto, the default value).
-   * });
-   * @param options - allows specific coordinates to be defined.
-   * @returns promise that resolves once the content is scrolled to.
+   * @copyDoc
+   * @param options
    */
   @method()
   async scrollContentTo(options?: ScrollToOptions): Promise<void> {
@@ -578,9 +571,8 @@ export class Panel extends LitElement {
   }
 
   /**
-   * Updates the element(s) that are included in the focus-trap of the component.
-   *
-   * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
+   * @copyDoc
+   * @param extraContainers
    */
   @method()
   async updateFocusTrapElements(
@@ -640,7 +632,11 @@ export class Panel extends LitElement {
   }
 
   override willUpdate(changes: PropertyValues<this>): void {
-    if (changes.has("collapsed") && this.hasUpdated) {
+    if (
+      changes.has("collapsed") &&
+      changes.get("collapsed") !== this.collapsed &&
+      this.hasUpdated
+    ) {
       if (this.collapsed) {
         this.calcitePanelCollapse.emit();
       } else {
@@ -692,7 +688,9 @@ export class Panel extends LitElement {
       }
     }
 
+    const oldValue = this._closed;
     this._closed = value;
+    this.requestUpdate("closed", oldValue);
   }
 
   private resizeHandler(): void {
@@ -1076,7 +1074,7 @@ export class Panel extends LitElement {
     this.showHeaderContent = showHeaderContent;
 
     return (
-      <header
+      <div
         class={{
           [CSS.header]: true,
           [CSS.headerNoRow]: hasHeaderTop && !this.hasHeaderRow && !hasActionBar && !hasContentTop,
@@ -1098,7 +1096,7 @@ export class Panel extends LitElement {
         </div>
         {this.renderActionBar()}
         {this.renderContentTop()}
-      </header>
+      </div>
     );
   }
 
@@ -1197,7 +1195,13 @@ export class Panel extends LitElement {
     return (
       <this.interactiveContainer disabled={disabled}>
         {panelNode}
-        {loading ? <calcite-scrim loading={loading} /> : null}
+        {loading ? (
+          <calcite-scrim
+            loaderScale={this.loaderScale}
+            loaderText={this.loaderText}
+            loading={loading}
+          />
+        ) : null}
       </this.interactiveContainer>
     );
   }

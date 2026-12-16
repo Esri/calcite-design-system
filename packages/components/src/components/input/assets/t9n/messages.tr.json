@@ -3,6 +3,7 @@
   "clear": "Değeri temizle",
   "confirmInlineEditingChanges": "Kaydet",
   "enableInlineEditing": "Düzenle",
+  "invalidNumber": "Please enter a number.",
   "loading": "Yükleniyor",
   "required": "Gerekli"
 }

@@ -44,7 +44,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-date-picker-toggle-spacing: var(--calcite-space-sm);
   --calcite-internal-input-text-input-padding-inline-end: #{get-trailing-text-input-padding(
       var(--calcite-theme-space-2xl, var(--calcite-spacing-xxl))
@@ -194,7 +194,7 @@
   border-color: var(--calcite-input-date-picker-border-color, var(--calcite-color-border-input));
 }
 
-:host([layout="horizontal"]) .divider-container {
+:host(:is([layout="horizontal"], :not([layout]))) .divider-container {
   inline-size: var(--calcite-theme-space-px, var(--calcite-spacing-px));
 }
 
@@ -338,11 +338,11 @@
   --calcite-internal-input-text-input-border-block-end-width: var(--calcite-border-width-none);
 }
 
-:host([layout="horizontal"]) .input--end {
+:host(:is([layout="horizontal"], :not([layout]))) .input--end {
   --calcite-internal-input-text-icon-border-inline-start-width: var(--calcite-border-width-none);
 }
 
-:host([range][layout="horizontal"])
+:host([range]:is([layout="horizontal"], :not([layout])))
   .container:has(.input-wrapper[data-position="end"]:focus-within)
   .input-wrapper[data-position="end"] {
   --calcite-input-date-picker-border-color: var(--calcite-color-brand);
@@ -350,14 +350,14 @@
   @include shared.focus-inset();
 }
 
-:host([range][layout="horizontal"])
+:host([range]:is([layout="horizontal"], :not([layout])))
   .container:has(.input-wrapper[data-position="end"]:focus-within)
   .input-wrapper[data-position="start"]
   .input--start {
   --calcite-internal-input-text-focus-outline-color: transparent;
 }
 
-:host([status="invalid"][range][layout="horizontal"])
+:host([status="invalid"][range]:is([layout="horizontal"], :not([layout])))
   .container:has(.input-wrapper[data-position="end"]:focus-within)
   .input-wrapper[data-position="end"] {
   --calcite-input-date-picker-border-color: var(--calcite-color-status-danger);

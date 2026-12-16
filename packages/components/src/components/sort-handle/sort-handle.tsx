@@ -2,11 +2,11 @@ import { PropertyValues } from "lit";
 import { LitElement, property, createEvent, h, method, JsxNode } from "@arcgis/lumina";
 import { Scale } from "../types";
 import {
-  FlipPlacement,
-  LogicalPlacement,
-  OverlayPositioning,
+  type FlipPlacement,
+  type LogicalPlacement,
+  type OverlayPositioning,
   defaultMenuPlacement,
-} from "../../utils/floating-ui";
+} from "../../controllers/useFloatingUi";
 import { useT9n } from "../../controllers/useT9n";
 import type { Dropdown } from "../dropdown/dropdown";
 import { useFocusable } from "../../controllers/useFocusable";
@@ -118,11 +118,10 @@ export class SortHandle extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @internal
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @internal
@@ -145,48 +144,48 @@ export class SortHandle extends LitElement {
   /**
    * Made into a prop for testing purposes only.
    */
-  @property() messages = useT9n<typeof T9nStrings>({ blocking: true });
+  @property({ useDefault: true }) messages = useT9n<typeof T9nStrings>({ blocking: true });
 
   /**
    * Defines the "Add to" items.
    *
    * @internal
    */
-  @property() addToItems: SortMenuItem[] = [];
+  @property({ useDefault: true }) addToItems: SortMenuItem[] = [];
 
   /**
    * Defines the "Move to" items.
    *
    * @internal
    */
-  @property() moveToItems: SortMenuItem[] = [];
+  @property({ useDefault: true }) moveToItems: SortMenuItem[] = [];
 
   /**
    * When `true`, displays and positions the component.
    *
    * @internal
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * @internal
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Determines where the component will be positioned relative to the container element.
    *
    * @internal
    */
-  @property({ reflect: true }) placement: LogicalPlacement = defaultMenuPlacement;
+  @property({ reflect: true, useDefault: true }) placement: LogicalPlacement = defaultMenuPlacement;
 
   /**
-   * Specifies the size of the component.
-   *
    * @internal
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the handle's current position.
@@ -207,14 +206,14 @@ export class SortHandle extends LitElement {
    *
    * @internal
    */
-  @property({ reflect: true }) sortDisabled = false;
+  @property({ reflect: true, useDefault: true }) sortDisabled = false;
 
   /**
    * @internal
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the width of the component.
@@ -316,7 +315,7 @@ export class SortHandle extends LitElement {
       return;
     }
 
-    if (this.dropdownEl) {
+    if (this.dropdownEl && this.dropdownEl.open !== this.open) {
       // we set the property instead of the attribute to ensure dropdown's open/close events are emitted properly
       this.dropdownEl.open = this.open;
     }

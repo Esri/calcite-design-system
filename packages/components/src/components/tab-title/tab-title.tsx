@@ -207,25 +207,24 @@ export class TabTitle extends LitElement {
   //#region Public Properties
 
   /**
-   * Specifies a function to run before the component closes.
-   *
    * @public
+   * @copyDoc
    */
   @property() beforeClose?: () => Promise<void>;
 
-  @property({ reflect: true }) bordered = false;
+  @property({ reflect: true, useDefault: true }) bordered = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property({ reflect: true, useDefault: true }) closable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get closed(): boolean {
     return this._closed;
   }
@@ -236,11 +235,10 @@ export class TabTitle extends LitElement {
   }
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -249,9 +247,8 @@ export class TabTitle extends LitElement {
   @property({ reflect: true }) iconEnd?: IconName;
 
   /**
-   * Displays the `iconStart` and/or `iconEnd` as flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl?: FlipContext;
 
@@ -274,21 +271,18 @@ export class TabTitle extends LitElement {
    *
    * @internal
    */
-  @property() position: TabPosition = "top";
+  @property({ useDefault: true }) position: TabPosition = "top";
 
   /**
-   * Specifies the size of the component inherited from the parent `calcite-tabs`, defaults to `m`.
+   * @copyDoc
    */
-  @property() scale: Scale = "m";
+  @property({ useDefault: true }) scale: Scale = "m";
 
   /**
-   * When `true`, the component and its respective `calcite-tab` contents are selected.
-   *
-   * Only one tab can be selected within the `calcite-tabs` parent.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * Specifies a unique name for the component.

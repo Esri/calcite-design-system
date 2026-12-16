@@ -66,7 +66,7 @@ export class ColorPickerHexInput extends LitElement {
    *
    * @internal
    */
-  @property() alphaChannel = false;
+  @property({ useDefault: true }) alphaChannel = false;
 
   /**
    * When `true`, an empty color (`undefined`) will be allowed as a `value`.
@@ -75,7 +75,7 @@ export class ColorPickerHexInput extends LitElement {
    *
    * @internal
    */
-  @property() allowEmpty = false;
+  @property({ useDefault: true }) allowEmpty = false;
 
   /**
    * Specifies accessible label for the input field.
@@ -83,7 +83,7 @@ export class ColorPickerHexInput extends LitElement {
    * @internal
    * @deprecated in v1.4.0, removal target v6.0.0. Use the `messages` property instead.
    */
-  @property() hexLabel = "Hex";
+  @property({ useDefault: true }) hexLabel = "Hex";
 
   /**
    * Messages are passed by parent component for accessible labels.
@@ -91,25 +91,23 @@ export class ColorPickerHexInput extends LitElement {
   @property() messages!: ColorPicker["messages"]["_overrides"];
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @internal
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 
   /**
-   * Specifies the size of the component.
-   *
    * @internal
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * The hex value.
    *
    * @internal
    */
-  @property({ reflect: true }) value?: string = normalizeHex(
+  @property({ reflect: true, useDefault: true }) value?: string = normalizeHex(
     hexify(DEFAULT_COLOR, this.alphaChannel),
     this.alphaChannel,
     true,
@@ -369,7 +367,9 @@ export class ColorPickerHexInput extends LitElement {
 
         this.internalColor = nextColor;
         this.previousDefinedValue = normalizedLonghand;
-        this.value = normalizedLonghand;
+        if (this.value !== normalizedLonghand) {
+          this.value = normalizedLonghand;
+        }
 
         if (changed && emit) {
           this.calciteColorPickerHexInputChange.emit();

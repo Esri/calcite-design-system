@@ -103,7 +103,7 @@ export class TableCell extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) alignment: Alignment = "start";
+  @property({ reflect: true, useDefault: true }) alignment: Alignment = "start";
 
   /**
    * Specifies the number of columns the component should span.
@@ -112,21 +112,24 @@ export class TableCell extends LitElement {
    */
   @property({ reflect: true }) colSpan?: number;
 
-  @property() disabled = false;
+  /**
+   * @copyDoc
+   */
+  @property({ useDefault: true }) disabled = false;
 
-  @property() interactionMode: TableInteractionMode = "interactive";
+  @property({ useDefault: true }) interactionMode: TableInteractionMode = "interactive";
 
-  @property() lastCell = false;
+  @property({ useDefault: true }) lastCell = false;
 
   @property() messages!: Table["messages"]["_overrides"];
 
-  @property() numberCell = false;
+  @property({ useDefault: true }) numberCell = false;
 
-  @property({ reflect: true }) reachesBodyEnd = false;
+  @property({ reflect: true, useDefault: true }) reachesBodyEnd = false;
 
-  @property() parentRowAlignment: Alignment = "start";
+  @property({ useDefault: true }) parentRowAlignment: Alignment = "start";
 
-  @property() parentRowIsSelected = false;
+  @property({ useDefault: true }) parentRowIsSelected = false;
 
   @property() parentRowPositionLocalized?: string;
 
@@ -134,7 +137,7 @@ export class TableCell extends LitElement {
 
   @property() positionInRow!: number;
 
-  @property() readCellContentsToAT = false;
+  @property({ useDefault: true }) readCellContentsToAT = false;
 
   /**
    * Specifies the number of rows the component should span.
@@ -143,9 +146,12 @@ export class TableCell extends LitElement {
    */
   @property({ reflect: true }) rowSpan?: number;
 
-  @property() scale: Scale = "m";
+  /**
+   * @copyDoc
+   */
+  @property({ useDefault: true }) scale: Scale = "m";
 
-  @property() selectionCell = false;
+  @property({ useDefault: true }) selectionCell = false;
 
   //#endregion
 

@@ -66,16 +66,15 @@ export class ListItemGroup extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * Hides the component when filtered.
    */
-  @property({ reflect: true }) filterHidden = false;
+  @property({ reflect: true, useDefault: true }) filterHidden = false;
 
   /**
    * @public
@@ -84,11 +83,10 @@ export class ListItemGroup extends LitElement {
   @property({ reflect: true }) heading?: string;
 
   /**
-   * Specifies the size of the component.
-   *
    * @internal
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   //#endregion
 

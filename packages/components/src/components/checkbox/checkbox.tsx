@@ -106,14 +106,13 @@ export class Checkbox extends LitElement implements LabelableComponent {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) checked = false;
+  @property({ reflect: true, useDefault: true }) checked = false;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -124,7 +123,7 @@ export class Checkbox extends LitElement implements LabelableComponent {
   /**
    * The hovered state of the checkbox.
    */
-  @property({ reflect: true }) hovered = false;
+  @property({ reflect: true, useDefault: true }) hovered = false;
 
   /**
    * When `true`, the component is initially indeterminate, which is independent from its `checked` value.
@@ -134,7 +133,7 @@ export class Checkbox extends LitElement implements LabelableComponent {
    * @public
    * @see [MDN - indeterminate](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/checkbox#indeterminate_state_checkboxes)
    */
-  @property({ reflect: true }) indeterminate = false;
+  @property({ reflect: true, useDefault: true }) indeterminate = false;
 
   /**
    * @public
@@ -166,21 +165,19 @@ export class Checkbox extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * Specifies the status of the input field, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * @public
@@ -190,7 +187,7 @@ export class Checkbox extends LitElement implements LabelableComponent {
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

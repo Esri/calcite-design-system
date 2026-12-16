@@ -99,6 +99,18 @@ export const multipleWithIconAndClosable = (): string => html`
     <calcite-chip closable icon="layer" value="shore">Seashore</calcite-chip>
     <calcite-chip closable icon="layer" value="estuary">Estuary</calcite-chip>
   </calcite-chip-group>
+  <calcite-chip-group label="Layers" scale="s" selection-mode="multiple">
+    <calcite-chip closable icon="layer" label="Roads" selected>Roads</calcite-chip>
+    <calcite-chip closable disabled label="Buildings">Buildings</calcite-chip>
+  </calcite-chip-group>
+  <calcite-chip-group label="Layers" scale="m" selection-mode="single">
+    <calcite-chip closable icon="layer" label="Roads" selected>Roads</calcite-chip>
+    <calcite-chip closable label="Buildings">Buildings</calcite-chip>
+  </calcite-chip-group>
+  <calcite-chip-group label="Layers" scale="l" selection-mode="none">
+    <calcite-chip closable icon="layer" label="Roads">Roads</calcite-chip>
+    <calcite-chip closable label="Buildings">Buildings</calcite-chip>
+  </calcite-chip-group>
 `;
 
 export const darkThemeRTL = (): string => html`

@@ -67,12 +67,12 @@ export class DatePickerMonth extends LitElement {
   /**
    * The currently active Date.
    */
-  @property() activeDate: Date = new Date();
+  @property({ useDefault: true }) activeDate: Date = new Date();
 
   /**
-   * Specifies the number of calendars displayed when `range` is `true`.
+   * @copyDoc
    */
-  @property({ type: Number, reflect: true }) calendars: 1 | 2 = 2;
+  @property({ type: Number, reflect: true, useDefault: true }) calendars: 1 | 2 = 2;
 
   /**
    * The DateTimeFormat used to provide screen reader labels.
@@ -120,14 +120,14 @@ export class DatePickerMonth extends LitElement {
   @property() min?: Date;
 
   /**
-   * Specifies the monthStyle used by the component.
+   * @copyDoc
    */
   @property() monthStyle!: "abbreviated" | "wide";
 
   /**
-   * When `true`, activates the component's range mode which renders two calendars for selecting ranges of dates.
+   * @copyDoc
    */
-  @property({ reflect: true }) range: boolean = false;
+  @property({ reflect: true, useDefault: true }) range: boolean = false;
 
   /**
    * Specifies the size of the component.

@@ -68,7 +68,7 @@ export class NavigationLogo extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) active = false;
+  @property({ reflect: true, useDefault: true }) active = false;
 
   /**
    * @public
@@ -96,18 +96,16 @@ export class NavigationLogo extends LitElement {
   @property({ reflect: true }) href?: string;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 
   /**
-   * When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * @public
@@ -139,9 +137,9 @@ export class NavigationLogo extends LitElement {
   @property() thumbnail?: string;
 
   /**
-   * Specifies the size of the component inherited from `calcite-navigation`, defaults to `m`.
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   // #endregion
 

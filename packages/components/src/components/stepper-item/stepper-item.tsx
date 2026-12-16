@@ -216,7 +216,7 @@ export class StepperItem extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) complete = false;
+  @property({ reflect: true, useDefault: true }) complete = false;
 
   /**
    * @public
@@ -225,18 +225,17 @@ export class StepperItem extends LitElement {
   @property() description?: string;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, the component contains an error that requires resolution from the user.
    *
    * @public
    */
-  @property({ reflect: true }) error = false;
+  @property({ reflect: true, useDefault: true }) error = false;
 
   /**
    * @public
@@ -245,21 +244,20 @@ export class StepperItem extends LitElement {
   @property() heading?: string;
 
   /**
-   * When `true`, displays a status icon in the `calcite-stepper-item` heading inherited from parent `calcite-stepper`.
+   * @copyDoc
    */
-  @property() icon = false;
+  @property({ useDefault: true }) icon = false;
 
   /**
-   * When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * When `true`, the item will be hidden.
    */
-  @property({ reflect: true }) itemHidden = false;
+  @property({ reflect: true, useDefault: true }) itemHidden = false;
 
   /**
    * Specifies the layout of the `calcite-stepper-item` inherited from parent `calcite-stepper`, defaults to `horizontal`.
@@ -275,21 +273,23 @@ export class StepperItem extends LitElement {
   /**
    * When `true`, displays the step number in the `calcite-stepper-item` heading inherited from parent `calcite-stepper`.
    */
-  @property() numbered = false;
+  @property({ useDefault: true }) numbered = false;
 
+  /**
+   * @copyDoc
+   */
   @property() numberingSystem?: NumberingSystem;
 
   /**
-   * Specifies the size of the component inherited from the `calcite-stepper`, defaults to `m`.
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * When `true`, the component is selected.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   //#endregion
 

@@ -63,14 +63,13 @@ export class TileGroup extends LitElement implements SelectableGroupComponent {
    *
    * @public
    */
-  @property({ reflect: true }) alignment: Exclude<Alignment, "end"> = "start";
+  @property({ reflect: true, useDefault: true }) alignment: Exclude<Alignment, "end"> = "start";
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -86,14 +85,16 @@ export class TileGroup extends LitElement implements SelectableGroupComponent {
    *
    * @public
    */
-  @property({ reflect: true }) layout: Extract<Layout, "horizontal" | "vertical"> = "horizontal";
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    Layout,
+    "horizontal" | "vertical"
+  > = "horizontal";
 
   /**
-   * Specifies the component's size.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the component's selected items.
@@ -101,17 +102,17 @@ export class TileGroup extends LitElement implements SelectableGroupComponent {
    * @public
    * @readonly
    */
-  @property() selectedItems: Tile["el"][] = [];
+  @property({ useDefault: true }) selectedItems: Tile["el"][] = [];
 
   /**
-   * Specifies the selection appearance.
+   * Specifies the component's selection appearance.
    *
    * - `"icon"` displays a checkmark or dot.
    * - `"highlight"` changes the background color.
    *
    * @public
    */
-  @property({ reflect: true }) selectionAppearance: Extract<
+  @property({ reflect: true, useDefault: true }) selectionAppearance: Extract<
     "icon" | "highlight",
     SelectionAppearance
   > = "icon";
@@ -126,7 +127,7 @@ export class TileGroup extends LitElement implements SelectableGroupComponent {
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "multiple" | "none" | "single" | "single-persist",
     SelectionMode
   > = "none";

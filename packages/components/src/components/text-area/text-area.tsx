@@ -273,12 +273,10 @@ export class TextArea
   @property({ reflect: true }) columns?: number;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
-   * @see [MDN - disabled](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/disabled)
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -291,7 +289,7 @@ export class TextArea
    *
    * @public
    */
-  @property({ reflect: true }) groupSeparator = false;
+  @property({ reflect: true, useDefault: true }) groupSeparator = false;
 
   /**
    * @public
@@ -310,14 +308,13 @@ export class TextArea
    *
    * @public
    */
-  @property({ reflect: true }) limitText = false;
+  @property({ reflect: true, useDefault: true }) limitText = false;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * When the component resides in a form,
@@ -335,11 +332,8 @@ export class TextArea
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * When the component resides in a form,
-   * specifies the minimum number of characters allowed.
-   *
    * @public
-   * @see [MDN - minlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea#attr-minlength)
+   * @copyDoc
    */
   @property({ reflect: true }) minLength?: number;
 
@@ -351,9 +345,8 @@ export class TextArea
   @property({ reflect: true }) name?: string;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 
@@ -371,7 +364,7 @@ export class TextArea
    * @public
    * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
@@ -380,14 +373,18 @@ export class TextArea
    * @public
    * @see [MDN - required](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/required)
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * Specifies if the component is resizable.
    *
    * @public
    */
-  @property({ reflect: true }) resize: "both" | "horizontal" | "vertical" | "none" = "both";
+  @property({ reflect: true, useDefault: true }) resize:
+    | "both"
+    | "horizontal"
+    | "vertical"
+    | "none" = "both";
 
   /**
    * Specifies the component's number of rows.
@@ -398,18 +395,16 @@ export class TextArea
   @property({ reflect: true }) rows?: number;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: "l" | "m" | "s" = "m";
+  @property({ reflect: true, useDefault: true }) scale: "l" | "m" | "s" = "m";
 
   /**
-   * Specifies the status of the input field, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * Specifies the validation icon to display under the component.
@@ -433,11 +428,11 @@ export class TextArea
   @property({ readOnly: true }) validity!: ValidityState;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */
-  @property() value = "";
+  @property({ useDefault: true }) value = "";
 
   /**
    * Specifies the wrapping mechanism for the text.
@@ -445,16 +440,15 @@ export class TextArea
    * @public
    * @see [MDN - wrap](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea#attr-wrap)
    */
-  @property({ reflect: true }) wrap: "soft" | "hard" = "soft";
+  @property({ reflect: true, useDefault: true }) wrap: "soft" | "hard" = "soft";
 
   //#endregion
 
   //#region Public Methods
 
   /**
-   * Selects the text of the component's `value`.
-   *
    * @public
+   * @copyDoc
    */
   @method()
   async selectText(): Promise<void> {

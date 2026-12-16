@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "已啟用調整大小。 使用 Shift 和方向鍵調整對話方塊的大小。"
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }

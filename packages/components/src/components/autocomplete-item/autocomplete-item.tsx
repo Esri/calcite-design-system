@@ -90,7 +90,7 @@ export class AutocompleteItem extends LitElement {
   /**
    * True when the item is highlighted from keyboard interaction.
    */
-  @property() active = false;
+  @property({ useDefault: true }) active = false;
 
   /**
    * @public
@@ -99,16 +99,15 @@ export class AutocompleteItem extends LitElement {
   @property() description?: string;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * The `id` attribute of the component
    */
-  @property() guid = IDS.host(guid());
+  @property({ useDefault: true }) guid = IDS.host(guid());
 
   /**
    * @public
@@ -124,9 +123,8 @@ export class AutocompleteItem extends LitElement {
   @property({ reflect: true }) iconEnd?: IconName;
 
   /**
-   * Displays the `iconStart` and/or `iconEnd` as flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl?: FlipContext;
 
@@ -148,16 +146,15 @@ export class AutocompleteItem extends LitElement {
   @property() label?: string;
 
   /**
-   * Specifies the size of the component inherited from `calcite-dropdown`, defaults to `m`.
+   * @copyDoc
    */
-  @property() scale: Scale = "m";
+  @property({ useDefault: true }) scale: Scale = "m";
 
   /**
-   * When `true`, the component is selected. The parent `calcite-autocomplete` synchronizes this property with its non-empty `value`; declarative selection is preserved when no initial value is provided, but is cleared when a controlled value is explicitly reset.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * Specifies the component's value.

@@ -10,7 +10,7 @@ import { toggleOpenClose } from "../../utils/openCloseComponent";
 import { AriaAttributesCamelCased, Kind, Scale, Width } from "../types";
 import { SLOTS as PANEL_SLOTS } from "../panel/resources";
 import { HeadingLevel } from "../functional/Heading";
-import type { OverlayPositioning } from "../../utils/floating-ui";
+import type { OverlayPositioning } from "../../controllers/useFloatingUi";
 import { useT9n } from "../../controllers/useT9n";
 import type { Panel } from "../panel/panel";
 import { FocusTrapOptions, useFocusTrap } from "../../controllers/useFocusTrap";
@@ -449,9 +449,8 @@ export class Dialog extends LitElement {
   //#region Public Properties
 
   /**
-   * Specifies a function to run before the component closes.
-   *
    * @public
+   * @copyDoc
    */
   @property() beforeClose?: () => Promise<void>;
 
@@ -460,7 +459,7 @@ export class Dialog extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) closeDisabled = false;
+  @property({ reflect: true, useDefault: true }) closeDisabled = false;
 
   /**
    * @public
@@ -480,13 +479,13 @@ export class Dialog extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) dragEnabled = false;
+  @property({ reflect: true, useDefault: true }) dragEnabled = false;
 
   /**
    * This internal property, managed by a containing calcite-shell, is used
    * to inform the component if special configuration or styles are needed
    */
-  @property({ reflect: true }) embedded = false;
+  @property({ reflect: true, useDefault: true }) embedded = false;
 
   /**
    * When `true`, disables the default close on escape behavior.
@@ -496,18 +495,11 @@ export class Dialog extends LitElement {
    * @public
    * @see [MDN - Dialog Accessibility](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog#accessibility).
    */
-  @property({ reflect: true }) escapeDisabled = false;
+  @property({ reflect: true, useDefault: true }) escapeDisabled = false;
 
   /**
-   * Specifies custom focus trap configuration on the component.
-   *
-   * - `"allowOutsideClick`" allows outside clicks.
-   * - `"initialFocus"` enables initial focus.
-   * - `"returnFocusOnDeactivate"` returns focus when not active.
-   * - `"extraContainers"` specifies additional focusable elements external to the trap, such as 3rd-party components appending elements to the document body.
-   * - `"setReturnFocus"` customizes the element to which focus is returned when the trap is deactivated. Return `false` to prevent focus return, or `undefined` to use the default behavior (returning focus to the element focused before activation).
-   *
    * @public
+   * @copyDoc
    */
   @property() focusTrapOptions?: Partial<FocusTrapOptions>;
 
@@ -516,7 +508,7 @@ export class Dialog extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) fullscreenDisabled: boolean = false;
+  @property({ reflect: true, useDefault: true }) fullscreenDisabled: boolean = false;
 
   /**
    * @public
@@ -541,32 +533,28 @@ export class Dialog extends LitElement {
   >;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 
   /**
-   * When `true` and the element direction is right-to-left (`"rtl"`), flips the component's `icon`.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
-   * When `true`, the action menu items in the `header-menu-actions` slot are open.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) menuOpen = false;
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
   /**
    * @public
@@ -579,21 +567,21 @@ export class Dialog extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) modal = false;
+  @property({ reflect: true, useDefault: true }) modal = false;
 
   /**
    * When `true` and `modal` is `false`, prevents focus trapping.
    *
    * @public
    */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
   /**
    * When `true`, displays and positions the component.
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get open(): boolean {
     return this._open;
   }
@@ -609,65 +597,57 @@ export class Dialog extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) outsideCloseDisabled = false;
+  @property({ reflect: true, useDefault: true }) outsideCloseDisabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Specifies the component's placement.
    *
    * @public
    */
-  @property({ reflect: true }) placement: DialogPlacement = "center";
+  @property({ reflect: true, useDefault: true }) placement: DialogPlacement = "center";
 
   /**
    * When `true`, the component is resizable.
    *
    * @public
    */
-  @property({ reflect: true }) resizable = false;
+  @property({ reflect: true, useDefault: true }) resizable = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the component's width.
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<Width, Scale> = "m";
+  @property({ reflect: true, useDefault: true }) width: Extract<Width, Scale> = "m";
 
   //#endregion
 
   //#region Public Methods
 
   /**
-   * Scrolls the component's content to a specified set of coordinates.
-   *
    * @public
-   * @example
-   * myCalciteFlowItem.scrollContentTo({
-   *   left: 0, // Specifies the number of pixels along the X axis to scroll the window or element.
-   *   top: 0, // Specifies the number of pixels along the Y axis to scroll the window or element
-   *   behavior: "auto" // Specifies whether the scrolling should animate smoothly (smooth), or happen instantly in a single jump (auto, the default value).
-   * });
-   * @param options - allows specific coordinates to be defined.
-   * @returns promise that resolves once the content is scrolled to.
+   * @copyDoc
+   * @param options
    */
   @method()
   async scrollContentTo(options?: ScrollToOptions): Promise<void> {
@@ -688,10 +668,9 @@ export class Dialog extends LitElement {
   }
 
   /**
-   * Updates the element(s) that are included in the focus-trap of the component.
-   *
    * @public
-   * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
+   * @copyDoc
+   * @param extraContainers
    */
   @method()
   async updateFocusTrapElements(
@@ -702,12 +681,8 @@ export class Dialog extends LitElement {
   }
 
   /**
-   * Updates the component's size by setting its inline and/or block dimensions.
-   *
-   * Use this method to programmatically override the component's width (inline) and/or height (block).
-   * Pass `null` to clear the override and revert to the default or CSS variable size.
-   *
    * @public
+   * @copyDoc
    * @param size
    */
   @method()
@@ -1153,7 +1128,7 @@ export class Dialog extends LitElement {
     this.open = false;
   }
 
-  private handlePanelKeyDown(event: KeyboardEvent): void {
+  private preventDisabledEscape(event: KeyboardEvent): void {
     if (this.escapeDisabled && event.key === "Escape" && !event.defaultPrevented) {
       event.preventDefault();
     }
@@ -1219,15 +1194,15 @@ export class Dialog extends LitElement {
               {assistiveText}
             </div>
           ) : null}
-          <slot name={SLOTS.customContent}>
+          <slot name={SLOTS.customContent} onKeyDown={this.preventDisabledEscape}>
             <calcite-panel
               class={CSS.panel}
               closable={!this.closeDisabled}
+              closed={!this.opened}
               description={description}
               focusTrapDisabled={true}
               heading={heading}
               headingLevel={this.headingLevel}
-              hidden={!this.opened}
               icon={icon}
               iconFlipRtl={iconFlipRtl}
               loading={this.loading}
@@ -1235,7 +1210,7 @@ export class Dialog extends LitElement {
               messageOverrides={this.messageOverrides}
               oncalcitePanelClose={this.handleInternalPanelCloseClick}
               oncalcitePanelScroll={this.handleInternalPanelScroll}
-              onKeyDown={this.handlePanelKeyDown}
+              onKeyDown={this.preventDisabledEscape}
               overlayPositioning={this.overlayPositioning}
               ref={this.panelRef}
               scale={this.scale}

@@ -147,11 +147,10 @@ export class Filter extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `value` is an object, specifies the properties to match against when filtering. If not set, all properties will be matched.
@@ -166,7 +165,7 @@ export class Filter extends LitElement {
    * @public
    * @readonly
    */
-  @property() filteredItems: object[] = [];
+  @property({ useDefault: true }) filteredItems: object[] = [];
 
   /**
    * Specifies the items to filter. The component uses the values as the starting point, and returns items
@@ -177,7 +176,7 @@ export class Filter extends LitElement {
    *
    * @public
    */
-  @property() items: object[] = [];
+  @property({ useDefault: true }) items: object[] = [];
 
   /**
    * @public
@@ -199,18 +198,17 @@ export class Filter extends LitElement {
   @property() placeholder?: string;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */
-  @property()
+  @property({ useDefault: true })
   get value(): string {
     return this._value;
   }

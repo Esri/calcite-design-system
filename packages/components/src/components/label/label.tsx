@@ -64,7 +64,7 @@ export class Label extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) alignment: Alignment = "start";
+  @property({ reflect: true, useDefault: true }) alignment: Alignment = "start";
 
   /**
    * Specifies the `id` of the component the label is bound to. Use when the component the label is bound to does not reside within the component.
@@ -78,14 +78,16 @@ export class Label extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) layout: "block" | "inline" | "inline-space-between" = "block";
+  @property({ reflect: true, useDefault: true }) layout:
+    | "block"
+    | "inline"
+    | "inline-space-between" = "block";
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   //#endregion
 

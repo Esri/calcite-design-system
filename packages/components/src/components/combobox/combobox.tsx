@@ -18,18 +18,14 @@ import { useDirection } from "@arcgis/lumina/controllers";
 import { filter } from "../../utils/filter";
 import { focusElement, getElementWidth, getTextWidth } from "../../utils/dom";
 import {
-  connectFloatingUI,
   defaultMenuPlacement,
-  disconnectFloatingUI,
-  filterValidFlipPlacements,
   FlipPlacement,
   FloatingCSS,
   FloatingUIComponent,
-  hideFloatingUI,
   LogicalPlacement,
   OverlayPositioning,
-  reposition,
-} from "../../utils/floating-ui";
+  useFloatingUi,
+} from "../../controllers/useFloatingUi";
 import { guid } from "../../utils/guid";
 import { getLabelText } from "../../utils/label";
 import { createObserver, updateRefObserver } from "../../utils/observers";
@@ -177,7 +173,11 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
   //#region Private Properties
 
-  private direction = useDirection();
+  direction = useDirection();
+
+  private floatingUi = useFloatingUi<this>({
+    type: "menu",
+  })(this);
 
   private formSupport = useForm<this>({
     inputType: "text",
@@ -251,8 +251,6 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   private _filterText = "";
 
   private filterTextMatchPattern?: RegExp;
-
-  private filteredFlipPlacements?: FlipPlacement[];
 
   floatingEl?: HTMLDivElement;
 
@@ -442,21 +440,20 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) clearDisabled = false;
+  @property({ reflect: true, useDefault: true }) clearDisabled = false;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * The component's filter input field text.
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get filterText(): string {
     return this._filterText;
   }
@@ -481,7 +478,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    * @public
    * @readonly
    */
-  @property() get filteredItems(): HTMLCalciteComboboxItemElement["el"][] {
+  @property({ useDefault: true }) get filteredItems(): HTMLCalciteComboboxItemElement["el"][] {
     return this.items.filter((item) => !isHidden(item));
   }
 
@@ -515,7 +512,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) maxItems = 0;
+  @property({ reflect: true, useDefault: true }) maxItems = 0;
 
   /**
    * @public
@@ -534,13 +531,14 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Specifies the input's placeholder text.
@@ -561,21 +559,21 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) placeholderIconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) placeholderIconFlipRtl = false;
 
   /**
    * Specifies the component's position relative to the `referenceElement`.
    *
    * @public
    */
-  @property({ reflect: true }) placement: LogicalPlacement = defaultMenuPlacement;
+  @property({ reflect: true, useDefault: true }) placement: LogicalPlacement = defaultMenuPlacement;
 
   /**
    * When `true`, the component's value can be read, but controls are not accessible and the value cannot be modified.
    *
    * @public
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
@@ -583,21 +581,20 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true` and `selectionMode` is `"multiple"` or `"ancestors"`, displays a checkbox for selecting all `calcite-combobox-item`s.
    *
    * @public
    */
-  @property({ reflect: true }) selectAllEnabled = false;
+  @property({ reflect: true, useDefault: true }) selectAllEnabled = false;
 
   /**
    * The component's selected items.
@@ -605,7 +602,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    * @public
    * @readonly
    */
-  @property() get selectedItems(): HTMLCalciteComboboxItemElement["el"][] {
+  @property({ useDefault: true }) get selectedItems(): HTMLCalciteComboboxItemElement["el"][] {
     return this._selectedItems;
   }
   set selectedItems(selectedItems: HTMLCalciteComboboxItemElement["el"][]) {
@@ -625,17 +622,17 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) selectionDisplay: SelectionDisplay = "all";
+  @property({ reflect: true, useDefault: true }) selectionDisplay: SelectionDisplay = "all";
 
   /**
-   * Specifies the selection appearance.
+   * Specifies the component's selection appearance.
    *
    * - `"icon"` displays a checkmark or dot.
    * - `"highlight"` displays a background highlight.
    *
    * @public
    */
-  @property({ reflect: true }) selectionAppearance: Extract<
+  @property({ reflect: true, useDefault: true }) selectionAppearance: Extract<
     "icon" | "highlight",
     SelectionAppearance
   > = "icon";
@@ -650,24 +647,23 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "single" | "single-persist" | "ancestors" | "multiple",
     SelectionMode
   > = "multiple";
 
   /**
-   * Specifies the input field's status, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the validation icon to display under the component.
@@ -695,7 +691,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
    *
    * @public
    */
-  @property()
+  @property({ useDefault: true })
   get value(): string | string[] {
     return this._value;
   }
@@ -712,29 +708,14 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   //#region Public Methods
 
   /**
-   * Updates the component's position.
-   *
    * @public
-   * @param delayed Reposition the component after a delay
+   * @copyDoc
+   * @param delayed
    * @returns Promise
    */
   @method()
   async reposition(delayed = false): Promise<void> {
-    const { floatingEl, referenceEl, placement, overlayPositioning, filteredFlipPlacements } = this;
-
-    return reposition(
-      this,
-      {
-        direction: this.direction,
-        floatingEl,
-        referenceEl,
-        overlayPositioning,
-        placement,
-        flipPlacements: filteredFlipPlacements,
-        type: "menu",
-      },
-      delayed,
-    );
+    return this.floatingUi.reposition(delayed);
   }
 
   /**
@@ -827,8 +808,6 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   override connectedCallback(): void {
     this.mutationObserver?.observe(this.el, { childList: true, subtree: true });
 
-    this.setFilteredPlacements();
-    connectFloatingUI(this);
     this.cancelable.add(this.filterItems);
   }
 
@@ -845,7 +824,11 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
     Please refactor your code to reduce the need for this check.
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 
@@ -872,14 +855,10 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
     ) {
       this.updateItems();
     }
-
-    if (changes.has("flipPlacements")) {
-      this.flipPlacementsHandler();
-    }
   }
 
   loaded(): void {
-    connectFloatingUI(this);
+    this.floatingUi.connect();
     this.updateItems();
     this.filterItems(this.filterText, false, false);
   }
@@ -888,7 +867,6 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
     this.pointerDownStartedInside = false;
     this.mutationObserver?.disconnect();
     this.resizeObserver?.disconnect();
-    disconnectFloatingUI(this);
   }
 
   //#endregion
@@ -926,11 +904,6 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
       this.updateItems();
     }
-  }
-
-  private flipPlacementsHandler(): void {
-    this.setFilteredPlacements();
-    this.reposition(true);
   }
 
   private selectedItemsHandler(): void {
@@ -1073,14 +1046,6 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
       this.textInputRef.value.value = "";
     }
     this.filterText = "";
-  }
-
-  private setFilteredPlacements(): void {
-    const { el, flipPlacements } = this;
-
-    this.filteredFlipPlacements = flipPlacements
-      ? filterValidFlipPlacements(flipPlacements, el)
-      : undefined;
   }
 
   private getValue(): string | string[] {
@@ -1309,7 +1274,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
   onClose(): void {
     this.calciteComboboxClose.emit();
-    hideFloatingUI(this);
+    this.floatingUi.hide();
     this.topLayer.hide();
   }
 
@@ -1575,7 +1540,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
   private setFloatingEl(el: HTMLDivElement): void {
     this.floatingEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   private shouldUseFitCompactDisplay({
@@ -1677,7 +1642,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
 
   private setReferenceEl(el: HTMLDivElement): void {
     this.referenceEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   private syncChipVisibilityCounts(chipEls: Chip["el"][]): void {

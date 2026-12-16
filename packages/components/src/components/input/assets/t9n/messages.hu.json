@@ -3,6 +3,7 @@
   "clear": "Érték törlése",
   "confirmInlineEditingChanges": "Mentés",
   "enableInlineEditing": "Szerkesztés",
+  "invalidNumber": "Please enter a number.",
   "loading": "Betöltés",
   "required": "Szükséges"
 }

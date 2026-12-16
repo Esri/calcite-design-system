@@ -1,4 +1,4 @@
-import { CalciteIconPath, CalciteMultiPathEntry } from "@esri/calcite-ui-icons";
+import { IconPath, MultiPathEntry } from "@esri/calcite-ui-icons";
 import { PropertyValues, isServer } from "lit";
 import { LitElement, property, h, state, JsxNode } from "@arcgis/lumina";
 import { useDirection } from "@arcgis/lumina/controllers";
@@ -18,13 +18,6 @@ declare global {
 
 declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
-    /**
-     * Specifies the component's color. Defaults to current color.
-     *
-     * @deprecated in v2.13.0, removal target v6.0.0 - Use `--calcite-icon-color` instead.
-     * @public
-     */
-    "--calcite-ui-icon-color": "*";
     /**
      * Specifies the component's color. Defaults to current color.
      *
@@ -52,7 +45,7 @@ export class Icon extends LitElement {
 
   // #region State Properties
 
-  @state() private pathData?: CalciteIconPath;
+  @state() private pathData?: IconPath;
 
   @state() private visible = false;
 
@@ -65,15 +58,12 @@ export class Icon extends LitElement {
    *
    * @public
    */
-  @property({
-    reflect: true,
-  })
+  @property({ reflect: true, useDefault: true })
   flipRtl = false;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    * @see [Calcite UI Icons](https://developers.arcgis.com/calcite-design-system/icons).
    */
   @property({ reflect: true }) icon?: IconName;
@@ -83,15 +73,15 @@ export class Icon extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) preload = false;
+  @property({ reflect: true, useDefault: true }) preload = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({
     reflect: true,
+    useDefault: true,
   })
   scale: Scale = "m";
 
@@ -215,7 +205,7 @@ export class Icon extends LitElement {
         width="100%"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {paths.map((path: string | CalciteMultiPathEntry) =>
+        {paths.map((path: string | MultiPathEntry) =>
           typeof path === "string" ? (
             <path d={path} />
           ) : (

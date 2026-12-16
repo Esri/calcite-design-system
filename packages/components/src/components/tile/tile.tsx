@@ -134,7 +134,7 @@ export class Tile extends LitElement implements SelectableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) alignment: Exclude<Alignment, "end"> = "start";
+  @property({ reflect: true, useDefault: true }) alignment: Exclude<Alignment, "end"> = "start";
 
   /**
    * @public
@@ -143,11 +143,10 @@ export class Tile extends LitElement implements SelectableComponent {
   @property({ reflect: true }) description?: string;
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -169,24 +168,22 @@ export class Tile extends LitElement implements SelectableComponent {
   @property({ reflect: true }) href?: string;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 
   /**
-   * When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * When `true`, enables the tile to be focused, and allows the `calciteTileSelect` to emit.
    * This is set to `true` by a parent Tile Group component.
    */
-  @property() interactive = false;
+  @property({ useDefault: true }) interactive = false;
 
   /**
    * @public
@@ -199,31 +196,32 @@ export class Tile extends LitElement implements SelectableComponent {
    *
    * Use `"horizontal"` for rows, and `"vertical"` for a single column.
    */
-  @property({ reflect: true }) layout: Extract<Layout, "horizontal" | "vertical"> = "horizontal";
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    Layout,
+    "horizontal" | "vertical"
+  > = "horizontal";
 
   /**
-   * Specifies the component's size.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * When `true` and the parent's `selectionMode` is `"single"`, `"single-persist"', or `"multiple"`, the component is selected.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
-   * Specifies the selection appearance.
+   * Specifies the component's selection appearance.
    *
    * - `"icon"` displays a checkmark or dot.
    * - `"highlight"` changes the background color.
    *
    * This property is set by the parent tile-group.
    */
-  @property({ reflect: true }) selectionAppearance: Extract<
+  @property({ reflect: true, useDefault: true }) selectionAppearance: Extract<
     "icon" | "highlight",
     SelectionAppearance
   > = "icon";
@@ -238,7 +236,7 @@ export class Tile extends LitElement implements SelectableComponent {
    *
    * This property is set by the parent tile-group.
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "multiple" | "none" | "single" | "single-persist",
     SelectionMode
   > = "none";

@@ -187,35 +187,35 @@ export class Notice extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) appearance: Extract<"transparent" | "outline-fill", Appearance> =
-    "outline-fill";
+  @property({ reflect: true, useDefault: true }) appearance: Extract<
+    "transparent" | "outline-fill",
+    Appearance
+  > = "outline-fill";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property({ reflect: true, useDefault: true }) closable = false;
 
   /**
-   * When `true`, shows a default recommended icon. Alternatively, pass a Calcite UI Icon name to display a specific icon.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
   /**
-   * When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * Specifies the kind of the component, which will apply to the top border and icon.
    *
    * @public
    */
-  @property({ reflect: true }) kind: Extract<
+  @property({ reflect: true, useDefault: true }) kind: Extract<
     "brand" | "danger" | "info" | "success" | "warning" | "neutral",
     Kind
   > = "brand";
@@ -231,21 +231,20 @@ export class Notice extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the width of the component.
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<Width, "auto" | "full"> = "auto";
+  @property({ reflect: true, useDefault: true }) width: Extract<Width, "auto" | "full"> = "auto";
 
   //#endregion
 
@@ -312,7 +311,11 @@ export class Notice extends LitElement {
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
     Please refactor your code to reduce the need for this check.
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       toggleOpenClose(this);
     }
 

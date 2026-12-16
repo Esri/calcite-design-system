@@ -36,12 +36,12 @@ export class Option extends LitElement {
   // #region Public Properties
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
   @property({
     reflect: true,
+    useDefault: true,
   })
   disabled = false;
 
@@ -58,11 +58,12 @@ export class Option extends LitElement {
    */
   @property({
     reflect: true,
+    useDefault: true,
   })
   selected = false;
 
   /**
-   * The component's value.
+   * Specifies the component's value.
    *
    * @public
    */

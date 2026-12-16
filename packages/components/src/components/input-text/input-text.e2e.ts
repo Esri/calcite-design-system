@@ -1,7 +1,7 @@
 import { newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { expect, it } from "vitest";
 import { html } from "../../../support/formatting";
-import { assertCaretPosition, findAll, isElementFocused, selectText } from "../../tests/utils/puppeteer";
+import { assertCaretPosition, findAll, isElementFocused } from "../../tests/utils/puppeteer";
 import type { InputMessage } from "../input-message/input-message";
 import type { InputText } from "./input-text";
 
@@ -22,74 +22,6 @@ it("does not fire any input or change events when a focused input is blurred aft
 
   expect(inputEventSpy).not.toHaveReceivedEvent();
   expect(changeEventSpy).not.toHaveReceivedEvent();
-});
-
-it("emits events when value is modified", async () => {
-  const page = await newE2EPage();
-  await page.setContent(html`<calcite-input-text></calcite-input-text>`);
-
-  const element = await page.find("calcite-input-text");
-  const calciteInputTextInput = await element.spyOnEvent("calciteInputTextInput");
-  const calciteInputTextChange = await element.spyOnEvent("calciteInputTextChange");
-
-  const inputFirstPart = "12345";
-  await element.callMethod("setFocus");
-  await page.waitForChanges();
-  await page.keyboard.type(inputFirstPart);
-  expect(await element.getProperty("value")).toBe(inputFirstPart);
-  expect(calciteInputTextInput).toHaveReceivedEventTimes(5);
-  expect(calciteInputTextChange).toHaveReceivedEventTimes(0);
-
-  await element.callMethod("setFocus");
-  await page.waitForChanges();
-  await page.keyboard.press("Enter");
-  expect(calciteInputTextInput).toHaveReceivedEventTimes(5);
-  expect(calciteInputTextChange).toHaveReceivedEventTimes(1);
-
-  await element.callMethod("setFocus");
-  await page.waitForChanges();
-  await page.keyboard.press("Enter");
-  expect(calciteInputTextInput).toHaveReceivedEventTimes(5);
-  expect(calciteInputTextChange).toHaveReceivedEventTimes(1);
-
-  const textSecondPart = "67890";
-  await element.callMethod("setFocus");
-  await page.waitForChanges();
-  await page.keyboard.type(textSecondPart);
-  expect(calciteInputTextInput).toHaveReceivedEventTimes(10);
-  expect(calciteInputTextChange).toHaveReceivedEventTimes(1);
-
-  await element.callMethod("setFocus");
-  await page.waitForChanges();
-  await page.keyboard.press("Tab");
-  expect(calciteInputTextInput).toHaveReceivedEventTimes(10);
-  expect(calciteInputTextChange).toHaveReceivedEventTimes(2);
-  expect(await element.getProperty("value")).toBe(`${inputFirstPart}${textSecondPart}`);
-
-  await element.callMethod("setFocus");
-  await page.waitForChanges();
-  await page.keyboard.press("Tab");
-  expect(calciteInputTextInput).toHaveReceivedEventTimes(10);
-  expect(calciteInputTextChange).toHaveReceivedEventTimes(2);
-  expect(await element.getProperty("value")).toBe(`${inputFirstPart}${textSecondPart}`);
-
-  const programmaticSetValue = "1337";
-  element.setProperty("value", programmaticSetValue);
-  await page.waitForChanges();
-
-  expect(await element.getProperty("value")).toBe(programmaticSetValue);
-  expect(calciteInputTextInput).toHaveReceivedEventTimes(10);
-  expect(calciteInputTextChange).toHaveReceivedEventTimes(2);
-
-  await element.callMethod("setFocus");
-  await page.waitForChanges();
-  await selectText(element);
-  await page.keyboard.press("Backspace");
-  await page.keyboard.press("Tab");
-
-  expect(await element.getProperty("value")).toBe("");
-  expect(calciteInputTextInput).toHaveReceivedEventTimes(11);
-  expect(calciteInputTextChange).toHaveReceivedEventTimes(3);
 });
 
 it("allows restricting input length", async () => {

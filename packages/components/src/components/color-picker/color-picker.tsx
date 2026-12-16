@@ -394,14 +394,14 @@ export class ColorPicker extends LitElement {
    *
    * @public
    */
-  @property() alphaChannel = false;
+  @property({ useDefault: true }) alphaChannel = false;
 
   /**
    * When `true`, hides the RGB/HSV channel inputs.
    *
    * @public
    */
-  @property() channelsDisabled = false;
+  @property({ useDefault: true }) channelsDisabled = false;
 
   /**
    * When `true`, an empty color (`null`) will be allowed as a `value`.
@@ -410,12 +410,12 @@ export class ColorPicker extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) clearable = false;
+  @property({ reflect: true, useDefault: true }) clearable = false;
 
   /**
    * Internal prop for advanced use-cases.
    */
-  @property()
+  @property({ useDefault: true })
   get color(): InternalColor | undefined {
     return this._color;
   }
@@ -426,18 +426,17 @@ export class ColorPicker extends LitElement {
   }
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, hides the color field.
    *
    * @public
    */
-  @property({ reflect: true }) fieldDisabled = false;
+  @property({ reflect: true, useDefault: true }) fieldDisabled = false;
 
   /**
    * The format of `value`.
@@ -446,14 +445,14 @@ export class ColorPicker extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) format: Format = "auto";
+  @property({ reflect: true, useDefault: true }) format: Format = "auto";
 
   /**
    * When `true`, hides the hex input.
    *
    * @public
    */
-  @property() hexDisabled = false;
+  @property({ useDefault: true }) hexDisabled = false;
 
   /**
    * @public
@@ -462,9 +461,8 @@ export class ColorPicker extends LitElement {
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 
@@ -473,14 +471,13 @@ export class ColorPicker extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) savedDisabled = false;
+  @property({ reflect: true, useDefault: true }) savedDisabled = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the storage ID for colors.

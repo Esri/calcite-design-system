@@ -42,7 +42,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   block-size: #{core.$calcite-size-32};
   margin: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
   margin-inline-start: var(--calcite-theme-space-sm-plus, var(--calcite-spacing-sm-plus));

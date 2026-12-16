@@ -122,7 +122,7 @@ export class BlockSection extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) expanded = false;
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
   /**
    * @public
@@ -131,9 +131,8 @@ export class BlockSection extends LitElement {
   @property({ reflect: true }) iconEnd?: IconName;
 
   /**
-   * Displays the `iconStart` and/or `iconEnd` as flipped when the element direction is right-to-left (`"rtl"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) iconFlipRtl?: FlipContext;
 
@@ -150,11 +149,10 @@ export class BlockSection extends LitElement {
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * The component header text.
@@ -171,7 +169,8 @@ export class BlockSection extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) toggleDisplay: BlockSectionToggleDisplay = "button";
+  @property({ reflect: true, useDefault: true }) toggleDisplay: BlockSectionToggleDisplay =
+    "button";
 
   //#endregion
 
@@ -219,7 +218,7 @@ export class BlockSection extends LitElement {
   //#region Lifecycle
 
   override willUpdate(changes: PropertyValues<this>): void {
-    if (changes.has("expanded") && this.hasUpdated) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded && this.hasUpdated) {
       if (this.expanded) {
         this.calciteBlockSectionExpand.emit();
       } else {

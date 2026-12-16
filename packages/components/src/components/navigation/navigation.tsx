@@ -174,14 +174,13 @@ export class Navigation extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) navigationAction = false;
+  @property({ reflect: true, useDefault: true }) navigationAction = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   //#endregion
 

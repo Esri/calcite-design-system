@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { h } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import {
@@ -16,6 +16,7 @@ import {
 import { CSS, IDS, SLOTS } from "./resources";
 import messages from "./assets/t9n/messages.json";
 import type { AccordionItem } from "./accordion-item";
+import { afterNextFrame } from "../../tests/utils/timing";
 
 describe("accessible", () => {
   accessible(() => mount(<calcite-accordion-item heading="My Heading" />));
@@ -25,6 +26,10 @@ describe("defaults", () => {
   defaults(
     () => mount("calcite-accordion-item"),
     [
+      {
+        propertyName: "expanded",
+        defaultValue: false,
+      },
       {
         propertyName: "headingLevel",
         defaultValue: undefined,
@@ -74,175 +79,61 @@ describe("translation support", () => {
 });
 
 describe("theme", () => {
+  const accordionItem = () =>
+    mount(
+      <calcite-accordion-item
+        appearance="solid"
+        description="Description"
+        expanded
+        heading="Heading"
+        icon-end="home"
+        icon-start="home"
+      >
+        content
+      </calcite-accordion-item>,
+    );
+
   describe("default", () => {
-    themed(
-      () =>
-        mount(
-          <calcite-accordion-item
-            appearance="solid"
-            description="Description"
-            expanded
-            heading="Heading"
-            icon-end="home"
-            icon-start="home"
-          >
-            content
-          </calcite-accordion-item>,
-        ),
-      {
-        "--calcite-accordion-item-content-space": {
-          targetProp: "padding",
-          shadowSelector: `.${CSS.content}`,
-        },
-        "--calcite-accordion-item-header-background-color": {
-          targetProp: "backgroundColor",
-          shadowSelector: `.${CSS.header}`,
-        },
-        "--calcite-accordion-item-header-background-color-hover": {
-          targetProp: "backgroundColor",
-          shadowSelector: `.${CSS.header}`,
-          state: "hover",
-        },
-        "--calcite-accordion-item-header-background-color-press": {
-          targetProp: "backgroundColor",
-          shadowSelector: `.${CSS.header}`,
-          state: { press: `calcite-accordion-item >>> .${CSS.header}` },
-        },
-        "--calcite-accordion-item-heading-text-color": {
-          shadowSelector: `.${CSS.headerContent}`,
-          targetProp: "color",
-        },
+    themed(accordionItem, {
+      "--calcite-accordion-item-content-space": {
+        targetProp: "padding",
+        shadowSelector: `.${CSS.content}`,
       },
-    );
-  });
-  describe("icons", () => {
-    themed(
-      () =>
-        mount(
-          <calcite-accordion-item
-            description="Description"
-            expanded
-            heading="Heading"
-            icon-end="home"
-            icon-start="home"
-          >
-            content
-          </calcite-accordion-item>,
-        ),
-      {
-        "--calcite-accordion-item-start-icon-color": {
-          shadowSelector: `.${CSS.iconStart}`,
-          targetProp: "color",
-        },
-        "--calcite-accordion-item-end-icon-color": {
-          shadowSelector: `.${CSS.iconEnd}`,
-          targetProp: "color",
-        },
-        "--calcite-accordion-item-expand-icon-color": {
-          shadowSelector: `.${CSS.expandIcon}`,
-          targetProp: "color",
-        },
+      "--calcite-accordion-item-header-background-color": {
+        targetProp: "backgroundColor",
+        shadowSelector: `.${CSS.header}`,
       },
-    );
-  });
-  describe("deprecated", () => {
-    describe("default", async () => {
-      themed(
-        () =>
-          mount(
-            <calcite-accordion-item
-              description="Description"
-              heading="Heading"
-              icon-end="home"
-              icon-start="home"
-            >
-              content
-            </calcite-accordion-item>,
-          ),
-        {
-          "--calcite-accordion-item-text-color": [
-            {
-              targetProp: "color",
-            },
-            {
-              targetProp: "color",
-              shadowSelector: `.${CSS.expandIcon}`,
-            },
-          ],
-          "--calcite-accordion-item-text-color-hover": [
-            {
-              targetProp: "color",
-              shadowSelector: `.${CSS.heading}`,
-            },
-          ],
-          "--calcite-accordion-item-background-color": {
-            targetProp: "backgroundColor",
-          },
-          "--calcite-accordion-border-color": [
-            {
-              shadowSelector: `.${CSS.header}`,
-              targetProp: "borderColor",
-            },
-            {
-              shadowSelector: `.${CSS.content}`,
-              targetProp: "borderColor",
-            },
-          ],
-          "--calcite-accordion-item-icon-color": [
-            {
-              shadowSelector: `.${CSS.iconStart}`,
-              targetProp: "color",
-            },
-            {
-              shadowSelector: `.${CSS.iconEnd}`,
-              targetProp: "color",
-            },
-          ],
-          "--calcite-ui-icon-color": [
-            {
-              shadowSelector: `.${CSS.iconStart}`,
-              targetProp: "color",
-            },
-            {
-              shadowSelector: `.${CSS.iconEnd}`,
-              targetProp: "color",
-            },
-          ],
-        },
-      );
+      "--calcite-accordion-item-header-background-color-hover": {
+        targetProp: "backgroundColor",
+        shadowSelector: `.${CSS.header}`,
+        state: "hover",
+      },
+      "--calcite-accordion-item-header-background-color-press": {
+        targetProp: "backgroundColor",
+        shadowSelector: `.${CSS.header}`,
+        state: { press: `calcite-accordion-item >>> .${CSS.header}` },
+      },
+      "--calcite-accordion-item-heading-text-color": {
+        shadowSelector: `.${CSS.headerContent}`,
+        targetProp: "color",
+      },
     });
-    describe("expanded", async () => {
-      themed(
-        () =>
-          mount(
-            <calcite-accordion-item
-              description="Description"
-              expanded
-              heading="Heading"
-              icon-end="home"
-              icon-start="home"
-            >
-              content
-            </calcite-accordion-item>,
-          ),
-        {
-          "--calcite-accordion-item-text-color-hover": [
-            {
-              targetProp: "color",
-              shadowSelector: `.${CSS.expandIcon}`,
-            },
-            {
-              targetProp: "color",
-              shadowSelector: `.${CSS.description}`,
-            },
-          ],
-          "--calcite-accordion-item-heading-text-color": {
-            selector: "calcite-accordion-item",
-            shadowSelector: `.${CSS.heading}`,
-            targetProp: "color",
-          },
-        },
-      );
+  });
+
+  describe("icons", () => {
+    themed(accordionItem, {
+      "--calcite-accordion-item-start-icon-color": {
+        shadowSelector: `.${CSS.iconStart}`,
+        targetProp: "color",
+      },
+      "--calcite-accordion-item-end-icon-color": {
+        shadowSelector: `.${CSS.iconEnd}`,
+        targetProp: "color",
+      },
+      "--calcite-accordion-item-expand-icon-color": {
+        shadowSelector: `.${CSS.expandIcon}`,
+        targetProp: "color",
+      },
     });
   });
 });
@@ -268,14 +159,17 @@ it("properly uses ARIA and types", async () => {
 });
 
 it("should emit expanded/collapsed events when toggled", async () => {
-  const { el, reRender } = await mount<AccordionItem>(<calcite-accordion-item heading="Test" />);
+  const collapseHandler = vi.fn();
+  const expandHandler = vi.fn();
+  const { el, reRender } = await mount<AccordionItem>(
+    <calcite-accordion-item
+      heading="Test"
+      oncalciteAccordionItemCollapse={collapseHandler}
+      oncalciteAccordionItemExpand={expandHandler}
+    />,
+  );
 
   const expandIcon = page.getBySelector(`calcite-accordion-item .${CSS.expandIcon}`);
-
-  const expandHandler = vi.fn();
-  const collapseHandler = vi.fn();
-  el.addEventListener("calciteAccordionItemExpand", expandHandler);
-  el.addEventListener("calciteAccordionItemCollapse", collapseHandler);
 
   el.expanded = true;
   await reRender();
@@ -289,3 +183,37 @@ it("should emit expanded/collapsed events when toggled", async () => {
   expect(collapseHandler).toHaveBeenCalledTimes(1);
   await expect.element(expandIcon).toHaveAttribute("title", messages.expand);
 });
+
+it.each(["single", "single-persist"] as const)(
+  "does not emit collapse for unchanged siblings in %s mode",
+  async (selectionMode) => {
+    const collapseHandler = vi.fn();
+    const unchangedCollapseHandler = vi.fn();
+    await mount(
+      <calcite-accordion selection-mode={selectionMode}>
+        <calcite-accordion-item heading="First" />
+        <calcite-accordion-item
+          expanded
+          heading="Second"
+          oncalciteAccordionItemCollapse={collapseHandler}
+        />
+        <calcite-accordion-item
+          heading="Third"
+          oncalciteAccordionItemCollapse={unchangedCollapseHandler}
+        />
+      </calcite-accordion>,
+    );
+
+    await userEvent.click(page.getByRole("button", { name: "First" }));
+    await expect
+      .element(page.getByRole("button", { name: "First" }))
+      .toHaveAttribute("aria-expanded", "true");
+    await expect
+      .element(page.getByRole("button", { name: "Second" }))
+      .toHaveAttribute("aria-expanded", "false");
+    await afterNextFrame();
+
+    expect(collapseHandler).toHaveBeenCalledTimes(1);
+    expect(unchangedCollapseHandler).not.toHaveBeenCalled();
+  },
+);

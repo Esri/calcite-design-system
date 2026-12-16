@@ -38,11 +38,17 @@ declare global {
 declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
-     * Specifies the component's border color.
+     * Specifies the component's background color.
      *
      * @public
      */
-    "--calcite-segmented-control-border-color": "*";
+    "--calcite-segmented-control-background-color": "*";
+    /**
+     * Specifies the component's shadow.
+     *
+     * @public
+     */
+    "--calcite-segmented-control-shadow": "*";
     /**
      * Specifies the component's corner radius.
      *
@@ -118,15 +124,14 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   selectionAppearance: Extract<"brand" | "highlight" | "neutral", SelectionAppearance> = "neutral";
 
   /**
-   * When `true`, interaction is prevented and the component is displayed with lower opacity.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -139,7 +144,10 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) layout: Extract<"horizontal" | "vertical", Layout> = "horizontal";
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    "horizontal" | "vertical",
+    Layout
+  > = "horizontal";
 
   /**
    * @public
@@ -165,29 +173,26 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
-   * Specifies the size of the component.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * The component's selected item `HTMLElement`, or `undefined` when no item is selected.
-   *
    * @public
    * @readonly
+   * @copyDoc
    */
   @property() selectedItem?: SegmentedControlItem["el"];
 
   /**
-   * Specifies the status of the validation message.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * Specifies the validation icon to display under the component.
@@ -222,7 +227,7 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<"auto" | "full", Width> = "auto";
+  @property({ reflect: true, useDefault: true }) width: Extract<"auto" | "full", Width> = "auto";
 
   //#endregion
 
