@@ -183,22 +183,20 @@ describe("renders", () => {
 });
 
 it("shows and hides content as expanded changes", async () => {
-  const { el, reRender } = await mount<Block>(
+  const { el } = await mount<Block>(
     <calcite-block heading="heading">
       <div>content</div>
     </calcite-block>,
   );
   const content = page.getBySelector(`#${IDS.content}`);
 
-  expect(content).not.toBeVisible();
+  await expect.element(content).not.toBeVisible();
 
   el.expanded = true;
-  await reRender();
-  expect(content).toBeVisible();
+  await expect.element(content).toBeVisible();
 
   el.expanded = false;
-  await reRender();
-  expect(content).not.toBeVisible();
+  await expect.element(content).not.toBeVisible();
 });
 
 describe("propagates", () => {
