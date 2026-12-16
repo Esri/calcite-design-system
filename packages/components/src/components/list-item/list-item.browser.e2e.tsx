@@ -369,3 +369,24 @@ describe("themed", () => {
     );
   });
 });
+
+it("does not render content node when description and label is not provided", async () => {
+  await mount(<calcite-list-item />);
+
+  const contentNode = page.getBySelector(`.${CSS.content}`);
+  await expect.element(contentNode).not.toBeVisible();
+});
+
+it("renders custom content in place of label and description", async () => {
+  await mount(
+    <calcite-list-item description="test" label="test">
+      <div slot="content">My custom content</div>
+    </calcite-list-item>,
+  );
+
+  const contentNode = page.getBySelector(`.${CSS.content}`);
+  await expect.element(contentNode).not.toBeVisible();
+
+  const customContentNode = page.getBySelector(`.${CSS.customContent}`);
+  await expect.element(customContentNode).toBeVisible();
+});

@@ -1178,7 +1178,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
     return (
       <div
         class={CSS.content}
-        hidden={hasCustomContent && !(hasSlottedDescription || description || label)}
+        hidden={hasCustomContent || !(hasSlottedDescription || description || label)}
         key="content"
       >
         {label ? (
