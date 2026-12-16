@@ -3,6 +3,7 @@
   "clear": "Išvalyti reikšmę",
   "confirmInlineEditingChanges": "Įrašyti",
   "enableInlineEditing": "Redaguoti",
+  "invalidNumber": "Please enter a number.",
   "loading": "Kraunama",
   "required": "Būtina"
 }

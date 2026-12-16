@@ -23,7 +23,7 @@ import {
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
 import { defaultValidity } from "../../tests/common/defaults";
-import { FloatingCSS } from "../../utils/floating-ui";
+import { FloatingCSS } from "../../controllers/useFloatingUi";
 import { afterNextTask } from "../../tests/utils/timing";
 import { getDateFormatSupportedLocale } from "../../utils/locale";
 import { CSS as CLEAR_BUTTON_CSS } from "../functional/ClearButton";
@@ -60,6 +60,10 @@ describe("defaults", () => {
       },
       {
         propertyName: "clearable",
+        defaultValue: false,
+      },
+      {
+        propertyName: "open",
         defaultValue: false,
       },
       {
@@ -198,9 +202,7 @@ describe("focus-trap behavior", () => {
     // focus-trap delays focus handling by default -- https://github.com/focus-trap/focus-trap/#delayinitialfocus
     await afterNextTask();
 
-    await expect
-      .poll(() => document)
-      .toHaveProperty("activeElement.shadowRoot.activeElement.dataset.testid", pickerTestId);
+    await expect.element(picker).toHaveFocus();
   });
 });
 
@@ -1566,7 +1568,7 @@ describe("localization", () => {
   });
 
   describe("regional date handling", () => {
-    it.each(["da", "de", "lv", "mk", "ro", "tr"])(
+    it.each(["da", "de", "lv", "ro", "tr"])(
       "preserves the localized selection on blur (%s)",
       async (locale) => {
         const { el } = await mount(

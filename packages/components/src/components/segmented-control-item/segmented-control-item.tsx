@@ -26,13 +26,7 @@ declare module "@arcgis/lumina" {
      *
      * @public
      */
-    "--calcite-segmented-control-background-color": "*";
-    /**
-     * Specifies the component's shadow.
-     *
-     * @public
-     */
-    "--calcite-segmented-control-shadow": "*";
+    "--calcite-segmented-control-item-background-color": "*";
     /**
      * Specifies the icons's color.
      *
@@ -71,14 +65,16 @@ export class SegmentedControlItem extends LitElement {
   /**
    * Specifies the appearance style of the component inherited from parent `calcite-segmented-control`, defaults to `neutral`.
    */
-  @property() appearance: Extract<"brand" | "highlight" | "neutral", SelectionAppearance> =
-    "neutral";
+  @property({ useDefault: true }) appearance: Extract<
+    "brand" | "highlight" | "neutral",
+    SelectionAppearance
+  > = "neutral";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) checked = false;
+  @property({ reflect: true, useDefault: true }) checked = false;
 
   /**
    * @public
@@ -90,7 +86,7 @@ export class SegmentedControlItem extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * @public
@@ -101,12 +97,13 @@ export class SegmentedControlItem extends LitElement {
   /**
    * Defines the layout of the component inherited from parent `calcite-segmented-control`, defaults to `horizontal`.
    */
-  @property() layout: Extract<"horizontal" | "vertical" | "grid", Layout> = "horizontal";
+  @property({ useDefault: true }) layout: Extract<"horizontal" | "vertical" | "grid", Layout> =
+    "horizontal";
 
   /**
    * @copyDoc
    */
-  @property() scale: Scale = "m";
+  @property({ useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the component's value.

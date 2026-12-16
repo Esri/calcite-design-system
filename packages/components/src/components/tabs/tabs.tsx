@@ -94,34 +94,34 @@ export class Tabs extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) bordered = false;
+  @property({ reflect: true, useDefault: true }) bordered = false;
 
   /**
    * Specifies the layout of the `calcite-tab-nav`, justifying the `calcite-tab-title`s to the start (`"inline"`), or across and centered (`"center"`).
    *
    * @public
    */
-  @property({ reflect: true }) layout: TabLayout = "inline";
+  @property({ reflect: true, useDefault: true }) layout: TabLayout = "inline";
 
   /**
    * When `true`, allows the last visible closable tab to keep its close button.
    *
    * @public
    */
-  @property({ reflect: true }) lastTabClosable = false;
+  @property({ reflect: true, useDefault: true }) lastTabClosable = false;
 
   /**
    * Specifies the position of `calcite-tab-nav` and `calcite-tab-title` components in relation to the `calcite-tabs`.
    *
    * @public
    */
-  @property({ reflect: true }) position: TabPosition = "top";
+  @property({ reflect: true, useDefault: true }) position: TabPosition = "top";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   //#endregion
 

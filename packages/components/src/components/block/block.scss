@@ -40,7 +40,7 @@
   );
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .header {
     gap: var(--calcite-theme-space-md, var(--calcite-spacing-md));
   }
@@ -135,6 +135,7 @@
 .header,
 .toggle {
   grid-area: header;
+  min-inline-size: 0;
 }
 
 .header-container {
@@ -207,6 +208,7 @@ calcite-sort-handle {
 .title {
   display: flex;
   flex-direction: column;
+  min-inline-size: 0;
 }
 
 .header .title .heading {

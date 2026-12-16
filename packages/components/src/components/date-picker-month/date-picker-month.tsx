@@ -67,12 +67,12 @@ export class DatePickerMonth extends LitElement {
   /**
    * The currently active Date.
    */
-  @property() activeDate: Date = new Date();
+  @property({ useDefault: true }) activeDate: Date = new Date();
 
   /**
    * @copyDoc
    */
-  @property({ type: Number, reflect: true }) calendars: 1 | 2 = 2;
+  @property({ type: Number, reflect: true, useDefault: true }) calendars: 1 | 2 = 2;
 
   /**
    * The DateTimeFormat used to provide screen reader labels.
@@ -127,7 +127,7 @@ export class DatePickerMonth extends LitElement {
   /**
    * @copyDoc
    */
-  @property({ reflect: true }) range: boolean = false;
+  @property({ reflect: true, useDefault: true }) range: boolean = false;
 
   /**
    * Specifies the size of the component.

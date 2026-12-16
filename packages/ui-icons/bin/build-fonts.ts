@@ -10,7 +10,7 @@ import {
   unlinkSync,
   readFileSync,
   writeFileSync,
-} from "fs";
+} from "node:fs";
 import { join, basename } from "node:path";
 import prettier from "@prettier/sync";
 const SCRIPT_DIR = import.meta.dirname;
@@ -18,7 +18,7 @@ const PACKAGE_ROOT = join(SCRIPT_DIR, "..");
 const fontsDir = join(PACKAGE_ROOT, "fonts/icons");
 const iconsDir = join(PACKAGE_ROOT, "icons");
 const sizes = [16, 24, 32];
-const ensureDir = (dir) => mkdirSync(dir, { recursive: true });
+const ensureDir = (dir: string) => mkdirSync(dir, { recursive: true });
 const clearAndPrepareDirs = () => {
   if (existsSync(fontsDir)) {
     rmSync(fontsDir, { recursive: true, force: true });
@@ -30,14 +30,14 @@ const filterIcons = () =>
     const filePath = join(iconsDir, file);
     return file.endsWith(".svg") && !readFileSync(filePath, "utf8").includes("opacity");
   });
-const createLinks = (icons) => {
+const createLinks = (icons: string[]) => {
   icons.forEach((icon) => {
     const src = join(iconsDir, icon);
     const dest = join(fontsDir, basename(icon));
     symlinkSync(src, dest);
   });
 };
-const organizeIconsBySize = (size) => {
+const organizeIconsBySize = (size: number) => {
   const sizeDir = join(fontsDir, size.toString());
   readdirSync(fontsDir).forEach((file) => {
     if (file.includes(`-${size}`)) {
@@ -50,7 +50,7 @@ const organizeIconsBySize = (size) => {
     }
   });
 };
-const generateFonts = (size) =>
+const generateFonts = (size: number) =>
   execSync(`fantasticon fonts/icons/${size}/ -n calcite-ui-icons-${size} --normalize true -t ttf -g json -o fonts/`, {
     stdio: "inherit",
   });

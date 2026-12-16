@@ -22,13 +22,24 @@
   text-overflow: inherit;
 }
 
-:host([truncate-position="middle"]:not([max-lines])) slot {
+.middle-truncated-text {
   display: none;
 }
 
-:host(:not([truncate-position="middle"])) .middle-truncated-text,
-:host([max-lines]) .middle-truncated-text {
-  display: none;
+:host([truncate-position="middle"]:not([max-lines])) {
+  .text-container {
+    position: relative;
+  }
+
+  slot {
+    visibility: hidden;
+  }
+
+  .middle-truncated-text {
+    display: inline;
+    position: absolute;
+    inset: 0;
+  }
 }
 
 // Vendor-prefixed -webkit-line-clamp property only works in combination with the display property set to -webkit-box

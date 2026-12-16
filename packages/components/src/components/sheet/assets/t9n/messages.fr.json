@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Redimensionnement activé. Utilisez la touche Maj et les touches de direction pour redimensionner la boîte de dialogue."
+  "close": "Close",
+  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
 }
