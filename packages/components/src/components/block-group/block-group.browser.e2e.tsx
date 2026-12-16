@@ -434,7 +434,7 @@ describe("drag and drop", () => {
       firstHeadingWhenOrdered = (blocks.nth(0).element() as Block["el"]).heading ?? "";
     });
 
-    await (handle.element() as SortHandle["el"]).setFocus();
+    await userEvent.keyboard("{Tab}");
     await expect.element(group.getBySelector("#one")).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect.element(handle).toHaveProperty("open", true);
