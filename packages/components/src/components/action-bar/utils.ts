@@ -3,6 +3,7 @@ import { SLOTS as ACTION_MENU_SLOTS, isActionMenu } from "../action-menu/resourc
 import type { ActionMenu } from "../action-menu/action-menu";
 import type { ActionGroup } from "../action-group/action-group";
 import type { Action } from "../action/action";
+import { filterDirectChildren } from "../../utils/dom";
 
 export type ActionBarItem = Action["el"] | ActionGroup["el"] | ActionMenu["el"];
 
@@ -52,17 +53,28 @@ export const getWrapItemCrossOffset = ({
 export const overflowActions = ({
   actionGroups,
   expanded,
-  overflowCount,
+  overflowSize,
+  actionSizes,
+  actionGroupGaps,
+  menuSizes,
+  authoredMenuActions,
 }: {
   actionGroups: ActionGroup["el"][];
   expanded: boolean;
-  overflowCount: number;
+  overflowSize: number;
+  actionSizes: Map<Action["el"], number>;
+  actionGroupGaps: Map<ActionGroup["el"], number>;
+  menuSizes: Map<ActionGroup["el"], number>;
+  authoredMenuActions: Action["el"][];
 }): void => {
-  let needToSlotCount = overflowCount;
   [...actionGroups].reverse().forEach((group) => {
     let slottedWithinGroupCount = 0;
 
-    const directGroupActions = group.actions.filter((action) => action.parentElement === group).reverse();
+    const assignedActions = new Set(group.actions);
+    const directGroupActions = filterDirectChildren<Action["el"]>(group, "calcite-action")
+      .filter((action) => assignedActions.has(action) && !authoredMenuActions.includes(action))
+      .reverse();
+    const hasAuthoredMenuActions = authoredMenuActions.some((action) => action.parentElement === group);
 
     directGroupActions.forEach((groupAction) => {
       if (groupAction.slot === ACTION_GROUP_SLOTS.menuActions) {
@@ -71,26 +83,32 @@ export const overflowActions = ({
       }
     });
 
-    if (needToSlotCount > 0 && !group.overflowActionsDisabled) {
-      directGroupActions.some((groupAction) => {
-        const unslottedActions = directGroupActions.filter((action) => !action.slot);
+    if (overflowSize > 0 && !group.overflowActionsDisabled) {
+      let unslottedActionCount = directGroupActions.filter((action) => !action.slot).length;
 
+      directGroupActions.some((groupAction) => {
         if (
-          unslottedActions.length > 1 &&
-          directGroupActions.length > 2 &&
+          unslottedActionCount > 1 &&
+          directGroupActions.length > (hasAuthoredMenuActions ? 1 : 2) &&
           !groupAction.closest("calcite-action-menu") &&
           !groupAction.overflowDisabled
         ) {
           groupAction.textEnabled = true;
-          groupAction.setAttribute("slot", ACTION_GROUP_SLOTS.menuActions);
-          slottedWithinGroupCount++;
-
-          if (slottedWithinGroupCount > 1) {
-            needToSlotCount--;
+          if (!groupAction.slot) {
+            unslottedActionCount--;
           }
+          groupAction.setAttribute("slot", ACTION_GROUP_SLOTS.menuActions);
+          const actionSize = actionSizes.get(groupAction)!;
+          // A new trigger replaces the first action; otherwise each slotted action also removes a gap.
+          const spaceSaved =
+            slottedWithinGroupCount === 0 && !hasAuthoredMenuActions
+              ? actionSize - menuSizes.get(group)!
+              : actionSize + actionGroupGaps.get(group)!;
+          overflowSize -= spaceSaved;
+          slottedWithinGroupCount++;
         }
 
-        return needToSlotCount < 1;
+        return overflowSize <= 0;
       });
     }
 
