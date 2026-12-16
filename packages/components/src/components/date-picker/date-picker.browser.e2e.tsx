@@ -17,6 +17,7 @@ import { DatePicker } from "./date-picker";
 import { mockConsole } from "../../tests/utils/logging";
 import type { DatePickerDay } from "../date-picker-day/date-picker-day";
 import type { DatePickerMonth } from "../date-picker-month/date-picker-month";
+import { Dir } from "../types";
 
 describe("defaults", () => {
   defaults(
@@ -969,18 +970,90 @@ describe("selection", () => {
   );
 });
 
-it("updates the calendar as a new year is typed without changing value", async () => {
-  const { el } = await mount<DatePicker>(<calcite-date-picker value="2015-02-28" />);
-  const yearInput = page.getByRole("textbox", { includeHidden: true, name: "Year" });
-  const initialActiveDate = el.activeDate?.getTime();
+describe.each([
+  { locale: "th", dir: "ltr", nextYear: "2567" },
+  { locale: "ja-JP", dir: "ltr", nextYear: "2024" },
+  { locale: "ko-KR", dir: "ltr", nextYear: "2024" },
+  { locale: "zh-HK", dir: "ltr", nextYear: "2024" },
+  { locale: "zh-TW", dir: "ltr", nextYear: "2024" },
+  { locale: "he-IL", dir: "rtl", nextYear: "2024" },
+  { locale: "en-US", dir: "ltr", nextYear: "2024" },
+  { locale: "ar", dir: "rtl", nextYear: "2024" },
+] satisfies { locale: string; dir: Dir; nextYear: string }[])(
+  "supported calendars ($locale)",
+  ({ locale, dir, nextYear }) => {
+    it("selects month boundaries after editing the year and navigating months", async () => {
+      const changeSpy = vi.fn();
+      const { el, component } = await mount<DatePicker>(
+        <calcite-date-picker
+          dir={dir}
+          lang={locale}
+          oncalciteDatePickerChange={changeSpy}
+          value="2023-02-15"
+        />,
+      );
+      const days = page.getBySelector("calcite-date-picker-day[current-month]");
+      const yearInput = page.getByRole("textbox", { includeHidden: true });
+      const nextMonth = page
+        .getBySelector("calcite-date-picker-month-header calcite-action")
+        .last();
 
-  await userEvent.click(yearInput, { clickCount: 2 });
-  await userEvent.type(yearInput, "2016");
+      await expect.element(getDay("20230228")).toBeVisible();
+      expect(days.length).toBe(28);
+      await userEvent.click(getDay("20230228"));
+      await expect.element(el).toHaveProperty("value", "2023-02-28");
+      expect(changeSpy).toHaveBeenCalledTimes(1);
 
-  await expect.element(yearInput).toHaveProperty("value", "2016");
-  expect(el.activeDate?.getTime()).not.toBe(initialActiveDate);
-  await expect.element(el).toHaveProperty("value", "2015-02-28");
-});
+      await userEvent.clear(yearInput);
+      await userEvent.type(yearInput, nextYear);
+
+      // Leap days follow the Gregorian year, even when the displayed Buddhist year is 2567.
+      await expect.element(getDay("20240229")).toBeVisible();
+      expect(days.length).toBe(29);
+      await component.updateComplete;
+      await expect.element(el).toHaveProperty("value", "2023-02-28");
+      expect(changeSpy).toHaveBeenCalledTimes(1);
+
+      await userEvent.click(getDay("20240229"));
+      await expect.element(el).toHaveProperty("value", "2024-02-29");
+      expect(changeSpy).toHaveBeenCalledTimes(2);
+
+      for (const { lastDay, count, value } of [
+        { lastDay: "20240331", count: 31, value: "2024-03-31" },
+        { lastDay: "20240430", count: 30, value: "2024-04-30" },
+      ]) {
+        await userEvent.click(nextMonth);
+        await expect.element(getDay(lastDay)).toBeVisible();
+        expect(days.length).toBe(count);
+        await userEvent.click(getDay(lastDay));
+        await expect.element(el).toHaveProperty("value", value);
+      }
+
+      expect(changeSpy).toHaveBeenCalledTimes(4);
+    });
+
+    it("selects January 1 with the keyboard across a year boundary", async () => {
+      const changeSpy = vi.fn();
+      const { el } = await mount<DatePicker>(
+        <calcite-date-picker
+          dir={dir}
+          lang={locale}
+          oncalciteDatePickerChange={changeSpy}
+          value="2023-12-25"
+        />,
+      );
+
+      await focusActiveDay();
+      await userEvent.keyboard("{ArrowDown}{Enter}");
+
+      await expect.element(el).toHaveProperty("value", "2024-01-01");
+      await expect
+        .element(page.getByRole("textbox", { includeHidden: true }))
+        .toHaveValue(nextYear);
+      expect(changeSpy).toHaveBeenCalledTimes(1);
+    });
+  },
+);
 
 it("provides the default labels to the month header", async () => {
   await mount(<calcite-date-picker value="2000-11-27" />);
