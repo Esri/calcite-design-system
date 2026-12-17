@@ -270,40 +270,43 @@ it.each(["block", "flex", "grid"])(
 describe("inside a dialog", () => {
   mockConsole();
 
-  it("keeps its size while typing after opening and reopening", async () => {
-    await page.viewport(1000, 800);
-    const { el } = await mount<"calcite-dialog">(
-      <calcite-dialog heading="Description" modal>
-        <div style="display:flex;flex-direction:column">
-          <div>Before</div>
-          <calcite-text-area label-text="Description" max-length="600" rows={3} />
-          <div>After</div>
-        </div>
-      </calcite-dialog>,
-    );
-    const host = page.getBySelector("calcite-text-area");
-    const textArea = page.getByRole("textbox");
+  it.each(["both", "none"] as const)(
+    "keeps its size while typing after opening and reopening with resize %s",
+    async (resize) => {
+      await page.viewport(1000, 800);
+      const { el } = await mount<"calcite-dialog">(
+        <calcite-dialog heading="Description" modal>
+          <div style="display:flex;flex-direction:column">
+            <div>Before</div>
+            <calcite-text-area label-text="Description" max-length="600" resize={resize} rows={2} />
+            <div>After</div>
+          </div>
+        </calcite-dialog>,
+      );
+      const host = page.getBySelector("calcite-text-area");
+      const textArea = page.getByRole("textbox");
 
-    for (let opening = 0; opening < 2; opening++) {
-      const opened = waitForEvent(el, "calciteDialogOpen");
-      el.open = true;
-      await opened;
-      const initialHeight = textArea.element().getBoundingClientRect().height;
-      const initialHostHeight = host.element().getBoundingClientRect().height;
+      for (let opening = 0; opening < 2; opening++) {
+        const opened = waitForEvent(el, "calciteDialogOpen");
+        el.open = true;
+        await opened;
+        const initialHeight = textArea.element().getBoundingClientRect().height;
+        const initialHostHeight = host.element().getBoundingClientRect().height;
 
-      await textArea.click();
-      await userEvent.keyboard("aaaaaaaaaa");
-      await expect.element(host).toHaveProperty("value", "aaaaaaaaaa".repeat(opening + 1));
-      await afterNextFrame();
+        await textArea.click();
+        await userEvent.keyboard("aaaaaaaaaa");
+        await expect.element(host).toHaveProperty("value", "aaaaaaaaaa".repeat(opening + 1));
+        await afterNextFrame();
 
-      expect(textArea.element().getBoundingClientRect().height).toBe(initialHeight);
-      expect(host.element().getBoundingClientRect().height).toBe(initialHostHeight);
+        expect(textArea.element().getBoundingClientRect().height).toBe(initialHeight);
+        expect(host.element().getBoundingClientRect().height).toBe(initialHostHeight);
 
-      const closed = waitForEvent(el, "calciteDialogClose");
-      el.open = false;
-      await closed;
-    }
-  });
+        const closed = waitForEvent(el, "calciteDialogClose");
+        el.open = false;
+        await closed;
+      }
+    },
+  );
 });
 
 it.each(["both", "horizontal", "vertical", "none"] as const)(
@@ -379,35 +382,47 @@ it.each(["both", "horizontal", "vertical", "none"] as const)(
   },
 );
 
-it("keeps the footer aligned when the editor's maximum width changes", async () => {
-  const { el } = await mount<TextArea>(
-    <calcite-text-area
-      max-length="600"
-      resize="none"
-      style="width:400px;--calcite-text-area-max-width:300px"
-    />,
-  );
-  const footer = page.getBySelector("footer");
-  const textArea = page.getByRole("textbox");
+it.each([1, 0.5])(
+  "keeps the footer aligned when the editor's maximum width changes at scale %s",
+  async (scale) => {
+    const { el } = await mount<TextArea>(
+      <div style={`transform:scale(${scale});transform-origin:top left`}>
+        <calcite-text-area
+          max-length="600"
+          resize="none"
+          style="width:400px;--calcite-text-area-max-width:300px"
+        />
+      </div>,
+    );
+    const footer = page.getBySelector("footer");
+    const textArea = page.getByRole("textbox");
 
-  await expect.element(textArea).toHaveStyle({ width: "300px" });
-  await expect.element(footer).toHaveStyle({ width: "300px" });
+    await expect.element(textArea).toHaveStyle({ width: "300px" });
+    await expect.element(footer).toHaveStyle({ width: "300px" });
 
-  el.style.setProperty("--calcite-text-area-max-width", "240px");
-  await expect.element(textArea).toHaveStyle({ width: "240px" });
-  await expect.element(footer).toHaveStyle({ width: "240px" });
+    el.style.setProperty("--calcite-text-area-max-width", "240px");
+    await expect.element(textArea).toHaveStyle({ width: "240px" });
+    await expect.element(footer).toHaveStyle({ width: "240px" });
 
-  el.style.removeProperty("--calcite-text-area-max-width");
-  await expect.element(textArea).toHaveStyle({ width: "400px" });
-  await expect.element(footer).toHaveStyle({ width: "400px" });
-});
+    el.style.removeProperty("--calcite-text-area-max-width");
+    await expect.element(textArea).toHaveStyle({ width: "400px" });
+    await expect.element(footer).toHaveStyle({ width: "400px" });
+  },
+);
 
-it.each(["flex", "grid"])(
-  "keeps the footer aligned after horizontal shrinking in a stretched %s layout",
-  async (display) => {
+it.each([
+  { display: "flex", scale: 1 },
+  { display: "grid", scale: 1 },
+  { display: "flex", scale: 0.5 },
+  { display: "grid", scale: 0.5 },
+])(
+  "keeps the footer aligned after horizontal shrinking in a stretched $display layout at scale $scale",
+  async ({ display, scale }) => {
     await page.viewport(1000, 800);
     await mount(
-      <div style={`display:${display};flex-direction:column;width:400px`}>
+      <div
+        style={`display:${display};flex-direction:column;width:400px;transform:scale(${scale});transform-origin:top left`}
+      >
         <calcite-text-area max-length="600" resize="horizontal" />
       </div>,
     );
@@ -417,19 +432,84 @@ it.each(["flex", "grid"])(
     await expect.element(footer).toHaveStyle({ width: "400px" });
     const initialRect = textArea.element().getBoundingClientRect();
 
-    await commands.mouseMove(initialRect.right - 3, initialRect.bottom - 3);
+    await commands.mouseMove(initialRect.right - 3 * scale, initialRect.bottom - 3 * scale);
     await commands.mouseDown();
     onTestFinished(() => commands.mouseUp());
-    await commands.mouseMove(initialRect.right - 83, initialRect.bottom - 3, { steps: 10 });
+    await commands.mouseMove(initialRect.right - 83 * scale, initialRect.bottom - 3 * scale, {
+      steps: 10,
+    });
     await commands.mouseUp();
 
     await expect
       .poll(() => textArea.element().getBoundingClientRect().width)
       .toBeLessThan(initialRect.width);
-    expect(host.element().getBoundingClientRect().width).toBe(400);
+    expect(host.element().getBoundingClientRect().width).toBe(400 * scale);
     await expect
-      .poll(() => footer.element().getBoundingClientRect().width)
-      .toBe(textArea.element().getBoundingClientRect().width);
+      .poll(
+        () =>
+          footer.element().getBoundingClientRect().width -
+          textArea.element().getBoundingClientRect().width,
+      )
+      .toBe(0);
+  },
+);
+
+it.each(["inline", "stylesheet"])(
+  "fills a fixed %s height when value and footer change together with resizing disabled",
+  async (source) => {
+    const { el } = await mount<TextArea>(
+      <div>
+        <style>{".text-area-fixed-height { height: 200px; }"}</style>
+        <calcite-text-area
+          class={source === "stylesheet" ? "text-area-fixed-height" : undefined}
+          label-text="Description"
+          resize="none"
+          style={source === "inline" ? "height:200px" : undefined}
+        />
+      </div>,
+    );
+    const textArea = page.getByRole("textbox");
+    const initialHeight = textArea.element().getBoundingClientRect().height;
+
+    el.value = "a";
+    el.maxLength = 600;
+    const footer = page.getBySelector("footer");
+    await expect.element(textArea).toHaveProperty("value", "a");
+    await expect.element(footer).toBeVisible();
+    await afterNextFrame();
+
+    const editorRect = textArea.element().getBoundingClientRect();
+    const footerRect = footer.element().getBoundingClientRect();
+    expect(el.getBoundingClientRect().height).toBe(200);
+    expect(editorRect.height).toBeLessThan(initialHeight);
+    expect(editorRect.bottom).toBe(footerRect.top);
+    expect(footerRect.bottom).toBe(el.getBoundingClientRect().bottom);
+  },
+);
+
+it.each(["auto", "0px"])(
+  "keeps its height after non-value updates and typing in a flex container with height %s",
+  async (height) => {
+    const { el } = await mount<TextArea>(
+      <div style={`display:flex;width:400px;height:${height}`}>
+        <calcite-text-area label-text="Description" max-length="600" resize="none" rows={2} />
+      </div>,
+    );
+    const textArea = page.getByRole("textbox");
+    const initialHeight = textArea.element().getBoundingClientRect().height;
+
+    el.loading = true;
+    el.placeholder = "Updated description";
+    el.status = "valid";
+    await expect.element(textArea).toHaveAttribute("placeholder", "Updated description");
+    await afterNextFrame();
+    expect(textArea.element().getBoundingClientRect().height).toBe(initialHeight);
+
+    await textArea.click();
+    await userEvent.keyboard("aaaaaaaaaa");
+    await expect.element(el).toHaveProperty("value", "aaaaaaaaaa");
+    await afterNextFrame();
+    expect(textArea.element().getBoundingClientRect().height).toBe(initialHeight);
   },
 );
 

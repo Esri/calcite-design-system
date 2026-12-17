@@ -179,6 +179,8 @@ export const inLayoutContainers = (): string => html`
 
     .layout-example--max-width {
       --calcite-text-area-max-width: 240px;
+      transform: scale(0.75);
+      transform-origin: top left;
     }
   </style>
   <div class="layout-examples">
@@ -186,7 +188,7 @@ export const inLayoutContainers = (): string => html`
       .map(
         (layout) => html`
           <div class="layout-example layout-example--${layout}">
-            <div>${layout} container</div>
+            <div>${layout} container${layout === "max-width" ? " (scaled)" : ""}</div>
             <calcite-text-area
               label-text="Description"
               max-length="600"

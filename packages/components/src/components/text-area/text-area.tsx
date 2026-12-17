@@ -200,9 +200,9 @@ export class TextArea
 
   private localizedCharacterLengthObj!: CharacterLengthObj;
 
-  // The host can remain stretched after native resizing or when the editor has a maximum width.
-  private footerResizeObserver = createObserver("resize", () => {
-    this.footerRef.value!.style.width = `${this.textAreaEl!.getBoundingClientRect().width}px`;
+  // Match the editor even when the host stays stretched, using layout sizes unaffected by transforms.
+  private footerResizeObserver = createObserver("resize", ([entry]) => {
+    this.footerRef.value!.style.inlineSize = `${entry.borderBoxSize[0].inlineSize}px`;
   });
 
   private resizeDimensions = { width: "", height: "" };
