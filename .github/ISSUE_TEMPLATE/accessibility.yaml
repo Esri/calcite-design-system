@@ -27,7 +27,6 @@ body:
         - Action
         - Action Bar
         - Action Group
-        - Action Pad
         - Alert
         - Autocomplete
         - Autocomplete Item
@@ -54,6 +53,8 @@ body:
         - Dropdown Group
         - Dropdown Item
         - Fab
+        - Field Group
+        - Field Set
         - Filter
         - Flow
         - Flow Item
