@@ -5,7 +5,7 @@ import { mount } from "@arcgis/lumina-compiler/testing";
 import { page, userEvent } from "vitest/browser";
 import { defaults, focusable, hidden, renders, t9n, accessible, themed } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
-import { waitForMessages } from "../../tests/utils/t9n";
+import { getMessages } from "../../tests/utils/t9n";
 import { formatTimePart, getLocaleHourFormat, localizeTimeString } from "../../utils/time";
 import { CSS } from "./resources";
 import type { TimePicker } from "./time-picker";
@@ -19,7 +19,7 @@ describe("accessible", () => {
   ] as const)("%s", (_name, timePicker) => {
     accessible(async () => {
       const result = await mount<TimePicker>(timePicker);
-      await waitForMessages(result.component);
+      await getMessages(result.component);
       await result.component.updateComplete;
       return result;
     });

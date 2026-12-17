@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { mount, RenderResult } from "@arcgis/lumina-compiler/testing";
 import { IntrinsicElementsWithProp } from "../utils/types";
 import { LitElement } from "@arcgis/lumina";
-import { waitForMessages } from "../utils/t9n";
+import { getMessages } from "../utils/t9n";
 
 type TagName = keyof DeclareElements;
 
@@ -34,12 +34,12 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
 
   async function assertDefaultMessages(): Promise<void> {
     const { component } = (await setUp()) as RenderResult<ComponentWithMessageOverrides>;
-    expect(await waitForMessages(component)).toBeDefined();
+    expect(await getMessages(component)).toBeDefined();
   }
 
   async function assertOverrides(subComponents?: TagName[]): Promise<void> {
     const { el, component, reRender } = (await setUp()) as RenderResult<ComponentWithMessageOverrides>;
-    const messages = await waitForMessages(component);
+    const messages = await getMessages(component);
     const firstMessageProp = Object.keys(messages).find(
       (key) => !(key as Extract<keyof ComponentWithMessageOverrides["messages"], string>).startsWith("_"),
     )!;
@@ -48,7 +48,7 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
     el.messageOverrides = messageOverride;
     await reRender();
 
-    expect(await waitForMessages(component)).toMatchObject({
+    expect(await getMessages(component)).toMatchObject({
       ...messages,
       ...messageOverride,
     });
@@ -75,7 +75,7 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
 
   async function assertLangSwitch(): Promise<void> {
     const { el, component, reRender } = (await setUp()) as RenderResult<ComponentWithMessageOverrides>;
-    const enMessages = await waitForMessages(component);
+    const enMessages = await getMessages(component);
     const fakeBundleIdentifier = "__fake__";
 
     const originalFetch = window.fetch;
