@@ -1450,8 +1450,8 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
  * eligible children, `handleSelector` selects the pointer handle (defaulting to `calcite-sort-handle`), and
  * `slotRef` switches item discovery to the slot's assigned elements and resets on `slotchange`.
  *
- * dnd-kit provides pointer sensing, collision detection, and per-item sortable state. This controller adds
- * Calcite's transfer policy requires a destination group. Groups must match unless the destination's `canPut` allows
+ * dnd-kit provides pointer sensing, collision detection, and per-item sortable state. Calcite's transfer policy
+ * requires a destination group. Groups must match unless the destination's `canPut` allows
  * the transfer; the source's `canPull` can reject or clone it. This controller also manages copy placeholders,
  * restores canceled moves, and clones accepted copy drops with `cloneNode(true)` before invoking component callbacks.
  * Releasing outside after the pointer leaves an
@@ -1479,6 +1479,11 @@ export const useSortable = <T extends SortableComponent>(
         return;
       }
 
+      if (!sortableComponent.dragEnabled || sortableComponent.disabled) {
+        tearDown();
+        return;
+      }
+
       if (!record?.isAlive) {
         record = getManagerRecord(sortableComponent.el.ownerDocument);
       }
@@ -1493,10 +1498,6 @@ export const useSortable = <T extends SortableComponent>(
       tearDownSortable(sortableComponent, currentRecord);
       currentRecord.components.delete(sortableComponent);
       currentRecord.pendingReset.delete(sortableComponent);
-
-      if (!sortableComponent.dragEnabled || sortableComponent.disabled) {
-        return;
-      }
 
       // Await rendered items; generation checks below discard setup made stale by a reset or disconnect.
       await sortableComponent.updateComplete;
@@ -1570,7 +1571,10 @@ export const useSortable = <T extends SortableComponent>(
     }
 
     controller.onConnected(() => {
-      record = getManagerRecord(sortableComponent.el.ownerDocument);
+      record = undefined;
+      if (sortableComponent.dragEnabled && !sortableComponent.disabled) {
+        record = getManagerRecord(sortableComponent.el.ownerDocument);
+      }
       void setUpSortable();
     });
 

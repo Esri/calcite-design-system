@@ -246,6 +246,7 @@ it("does not create sortables when dragEnabled is false", async () => {
   mountedComponents.push(component);
 
   expect(createSortableSpy).not.toHaveBeenCalled();
+  expect(configuredPlugins).not.toHaveBeenCalled();
 });
 
 it("creates one dnd-kit sortable per assigned item with the configured handle", async () => {
@@ -992,8 +993,11 @@ it("keeps managers associated with their original documents when a host is adopt
     { dynamicComponents: [Test] },
   );
   mountedComponents.push(newSourcePeer);
-  expect(configuredPlugins).toHaveBeenCalledTimes(managersAfterAdoption + 1);
+  expect(configuredPlugins).toHaveBeenCalledTimes(managersAfterAdoption);
   newSourcePeer.dragEnabled = true;
+  await vi.waitFor(() =>
+    expect(configuredPlugins).toHaveBeenCalledTimes(managersAfterAdoption + 1),
+  );
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(10));
 });
 

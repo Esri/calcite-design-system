@@ -3422,7 +3422,7 @@ describe("drag and drop", () => {
       );
       await afterNextFrame();
       if (rejectsWithCanPut) {
-        await vi.waitFor(() => canPut.mock.calls.length > 0);
+        await vi.waitUntil(() => canPut.mock.calls.length > 0);
       }
       if (insertSourceItem) {
         const insertedItem = document.createElement("calcite-list-item");
