@@ -1,7 +1,7 @@
 {
-  "close": "Close",
-  "collapse": "Collapse",
-  "expand": "Expand",
+  "close": "סגירה",
+  "collapse": "צמצם",
+  "expand": "הרחב",
   "filterEnabled": "מסנן הופעל.",
   "total": "סה\"כ פריטים: {count}."
 }

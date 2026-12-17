@@ -594,10 +594,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
     const shouldEmitMetadataChange = metadataChanged && !isEqual(this.metadata, previousMetadata);
 
     if (
-      (changes.has("dragDisabled") ||
-        changes.has("label") ||
-        changes.has("description") ||
-        shouldEmitMetadataChange) &&
+      (changes.has("label") || changes.has("description") || shouldEmitMetadataChange) &&
       this.hasUpdated
     ) {
       this.emitCalciteInternalListItemChange();
@@ -652,11 +649,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
     this.sortHandleEl.open = this.sortHandleOpen;
   }
 
-  private handleCalciteInternalListDefaultSlotChanges(
-    event:
-      | ToEvents<ListItemGroup>["calciteInternalListItemGroupDefaultSlotChange"]
-      | ToEvents<List>["calciteInternalListDefaultSlotChange"],
-  ): void {
+  private handleCalciteInternalListDefaultSlotChanges(event: CustomEvent<void>): void {
     event.stopPropagation();
     this.handleExpandableChange(this.defaultSlotRef.value);
   }
@@ -666,27 +659,23 @@ export class ListItem extends LitElement implements SortableComponentItem {
     this.sortHandleOpenHandler();
   }
 
-  private handleSortHandleBeforeOpen(
-    event: ToEvents<SortHandle>["calciteSortHandleBeforeOpen"],
-  ): void {
+  private handleSortHandleBeforeOpen(event: CustomEvent<void>): void {
     event.stopPropagation();
     this.calciteListItemSortHandleBeforeOpen.emit();
   }
 
-  private handleSortHandleBeforeClose(
-    event: ToEvents<SortHandle>["calciteSortHandleBeforeClose"],
-  ): void {
+  private handleSortHandleBeforeClose(event: CustomEvent<void>): void {
     event.stopPropagation();
     this.calciteListItemSortHandleBeforeClose.emit();
   }
 
-  private handleSortHandleClose(event: ToEvents<SortHandle>["calciteSortHandleClose"]): void {
+  private handleSortHandleClose(event: CustomEvent<void>): void {
     event.stopPropagation();
     this.sortHandleOpen = false;
     this.calciteListItemSortHandleClose.emit();
   }
 
-  private handleSortHandleOpen(event: ToEvents<SortHandle>["calciteSortHandleOpen"]): void {
+  private handleSortHandleOpen(event: CustomEvent<void>): void {
     event.stopPropagation();
     this.sortHandleOpen = true;
     this.calciteListItemSortHandleOpen.emit();

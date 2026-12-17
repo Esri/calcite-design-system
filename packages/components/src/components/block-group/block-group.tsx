@@ -125,7 +125,7 @@ export class BlockGroup extends LitElement {
 
   /**
    * When provided and this block group has a group, the method determines whether an item can be added
-   * from another `calcite-block-group`, including one with a different group.
+   * from another `calcite-block-group`. For pointer drag-and-drop, it can also allow transfers from a different group.
    *
    * @public
    */
@@ -149,6 +149,7 @@ export class BlockGroup extends LitElement {
    *
    * To drag elements from one `calcite-block-group` into another, both must have the same group value,
    * unless the destination has a group and its `canPut` method allows the transfer.
+   * The sort menu only offers destinations with the same group value.
    *
    * @public
    */
@@ -308,10 +309,6 @@ export class BlockGroup extends LitElement {
       "calciteInternalBlockChange",
       this.updateBlockChildrenExpanded,
     );
-    this.listen<ToEvents<Block>["calciteInternalBlockDragDisabledChange"]>(
-      "calciteInternalBlockDragDisabledChange",
-      this.handleCalciteInternalBlockDragDisabledChange,
-    );
   }
 
   override connectedCallback(): void {
@@ -324,7 +321,6 @@ export class BlockGroup extends LitElement {
   override willUpdate(changes: PropertyValues<this>): void {
     if (
       changes.has("group") ||
-      (changes.has("disabled") && (this.hasUpdated || this.disabled !== false)) ||
       (changes.has("canPull") && this.hasUpdated) ||
       (changes.has("canPut") && this.hasUpdated) ||
       (changes.has("dragEnabled") && (this.hasUpdated || this.dragEnabled !== false)) ||
@@ -388,18 +384,14 @@ export class BlockGroup extends LitElement {
   }
 
   private updateGroupItems(): void {
-    const { dragEnabled, el, group } = this;
+    const { el, group } = this;
 
-    const blockGroups = dragEnabled
+    const rootNode = getRootNode(el);
+
+    const blockGroups = group
       ? Array.from(
-          getRootNode(el).querySelectorAll<BlockGroup["el"]>(`${blockGroupSelector}[group]`),
-        ).filter(
-          (blockGroup) =>
-            blockGroup.group &&
-            !blockGroup.disabled &&
-            blockGroup.dragEnabled &&
-            (blockGroup.group === group || !!blockGroup.canPut),
-        )
+          rootNode.querySelectorAll<BlockGroup["el"]>(`${blockGroupSelector}[group="${group}"]`),
+        ).filter((blockGroup) => !blockGroup.disabled && blockGroup.dragEnabled)
       : [];
 
     this.sortHandleMenuItems = blockGroups.map((element) => ({
@@ -414,18 +406,7 @@ export class BlockGroup extends LitElement {
     event.stopPropagation();
   }
 
-  private handleCalciteInternalBlockDragDisabledChange(
-    event: ToEvents<Block>["calciteInternalBlockDragDisabledChange"],
-  ): void {
-    if (event.target.parentElement?.closest(blockGroupSelector) !== this.el) {
-      return;
-    }
-
-    event.stopPropagation();
-    this.updateBlockItemsDebounced();
-  }
-
-  private handleSortReorder(event: ToEvents<SortHandle>["calciteSortHandleReorder"]): void {
+  private handleSortReorder(event: CustomEvent<ReorderEventDetail>): void {
     if ((this.parentBlockGroupEl && this.sortMode !== "manual") || event.defaultPrevented) {
       return;
     }
@@ -434,7 +415,7 @@ export class BlockGroup extends LitElement {
     this.handleReorder(event);
   }
 
-  private handleSortAdd(event: ToEvents<SortHandle>["calciteSortHandleAdd"]): void {
+  private handleSortAdd(event: CustomEvent<AddEventDetail>): void {
     if ((this.parentBlockGroupEl && this.sortMode !== "manual") || event.defaultPrevented) {
       return;
     }
@@ -443,7 +424,7 @@ export class BlockGroup extends LitElement {
     this.handleAdd(event);
   }
 
-  private handleSortMove(event: ToEvents<SortHandle>["calciteSortHandleMove"]): void {
+  private handleSortMove(event: CustomEvent<MoveEventDetail>): void {
     if ((this.parentBlockGroupEl && this.sortMode !== "manual") || event.defaultPrevented) {
       return;
     }
@@ -471,10 +452,6 @@ export class BlockGroup extends LitElement {
     if (this.sortMode !== "manual") {
       this.updateBlockItemsDebounced();
     }
-  }
-
-  onSortDestinationChange(): void {
-    this.updateBlockItemsDebounced();
   }
 
   onDragEnd(detail: BlockDragDetail): void {
@@ -528,9 +505,11 @@ export class BlockGroup extends LitElement {
     });
   }
 
-  private updateBlockChildrenExpanded(event: ToEvents<Block>["calciteInternalBlockChange"]): void {
-    const el = event.target;
-    if (el.parentElement?.closest(blockGroupSelector) === this.el) {
+  private updateBlockChildrenExpanded(
+    event: CustomEvent<{ el: Block["el"]; parentElement?: BlockGroup["el"] }>,
+  ): void {
+    const { el, parentElement } = event.detail;
+    if (parentElement === this.el) {
       event.stopPropagation();
 
       const blockChildren: Block["el"][] = this.blockAndGroups.filter((item): item is Block["el"] =>
