@@ -102,8 +102,6 @@
 
 :host {
   @extend %component-host;
-  @include shared.transition-default($target-props: "margin");
-  transition-timing-function: var(--calcite-animation-easing-function);
   display: flex;
   flex-shrink: 0;
   flex-grow: 0;
@@ -216,7 +214,7 @@ calcite-sort-handle {
 
   padding: 0;
   color: var(--calcite-block-heading-text-color, var(--calcite-color-text-1));
-  font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-normal));
+  font-weight: var(--calcite-theme-font-weight-medium, var(--calcite-font-weight-medium));
   line-height: var(--calcite-font-line-height-relative-snug);
 }
 
@@ -225,7 +223,7 @@ calcite-sort-handle {
 
   padding: 0;
   color: var(--calcite-block-description-text-color, var(--calcite-color-text-3));
-  font-weight: var(--calcite-font-weight-regular);
+  font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-regular));
   line-height: var(--calcite-font-line-height-relative-snug);
 }
 
@@ -293,8 +291,6 @@ calcite-sort-handle {
   flex: 1 1 0%;
   position: relative;
   min-block-size: 0;
-  opacity: 0;
-  transition: opacity var(--calcite-internal-animation-timing-slow) shared.$easing-function;
 }
 
 .has-slotted-content {
@@ -317,13 +313,6 @@ calcite-action-menu {
 }
 
 :host([expanded]) {
-  margin-block: var(--calcite-space-sm);
-
-  .header .title .heading {
-    color: var(--calcite-block-heading-text-color, var(--calcite-color-text-1));
-    font-weight: var(--calcite-font-weight-medium);
-  }
-
   .description {
     color: var(--calcite-block-description-text-color, var(--calcite-color-text-2));
   }
@@ -335,23 +324,6 @@ calcite-action-menu {
   .icon--end {
     color: var(--calcite-block-icon-end-color, var(--calcite-block-icon-color, var(--calcite-color-text-1)));
   }
-
-  .content {
-    opacity: 1;
-  }
-
-  @starting-style {
-    margin-block-start: 0;
-    opacity: 0;
-  }
-}
-
-:host([expanded][scale="s"]) {
-  margin-block: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
-}
-
-:host([expanded][scale="l"]) {
-  margin-block: var(--calcite-theme-space-md, var(--calcite-spacing-md));
 }
 
 @include shared.base-component();
