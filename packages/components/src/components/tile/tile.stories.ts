@@ -1466,6 +1466,64 @@ export const contentBottomFullWidth = (): string => html`
   </calcite-tile>
 `;
 
+export const contentStartFullHeight = (): string => html`
+  <style>
+    .slotted {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      word-break: normal;
+    }
+    .full-height {
+      align-self: stretch;
+    }
+  </style>
+  <calcite-tile
+    icon="rangefinder"
+    heading="Field operator"
+    description="This role allows users in the field to create new Reports, and view and edit existing Reports and Attachments, as well as other things to make sure this Tile's text breaks to multiple lines."
+    layout="horizontal"
+  >
+    <div slot="content-start" class="slotted full-height">
+      <div>start</div>
+      <div>end</div>
+    </div>
+    <div slot="content-end" class="slotted">
+      <div>start</div>
+      <div>end</div>
+    </div>
+  </calcite-tile>
+`;
+
+export const contentEndFullHeight = (): string => html`
+  <style>
+    .slotted {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      word-break: normal;
+    }
+    .full-height {
+      align-self: stretch;
+    }
+  </style>
+  <calcite-tile
+    icon="rangefinder"
+    heading="Field operator"
+    description="This role allows users in the field to create new Reports, and view and edit existing Reports and Attachments, as well as other things to make sure this Tile's text breaks to multiple lines."
+    layout="horizontal"
+  >
+    <div slot="content-start" class="slotted">
+      <div>start</div>
+      <div>end</div>
+    </div>
+    <div slot="content-end" class="slotted full-height">
+      <div>start</div>
+      <div>end</div>
+    </div>
+  </calcite-tile>
+`;
+
 export const contentStartRTL = (): string => html`
   <div style="display: flex; flex-direction: column; gap: 1rem;">
     <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" dir="rtl">
