@@ -1524,7 +1524,7 @@ export const contentEndFullHeight = (): string => html`
   </calcite-tile>
 `;
 
-export const contentStartRTL = (): string => html`
+export const contentTopBottomRTL = (): string => html`
   <div style="display: flex; flex-direction: column; gap: 1rem;">
     <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" dir="rtl">
       <calcite-icon scale="s" slot="content-top" icon="polygon"></calcite-icon>
@@ -1538,6 +1538,24 @@ export const contentStartRTL = (): string => html`
     >
       <calcite-icon scale="s" slot="content-top" icon="polygon"></calcite-icon>
       <calcite-icon scale="s" slot="content-bottom" icon="launch"></calcite-icon>
+    </calcite-tile>
+  </div>
+`;
+
+export const contentStartEndRTL = (): string => html`
+  <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <calcite-tile description="polygon layer" heading="Percent of population that carpool to work" dir="rtl">
+      <calcite-icon scale="s" slot="content-start" icon="polygon"></calcite-icon>
+      <calcite-icon scale="s" slot="content-end" icon="launch"></calcite-icon>
+    </calcite-tile>
+    <calcite-tile
+      description="polygon layer"
+      heading="Percent of population that carpool to work"
+      layout="horizontal"
+      dir="rtl"
+    >
+      <calcite-icon scale="s" slot="content-start" icon="polygon"></calcite-icon>
+      <calcite-icon scale="s" slot="content-end" icon="launch"></calcite-icon>
     </calcite-tile>
   </div>
 `;
