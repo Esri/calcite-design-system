@@ -1571,6 +1571,86 @@ describe("drag and drop", () => {
     expect(empty.style.minBlockSize).toBe("");
   });
 
+  it("restores the provisional source when that destination is removed after hovering a rejected list", async () => {
+    await mount<List>(
+      <div style="display: flex; gap: 40px">
+        <calcite-list
+          drag-enabled
+          group="provisional-removal"
+          id="source"
+          label="Source"
+          style="width: 240px"
+        >
+          <calcite-list-item id="provisional-source-item" label="Source item" />
+        </calcite-list>
+        <calcite-list
+          drag-enabled
+          group="provisional-removal"
+          id="provisional"
+          label="Provisional"
+          style="width: 240px"
+        >
+          <calcite-list-item id="provisional-target" label="Provisional target" />
+        </calcite-list>
+        <calcite-list
+          drag-enabled
+          group="provisional-removal"
+          id="rejected"
+          label="Rejected"
+          style="width: 240px"
+        >
+          <calcite-list-item id="rejected-target" label="Rejected target" />
+        </calcite-list>
+      </div>,
+    );
+    const sourceList = page.getBySelector("#source").element();
+    const provisional = page.getBySelector("#provisional").element() as List["el"];
+    const rejected = page.getBySelector("#rejected").element() as List["el"];
+    const item = page.getBySelector("#provisional-source-item").element();
+    const handle = page.getBySelector("#provisional-source-item calcite-sort-handle");
+    let dragging = false;
+    let rejectDrop!: () => void;
+    const rejectedDrop = new Promise<void>((resolve) => (rejectDrop = resolve));
+    rejected.canPut = () => {
+      if (dragging) {
+        rejectDrop();
+        return false;
+      }
+      return true;
+    };
+    const ended = new Promise<void>((resolve) =>
+      sourceList.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
+    );
+    onTestFinished(() => commands.mouseUp());
+    await expect.element(handle).toBeVisible();
+
+    await dragAndDrop(
+      handle.element(),
+      page.getBySelector("#provisional-target").element(),
+      "bottom",
+      { skipPointerUp: true },
+    );
+    await vi.waitFor(() => expect(item.parentElement).toBe(provisional));
+
+    dragging = true;
+    const rejectedTargetBounds = page
+      .getBySelector("#rejected-target")
+      .element()
+      .getBoundingClientRect();
+    await commands.mouseMove(
+      rejectedTargetBounds.left + rejectedTargetBounds.width / 2,
+      rejectedTargetBounds.top + rejectedTargetBounds.height / 2,
+    );
+    await rejectedDrop;
+    await vi.waitFor(() => expect(item.parentElement).toBe(provisional));
+
+    provisional.remove();
+    await commands.mouseUp();
+    await ended;
+
+    expect(item.parentElement).toBe(sourceList);
+  });
+
   async function setUpEmptyContentHover() {
     const { el } = await mount<List>(
       <div style="display: flex; gap: 40px">
@@ -2273,6 +2353,67 @@ describe("drag and drop", () => {
 
     await vi.waitFor(() => expect(sourceItem.parentElement).toBe(destination));
   });
+
+  it("cancels a keyboard transfer when canPut disables the destination", async () => {
+    const { destination, handle, sourceItem } = await renderUngroupedSource();
+    let committing = false;
+    destination.canPut = () => {
+      if (committing) {
+        destination.disabled = true;
+      }
+      return true;
+    };
+
+    await expect.element(handle.getByRole("button")).toBeEnabled();
+    await userEvent.keyboard("{Tab}{ArrowRight}{Enter}");
+    const destinationOption = handle.getByRole("menuitem", { name: "Destination" });
+    await expect.element(destinationOption).toHaveFocus();
+    committing = true;
+    await userEvent.keyboard("{Enter}");
+
+    expect(destination.disabled).toBe(true);
+    expect(sourceItem.parentElement?.id).toBe("source");
+  });
+
+  it.each(["move", "copy"] as const)(
+    "does not reinsert an item removed by canPut during a keyboard %s",
+    async (type) => {
+      await mount<List>(
+        <div>
+          <calcite-list drag-enabled group="source" id="source" label="Source">
+            <calcite-list-item id="policy-source-item" label="A" />
+          </calcite-list>
+          <calcite-list drag-enabled group="destination" id="destination" label="Destination">
+            <calcite-list-item label="B" />
+          </calcite-list>
+        </div>,
+      );
+      const source = page.getBySelector("#source").element() as List["el"];
+      const destination = page.getBySelector("#destination").element() as List["el"];
+      const sourceItem = page.getBySelector("#policy-source-item").element();
+      const handle = page.getBySelector("#policy-source-item calcite-sort-handle");
+      let committing = false;
+      source.sortDisabled = type === "copy";
+      source.canPull = () => (type === "copy" ? "clone" : true);
+      destination.canPut = ({ dragEl }) => {
+        if (committing) {
+          dragEl.remove();
+        }
+        return true;
+      };
+      const orderChange = vi.fn();
+      source.addEventListener("calciteListOrderChange", orderChange);
+
+      await expect.element(handle.getByRole("button")).toBeEnabled();
+      await userEvent.keyboard("{Tab}{ArrowRight}{Enter}");
+      await expect.element(handle.getByRole("menuitem", { name: "Destination" })).toHaveFocus();
+      committing = true;
+      await userEvent.keyboard("{Enter}");
+
+      expect(sourceItem.isConnected).toBe(false);
+      expect(orderChange).not.toHaveBeenCalled();
+    },
+  );
 
   it("removes a disabled destination from an open keyboard sort menu", async () => {
     await mount<List>(

@@ -1063,6 +1063,38 @@ it("reacquires the shared manager after its last peer disconnects", async () => 
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
 });
 
+it("keeps managers associated with their original documents when a host is adopted", async () => {
+  const { component } = await mountDragEnabled();
+  const { component: destinationPeer } = await mountDragEnabled();
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
+
+  const iframe = document.createElement("iframe");
+  document.body.append(iframe);
+  onTestFinished(() => iframe.remove());
+  const destination = iframe.contentDocument!;
+
+  destination.body.append(destinationPeer.el);
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
+  expect(configuredPlugins).toHaveBeenCalledTimes(2);
+
+  destination.body.append(component.el);
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(8));
+  const managersAfterAdoption = configuredPlugins.mock.calls.length;
+  expect.soft(managersAfterAdoption).toBe(2);
+
+  const { component: newSourcePeer } = await mount(
+    html`<sortable-test>
+      <div id="one"><button class="handle"></button></div>
+      <div id="two"><button class="handle"></button></div>
+    </sortable-test>`,
+    { dynamicComponents: [Test] },
+  );
+  mountedComponents.push(newSourcePeer);
+  expect(configuredPlugins).toHaveBeenCalledTimes(managersAfterAdoption + 1);
+  newSourcePeer.dragEnabled = true;
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(10));
+});
+
 it("preserves the replacement manager when an inactive peer disconnects", async () => {
   const { component: inactive } = await mountDragEnabled();
   const { component: peer } = await mountDragEnabled();

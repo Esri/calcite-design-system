@@ -47,10 +47,12 @@ it.each(["drop", "cancel"] as const)(
     source.canPull = () => "clone";
     sourceBlock.element().setAttribute("heading", "Copied heading");
     const handle = page.elementLocator(source).getBySelector("#copy-source calcite-sort-handle");
-    await expect.element(handle).toBeVisible();
+    const trigger = handle.getByRole("button");
+    await expect.element(trigger).toBeVisible();
+    await expect.element(trigger).toBeEnabled();
 
     await dragAndDrop(
-      handle.element(),
+      trigger.element(),
       page.elementLocator(destination).getBySelector("#copy-target").element(),
       "center",
       {
@@ -478,6 +480,84 @@ describe("drag and drop", () => {
     expect(sourceBlock.parentElement).toBe(source);
     await expect.element(handle).toHaveProperty("open", false);
   });
+
+  it("cancels a keyboard transfer when canPut disables the destination", async () => {
+    await mount<BlockGroup>(
+      <div>
+        <calcite-block-group drag-enabled group="source" id="source" label="Source">
+          <calcite-block heading="Source block" id="source-block" />
+        </calcite-block-group>
+        <calcite-block-group drag-enabled group="destination" id="destination" label="Destination">
+          <calcite-block heading="Destination block" />
+        </calcite-block-group>
+      </div>,
+    );
+    const destination = page.getBySelector("#destination").element() as BlockGroup["el"];
+    const sourceBlock = page.getBySelector("#source-block").element();
+    const handle = page.getBySelector("#source #source-block calcite-sort-handle");
+    let committing = false;
+    destination.canPut = () => {
+      if (committing) {
+        destination.disabled = true;
+      }
+      return true;
+    };
+
+    await expect.element(handle.getByRole("button")).toBeEnabled();
+    await userEvent.keyboard("{Tab}{ArrowRight}{Enter}");
+    const destinationOption = handle.getByRole("menuitem", { name: "Destination" });
+    await expect.element(destinationOption).toHaveFocus();
+    committing = true;
+    await userEvent.keyboard("{Enter}");
+
+    expect(destination.disabled).toBe(true);
+    expect(sourceBlock.parentElement).toBe(page.getBySelector("#source").element());
+  });
+
+  it.each(["move", "copy"] as const)(
+    "does not reinsert a block removed by canPut during a keyboard %s",
+    async (type) => {
+      await mount<BlockGroup>(
+        <div>
+          <calcite-block-group drag-enabled group="source" id="source" label="Source">
+            <calcite-block heading="Source block" id="policy-source-block" />
+          </calcite-block-group>
+          <calcite-block-group
+            drag-enabled
+            group="destination"
+            id="destination"
+            label="Destination"
+          >
+            <calcite-block heading="Destination block" />
+          </calcite-block-group>
+        </div>,
+      );
+      const source = page.getBySelector("#source").element() as BlockGroup["el"];
+      const destination = page.getBySelector("#destination").element() as BlockGroup["el"];
+      const sourceBlock = page.getBySelector("#policy-source-block").element();
+      const handle = page.getBySelector("#policy-source-block calcite-sort-handle");
+      let committing = false;
+      source.sortDisabled = type === "copy";
+      source.canPull = () => (type === "copy" ? "clone" : true);
+      destination.canPut = ({ dragEl }) => {
+        if (committing) {
+          dragEl.remove();
+        }
+        return true;
+      };
+      const orderChange = vi.fn();
+      source.addEventListener("calciteBlockGroupOrderChange", orderChange);
+
+      await expect.element(handle.getByRole("button")).toBeEnabled();
+      await userEvent.keyboard("{Tab}{ArrowRight}{Enter}");
+      await expect.element(handle.getByRole("menuitem", { name: "Destination" })).toHaveFocus();
+      committing = true;
+      await userEvent.keyboard("{Enter}");
+
+      expect(sourceBlock.isConnected).toBe(false);
+      expect(orderChange).not.toHaveBeenCalled();
+    },
+  );
 
   it("keeps a block in its source when a menu destination is removed", async () => {
     const { el: source } = await mount<BlockGroup>(

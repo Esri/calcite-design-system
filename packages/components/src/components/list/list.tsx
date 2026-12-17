@@ -1237,6 +1237,9 @@ export class List extends LitElement {
   }): boolean {
     if (
       !fromEl ||
+      !fromEl.isConnected ||
+      fromEl.disabled ||
+      !fromEl.dragEnabled ||
       !toEl?.group ||
       toEl === fromEl ||
       toEl.disabled ||
@@ -1264,7 +1267,17 @@ export class List extends LitElement {
         oldIndex,
       }) ?? toEl.group === fromEl.group;
 
-    return toEl.isConnected && (type === "add" ? canPull === "clone" : canPull === true) && canPut;
+    return (
+      fromEl.isConnected &&
+      !fromEl.disabled &&
+      fromEl.dragEnabled &&
+      !!toEl.group &&
+      toEl.isConnected &&
+      !toEl.disabled &&
+      toEl.dragEnabled &&
+      (type === "add" ? canPull === "clone" : canPull === true) &&
+      canPut
+    );
   }
 
   private handleAdd(event: ToEvents<SortHandle>["calciteSortHandleAdd"]): void {
@@ -1287,6 +1300,10 @@ export class List extends LitElement {
         oldIndex,
       })
     ) {
+      return;
+    }
+
+    if (dragEl.parentElement !== fromEl) {
       return;
     }
 
@@ -1332,6 +1349,10 @@ export class List extends LitElement {
         oldIndex,
       })
     ) {
+      return;
+    }
+
+    if (dragEl.parentElement !== fromEl) {
       return;
     }
 
