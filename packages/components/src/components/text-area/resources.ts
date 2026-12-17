@@ -30,10 +30,6 @@ export const SLOTS = {
   footerEnd: "footer-end",
 };
 
-export const RESIZE_TIMEOUT = 100;
-
-export const NO_DIMENSIONS = Object.freeze({ height: 0, width: 0 });
-
 /**
  * Use this type guard to narrow an element or event target to this component's element type.
  */
