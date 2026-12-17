@@ -925,7 +925,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       let operation: PullOperation | false;
       const parentBeforePolicy = dragEl.parentElement;
       try {
-        operation = acceptedOperation ?? getPullOperationForActiveDrag(activeDrag, fromComponent, toComponent, detail);
+        operation = dropPosition?.rejected
+          ? false
+          : (acceptedOperation ?? getPullOperationForActiveDrag(activeDrag, fromComponent, toComponent, detail));
       } catch (error) {
         operation = false;
         policyError = error;
@@ -1254,21 +1256,42 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       const copyPlaceholder = dropPosition?.copyPlaceholder;
       const overCopyPlaceholder =
         copyPlaceholder?.isConnected && containsDragPoint(getDragBounds(copyPlaceholder), position);
+      const currentDragComponent = activeDrag && getSortableComponent(record, activeDrag.item);
+      const preserveAcceptedMove =
+        !!activeDrag &&
+        !!currentDragComponent &&
+        currentDragComponent !== activeDrag.component &&
+        record.acceptedPullOperations.get(currentDragComponent)?.operation === "move" &&
+        (!dropPosition || dropPosition.rejected);
+      const finalDropPosition =
+        preserveAcceptedMove && activeDrag && currentDragComponent
+          ? {
+              component: currentDragComponent,
+              newIndex: getSortableItems(currentDragComponent).indexOf(activeDrag.item),
+            }
+          : dropPosition;
       const targetComponent =
-        overCopyPlaceholder && dropPosition
-          ? dropPosition.component
-          : activeDrag && targetData?.item === activeDrag.item
-            ? getSortableComponent(record, activeDrag.item)
-            : (targetData?.component ?? dropPosition?.component);
+        preserveAcceptedMove && currentDragComponent
+          ? currentDragComponent
+          : overCopyPlaceholder && dropPosition
+            ? dropPosition.component
+            : activeDrag && targetData?.item === activeDrag.item
+              ? getSortableComponent(record, activeDrag.item)
+              : (targetData?.component ?? dropPosition?.component);
       const canceled =
-        event.canceled || !targetComponent || (!!dropPosition && targetComponent !== dropPosition.component);
+        event.canceled ||
+        !targetComponent ||
+        (!preserveAcceptedMove && !!dropPosition && targetComponent !== dropPosition.component);
 
       requestAnimationFrame(async () => {
         await record.manager.renderer.rendering;
 
         record.activeDrag = undefined;
         const outsideTarget =
-          !overCopyPlaceholder && !!targetComponent && !containsDragPoint(getDragBounds(targetComponent.el), position);
+          !preserveAcceptedMove &&
+          !overCopyPlaceholder &&
+          !!targetComponent &&
+          !containsDragPoint(getDragBounds(targetComponent.el), position);
         const copyIndex =
           overCopyPlaceholder && copyPlaceholder && dropPosition && activeDrag
             ? getSortableItems(dropPosition.component, true)
@@ -1302,7 +1325,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         try {
           finishAutomaticDrop(
             activeDrag,
-            dropPosition,
+            finalDropPosition,
             canceled || copyIndex === -1 || (outsideTarget && !outsideOperation),
             position,
             outsideOperation,

@@ -241,58 +241,6 @@ const getSortableFor = (component: Test, itemId: string) =>
     return data.component === component && data.item.id === itemId;
   });
 
-it("does not rebuild sortables when nested content changes", async () => {
-  const { component } = await mount(
-    html`<sortable-slot-test drag-enabled>
-      <div id="one">
-        <div id="nested"></div>
-        <button class="handle"></button>
-      </div>
-      <div id="two"><button class="handle"></button></div>
-    </sortable-slot-test>`,
-    { dynamicComponents: [SlotTest] },
-  );
-  mountedComponents.push(component);
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
-
-  const nested = page.getBySelector("#nested").element();
-  nested.append(nested.ownerDocument.createElement("span"));
-  await afterNextFrame();
-  await afterNextFrame();
-
-  expect(destroySortableSpy).not.toHaveBeenCalled();
-  expect(createSortableSpy).toHaveBeenCalledTimes(2);
-
-  const thirdItem = nested.ownerDocument.createElement("div");
-  thirdItem.id = "three";
-  component.el.append(thirdItem);
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(5));
-  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
-});
-
-it("keeps sortable IDs unique when item IDs are reused", async () => {
-  const { component } = await mount(
-    html`<sortable-slot-test drag-enabled>
-      <div id="one"><button class="handle"></button></div>
-      <div id="two"><button class="handle"></button></div>
-    </sortable-slot-test>`,
-    { dynamicComponents: [SlotTest] },
-  );
-  mountedComponents.push(component);
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
-
-  page.getBySelector("#one").element().id = "renamed";
-  const thirdItem = component.el.ownerDocument.createElement("div");
-  thirdItem.id = "one";
-  component.el.append(thirdItem);
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(5));
-  const itemIds = createSortableSpy.mock.calls.slice(-3).map(([options]) => options.id);
-  expect(new Set(itemIds).size).toBe(3);
-});
-
 it("does not create sortables when dragEnabled is false", async () => {
   const { component } = await mount(Test);
   mountedComponents.push(component);
@@ -1070,4 +1018,56 @@ it("preserves the replacement manager when an inactive peer disconnects", async 
 
   expect(configuredPlugins).toHaveBeenCalledTimes(2);
   expect(destroyManagerSpy).toHaveBeenCalledTimes(1);
+});
+
+it("does not rebuild sortables when nested content changes", async () => {
+  const { component } = await mount(
+    html`<sortable-slot-test drag-enabled>
+      <div id="one">
+        <div id="nested"></div>
+        <button class="handle"></button>
+      </div>
+      <div id="two"><button class="handle"></button></div>
+    </sortable-slot-test>`,
+    { dynamicComponents: [SlotTest] },
+  );
+  mountedComponents.push(component);
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  const nested = page.getBySelector("#nested").element();
+  nested.append(nested.ownerDocument.createElement("span"));
+  await afterNextFrame();
+  await afterNextFrame();
+
+  expect(destroySortableSpy).not.toHaveBeenCalled();
+  expect(createSortableSpy).toHaveBeenCalledTimes(2);
+
+  const thirdItem = nested.ownerDocument.createElement("div");
+  thirdItem.id = "three";
+  component.el.append(thirdItem);
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(5));
+  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
+});
+
+it("keeps sortable IDs unique when item IDs are reused", async () => {
+  const { component } = await mount(
+    html`<sortable-slot-test drag-enabled>
+      <div id="one"><button class="handle"></button></div>
+      <div id="two"><button class="handle"></button></div>
+    </sortable-slot-test>`,
+    { dynamicComponents: [SlotTest] },
+  );
+  mountedComponents.push(component);
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  page.getBySelector("#one").element().id = "renamed";
+  const thirdItem = component.el.ownerDocument.createElement("div");
+  thirdItem.id = "one";
+  component.el.append(thirdItem);
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(5));
+  const itemIds = createSortableSpy.mock.calls.slice(-3).map(([options]) => options.id);
+  expect(new Set(itemIds).size).toBe(3);
 });

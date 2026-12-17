@@ -130,7 +130,10 @@ export class List extends LitElement {
 
   private focusableItems: ListItem["el"][] = [];
 
-  private lastSelectedInfo?: { selectedItem: ListItem["el"]; selected: boolean };
+  private lastSelectedInfo?: {
+    selectedItem: ListItem["el"];
+    selected: boolean;
+  };
 
   private listItems: ListItem["el"][] = [];
 

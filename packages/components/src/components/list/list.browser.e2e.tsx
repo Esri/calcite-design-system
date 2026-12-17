@@ -3262,4 +3262,101 @@ describe("drag and drop", () => {
     sourceItem.click();
     expect(click).toHaveBeenCalledOnce();
   });
+
+  it("keeps a move in the last accepted list when another list rejects it", async () => {
+    await mount(
+      <div>
+        <calcite-list drag-enabled group="reject-after-move" id="source" label="Source">
+          <calcite-list-item id="reject-after-move-source" label="A" />
+        </calcite-list>
+        <calcite-list drag-enabled group="reject-after-move" id="accepted" label="Accepted">
+          <calcite-list-item id="reject-after-move-accepted" label="B" />
+        </calcite-list>
+        <calcite-list drag-enabled group="reject-after-move" id="rejected" label="Rejected">
+          <calcite-list-item id="reject-after-move-rejected" label="C" />
+        </calcite-list>
+      </div>,
+    );
+    const source = page.getBySelector("#source").element();
+    const accepted = page.getBySelector("#accepted").element() as List["el"];
+    const rejected = page.getBySelector("#rejected").element() as List["el"];
+    const sourceItem = page.getBySelector("#reject-after-move-source").element();
+    const acceptedTarget = page.getBySelector("#reject-after-move-accepted").element();
+    const rejectedTarget = page.getBySelector("#reject-after-move-rejected").element();
+    const handle = page.getBySelector("#reject-after-move-source calcite-sort-handle");
+    const canPut = vi.fn(() => false);
+    accepted.canPut = () => true;
+    rejected.canPut = canPut;
+    await afterNextTask();
+    const ended = new Promise<void>((resolve) =>
+      source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
+    );
+    await expect.element(handle).toBeVisible();
+
+    await dragAndDrop(handle.element(), acceptedTarget, "bottom", { skipPointerUp: true });
+    expect(sourceItem.parentElement).toBe(accepted);
+    const acceptedOrder = Array.from(accepted.children).filter(
+      (item) => !item.hasAttribute("data-dnd-placeholder"),
+    );
+
+    await commands.mouseMove(
+      rejectedTarget.getBoundingClientRect().left +
+        rejectedTarget.getBoundingClientRect().width / 2,
+      rejectedTarget.getBoundingClientRect().top +
+        rejectedTarget.getBoundingClientRect().height / 2,
+    );
+    await vi.waitFor(() => expect(canPut).toHaveBeenCalled());
+    expect(sourceItem.parentElement).toBe(accepted);
+    expect(
+      Array.from(accepted.children).filter((item) => !item.hasAttribute("data-dnd-placeholder")),
+    ).toEqual(acceptedOrder);
+
+    await commands.mouseUp();
+    await ended;
+
+    expect(sourceItem.parentElement).toBe(accepted);
+    expect(
+      Array.from(accepted.children).filter((item) => !item.hasAttribute("data-dnd-placeholder")),
+    ).toEqual(acceptedOrder);
+  });
+
+  it("does not accept a rejected transfer when its policy changes before release", async () => {
+    const { el: source } = await mount<List>(
+      <div>
+        <calcite-list drag-enabled group="reject-changes-before-release" id="source" label="Source">
+          <calcite-list-item id="reject-changes-before-release-item" label="A" />
+        </calcite-list>
+        <calcite-list
+          drag-enabled
+          group="reject-changes-before-release"
+          id="destination"
+          label="Destination"
+          style="block-size: 100px; inline-size: 400px"
+        />
+      </div>,
+    );
+    const destination = page.getBySelector("#destination").element() as List["el"];
+    const sourceItem = page.getBySelector("#reject-changes-before-release-item").element();
+    const handle = page.getBySelector("#reject-changes-before-release-item calcite-sort-handle");
+    let canAccept = false;
+    const canPut = vi.fn(() => canAccept);
+    destination.canPut = canPut;
+    await afterNextTask();
+    const ended = new Promise<void>((resolve) =>
+      source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
+    );
+    await expect.element(handle).toBeVisible();
+
+    await dragAndDrop(handle.element(), destination, "center", { skipPointerUp: true });
+    await vi.waitFor(() => expect(canPut).toHaveBeenCalled());
+    expect(sourceItem.parentElement).toBe(source);
+    const callsBeforeRelease = canPut.mock.calls.length;
+    canAccept = true;
+
+    await commands.mouseUp();
+    await ended;
+
+    expect(canPut).toHaveBeenCalledTimes(callsBeforeRelease);
+    expect(sourceItem.parentElement).toBe(source);
+  });
 });
