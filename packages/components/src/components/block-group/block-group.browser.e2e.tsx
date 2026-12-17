@@ -449,23 +449,26 @@ describe("drag and drop", () => {
     ]).toEqual(["two", "one"]);
   });
 
-  it("copies a block to a different group using the keyboard sort menu", async () => {
+  it("offers a keyboard copy only to a matching group", async () => {
     const { el: source } = await mount<BlockGroup>(
       <div>
         <calcite-block-group drag-enabled group="source" id="source" label="Source" sort-disabled>
           <calcite-block heading="Source block" id="source-block" />
         </calcite-block-group>
-        <calcite-block-group drag-enabled group="destination" id="destination" label="Destination">
+        <calcite-block-group drag-enabled group="source" id="destination" label="Destination">
           <calcite-block heading="Destination block" />
         </calcite-block-group>
+        <calcite-block-group drag-enabled group="other" id="other" label="Other" />
       </div>,
     );
     const destination = page.getBySelector("#destination").element() as BlockGroup["el"];
+    const other = page.getBySelector("#other").element() as BlockGroup["el"];
     const sourceBlock = page.getBySelector("#source-block").element();
     const handle = page.getBySelector("#source #source-block calcite-sort-handle");
     const trigger = handle.getByRole("button");
     source.canPull = () => "clone";
     destination.canPut = () => true;
+    other.canPut = () => true;
     await expect.element(trigger).toBeEnabled();
 
     await userEvent.keyboard("{Tab}");
@@ -474,6 +477,7 @@ describe("drag and drop", () => {
     await expect.element(handle).toHaveProperty("open", true);
     const option = handle.getByRole("menuitem", { name: "Destination" });
     await expect.element(option).toHaveFocus();
+    expect(handle.getByRole("menuitem", { name: "Other" })).not.toBeInTheDocument();
     await userEvent.keyboard("{Enter}");
 
     await expect.element(page.getBySelector("#destination > calcite-block")).toHaveLength(2);
@@ -487,7 +491,7 @@ describe("drag and drop", () => {
         <calcite-block-group drag-enabled group="source" id="source" label="Source">
           <calcite-block heading="Source block" id="source-block" />
         </calcite-block-group>
-        <calcite-block-group drag-enabled group="destination" id="destination" label="Destination">
+        <calcite-block-group drag-enabled group="source" id="destination" label="Destination">
           <calcite-block heading="Destination block" />
         </calcite-block-group>
       </div>,
@@ -522,12 +526,7 @@ describe("drag and drop", () => {
           <calcite-block-group drag-enabled group="source" id="source" label="Source">
             <calcite-block heading="Source block" id="policy-source-block" />
           </calcite-block-group>
-          <calcite-block-group
-            drag-enabled
-            group="destination"
-            id="destination"
-            label="Destination"
-          >
+          <calcite-block-group drag-enabled group="source" id="destination" label="Destination">
             <calcite-block heading="Destination block" />
           </calcite-block-group>
         </div>,

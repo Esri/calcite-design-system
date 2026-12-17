@@ -237,7 +237,7 @@ export class List extends LitElement {
 
   /**
    * When provided and this list has a group, the method determines whether an item can be added
-   * from another `calcite-list`, including one with a different group.
+   * from another `calcite-list`. For pointer drag-and-drop, it can also allow transfers from a different group.
    *
    * @public
    */
@@ -328,6 +328,7 @@ export class List extends LitElement {
    *
    * To drag elements from one `calcite-list` into another, both must have the same group value,
    * unless the destination has a group and its `canPut` method allows the transfer.
+   * The sort menu only offers destinations with the same group value.
    *
    * @public
    */
@@ -1119,15 +1120,12 @@ export class List extends LitElement {
   private updateGroupItems(): void {
     const { dragEnabled, el, group, scale } = this;
 
-    const lists = dragEnabled
-      ? Array.from(getRootNode(el).querySelectorAll<List["el"]>(`${listSelector}[group]`)).filter(
-          (list) =>
-            list.group &&
-            !list.disabled &&
-            list.dragEnabled &&
-            (list.group === group || !!list.canPut),
-        )
-      : [];
+    const lists =
+      dragEnabled && group
+        ? Array.from(getRootNode(el).querySelectorAll<List["el"]>(`${listSelector}[group]`)).filter(
+            (list) => list.group === group && !list.disabled && list.dragEnabled,
+          )
+        : [];
 
     this.sortHandleMenuItems = lists.map((element) => ({
       element,
@@ -1240,7 +1238,9 @@ export class List extends LitElement {
       !fromEl.isConnected ||
       fromEl.disabled ||
       !fromEl.dragEnabled ||
-      !toEl?.group ||
+      !fromEl.group ||
+      !toEl ||
+      toEl.group !== fromEl.group ||
       toEl === fromEl ||
       toEl.disabled ||
       !toEl.dragEnabled ||
@@ -1265,13 +1265,14 @@ export class List extends LitElement {
         dragEl,
         newIndex,
         oldIndex,
-      }) ?? toEl.group === fromEl.group;
+      }) ?? true;
 
     return (
       fromEl.isConnected &&
       !fromEl.disabled &&
       fromEl.dragEnabled &&
-      !!toEl.group &&
+      !!fromEl.group &&
+      toEl.group === fromEl.group &&
       toEl.isConnected &&
       !toEl.disabled &&
       toEl.dragEnabled &&

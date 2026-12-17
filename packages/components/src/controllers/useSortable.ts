@@ -44,9 +44,11 @@ interface ActiveDrag {
 
 interface DropPosition {
   component: SortableComponent;
+  pointerLeft?: boolean;
   itemBounds?: DOMRectangle;
   horizontal?: boolean;
   copyPlaceholder?: HTMLElement;
+  copyPosition?: { x: number; y: number };
   indicatorTarget?: HTMLElement;
   item?: HTMLElement;
   newIndex: number;
@@ -337,20 +339,22 @@ function isHorizontalTarget(
   center: { x: number; y: number },
   sortables: Map<HTMLElement, Sortable> | undefined,
 ): boolean {
+  if (component.layout) {
+    return (
+      component.layout === "horizontal" ||
+      (component.layout === "grid" && Math.abs(position.x - center.x) > Math.abs(position.y - center.y))
+    );
+  }
+
   const adjacentItemsBounds = [targetItem.nextElementSibling, targetItem.previousElementSibling]
     .filter((item): item is HTMLElement => item instanceof HTMLElement && !!sortables?.has(item))
     .map(getDragBounds);
   const adjacentBounds =
     adjacentItemsBounds.find((bounds) => bounds.top <= center.y && bounds.bottom > center.y) ?? adjacentItemsBounds[0];
-  return (
-    component.layout === "horizontal" ||
-    (component.layout === "grid" && Math.abs(position.x - center.x) > Math.abs(position.y - center.y)) ||
-    (!component.layout &&
-      (adjacentBounds
-        ? Math.abs(adjacentBounds.left + adjacentBounds.width / 2 - center.x) >
-          Math.abs(adjacentBounds.top + adjacentBounds.height / 2 - center.y)
-        : getComputedStyle(targetItem).display.startsWith("inline")))
-  );
+  return adjacentBounds
+    ? Math.abs(adjacentBounds.left + adjacentBounds.width / 2 - center.x) >
+        Math.abs(adjacentBounds.top + adjacentBounds.height / 2 - center.y)
+    : getComputedStyle(targetItem).display.startsWith("inline");
 }
 
 function isAfterTarget(
@@ -778,6 +782,11 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     }
 
     const previousPosition = record.dropPosition?.component === toComponent ? record.dropPosition : undefined;
+    const copyPosition =
+      clone && containsDragPoint(getDragBounds(toComponent.el), currentPosition) ? currentPosition : undefined;
+    if (clone && !copyPosition && previousPosition?.copyPosition) {
+      return;
+    }
     const itemBounds = relatedEl
       ? previousPosition?.item === relatedEl
         ? previousPosition.itemBounds
@@ -795,6 +804,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         : undefined;
     record.dropPosition = {
       component: toComponent,
+      copyPosition,
       item: relatedEl,
       itemBounds,
       horizontal: dropPlacement?.horizontal,
@@ -880,6 +890,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     dropPosition: DropPosition | undefined,
     canceled: boolean,
     position: { x: number; y: number },
+    outsideOperation?: PullOperation,
   ): void => {
     const { component: fromComponent, item: dragEl, oldIndex } = activeDrag;
     let policyError: unknown;
@@ -951,7 +962,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         policyFailed = true;
       }
       movedByPolicy = dragEl.parentElement !== parentBeforePolicy;
-      dropCanceled = !operation || movedByPolicy;
+      dropCanceled = !operation || movedByPolicy || (!!outsideOperation && operation !== outsideOperation);
       cloning = operation === "clone";
       currentComponent = getSortableComponent(record, dragEl);
       dropCanceled ||=
@@ -1193,29 +1204,34 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     }),
     // Route dnd-kit's current target through Calcite's destination and clone bookkeeping.
     manager.monitor.addEventListener("dragover", (event) => handleDragOver(event)),
-    // Reconcile copy feedback with pointer movement, including when the pointer leaves a destination.
+    // Track pointer departures and reconcile copy feedback.
     manager.monitor.addEventListener("dragmove", (event) => {
-      const clone =
-        record.dropPosition && record.acceptedPullOperations.get(record.dropPosition.component)?.operation === "clone";
-      if (clone) {
-        const position = event.to ?? {
-          x: manager.dragOperation.position.current.x + (event.by?.x ?? 0),
-          y: manager.dragOperation.position.current.y + (event.by?.y ?? 0),
-        };
-        if (record.dropPosition) {
-          if (!getDragBounds(record.dropPosition.component.el).containsPoint(position)) {
-            const hadCopyPlaceholder = !!record.dropPosition.copyPlaceholder;
-            clearDropIndicator(record.dropPosition);
-            if (hadCopyPlaceholder) {
-              record.sortables.get(record.dropPosition.component)?.forEach((sortable) => sortable.refreshShape());
-              record.containerTargets.get(record.dropPosition.component)?.refreshShape();
-            }
-            return;
-          }
+      const dropPosition = record.dropPosition;
+      if (!dropPosition) {
+        return;
+      }
+
+      const position = event.to ?? {
+        x: manager.dragOperation.position.current.x + (event.by?.x ?? 0),
+        y: manager.dragOperation.position.current.y + (event.by?.y ?? 0),
+      };
+      const clone = record.acceptedPullOperations.get(dropPosition.component)?.operation === "clone";
+      if (!clone) {
+        dropPosition.pointerLeft =
+          record.containerTargets.get(dropPosition.component)?.shape?.containsPoint(position) === false;
+        return;
+      }
+
+      if (!getDragBounds(dropPosition.component.el).containsPoint(position)) {
+        const hadCopyPlaceholder = !!dropPosition.copyPlaceholder;
+        clearDropIndicator(dropPosition);
+        if (hadCopyPlaceholder) {
+          record.sortables.get(dropPosition.component)?.forEach((sortable) => sortable.refreshShape());
+          record.containerTargets.get(dropPosition.component)?.refreshShape();
         }
-        if (!event.operation.target?.shape?.containsPoint(position)) {
-          return;
-        }
+        return;
+      }
+      if (event.operation.target?.shape?.containsPoint(position)) {
         handleDragOver({ operation: event.operation, preventDefault: () => {} }, position);
       }
     }),
@@ -1256,9 +1272,31 @@ function getManagerRecord(document: Document): SortableManagerRecord {
           return;
         }
 
+        // Keep an accepted operation only if the pointer left, not if the destination moved away.
+        let outsideOperation: PullOperation | undefined;
+        if (outsideTarget && dropPosition && !dropPosition.rejected) {
+          const { component, copyPosition } = dropPosition;
+          if (
+            copyPosition &&
+            (!targetData || targetData.component === component) &&
+            (position.x !== copyPosition.x || position.y !== copyPosition.y) &&
+            !containsDragPoint(getDragBounds(activeDrag.component.el), position) &&
+            record.acceptedPullOperations.get(component)?.operation === "clone"
+          ) {
+            outsideOperation = "clone";
+          } else if (!targetData && dropPosition.pointerLeft && ownsSortableItem(component, activeDrag.item)) {
+            outsideOperation = "move";
+          }
+        }
         activeDrag.item.style.removeProperty(placeholderBlockSizeProperty);
         try {
-          finishAutomaticDrop(activeDrag, dropPosition, canceled || outsideTarget, position);
+          finishAutomaticDrop(
+            activeDrag,
+            dropPosition,
+            canceled || (outsideTarget && !outsideOperation),
+            position,
+            outsideOperation,
+          );
         } finally {
           setGlobalDragActive(false);
         }
@@ -1337,8 +1375,9 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
  * dnd-kit provides pointer sensing, collision detection, and per-item sortable state. This controller adds
  * Calcite's transfer policy: cross-component drops require a matching group and may be further restricted by
  * `canPull` and `canPut`. It also manages copy placeholders, restores canceled moves, and clones accepted copy drops
- * with `cloneNode(true)` before invoking the component callbacks. Components apply their own order/data updates in
- * `onDragSort`.
+ * with `cloneNode(true)` before invoking the component callbacks. Releasing outside after the pointer leaves an
+ * accepted move or copy keeps the new position, subject to the final transfer policy. Components apply their own order/data
+ * updates in `onDragSort`.
  *
  * Changes to `dragEnabled` and `disabled` reset sortable setup automatically. Use the returned `reset` method when
  * another relevant change is not observed by the controller.

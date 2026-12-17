@@ -112,7 +112,7 @@ export class BlockGroup extends LitElement {
 
   /**
    * When provided and this block group has a group, the method determines whether an item can be added
-   * from another `calcite-block-group`, including one with a different group.
+   * from another `calcite-block-group`. For pointer drag-and-drop, it can also allow transfers from a different group.
    *
    * @public
    */
@@ -136,6 +136,7 @@ export class BlockGroup extends LitElement {
    *
    * To drag elements from one `calcite-block-group` into another, both must have the same group value,
    * unless the destination has a group and its `canPut` method allows the transfer.
+   * The sort menu only offers destinations with the same group value.
    *
    * @public
    */
@@ -348,17 +349,15 @@ export class BlockGroup extends LitElement {
   private updateGroupItems(): void {
     const { dragEnabled, el, group } = this;
 
-    const blockGroups = dragEnabled
-      ? Array.from(
-          getRootNode(el).querySelectorAll<BlockGroup["el"]>(`${blockGroupSelector}[group]`),
-        ).filter(
-          (blockGroup) =>
-            blockGroup.group &&
-            !blockGroup.disabled &&
-            blockGroup.dragEnabled &&
-            (blockGroup.group === group || !!blockGroup.canPut),
-        )
-      : [];
+    const blockGroups =
+      dragEnabled && group
+        ? Array.from(
+            getRootNode(el).querySelectorAll<BlockGroup["el"]>(`${blockGroupSelector}[group]`),
+          ).filter(
+            (blockGroup) =>
+              blockGroup.group === group && !blockGroup.disabled && blockGroup.dragEnabled,
+          )
+        : [];
 
     this.sortHandleMenuItems = blockGroups.map((element) => ({
       element,
@@ -535,7 +534,9 @@ export class BlockGroup extends LitElement {
       !fromEl.isConnected ||
       fromEl.disabled ||
       !fromEl.dragEnabled ||
-      !toEl?.group ||
+      !fromEl.group ||
+      !toEl ||
+      toEl.group !== fromEl.group ||
       toEl === fromEl ||
       toEl.disabled ||
       !toEl.dragEnabled ||
@@ -560,13 +561,14 @@ export class BlockGroup extends LitElement {
         dragEl,
         newIndex,
         oldIndex,
-      }) ?? toEl.group === fromEl.group;
+      }) ?? true;
 
     return (
       fromEl.isConnected &&
       !fromEl.disabled &&
       fromEl.dragEnabled &&
-      !!toEl.group &&
+      !!fromEl.group &&
+      toEl.group === fromEl.group &&
       toEl.isConnected &&
       !toEl.disabled &&
       toEl.dragEnabled &&
