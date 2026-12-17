@@ -72,7 +72,7 @@ calcite-link {
 .content-container,
 .row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .content-container {
@@ -83,6 +83,10 @@ calcite-link {
 :host(:is([layout="vertical"], :not([layout]))) .content-container {
   flex-direction: column;
   align-items: flex-start;
+}
+
+:host([layout="horizontal"]) .content-container {
+  align-items: center;
 }
 
 .text-content-container {
