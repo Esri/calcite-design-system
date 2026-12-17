@@ -522,7 +522,7 @@ it.each(
           { steps: 10 },
         );
         await commands.mouseUp();
-        await expect.poll(() => editor.element().style.height).not.toBe(initialInlineHeight);
+        await expect.element(editor).not.toHaveProperty("style.height", initialInlineHeight);
         await afterNextFrame();
 
         const resizedRect = editor.element().getBoundingClientRect();
