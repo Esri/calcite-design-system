@@ -85,6 +85,12 @@ declare module "@arcgis/lumina" {
      */
     "--calcite-panel-background-color": "*";
     /**
+     * Specifies the size of the loading indicator. When omitted, the size adapts to the component's dimensions.
+     *
+     * @public
+     */
+    "--calcite-panel-loader-size": "*";
+    /**
      * Specifies the padding of the component's `content-top` slot.
      *
      * @public
@@ -464,13 +470,6 @@ export class Panel extends LitElement {
    * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) loading = false;
-
-  /**
-   * Specifies the size of the loader. When omitted, the size adapts to the component's dimensions.
-   *
-   * @public
-   */
-  @property() loaderScale?: Scale;
 
   /**
    * Specifies the text displayed by the loader.
@@ -1195,13 +1194,7 @@ export class Panel extends LitElement {
     return (
       <this.interactiveContainer disabled={disabled}>
         {panelNode}
-        {loading ? (
-          <calcite-scrim
-            loaderScale={this.loaderScale}
-            loaderText={this.loaderText}
-            loading={loading}
-          />
-        ) : null}
+        {loading ? <calcite-scrim loaderText={this.loaderText} loading={loading} /> : null}
       </this.interactiveContainer>
     );
   }
