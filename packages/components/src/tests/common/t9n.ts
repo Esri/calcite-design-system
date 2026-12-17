@@ -26,7 +26,10 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
   it("switches messages", async () => await assertLangSwitch());
   it("does not throw when removed during message loading", async () => await assertNoErrorOnRemovalDuringMessageLoad());
 
-  type ComponentWithMessageOverrides = Extract<IntrinsicElementsWithProp<"messageOverrides">, { messages: unknown }>;
+  type ComponentWithMessageOverrides = Extract<
+    IntrinsicElementsWithProp<"messageOverrides">,
+    { messages: { _loading: boolean } }
+  >;
 
   function findSubComponentElement<T extends LitElement["el"] = LitElement["el"]>(host: T, tagName: TagName): T {
     return host.shadowRoot!.querySelector<T>(tagName)!;

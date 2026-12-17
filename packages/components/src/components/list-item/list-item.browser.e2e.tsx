@@ -187,16 +187,15 @@ describe("translation support", () => {
         <calcite-list-item />
       </calcite-list-item>,
     );
+    const item = page.elementLocator(el);
 
-    await expect
-      .element(page.elementLocator(el).getByRole("button", { name: "Dismiss" }))
-      .toBeVisible();
-    await expect.element(page.elementLocator(el).getByTitle(T9nStrings.expand)).toBeVisible();
+    await expect.element(item.getByRole("button", { name: "Dismiss" })).toBeVisible();
+    await expect.element(item.getByTitle(T9nStrings.expand)).toBeVisible();
 
     el.expanded = true;
     await component.updateComplete;
 
-    await expect.element(page.elementLocator(el).getByTitle(T9nStrings.collapse)).toBeVisible();
+    await expect.element(item.getByTitle(T9nStrings.collapse)).toBeVisible();
   });
 });
 

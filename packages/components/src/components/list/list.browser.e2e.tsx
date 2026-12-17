@@ -230,8 +230,8 @@ describe("translation support", () => {
         </calcite-list-item>
       </calcite-list>,
     );
-    const item = el.querySelector("calcite-list-item")!;
     const itemLocator = page.getByTestId("item");
+    const item = itemLocator.element() as ListItem["el"];
 
     await expect
       .element(itemLocator.getByRole("button", { name: frenchMessages.close }))
@@ -261,18 +261,18 @@ describe("translation support", () => {
   });
 
   it("updates an item's inherited language within a list", async () => {
-    const { el } = await mount<List>(
+    await mount<List>(
       <calcite-list lang="en">
-        <calcite-list-item-group lang="fr">
+        <calcite-list-item-group data-testid="group" lang="fr">
           <calcite-list-item closable data-testid="item" />
         </calcite-list-item-group>
       </calcite-list>,
     );
-    const group = el.querySelector("calcite-list-item-group")!;
+    const group = page.getByTestId("group").element();
     const item = page.getByTestId("item");
 
     await expect.element(item.getByRole("button", { name: frenchMessages.close })).toBeVisible();
-    group.lang = "ar";
+    group.setAttribute("lang", "ar");
     await expect.element(item.getByRole("button", { name: arabicMessages.close })).toBeVisible();
     group.removeAttribute("lang");
     await expect.element(item.getByRole("button", { name: "Close" })).toBeVisible();
@@ -286,8 +286,8 @@ describe("translation support", () => {
     );
     const container = el.parentElement!;
     container.lang = "fr";
-    const item = el.querySelector("calcite-list-item")!;
     const itemLocator = page.getByTestId("item");
+    const item = itemLocator.element() as ListItem["el"];
 
     await expect.element(itemLocator.getByRole("button", { name: "Close" })).toBeVisible();
     container.append(item);
@@ -302,6 +302,30 @@ describe("translation support", () => {
       .toBeVisible();
   });
 
+  it("preserves messages when an item is reordered within the same list", async () => {
+    const { el } = await mount<List>(
+      <calcite-list messageOverrides={{ close: "Dismiss" }}>
+        <calcite-list-item closable data-testid="item" />
+        <calcite-list-item label="Other item" />
+      </calcite-list>,
+    );
+    const itemLocator = page.getByTestId("item");
+    const item = itemLocator.element() as ListItem["el"];
+    const closeButton = itemLocator.getByRole("button", { name: "Dismiss" });
+
+    await expect.element(closeButton).toBeVisible();
+    el.append(item);
+    expect(item.messages?.close).toBe("Dismiss");
+    await expect.element(closeButton).toBeVisible();
+
+    const previousMessages = item.messages;
+    item.remove();
+    item.lang = "fr";
+    el.append(item);
+    expect(item.messages).not.toBe(previousMessages);
+    await expect.element(closeButton).toBeVisible();
+  });
+
   it("updates item messages when the list language or overrides change", async () => {
     const { el } = await mount<List>(
       <calcite-list display-mode="nested" lang="en">
@@ -310,8 +334,8 @@ describe("translation support", () => {
         </calcite-list-item>
       </calcite-list>,
     );
-    const item = el.querySelector("calcite-list-item")!;
     const itemLocator = page.getByTestId("item");
+    const item = itemLocator.element() as ListItem["el"];
 
     await expect.element(itemLocator.getByTitle("Expand")).toBeVisible();
     await expect.element(itemLocator.getByRole("button", { name: "Close" })).toBeVisible();
@@ -353,18 +377,19 @@ describe("translation support", () => {
       <calcite-list display-mode="nested" messageOverrides={{ close: "Outer close" }}>
         <calcite-list-item closable data-testid="item" label="Moving item" />
         <calcite-list-item expanded label="Container">
-          <calcite-list messageOverrides={{ close: "Inner close" }}>
+          <calcite-list data-testid="nested-list" messageOverrides={{ close: "Inner close" }}>
             <calcite-list-item label="Existing item" />
           </calcite-list>
         </calcite-list-item>
       </calcite-list>,
     );
-    const item = el.querySelector("calcite-list-item")!;
-    const nestedList = el.querySelector("calcite-list")!;
+    const nestedList = page.getByTestId("nested-list").element() as List["el"];
     const itemLocator = page.getByTestId("item");
+    const item = itemLocator.element() as ListItem["el"];
 
     await expect.element(itemLocator.getByRole("button", { name: "Outer close" })).toBeVisible();
     nestedList.append(item);
+    expect(item.messages?.close).not.toBe("Outer close");
     await expect.element(itemLocator.getByRole("button", { name: "Inner close" })).toBeVisible();
 
     el.messageOverrides = { close: "Updated outer close" };

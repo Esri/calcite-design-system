@@ -144,9 +144,44 @@ export class List extends LitElement {
 
   private listItemGroups: ListItemGroup["el"][] = [];
 
-  mutationObserver = createObserver("mutation", () => {
-    this.willPerformFilter = true;
-    this.updateListItemsDebounced();
+  mutationObserver = createObserver("mutation", (records) => {
+    if (records.some((record) => record.type === "childList")) {
+      this.willPerformFilter = true;
+      this.updateListItemsDebounced();
+      return;
+    }
+
+    if (this.messages._loading) {
+      return;
+    }
+
+    const affectedItems = new Set<ListItem["el"]>();
+    for (const target of new Set(records.map((record) => record.target))) {
+      if (
+        !(target instanceof Element) ||
+        target === this.el ||
+        !this.el.contains(target) ||
+        target.closest(listSelector) !== this.el
+      ) {
+        continue;
+      }
+
+      const items = target.querySelectorAll(listItemSelector);
+      if (isListItem(target)) {
+        affectedItems.add(target);
+      }
+      for (const item of items) {
+        const closestLanguage = item.closest("[lang]");
+        if (
+          item.closest(listSelector) === this.el &&
+          (closestLanguage === target || !closestLanguage || !target.contains(closestLanguage))
+        ) {
+          affectedItems.add(item);
+        }
+      }
+    }
+
+    affectedItems.forEach((item) => this.updateItemMessages(item));
   });
 
   private parentListEl?: List["el"];
@@ -607,11 +642,7 @@ export class List extends LitElement {
     }
 
     this.propagatedMessages = this.messages;
-    for (const item of this.el.querySelectorAll(listItemSelector)) {
-      if (item.closest(listSelector) === this.el) {
-        this.updateItemMessages(item);
-      }
-    }
+    this.updateAllItemMessages();
   }
 
   override disconnectedCallback(): void {
@@ -622,6 +653,18 @@ export class List extends LitElement {
   //#endregion
 
   //#region Private Methods
+
+  private updateAllItemMessages(): void {
+    if (this.messages._loading) {
+      return;
+    }
+
+    for (const item of this.el.querySelectorAll(listItemSelector)) {
+      if (item.closest(listSelector) === this.el) {
+        this.updateItemMessages(item);
+      }
+    }
+  }
 
   private updateItemMessages(item: ListItem["el"]): void {
     const { t9nLocale } = getElementLocale(item);
@@ -641,6 +684,7 @@ export class List extends LitElement {
       getAssetPath("./assets/list/t9n"),
       "messages.",
     );
+    await customElements.whenDefined(listItemSelector);
     await item.componentOnReady();
     if (
       !item.isConnected ||
@@ -941,7 +985,7 @@ export class List extends LitElement {
 
   onGlobalDragEnd(): void {
     this.connectObserver();
-    this.updateListItemsDebounced();
+    this.updateAllItemMessages();
   }
 
   onDragEnd(detail: ListDragDetail): void {

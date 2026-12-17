@@ -190,7 +190,11 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
   private disconnectLocaleObserver?: () => void;
 
-  private hasConnected = false;
+  private _messages?: List["messages"]["_overrides"];
+
+  private messagesOwner?: List["el"];
+
+  private messagesLocale?: ReturnType<typeof getElementLocale>["t9nLocale"];
 
   private focusSetter = useFocusable<this>()(this).setFocus;
 
@@ -303,7 +307,15 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property() messageOverrides?: Partial<Pick<typeof T9nStrings, "close" | "collapse" | "expand">>;
 
   /** @internal */
-  @property({ attribute: false }) messages?: List["messages"]["_overrides"];
+  @property({ attribute: false })
+  get messages(): List["messages"]["_overrides"] | undefined {
+    return this._messages;
+  }
+  set messages(messages: List["messages"]["_overrides"] | undefined) {
+    this._messages = messages;
+    this.messagesOwner = this.el.closest(listSelector) || undefined;
+    this.messagesLocale = getElementLocale(this.el).t9nLocale;
+  }
 
   /**
    * Provides additional metadata to the component. Primary use is for a filter on the parent `calcite-list`.
@@ -553,11 +565,15 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
   override connectedCallback(): void {
     const { el } = this;
-    if (this.hasConnected) {
+    const parentListEl = el.closest(listSelector) || undefined;
+    if (
+      this.messages &&
+      (this.messagesOwner !== parentListEl ||
+        this.messagesLocale !== getElementLocale(el).t9nLocale)
+    ) {
       this.messages = undefined;
     }
-    this.hasConnected = true;
-    this.parentListEl = el.closest(listSelector) || undefined;
+    this.parentListEl = parentListEl;
     if (!this.parentListEl) {
       this.disconnectLocaleObserver = startLocaleObserver<typeof T9nStrings>(
         el,
