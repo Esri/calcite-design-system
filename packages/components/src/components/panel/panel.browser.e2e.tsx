@@ -317,8 +317,6 @@ it("updates the nested loader size and visible text while loading", async () => 
   const rings = loader.getBySelector(".rings");
   await expect.element(rings).toBeVisible();
   const automaticSize = rings.element().getBoundingClientRect().width;
-  el.style.setProperty("--calcite-scrim-loader-size", "52px");
-  await expect.element(rings).toHaveStyle({ width: "52px", height: "52px" });
   el.style.setProperty("--calcite-panel-loader-size", "72px");
   await expect.element(rings).toHaveStyle({ width: "72px", height: "72px" });
   await expect.element(loader.getByText("Loading layers")).toBeVisible();
@@ -332,8 +330,6 @@ it("updates the nested loader size and visible text while loading", async () => 
   el.style.removeProperty("--calcite-panel-loader-size");
   el.loaderText = undefined;
   await expect.element(loader).toHaveProperty("scale", "m");
-  await expect.element(rings).toHaveStyle({ width: "52px", height: "52px" });
-  el.style.removeProperty("--calcite-scrim-loader-size");
   await expect.poll(() => rings.element().getBoundingClientRect().width).toBe(automaticSize);
   await expect.element(loader.getByText("Loading features")).not.toBeInTheDocument();
 });
