@@ -21678,5 +21678,56 @@
     "category": "Generic",
     "release": "4.7.0",
     "codepoint": 61966
+  },
+  "partly-cloudy-night": {
+    "alias": [
+      "4.7.0",
+      "weather",
+      "nighttime",
+      "clouds",
+      "moon",
+      "forecast",
+      "conditions",
+      "climate",
+      "evening"
+    ],
+    "category": "Weather",
+    "release": "4.7.0",
+    "codepoint": null
+  },
+  "arcgis-arcade": {
+    "alias": [
+      "4.7.0",
+      "brand",
+      "scripting",
+      "expressions",
+      "coding",
+      "automation",
+      "calculation",
+      "attributes",
+      "customization"
+    ],
+    "category": "Brand",
+    "release": "4.7.0",
+    "codepoint": null
+  },
+  "x-shield": {
+    "alias": [
+      "4.7.0",
+      "objects",
+      "bulk",
+      "action",
+      "protection",
+      "shield",
+      "block",
+      "disable",
+      "remove",
+      "close",
+      "cancel",
+      "restricted"
+    ],
+    "category": "Objects",
+    "release": "4.7.0",
+    "codepoint": null
   }
 }
