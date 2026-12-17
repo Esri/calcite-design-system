@@ -298,9 +298,7 @@ function getAppendIndex(toComponent: SortableComponent, dragEl: HTMLElement): nu
 }
 
 function isHorizontalTarget(
-  component: SortableComponent,
   targetItem: HTMLElement,
-  position: { x: number; y: number },
   center: { x: number; y: number },
   sortables: Map<HTMLElement, Sortable> | undefined,
 ): boolean {
@@ -336,7 +334,7 @@ function getDropPlacement(
   center: { x: number; y: number },
   sortables: Map<HTMLElement, Sortable> | undefined,
 ): { horizontal: boolean; placement: "before" | "after" } {
-  const horizontal = isHorizontalTarget(component, targetItem, position, center, sortables);
+  const horizontal = isHorizontalTarget(targetItem, center, sortables);
   return {
     horizontal,
     placement: isAfterTarget(component, horizontal, position, center) ? "after" : "before",
@@ -371,7 +369,7 @@ function getDropIndex(
   const horizontal =
     !!center &&
     targetItem instanceof HTMLElement &&
-    isHorizontalTarget(toComponent, targetItem, position, center, record.sortables.get(toComponent));
+    isHorizontalTarget(targetItem, center, record.sortables.get(toComponent));
   const after = !!center && isAfterTarget(toComponent, horizontal, position, center);
   if (crossComponentTransfer && targetItem instanceof HTMLElement) {
     const targetIndexWithoutDraggedItem = getSortableItems(toComponent)
@@ -1045,6 +1043,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       }
 
       record.pendingPullOperations.clear();
+      const rejectedRowComponents = new Set<SortableComponent>();
       const dragEl = from.item;
       const placeholder = record.dropPosition?.copyPlaceholder;
       const parent = placeholder?.parentElement;
@@ -1059,11 +1058,12 @@ function getManagerRecord(document: Document): SortableManagerRecord {
           if (
             to &&
             !to.item &&
-            rejectedPosition?.rejected &&
-            rejectedPosition.component === to.component &&
-            rejectedPosition.item &&
-            getSortableItems(to.component).includes(rejectedPosition.item) &&
-            containsDragPoint(getDragBounds(rejectedPosition.item), pointer)
+            (rejectedRowComponents.has(to.component) ||
+              (rejectedPosition?.rejected &&
+                rejectedPosition.component === to.component &&
+                rejectedPosition.item &&
+                getSortableItems(to.component).includes(rejectedPosition.item) &&
+                containsDragPoint(getDragBounds(rejectedPosition.item), pointer)))
           ) {
             collisions.shift();
             continue;
@@ -1145,6 +1145,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
             }
             if (operation) {
               break;
+            }
+            if (to.item && containsDragPoint(getDragBounds(to.item), pointer)) {
+              rejectedRowComponents.add(to.component);
             }
             handleDragOver({ operation: { source, target }, preventDefault: () => {} }, pointer);
           }
@@ -1245,9 +1248,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       if (activeDrag && lastItem && appendedAfterPreview) {
         const itemBounds = getDragBounds(lastItem);
         const horizontal = isHorizontalTarget(
-          dropPosition.component,
           lastItem,
-          position,
           itemBounds.center,
           record.sortables.get(dropPosition.component),
         );

@@ -3391,7 +3391,18 @@ describe("drag and drop", () => {
         .element() as ListItem["el"];
       const target = page.getBySelector("#same-list-reorder-target").element();
       const destinationTarget = page.getBySelector("#same-list-reorder-destination").element();
-      const canPut = vi.fn(() => false);
+      let alreadyRejected = false;
+      const canPut = vi.fn(() => {
+        // A second check in the same collision pass would turn a rejection into a transfer.
+        if (alreadyRejected) {
+          return true;
+        }
+        alreadyRejected = true;
+        queueMicrotask(() => {
+          alreadyRejected = false;
+        });
+        return false;
+      });
       if (rejectsWithCanPut) {
         destination.canPut = canPut;
       }
