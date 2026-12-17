@@ -416,7 +416,7 @@ it.each([
   { display: "flex", scale: 0.5 },
   { display: "grid", scale: 0.5 },
 ])(
-  "keeps the footer aligned after horizontal shrinking in a stretched $display layout at scale $scale",
+  "keeps the host and footer aligned after horizontal shrinking in a stretched $display layout at scale $scale",
   async ({ display, scale }) => {
     await page.viewport(1000, 800);
     await mount(
@@ -443,7 +443,13 @@ it.each([
     await expect
       .poll(() => textArea.element().getBoundingClientRect().width)
       .toBeLessThan(initialRect.width);
-    expect(host.element().getBoundingClientRect().width).toBe(400 * scale);
+    await expect
+      .poll(
+        () =>
+          host.element().getBoundingClientRect().width -
+          textArea.element().getBoundingClientRect().width,
+      )
+      .toBe(0);
     await expect
       .poll(
         () =>
@@ -451,6 +457,102 @@ it.each([
           textArea.element().getBoundingClientRect().width,
       )
       .toBe(0);
+  },
+);
+
+it.each(
+  [
+    { layout: "column flex", parentStyle: "display:flex;flex-direction:column", height: "100%" },
+    { layout: "row flex", parentStyle: "display:flex;align-items:stretch", height: "auto" },
+    {
+      layout: "grid",
+      parentStyle: "display:grid;grid-template-rows:auto minmax(0,1fr) auto",
+      height: "100%",
+    },
+  ].flatMap((layout) => (["vertical", "both"] as const).map((resize) => ({ ...layout, resize }))),
+)(
+  "follows native resize constraints in $layout when resizing $resize",
+  async ({ parentStyle, height, resize }) => {
+    await page.viewport(1000, 800);
+    const targetStyle = `width:100%;height:${height};flex:1 1 auto;min-height:0;box-sizing:border-box`;
+    const layoutStyle = `width:400px;height:300px;${parentStyle}`;
+    await mount(
+      <div style="display:flex;gap:32px">
+        <div id="calcite-resize-layout" style={layoutStyle}>
+          {height !== "auto" && <div style="flex:none">Before</div>}
+          <calcite-text-area
+            label-text="Description"
+            max-length="600"
+            resize={resize}
+            status="invalid"
+            style={targetStyle}
+            validation-message="This field is required"
+          />
+          {height !== "auto" && <div style="flex:none">After</div>}
+        </div>
+        <div id="native-resize-layout" style={layoutStyle}>
+          {height !== "auto" && <div style="flex:none">Before</div>}
+          <textarea aria-label="Native description" style={`${targetStyle};resize:${resize}`} />
+          {height !== "auto" && <div style="flex:none">After</div>}
+        </div>
+      </div>,
+    );
+    const host = page.getBySelector("calcite-text-area");
+    const textArea = host.getByRole("textbox");
+    const nativeTextArea = page.getByRole("textbox", { name: "Native description" });
+    const footer = host.getBySelector("footer");
+    const validation = host.getByText("This field is required", { exact: true });
+
+    await expect.element(validation).toBeVisible();
+    await expect.element(footer).toHaveStyle({ width: "400px" });
+
+    for (const direction of [1, -1]) {
+      const initialHostRect = host.element().getBoundingClientRect();
+      const changes = [];
+
+      for (const editor of [nativeTextArea, textArea]) {
+        const initialRect = editor.element().getBoundingClientRect();
+        const initialInlineHeight = editor.element().style.height;
+        await commands.mouseMove(initialRect.right - 3, initialRect.bottom - 3);
+        await commands.mouseDown();
+        onTestFinished(() => commands.mouseUp());
+        await commands.mouseMove(
+          initialRect.right - 3 + (resize === "both" ? direction * 60 : 0),
+          initialRect.bottom - 3 + direction * 60,
+          { steps: 10 },
+        );
+        await commands.mouseUp();
+        await expect.poll(() => editor.element().style.height).not.toBe(initialInlineHeight);
+        await afterNextFrame();
+
+        const resizedRect = editor.element().getBoundingClientRect();
+        changes.push({
+          width: resizedRect.width - initialRect.width,
+          height: resizedRect.height - initialRect.height,
+        });
+      }
+
+      const [nativeChange, editorChange] = changes;
+      expect(editorChange).toEqual(nativeChange);
+      const resizedHostRect = host.element().getBoundingClientRect();
+      expect(resizedHostRect.width - initialHostRect.width).toBe(nativeChange.width);
+      expect(resizedHostRect.height - initialHostRect.height).toBe(nativeChange.height);
+
+      await expect
+        .poll(
+          () =>
+            footer.element().getBoundingClientRect().width -
+            textArea.element().getBoundingClientRect().width,
+        )
+        .toBe(0);
+      const editorRect = textArea.element().getBoundingClientRect();
+      const footerRect = footer.element().getBoundingClientRect();
+      const validationRect = validation.element().getBoundingClientRect();
+      expect(editorRect.width).toBe(resizedHostRect.width);
+      expect(editorRect.bottom).toBe(footerRect.top);
+      expect(footerRect.bottom).toBeLessThanOrEqual(validationRect.top);
+      expect(validationRect.bottom).toBeLessThanOrEqual(resizedHostRect.bottom);
+    }
   },
 );
 
@@ -541,7 +643,7 @@ it("continues following native resizing in RTL after reconnecting", async () => 
 
   await expect
     .poll(() => textArea.element().getBoundingClientRect().width)
-    .toBeGreaterThan(initialRect.width);
+    .toBe(initialRect.width + 40);
   await expect
     .poll(() => textArea.element().getBoundingClientRect().height)
     .toBeGreaterThan(initialRect.height);

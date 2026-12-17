@@ -215,13 +215,15 @@ export class TextArea
       width !== this.resizeDimensions.width &&
       (this.resize === "both" || this.resize === "horizontal")
     ) {
-      this.el.style.width = "auto";
+      // Apply layout constraints to the host as well as the editor.
+      this.el.style.width = width;
     }
     if (
       height !== this.resizeDimensions.height &&
       (this.resize === "both" || this.resize === "vertical")
     ) {
-      this.el.style.height = "auto";
+      // Include the resized editor and surrounding content without stretching back to the parent.
+      this.el.style.height = "max-content";
     }
     this.resizeDimensions = { width, height };
   });

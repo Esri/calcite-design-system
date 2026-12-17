@@ -67,7 +67,9 @@
   position: relative;
   display: block;
   box-sizing: border-box;
-  inline-size: 100%;
+  // The browser writes inline width during resizing. Apply that request to the host,
+  // while keeping the editor filling the width allocated by flex/grid.
+  inline-size: 100% !important;
   margin: 0;
   --calcite-internal-text-area-border-block-end-color: var(--calcite-internal-text-area-border-color);
   border: var(--calcite-border-width-sm) solid var(--calcite-internal-text-area-border-color);
