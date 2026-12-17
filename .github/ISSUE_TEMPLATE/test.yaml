@@ -110,6 +110,7 @@ body:
         - Table Header
         - Table Row
         - Tabs
+        - Text
         - Text Area
         - Tile
         - Tile Group
