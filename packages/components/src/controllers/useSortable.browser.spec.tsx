@@ -248,28 +248,6 @@ it("does not create sortables when dragEnabled is false", async () => {
   expect(createSortableSpy).not.toHaveBeenCalled();
 });
 
-it("uses pointer input without the dnd-kit keyboard sensor", async () => {
-  await mountDragEnabled();
-
-  expect(configuredSensors).toHaveBeenCalledTimes(1);
-  expect(configuredSensors.mock.calls[0][0]).toHaveLength(1);
-  expect(configuredSensors.mock.calls[0][0]).not.toContain(keyboardSensor);
-});
-
-it("disables dnd-kit drop animation and accessibility attributes", async () => {
-  await mountDragEnabled();
-
-  expect(configuredPlugins).toHaveBeenCalledTimes(1);
-  expect(configureFeedbackPlugin).toHaveBeenCalledWith({
-    dropAnimation: null,
-  });
-  expect(configuredPlugins.mock.calls[0][0]).toContain(
-    configureFeedbackPlugin.mock.results[0].value,
-  );
-  expect(configuredPlugins.mock.calls[0][0]).toContain(otherManagerPlugin);
-  expect(configuredPlugins.mock.calls[0][0]).not.toContain(accessibilityPlugin);
-});
-
 it("creates one dnd-kit sortable per assigned item with the configured handle", async () => {
   const { component } = await mountDragEnabled();
 
@@ -290,6 +268,77 @@ it("creates one dnd-kit sortable per assigned item with the configured handle", 
   const firstHandle = list.getBySelector("#one .handle");
   expect(firstOptions.handle).toBe(list.getBySelector("#one").element());
   await expect.element(firstHandle).toBeInTheDocument();
+});
+
+it("queues a reset while a drag is active and flushes it after the drag ends", async () => {
+  const { component } = await mountDragEnabled();
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
+  const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
+  const sortableOptions = createSortableSpy.mock.calls[0][0];
+
+  dragStartListener({
+    operation: {
+      source: {
+        data: sortableOptions.data,
+        initialIndex: sortableOptions.index,
+      },
+    },
+  });
+
+  component.sortable.reset();
+
+  expect(destroySortableSpy).not.toHaveBeenCalled();
+
+  dragEndListener({
+    canceled: false,
+    operation: {
+      position: { current: { x: 0, y: 0 } },
+    },
+  });
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
+  expect(destroySortableSpy.mock.calls.length).toBeGreaterThan(0);
+});
+
+it("destroys and recreates sortables when dragEnabled changes", async () => {
+  const { component } = await mountDragEnabled();
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  component.dragEnabled = false;
+
+  await vi.waitFor(() => expect(destroySortableSpy).toHaveBeenCalledTimes(2));
+  expect(createSortableSpy).toHaveBeenCalledTimes(2);
+
+  component.dragEnabled = true;
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
+  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
+});
+
+it("uses pointer input without the dnd-kit keyboard sensor", async () => {
+  await mountDragEnabled();
+
+  expect(configuredSensors).toHaveBeenCalledTimes(1);
+  expect(configuredSensors.mock.calls[0][0]).toHaveLength(1);
+  expect(configuredSensors.mock.calls[0][0]).not.toContain(keyboardSensor);
+});
+
+it("disables dnd-kit drop animation and accessibility attributes", async () => {
+  await mountDragEnabled();
+
+  expect(configuredPlugins).toHaveBeenCalledTimes(1);
+  expect(configureFeedbackPlugin).toHaveBeenCalledWith({
+    dropAnimation: null,
+  });
+  expect(configuredPlugins.mock.calls[0][0]).toContain(
+    configureFeedbackPlugin.mock.results[0].value,
+  );
+  expect(configuredPlugins.mock.calls[0][0]).toContain(otherManagerPlugin);
+  expect(configuredPlugins.mock.calls[0][0]).not.toContain(accessibilityPlugin);
 });
 
 it("rejects a destination nested inside the dragged item", async () => {
@@ -381,39 +430,6 @@ it("does not notify components whose dragging is disabled", async () => {
   expect(activeComponent.onDragStart).toHaveBeenCalledWith(
     expect.objectContaining({ newIndex: null, oldIndex: 0 }),
   );
-});
-
-it("queues a reset while a drag is active and flushes it after the drag ends", async () => {
-  const { component } = await mountDragEnabled();
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
-
-  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
-  const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
-  const sortableOptions = createSortableSpy.mock.calls[0][0];
-
-  dragStartListener({
-    operation: {
-      source: {
-        data: sortableOptions.data,
-        initialIndex: sortableOptions.index,
-      },
-    },
-  });
-
-  component.sortable.reset();
-
-  expect(destroySortableSpy).not.toHaveBeenCalled();
-
-  dragEndListener({
-    canceled: false,
-    operation: {
-      position: { current: { x: 0, y: 0 } },
-    },
-  });
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
-  expect(destroySortableSpy.mock.calls.length).toBeGreaterThan(0);
 });
 
 it("flushes queued resets and restores the item when a transfer policy throws", async () => {
@@ -911,22 +927,6 @@ it("retries pending setup when the last registered peer disconnects", async () =
   expect(createSortableSpy.mock.calls.slice(-2).map(([options]) => options.data.component)).toEqual(
     [component, component],
   );
-});
-
-it("destroys and recreates sortables when dragEnabled changes", async () => {
-  const { component } = await mountDragEnabled();
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
-
-  component.dragEnabled = false;
-
-  await vi.waitFor(() => expect(destroySortableSpy).toHaveBeenCalledTimes(2));
-  expect(createSortableSpy).toHaveBeenCalledTimes(2);
-
-  component.dragEnabled = true;
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
-  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
 });
 
 it("destroys and recreates sortables when disabled changes", async () => {

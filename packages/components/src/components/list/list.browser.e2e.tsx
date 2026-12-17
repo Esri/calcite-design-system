@@ -3359,4 +3359,74 @@ describe("drag and drop", () => {
     expect(canPut).toHaveBeenCalledTimes(callsBeforeRelease);
     expect(sourceItem.parentElement).toBe(source);
   });
+
+  it.each([
+    ["group mismatch", false],
+    ["canPut", true],
+  ] as const)(
+    "keeps a same-list reorder when %s rejects the drop",
+    async (_rejection, rejectsWithCanPut) => {
+      const { el: source } = await mount<List>(
+        <div>
+          <calcite-list drag-enabled group="same-list-reorder" id="source" label="Source">
+            <calcite-list-item id="same-list-reorder-source" label="A" />
+            <calcite-list-item id="same-list-reorder-target" label="B" />
+          </calcite-list>
+          <calcite-list
+            drag-enabled
+            group={rejectsWithCanPut ? "same-list-reorder" : "other-group"}
+            id="destination"
+            label="Destination"
+          >
+            <calcite-list-item id="same-list-reorder-destination" label="C" />
+          </calcite-list>
+        </div>,
+      );
+      const destination = page.getBySelector("#destination").element() as List["el"];
+      const handle = page.getBySelector("#same-list-reorder-source calcite-sort-handle");
+      const sourceItem = page
+        .getBySelector("#same-list-reorder-source")
+        .element() as ListItem["el"];
+      const target = page.getBySelector("#same-list-reorder-target").element();
+      const destinationTarget = page.getBySelector("#same-list-reorder-destination").element();
+      const canPut = vi.fn(() => false);
+      if (rejectsWithCanPut) {
+        destination.canPut = canPut;
+      }
+      const ended = new Promise<void>((resolve) =>
+        source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
+      );
+      await afterNextTask();
+      await expect.element(handle).toBeVisible();
+
+      await dragAndDrop(handle.element(), target, "bottom", { skipPointerUp: true });
+      const destinationBounds = destinationTarget.getBoundingClientRect();
+      await commands.mouseMove(
+        destinationBounds.left + destinationBounds.width / 2,
+        destinationBounds.top + destinationBounds.height / 2,
+      );
+      await afterNextFrame();
+      if (rejectsWithCanPut) {
+        await vi.waitFor(() => canPut.mock.calls.length > 0);
+      }
+      expect(
+        page
+          .getBySelector("#source > calcite-list-item")
+          .elements()
+          .filter((item) => !item.hasAttribute("data-dnd-placeholder"))
+          .map((item) => (item as ListItem["el"]).label),
+      ).toEqual(["B", "A"]);
+      await commands.mouseUp();
+      await ended;
+
+      expect(
+        page
+          .getBySelector("#source > calcite-list-item")
+          .elements()
+          .filter((item) => !item.hasAttribute("data-dnd-placeholder"))
+          .map((item) => (item as ListItem["el"]).label),
+      ).toEqual(["B", "A"]);
+      expect(sourceItem.parentElement).toBe(source);
+    },
+  );
 });

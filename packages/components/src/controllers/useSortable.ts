@@ -641,6 +641,26 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     return (target as { sortable?: Sortable }).sortable;
   };
 
+  const markAcceptedSourceReorderRejected = (component: SortableComponent): boolean => {
+    const activeDrag = record.activeDrag;
+    const dropPosition = record.dropPosition;
+    const acceptedPosition = record.acceptedPullOperations.get(component);
+    if (
+      !activeDrag ||
+      activeDrag.component !== component ||
+      !dropPosition ||
+      dropPosition.component !== component ||
+      acceptedPosition?.operation !== "move" ||
+      acceptedPosition.newIndex === activeDrag.oldIndex
+    ) {
+      return false;
+    }
+
+    clearDropIndicator(dropPosition);
+    dropPosition.rejected = true;
+    return true;
+  };
+
   /** Tracks Calcite-specific destination state and copy feedback from dnd-kit's drag-over targets. */
   const handleDragOver = (
     event: {
@@ -709,7 +729,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
 
     if (fromComponent !== toComponent && !canTransferBetweenComponents(fromComponent, toComponent)) {
       event.preventDefault();
-      clearDropPosition(record);
+      if (!markAcceptedSourceReorderRejected(fromComponent)) {
+        clearDropPosition(record);
+      }
       return;
     }
 
@@ -718,6 +740,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     const rejectedTransfer = fromComponent !== toComponent && pullOperation?.operation === false;
     if (rejectedTransfer) {
       event.preventDefault();
+      if (markAcceptedSourceReorderRejected(fromComponent)) {
+        return;
+      }
     }
     const clone = fromComponent !== toComponent && pullOperation?.operation === "clone";
     const cloneItems = clone ? getSortableItems(toComponent).filter((item) => item !== dragEl) : [];
@@ -1263,6 +1288,16 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         currentDragComponent !== activeDrag.component &&
         record.acceptedPullOperations.get(currentDragComponent)?.operation === "move" &&
         (!dropPosition || dropPosition.rejected);
+      const acceptedSourcePosition =
+        activeDrag && dropPosition?.component === activeDrag.component
+          ? record.acceptedPullOperations.get(activeDrag.component)
+          : undefined;
+      const preserveAcceptedReorder =
+        !!activeDrag &&
+        !!dropPosition?.rejected &&
+        dropPosition.component === activeDrag.component &&
+        acceptedSourcePosition?.operation === "move" &&
+        acceptedSourcePosition.newIndex !== activeDrag.oldIndex;
       const finalDropPosition =
         preserveAcceptedMove && activeDrag && currentDragComponent
           ? {
@@ -1273,15 +1308,20 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       const targetComponent =
         preserveAcceptedMove && currentDragComponent
           ? currentDragComponent
-          : overCopyPlaceholder && dropPosition
-            ? dropPosition.component
-            : activeDrag && targetData?.item === activeDrag.item
-              ? getSortableComponent(record, activeDrag.item)
-              : (targetData?.component ?? dropPosition?.component);
+          : preserveAcceptedReorder && activeDrag
+            ? activeDrag.component
+            : overCopyPlaceholder && dropPosition
+              ? dropPosition.component
+              : activeDrag && targetData?.item === activeDrag.item
+                ? getSortableComponent(record, activeDrag.item)
+                : (targetData?.component ?? dropPosition?.component);
       const canceled =
         event.canceled ||
         !targetComponent ||
-        (!preserveAcceptedMove && !!dropPosition && targetComponent !== dropPosition.component);
+        (!preserveAcceptedMove &&
+          !preserveAcceptedReorder &&
+          !!dropPosition &&
+          targetComponent !== dropPosition.component);
 
       requestAnimationFrame(async () => {
         await record.manager.renderer.rendering;
@@ -1289,6 +1329,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         record.activeDrag = undefined;
         const outsideTarget =
           !preserveAcceptedMove &&
+          !preserveAcceptedReorder &&
           !overCopyPlaceholder &&
           !!targetComponent &&
           !containsDragPoint(getDragBounds(targetComponent.el), position);
