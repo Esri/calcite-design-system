@@ -176,9 +176,13 @@ export const inLayoutContainers = (): string => html`
     .layout-example--grid {
       display: grid;
     }
+
+    .layout-example--max-width {
+      --calcite-text-area-max-width: 240px;
+    }
   </style>
   <div class="layout-examples">
-    ${["flex", "grid"]
+    ${["flex", "grid", "max-width"]
       .map(
         (layout) => html`
           <div class="layout-example layout-example--${layout}">

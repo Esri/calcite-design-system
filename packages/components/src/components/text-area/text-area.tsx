@@ -10,6 +10,7 @@ import {
 } from "@arcgis/lumina";
 import { useWatchAttributes } from "@arcgis/lumina/controllers";
 import { PropertyValues } from "lit";
+import { createRef } from "lit/directives/ref.js";
 import { getLabelText } from "../../utils/label";
 import { type LabelableComponent, useLabel } from "../../controllers/useLabel";
 import { slotChangeHasAssignedElement } from "../../utils/dom";
@@ -185,6 +186,8 @@ export class TextArea
 
   defaultValue?: TextArea["value"];
 
+  private footerRef = createRef<HTMLElement>();
+
   formSupport = useForm<this>({
     inputType: "text",
   })(this);
@@ -197,9 +200,14 @@ export class TextArea
 
   private localizedCharacterLengthObj!: CharacterLengthObj;
 
+  // The host can remain stretched after native resizing or when the editor has a maximum width.
+  private footerResizeObserver = createObserver("resize", () => {
+    this.footerRef.value!.style.width = `${this.textAreaEl!.getBoundingClientRect().width}px`;
+  });
+
   private resizeDimensions = { width: "", height: "" };
 
-  // Let the host and footer follow native resizing, not ordinary parent layout changes.
+  // Let the host follow native resizing, not ordinary parent layout changes.
   // Browsers write inline dimensions when the textarea's resize handle is dragged.
   private resizeObserver = createObserver("mutation", () => {
     const { width, height } = this.textAreaEl!.style;
@@ -547,9 +555,11 @@ export class TextArea
 
   private setTextAreaEl(el: HTMLTextAreaElement | undefined): void {
     this.resizeObserver?.disconnect();
+    this.footerResizeObserver?.disconnect();
     this.textAreaEl = el;
     if (el) {
       this.resizeObserver?.observe(el, { attributeFilter: ["style"] });
+      this.footerResizeObserver?.observe(el, { box: "border-box" });
     }
   }
 
@@ -624,6 +634,7 @@ export class TextArea
                 [CSS.readOnly]: this.readOnly,
                 [CSS.hide]: !hasFooter,
               }}
+              ref={this.footerRef}
             >
               <div
                 class={{

@@ -1,5 +1,5 @@
 import { h } from "@arcgis/lumina";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { page, userEvent } from "vitest/browser";
 import {
@@ -376,6 +376,60 @@ it.each(["both", "horizontal", "vertical", "none"] as const)(
         .toBe(heightDirection);
       expectContainedContent();
     }
+  },
+);
+
+it("keeps the footer aligned when the editor's maximum width changes", async () => {
+  const { el } = await mount<TextArea>(
+    <calcite-text-area
+      max-length="600"
+      resize="none"
+      style="width:400px;--calcite-text-area-max-width:300px"
+    />,
+  );
+  const footer = page.getBySelector("footer");
+  const textArea = page.getByRole("textbox");
+
+  await expect.element(textArea).toHaveStyle({ width: "300px" });
+  await expect.element(footer).toHaveStyle({ width: "300px" });
+
+  el.style.setProperty("--calcite-text-area-max-width", "240px");
+  await expect.element(textArea).toHaveStyle({ width: "240px" });
+  await expect.element(footer).toHaveStyle({ width: "240px" });
+
+  el.style.removeProperty("--calcite-text-area-max-width");
+  await expect.element(textArea).toHaveStyle({ width: "400px" });
+  await expect.element(footer).toHaveStyle({ width: "400px" });
+});
+
+it.each(["flex", "grid"])(
+  "keeps the footer aligned after horizontal shrinking in a stretched %s layout",
+  async (display) => {
+    await page.viewport(1000, 800);
+    await mount(
+      <div style={`display:${display};flex-direction:column;width:400px`}>
+        <calcite-text-area max-length="600" resize="horizontal" />
+      </div>,
+    );
+    const host = page.getBySelector("calcite-text-area");
+    const textArea = page.getByRole("textbox");
+    const footer = page.getBySelector("footer");
+    await expect.element(footer).toHaveStyle({ width: "400px" });
+    const initialRect = textArea.element().getBoundingClientRect();
+
+    await commands.mouseMove(initialRect.right - 3, initialRect.bottom - 3);
+    await commands.mouseDown();
+    onTestFinished(() => commands.mouseUp());
+    await commands.mouseMove(initialRect.right - 83, initialRect.bottom - 3, { steps: 10 });
+    await commands.mouseUp();
+
+    await expect
+      .poll(() => textArea.element().getBoundingClientRect().width)
+      .toBeLessThan(initialRect.width);
+    expect(host.element().getBoundingClientRect().width).toBe(400);
+    await expect
+      .poll(() => footer.element().getBoundingClientRect().width)
+      .toBe(textArea.element().getBoundingClientRect().width);
   },
 );
 
