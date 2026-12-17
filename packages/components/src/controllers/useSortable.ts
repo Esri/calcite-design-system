@@ -464,6 +464,7 @@ function getPullOperation(
   toComponent: SortableComponent,
   detail: DragDetail,
 ): PullOperation | false {
+  const policyDetail = { ...detail, oldIndex: undefined, newIndex: undefined };
   if (!isDropInteractive(fromComponent, toComponent, detail.dragEl)) {
     return false;
   }
@@ -476,11 +477,11 @@ function getPullOperation(
     return "move";
   }
 
-  const pullResult = fromComponent.group ? fromComponent.canPull?.(detail) : undefined;
+  const pullResult = fromComponent.group ? fromComponent.canPull?.(policyDetail) : undefined;
   if (
     pullResult === false ||
     !toComponent.group ||
-    !(toComponent.canPut ? toComponent.canPut(detail) : fromComponent.group === toComponent.group)
+    !(toComponent.canPut ? toComponent.canPut(policyDetail) : fromComponent.group === toComponent.group)
   ) {
     return false;
   }
@@ -918,10 +919,13 @@ function getManagerRecord(document: Document): SortableManagerRecord {
 
     if (!dropCanceled && fromComponent !== toComponent) {
       const detail = makeDragDetail(fromComponent.el, toComponent.el, dragEl, oldIndex, newIndex);
+      const currentItems = getSortableItems(toComponent).filter((item) => item !== dragEl);
+      const accepted = record.acceptedPullOperations.get(toComponent);
+      const acceptedOperation = !dropPosition?.rejected && accepted ? accepted.operation : undefined;
       let operation: PullOperation | false;
       const parentBeforePolicy = dragEl.parentElement;
       try {
-        operation = getPullOperationForActiveDrag(activeDrag, fromComponent, toComponent, detail);
+        operation = acceptedOperation ?? getPullOperationForActiveDrag(activeDrag, fromComponent, toComponent, detail);
       } catch (error) {
         operation = false;
         policyError = error;
@@ -935,7 +939,6 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         !currentComponent ||
         !isDropInteractive(fromComponent, toComponent, dragEl) ||
         !canTransferBetweenComponents(fromComponent, toComponent);
-      const currentItems = getSortableItems(toComponent).filter((item) => item !== dragEl);
       if (
         !dropCanceled &&
         (referenceItem

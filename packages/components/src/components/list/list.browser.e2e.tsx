@@ -1405,7 +1405,7 @@ describe("drag and drop", () => {
     await commands.mouseUp();
 
     await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
-    expect(canPut).toHaveBeenCalledWith(expect.objectContaining({ newIndex: 1 }));
+    expect(canPut).not.toHaveBeenCalled();
     expect(target.element().nextElementSibling).toBe(sourceItem);
   });
 
@@ -1493,27 +1493,30 @@ describe("drag and drop", () => {
     },
   );
 
-  it("cancels an accepted copy if canPull changes to allow only moves before release", async () => {
+  it("keeps an accepted copy if canPull changes to allow only moves before release", async () => {
     const { destination, handle, source, sourceComponent, sourceItem, target } =
       await renderSingleItemCopyDestination();
+    let canClone = true;
+    source.canPull = () => (canClone ? "clone" : true);
+    await sourceComponent.updateComplete;
     const dragEnd = vi.fn();
     source.addEventListener("calciteListDragEnd", dragEnd);
     onTestFinished(() => commands.mouseUp());
 
     await dragAndDrop(handle.element(), target.element(), "bottom", { skipPointerUp: true });
-    const copyGap = destination.getBySelector('[data-dnd-placeholder="copy"]');
-    await expect.element(copyGap).toBeVisible();
-    const { bottom, left, width } = destination.element().getBoundingClientRect();
-    await commands.mouseMove(left + width / 2, bottom + 1);
-    await expect.element(copyGap).not.toBeInTheDocument();
-
-    source.canPull = () => true;
-    await sourceComponent.updateComplete;
+    canClone = false;
     await commands.mouseUp();
 
     await vi.waitFor(() => expect(dragEnd).toHaveBeenCalledOnce());
-    expect(sourceItem.parentElement).toBe(source);
-    expect(destination.getBySelector("calcite-list-item").elements()).toEqual([target.element()]);
+    expect(sourceItem.parentElement).toBe(destination.element());
+    const destinationItems = destination.getBySelector("calcite-list-item").elements();
+    expect(destinationItems).toHaveLength(2);
+    expect(destinationItems[0]).toBe(target.element());
+    expect(destinationItems[1]).toBe(sourceItem);
+    const sourceItems = source.querySelectorAll("calcite-list-item");
+    expect(sourceItems).toHaveLength(1);
+    expect(sourceItems[0]).not.toBe(sourceItem);
+    expect(sourceItems[0]).toHaveAttribute("label", "Source item");
   });
 
   it("copies when released over a gap in a content-sized destination", async () => {
@@ -1654,7 +1657,10 @@ describe("drag and drop", () => {
   it.each([
     { action: "leave", outcome: "keeps the move when the pointer leaves the destination" },
     { action: "relocate", outcome: "cancels the move when the destination moves away" },
-    { action: "clone", outcome: "cancels when a move becomes a copy outside the destination" },
+    {
+      action: "clone",
+      outcome: "keeps the accepted move when canPull changes outside destination",
+    },
   ])("$outcome before release", async ({ action }) => {
     const { el: source } = await mount<List>(
       <div style="display: grid; grid-template-columns: 200px 200px; gap: 40px">
@@ -1695,7 +1701,7 @@ describe("drag and drop", () => {
     await commands.mouseUp();
 
     await vi.waitFor(() => expect(dragEnd).toHaveBeenCalledOnce());
-    const keepsMove = action === "leave";
+    const keepsMove = action !== "relocate";
     expect(sourceItem.parentElement).toBe(keepsMove ? destination.element() : source);
     expect(destination.getBySelector("calcite-list-item").elements()).toEqual(
       keepsMove ? [target, sourceItem] : [target],
@@ -2411,8 +2417,8 @@ describe("drag and drop", () => {
         fromEl: source,
         toEl: destinationItem.parentElement,
         dragEl: sourceItem.element(),
-        oldIndex: 0,
-        newIndex: 1,
+        oldIndex: undefined,
+        newIndex: undefined,
       }),
     );
   });
@@ -2558,16 +2564,12 @@ describe("drag and drop", () => {
           fromEl: source,
           toEl: destination,
           dragEl: sourceItem,
-          oldIndex: 0,
-          newIndex: 1,
+          oldIndex: undefined,
+          newIndex: undefined,
         }),
       );
       const putCalls = canPut.mock.calls.filter(
-        ([detail]) =>
-          detail.fromEl === source &&
-          detail.toEl === destination &&
-          detail.oldIndex === 0 &&
-          detail.newIndex === 1,
+        ([detail]) => detail.fromEl === source && detail.toEl === destination,
       );
       expect(putCalls.length > 0).toBe(pullAllowed);
       expect(
@@ -2576,15 +2578,15 @@ describe("drag and drop", () => {
             detail.fromEl === source &&
             detail.toEl === destination &&
             detail.dragEl === sourceItem &&
-            detail.oldIndex === 0 &&
-            detail.newIndex === 1,
+            detail.oldIndex === undefined &&
+            detail.newIndex === undefined,
         ),
       ).toBe(true);
       expect(sourceItem.parentElement).toBe(pullAllowed ? destination : source);
     },
   );
 
-  it("passes the original drag-event indexes to transfer policies and skips canPut when canPull rejects", async () => {
+  it("rejects the transfer when canPull returns false", async () => {
     const { el: source } = await mount<List>(
       <div>
         <calcite-list drag-enabled group="letters" id="source" label="Source">
@@ -2601,12 +2603,9 @@ describe("drag and drop", () => {
     const target = page.getBySelector("#destination-item").element();
     await expect.element(handle).toBeVisible();
     const canPull = vi.fn<NonNullable<List["canPull"]>>(() => false);
-    const canPut = vi.fn<NonNullable<List["canPut"]>>(() => true);
     source.canPull = canPull;
-    destination.canPut = canPut;
     await afterNextTask();
     canPull.mockClear();
-    canPut.mockClear();
     const ended = vi.fn();
     source.addEventListener("calciteListDragEnd", ended);
 
@@ -2622,26 +2621,17 @@ describe("drag and drop", () => {
             fromEl: source,
             toEl: destination,
             dragEl: item,
-            oldIndex: 0,
-            newIndex: 1,
+            oldIndex: undefined,
+            newIndex: undefined,
           }),
         ],
       ]),
     );
     expect(canPull.mock.calls.every(([detail]) => detail.toEl !== source)).toBe(true);
-    expect(
-      canPut.mock.calls.filter(
-        ([detail]) =>
-          detail.fromEl === source &&
-          detail.toEl === destination &&
-          detail.oldIndex === 0 &&
-          detail.newIndex === 1,
-      ),
-    ).toHaveLength(0);
     expect(item.parentElement).toBe(source);
   });
 
-  it("passes the candidate index to canPut", async () => {
+  it("keeps pointer indexes internal when calling canPut", async () => {
     const { el: source } = await mount<List>(
       <div>
         <calcite-list drag-enabled group="letters" id="source" label="Source">
@@ -2657,9 +2647,7 @@ describe("drag and drop", () => {
     const sourceItem = page.getBySelector("#source-item").element();
     const handle = page.getBySelector("#source-item calcite-sort-handle");
     const target = page.getBySelector("#first-destination-item").element();
-    const canPut = vi.fn<NonNullable<List["canPut"]>>(
-      ({ newIndex }) => typeof newIndex === "number",
-    );
+    const canPut = vi.fn<NonNullable<List["canPut"]>>(() => true);
     destination.canPut = canPut;
     await expect.element(handle).toBeVisible();
     const ended = new Promise<void>((resolve) =>
@@ -2669,20 +2657,20 @@ describe("drag and drop", () => {
     await dragAndDrop(handle.element(), target, "bottom");
     await ended;
 
-    expect(
-      canPut.mock.calls.some(
-        ([detail]) =>
-          detail.fromEl === source &&
-          detail.toEl === destination &&
-          detail.oldIndex === 0 &&
-          detail.newIndex === 1,
-      ),
-    ).toBe(true);
+    expect(canPut).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fromEl: source,
+        toEl: destination,
+        dragEl: sourceItem,
+        oldIndex: undefined,
+        newIndex: undefined,
+      }),
+    );
     expect(sourceItem.parentElement).toBe(destination);
     expect(destination.children[1]).toBe(sourceItem);
   });
 
-  it("rechecks the transfer policy when it changes during a drag", async () => {
+  it("keeps an accepted transfer when canPut changes after hover", async () => {
     const { el: source } = await mount<List>(
       <div>
         <calcite-list drag-enabled group="mutable-policy" id="source" label="Source">
@@ -2709,17 +2697,19 @@ describe("drag and drop", () => {
     );
     await expect.element(handle).toBeVisible();
 
-    await dragAndDrop(handle.element(), target, "bottom", { skipPointerUp: true });
+    await dragAndDrop(handle.element(), target, "top", { skipPointerUp: true });
     expect(sourceItem.parentElement).toBe(destination);
     canAccept = false;
     await commands.mouseUp();
     await ended;
 
-    expect(policyResults).toContain(false);
-    expect(sourceItem.parentElement).toBe(source);
+    expect(policyResults).toContain(true);
+    expect(policyResults).not.toContain(false);
+    expect(sourceItem.parentElement).toBe(destination);
+    expect(Array.from(destination.children)).toEqual([sourceItem, target]);
   });
 
-  it("cancels the drop when canPut disables the destination", async () => {
+  it("cancels the drop when the destination is disabled", async () => {
     const { el: source } = await mount<List>(
       <div>
         <calcite-list drag-enabled group="disabled-during-policy" id="source" label="Source">
@@ -2739,14 +2729,6 @@ describe("drag and drop", () => {
     const sourceItem = page.getBySelector("#disabled-during-policy-source-item").element();
     const handle = page.getBySelector("#disabled-during-policy-source-item calcite-sort-handle");
     const target = page.getBySelector("#disabled-during-policy-target-item").element();
-    let disableOnDrop = false;
-    destination.canPut = () => {
-      if (disableOnDrop) {
-        destination.disabled = true;
-      }
-
-      return true;
-    };
     await afterNextTask();
     const ended = new Promise<void>((resolve) =>
       source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
@@ -2755,7 +2737,7 @@ describe("drag and drop", () => {
 
     await dragAndDrop(handle.element(), target, "bottom", { skipPointerUp: true });
     expect(sourceItem.parentElement).toBe(destination);
-    disableOnDrop = true;
+    destination.disabled = true;
     await commands.mouseUp();
     await ended;
 
@@ -2763,7 +2745,7 @@ describe("drag and drop", () => {
     expect(sourceItem.parentElement).toBe(source);
   });
 
-  it("keeps a removed item deleted when a transfer policy rejects it", async () => {
+  it("keeps an item removed during an accepted transfer deleted", async () => {
     const { el: source } = await mount<List>(
       <div>
         <calcite-list drag-enabled group="policy-removal" id="source" label="Source">
@@ -2778,15 +2760,7 @@ describe("drag and drop", () => {
     const sourceItem = page.getBySelector("#policy-removal-source-item").element();
     const handle = page.getBySelector("#policy-removal-source-item calcite-sort-handle");
     const target = page.getBySelector("#policy-removal-target-item").element();
-    let removeOnDrop = false;
-    destination.canPut = ({ dragEl }) => {
-      if (removeOnDrop) {
-        dragEl.remove();
-        return false;
-      }
-
-      return true;
-    };
+    destination.canPut = () => true;
     await afterNextTask();
     const ended = new Promise<void>((resolve) =>
       source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
@@ -2795,7 +2769,7 @@ describe("drag and drop", () => {
 
     await dragAndDrop(handle.element(), target, "bottom", { skipPointerUp: true });
     expect(sourceItem.parentElement).toBe(destination);
-    removeOnDrop = true;
+    sourceItem.remove();
     await commands.mouseUp();
     await ended;
 
@@ -2853,11 +2827,8 @@ describe("drag and drop", () => {
     const sourceItem = page.getBySelector("#reject-row-source-item").element();
     const handle = page.getBySelector("#reject-row-source-item calcite-sort-handle");
     const target = page.getBySelector("#reject-row-first-item").element();
-    const policyIndexes: Array<number | undefined> = [];
-    destination.canPut = ({ newIndex }) => {
-      policyIndexes.push(newIndex);
-      return newIndex === 2;
-    };
+    const canPut = vi.fn(() => false);
+    destination.canPut = canPut;
     await afterNextTask();
     const ended = new Promise<void>((resolve) =>
       source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
@@ -2866,15 +2837,14 @@ describe("drag and drop", () => {
 
     await dragAndDrop(handle.element(), target, "top", { skipPointerUp: true });
 
-    expect(policyIndexes).toContain(0);
-    expect(policyIndexes).not.toContain(2);
+    expect(canPut).toHaveBeenCalled();
     expect(sourceItem.parentElement).toBe(source);
     await commands.mouseUp();
     await ended;
     expect(sourceItem.parentElement).toBe(source);
   });
 
-  it("cancels the drop when canPut removes its insertion target", async () => {
+  it("cancels the drop when its insertion target is removed", async () => {
     const { el: source } = await mount<List>(
       <div>
         <calcite-list drag-enabled group="removed-target" id="source" label="Source">
@@ -2889,14 +2859,6 @@ describe("drag and drop", () => {
     const sourceItem = page.getBySelector("#removed-target-source-item").element();
     const handle = page.getBySelector("#removed-target-source-item calcite-sort-handle");
     const target = page.getBySelector("#removed-target-row").element();
-    let removeTarget = false;
-    destination.canPut = () => {
-      if (removeTarget) {
-        target.remove();
-      }
-
-      return true;
-    };
     await afterNextTask();
     const ended = vi.fn();
     source.addEventListener("calciteListDragEnd", ended);
@@ -2904,7 +2866,7 @@ describe("drag and drop", () => {
 
     await dragAndDrop(handle.element(), target, "top", { skipPointerUp: true });
     expect(sourceItem.parentElement).toBe(destination);
-    removeTarget = true;
+    target.remove();
     await commands.mouseUp();
     await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
 
@@ -2912,7 +2874,7 @@ describe("drag and drop", () => {
     expect(sourceItem.parentElement).toBe(source);
   });
 
-  it("keeps the item in its source when canPut removes the destination", async () => {
+  it("keeps the item in its source when the destination is removed", async () => {
     const { el: source } = await mount<List>(
       <div>
         <calcite-list drag-enabled group="removed-destination" id="source" label="Source">
@@ -2927,14 +2889,6 @@ describe("drag and drop", () => {
     const sourceItem = page.getBySelector("#removed-destination-source-item").element();
     const handle = page.getBySelector("#removed-destination-source-item calcite-sort-handle");
     const target = page.getBySelector("#removed-destination-row").element();
-    let removeDestination = false;
-    destination.canPut = () => {
-      if (removeDestination) {
-        destination.remove();
-      }
-
-      return true;
-    };
     await afterNextTask();
     const ended = new Promise<void>((resolve) =>
       source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
@@ -2943,7 +2897,7 @@ describe("drag and drop", () => {
 
     await dragAndDrop(handle.element(), target, "top", { skipPointerUp: true });
     expect(sourceItem.parentElement).toBe(destination);
-    removeDestination = true;
+    destination.remove();
     await commands.mouseUp();
     await ended;
 
@@ -2951,7 +2905,7 @@ describe("drag and drop", () => {
     expect(sourceItem.parentElement).toBe(source);
   });
 
-  it("cancels an append when canPut changes the destination order", async () => {
+  it("keeps an accepted append when destination order changes", async () => {
     const { el: source } = await mount<List>(
       <div>
         <calcite-list drag-enabled group="changed-append" id="source" label="Source">
@@ -2969,14 +2923,6 @@ describe("drag and drop", () => {
     const destination = page.getBySelector("#destination").element() as List["el"];
     const sourceItem = page.getBySelector("#changed-append-source-item").element();
     const handle = page.getBySelector("#changed-append-source-item calcite-sort-handle");
-    let appendOnDrop = false;
-    destination.canPut = () => {
-      if (appendOnDrop) {
-        destination.appendChild(document.createElement("calcite-list-item"));
-      }
-
-      return true;
-    };
     await afterNextTask();
     const ended = new Promise<void>((resolve) =>
       source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
@@ -2985,60 +2931,13 @@ describe("drag and drop", () => {
 
     await dragAndDrop(handle.element(), destination, "center", { skipPointerUp: true });
     expect(sourceItem.parentElement).toBe(destination);
-    appendOnDrop = true;
+    destination.appendChild(document.createElement("calcite-list-item"));
     await commands.mouseUp();
     await ended;
 
-    expect(destination.children).toHaveLength(1);
-    expect(destination.firstElementChild).not.toBe(sourceItem);
-    expect(sourceItem.parentElement).toBe(source);
-  });
-
-  it("rejects a destination index that canPut does not allow", async () => {
-    const { el: source } = await mount<List>(
-      <div>
-        <calcite-list drag-enabled group="policy-index" id="source" label="Source">
-          <calcite-list-item id="policy-index-source-item" label="A" />
-        </calcite-list>
-        <calcite-list drag-enabled group="policy-index" id="destination" label="Destination">
-          <calcite-list-item id="policy-index-first" label="1" />
-          <calcite-list-item id="policy-index-last" label="2" />
-        </calcite-list>
-      </div>,
-    );
-    const destination = page.getBySelector("#destination").element() as List["el"];
-    const sourceItem = page.getBySelector("#policy-index-source-item").element();
-    const handle = page.getBySelector("#policy-index-source-item calcite-sort-handle");
-    const firstItem = page.getBySelector("#policy-index-first").element();
-    const lastItem = page.getBySelector("#policy-index-last").element();
-    const policyIndexes: Array<number | undefined> = [];
-    destination.canPut = ({ newIndex }) => {
-      policyIndexes.push(newIndex);
-      return newIndex === 0;
-    };
-    await afterNextTask();
-    const ended = new Promise<void>((resolve) =>
-      source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
-    );
-    await expect.element(handle).toBeVisible();
-
-    await dragAndDrop(handle.element(), firstItem, "top", { skipPointerUp: true });
+    expect(destination.children).toHaveLength(2);
+    expect(destination.firstElementChild).toBe(sourceItem);
     expect(sourceItem.parentElement).toBe(destination);
-    const acceptedOrder = () =>
-      Array.from(destination.children).filter(
-        (child) =>
-          child.localName === "calcite-list-item" && !child.hasAttribute("data-dnd-placeholder"),
-      );
-    const lastBounds = lastItem.getBoundingClientRect();
-    await commands.mouseMove(lastBounds.left + lastBounds.width / 2, lastBounds.bottom - 1);
-    await afterNextFrame();
-    expect(policyIndexes).toContain(2);
-    await commands.mouseUp();
-    await ended;
-
-    expect(policyIndexes.at(-1)).toBe(2);
-    expect(sourceItem.parentElement).toBe(source);
-    expect(acceptedOrder()).toEqual([firstItem, lastItem]);
   });
 
   it("keeps the insertion point movable when the destination is at capacity", async () => {
@@ -3093,7 +2992,7 @@ describe("drag and drop", () => {
     await commands.mouseUp();
     await ended;
 
-    expect(policyCalls).toContainEqual({ childCount: 2, newIndex: 2 });
+    expect(policyCalls).toContainEqual({ childCount: 2, newIndex: undefined });
     expect(sourceItem.parentElement).toBe(destination);
     expect(destinationItems()).toEqual([firstItem, lastItem, sourceItem]);
   });
@@ -3136,7 +3035,7 @@ describe("drag and drop", () => {
       expect(policyCalls).toContainEqual({
         accepted: true,
         childCount: 1,
-        newIndex: position === "top" ? 0 : 1,
+        newIndex: undefined,
       });
       expect(sourceItem.parentElement).toBe(destination);
       expect(destination.children).toContain(sourceItem);
@@ -3175,7 +3074,7 @@ describe("drag and drop", () => {
     expect(Array.from(source.children, (item) => item.id)).toEqual(["second", "first"]);
   });
 
-  it("evaluates transfer policies for the selected destination index", async () => {
+  it("keeps pointer indexes internal to transfer policies", async () => {
     const { el: source } = await mount<List>(
       <div>
         <calcite-list
@@ -3204,7 +3103,12 @@ describe("drag and drop", () => {
     await dragAndDrop(handle.element(), page.getBySelector("#second").element(), "bottom");
     await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
     expect(canPull).toHaveBeenCalledWith(
-      expect.objectContaining({ fromEl: source, toEl: destination, oldIndex: 0, newIndex: 1 }),
+      expect.objectContaining({
+        fromEl: source,
+        toEl: destination,
+        oldIndex: undefined,
+        newIndex: undefined,
+      }),
     );
     expect(item.parentElement).toBe(destination);
   });

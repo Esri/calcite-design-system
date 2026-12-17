@@ -526,7 +526,7 @@ it("flushes queued resets and restores the item when a transfer policy throws", 
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
 });
 
-it("rechecks the transfer policy after drag end is scheduled", async () => {
+it("keeps an accepted transfer when policy changes before the deferred commit", async () => {
   const { component: source } = await mountDragEnabled();
   const { component: destination } = await mountDragEnabled();
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
@@ -582,8 +582,8 @@ it("rechecks the transfer policy after drag end is scheduled", async () => {
   runFrame!();
 
   await expect(frameCompletion.promise).resolves.toBeUndefined();
-  expect(canPut).toHaveBeenCalledTimes(2);
-  expect(item.parentElement).toBe(source.el);
+  expect(canPut).toHaveBeenCalledOnce();
+  expect(item.parentElement).toBe(destination.el);
 });
 
 it("updates the accepted operation when a clone becomes a move at the same index", async () => {
@@ -707,7 +707,7 @@ it("does not restore a copy placeholder after moving to a rejected destination",
   await afterNextFrame();
 });
 
-it("rechecks the transfer policy when the candidate index changes during a drag", async () => {
+it("rechecks the transfer policy when the destination changes during a drag", async () => {
   const { component: source } = await mountDragEnabled();
   const { component: destination } = await mountDragEnabled();
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
@@ -730,10 +730,10 @@ it("rechecks the transfer policy when the candidate index changes during a drag"
   }) => void;
   const dragOverListener = monitorListeners.get("dragover") as (event: unknown) => void;
   const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
-  const policyIndexes: Array<number | undefined> = [];
-  destination.canPut = ({ newIndex }) => {
-    policyIndexes.push(newIndex);
-    return newIndex === 0;
+  const policyDetails: Array<{ oldIndex: number | undefined; newIndex: number | undefined }> = [];
+  destination.canPut = ({ oldIndex, newIndex }) => {
+    policyDetails.push({ oldIndex, newIndex });
+    return true;
   };
 
   dragStartListener({ operation: { source: sourceDraggable } });
@@ -749,7 +749,11 @@ it("rechecks the transfer policy when the candidate index changes during a drag"
   destination.el.querySelector<HTMLElement>("#one")!.before(insertedItem);
   collisionListener({ collisions: [{ id: targetSortable.options.id }] });
 
-  expect(policyIndexes).toContain(1);
+  expect(policyDetails).toHaveLength(2);
+  expect(policyDetails).toEqual([
+    { oldIndex: undefined, newIndex: undefined },
+    { oldIndex: undefined, newIndex: undefined },
+  ]);
   expect(item.parentElement).toBe(destination.el);
   dragEndListener({ canceled: true, operation: { source: sourceDraggable, target: undefined } });
   await afterNextFrame();
@@ -773,10 +777,10 @@ it("uses the current destination order before provisionally moving the dragged i
   const targetDraggable = { ...targetSortable, sortable: targetSortable };
   const item = source.el.querySelector<HTMLElement>("#one")!;
   const targetItem = destination.el.querySelector<HTMLElement>("#one")!;
-  const policyIndexes: Array<number | undefined> = [];
-  destination.canPut = ({ newIndex }) => {
-    policyIndexes.push(newIndex);
-    return newIndex === 1;
+  const policyDetails: Array<{ oldIndex: number | undefined; newIndex: number | undefined }> = [];
+  destination.canPut = ({ oldIndex, newIndex }) => {
+    policyDetails.push({ oldIndex, newIndex });
+    return true;
   };
   const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
   const collisionListener = monitorListeners.get("collision") as (event: {
@@ -795,8 +799,9 @@ it("uses the current destination order before provisionally moving the dragged i
     preventDefault: vi.fn(),
   });
 
-  expect(policyIndexes).toContain(1);
+  expect(policyDetails).toEqual([{ oldIndex: undefined, newIndex: undefined }]);
   expect(item.parentElement).toBe(destination.el);
+  expect(item.previousElementSibling).toBe(insertedItem);
   dragEndListener({ canceled: true, operation: { source: sourceDraggable, target: undefined } });
   await afterNextFrame();
 });

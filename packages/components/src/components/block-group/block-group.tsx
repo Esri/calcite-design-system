@@ -12,7 +12,12 @@ import {
   ToEvents,
 } from "@arcgis/lumina";
 import { createObserver } from "../../utils/observers";
-import { SortMenuItem } from "../sort-handle/types";
+import {
+  AddEventDetail,
+  MoveEventDetail,
+  ReorderEventDetail,
+  SortMenuItem,
+} from "../sort-handle/types";
 import { DEBOUNCE } from "../../utils/resources";
 import { Block } from "../block/block";
 import { getRootNode, slotChangeGetAssignedElements } from "../../utils/dom";
@@ -364,7 +369,7 @@ export class BlockGroup extends LitElement {
     event.stopPropagation();
   }
 
-  private handleSortReorder(event: ToEvents<SortHandle>["calciteSortHandleReorder"]): void {
+  private handleSortReorder(event: CustomEvent<ReorderEventDetail>): void {
     if (this.parentBlockGroupEl || event.defaultPrevented) {
       return;
     }
@@ -373,7 +378,7 @@ export class BlockGroup extends LitElement {
     this.handleReorder(event);
   }
 
-  private handleSortAdd(event: ToEvents<SortHandle>["calciteSortHandleAdd"]): void {
+  private handleSortAdd(event: CustomEvent<AddEventDetail>): void {
     if (this.parentBlockGroupEl || event.defaultPrevented) {
       return;
     }
@@ -382,7 +387,7 @@ export class BlockGroup extends LitElement {
     this.handleAdd(event);
   }
 
-  private handleSortMove(event: ToEvents<SortHandle>["calciteSortHandleMove"]): void {
+  private handleSortMove(event: CustomEvent<MoveEventDetail>): void {
     if (this.parentBlockGroupEl || event.defaultPrevented) {
       return;
     }
@@ -533,7 +538,7 @@ export class BlockGroup extends LitElement {
     return (type === "add" ? canPull === "clone" : canPull === true) && canPut;
   }
 
-  private handleAdd(event: ToEvents<SortHandle>["calciteSortHandleAdd"]): void {
+  private handleAdd(event: CustomEvent<AddEventDetail>): void {
     const { addTo } = event.detail;
 
     const dragEl = event.target as Block["el"];
@@ -577,7 +582,7 @@ export class BlockGroup extends LitElement {
     toEl.emitOrderChangeEvent(eventDetail);
   }
 
-  private handleMove(event: ToEvents<SortHandle>["calciteSortHandleMove"]): void {
+  private handleMove(event: CustomEvent<MoveEventDetail>): void {
     const { moveTo } = event.detail;
 
     const dragEl = event.target as Block["el"];
@@ -621,7 +626,7 @@ export class BlockGroup extends LitElement {
     toEl.emitOrderChangeEvent(eventDetail);
   }
 
-  private handleReorder(event: ToEvents<SortHandle>["calciteSortHandleReorder"]): void {
+  private handleReorder(event: CustomEvent<ReorderEventDetail>): void {
     const { reorder } = event.detail;
 
     const dragEl = event.target as Block["el"];

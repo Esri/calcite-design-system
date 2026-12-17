@@ -24,7 +24,12 @@ import {
 } from "../list-item/utils";
 import { SLOTS as STACK_SLOTS } from "../stack/resources";
 import { NumberingSystem, numberStringFormatter } from "../../utils/locale";
-import { SortMenuItem } from "../sort-handle/types";
+import {
+  AddEventDetail,
+  MoveEventDetail,
+  ReorderEventDetail,
+  SortMenuItem,
+} from "../sort-handle/types";
 import { guid } from "../../utils/guid";
 import { useT9n } from "../../controllers/useT9n";
 import { useCancelable } from "../../controllers/useCancelable";
@@ -516,18 +521,9 @@ export class List extends LitElement {
       handleSelector: "calcite-sort-handle",
       slotRef: this.defaultSlotRef,
     })(this);
-    this.listen<ToEvents<ListItem>["calciteInternalListItemToggle"]>(
-      "calciteInternalListItemToggle",
-      this.handleCalciteListItemToggle,
-    );
-    this.listen<ToEvents<ListItem>["calciteInternalFocusPreviousItem"]>(
-      "calciteInternalFocusPreviousItem",
-      this.handleCalciteInternalFocusPreviousItem,
-    );
-    this.listen<ToEvents<ListItem>["calciteInternalListItemActive"]>(
-      "calciteInternalListItemActive",
-      this.handleCalciteInternalListItemActive,
-    );
+    this.listen("calciteInternalListItemToggle", this.handleCalciteListItemToggle);
+    this.listen("calciteInternalFocusPreviousItem", this.handleCalciteInternalFocusPreviousItem);
+    this.listen("calciteInternalListItemActive", this.handleCalciteInternalListItemActive);
     this.listen("calciteListItemSelect", this.handleCalciteListItemSelect);
     this.listen(
       "calciteInternalAssistiveTextChange",
@@ -551,18 +547,12 @@ export class List extends LitElement {
       "calciteInternalListItemSelectMultiple",
       this.handleCalciteInternalListItemSelectMultiple,
     );
-    this.listen<ToEvents<ListItem>["calciteInternalListItemChange"]>(
-      "calciteInternalListItemChange",
-      this.handleCalciteInternalListItemChange,
-    );
-    this.listen<ToEvents<ListItemGroup>["calciteInternalListItemGroupDefaultSlotChange"]>(
+    this.listen("calciteInternalListItemChange", this.handleCalciteInternalListItemChange);
+    this.listen(
       "calciteInternalListItemGroupDefaultSlotChange",
       this.handleCalciteInternalListItemGroupDefaultSlotChange,
     );
-    this.listen<ToEvents<ListItemGroup>["calciteInternalListItemGroupChange"]>(
-      "calciteInternalListItemGroupChange",
-      this.handleCalciteInternalListItemChange,
-    );
+    this.listen("calciteInternalListItemGroupChange", this.handleCalciteInternalListItemChange);
   }
 
   override connectedCallback(): void {
@@ -776,7 +766,7 @@ export class List extends LitElement {
     event.stopPropagation();
   }
 
-  private handleSortReorder(event: ToEvents<SortHandle>["calciteSortHandleReorder"]): void {
+  private handleSortReorder(event: CustomEvent<ReorderEventDetail>): void {
     if (this.parentListEl || event.defaultPrevented) {
       return;
     }
@@ -785,7 +775,7 @@ export class List extends LitElement {
     this.handleReorder(event);
   }
 
-  private handleSortAdd(event: ToEvents<SortHandle>["calciteSortHandleAdd"]): void {
+  private handleSortAdd(event: CustomEvent<AddEventDetail>): void {
     if (this.parentListEl || event.defaultPrevented) {
       return;
     }
@@ -794,7 +784,7 @@ export class List extends LitElement {
     this.handleAdd(event);
   }
 
-  private handleSortMove(event: ToEvents<SortHandle>["calciteSortHandleMove"]): void {
+  private handleSortMove(event: CustomEvent<MoveEventDetail>): void {
     if (this.parentListEl || event.defaultPrevented) {
       return;
     }
@@ -1238,7 +1228,7 @@ export class List extends LitElement {
     return (type === "add" ? canPull === "clone" : canPull === true) && canPut;
   }
 
-  private handleAdd(event: ToEvents<SortHandle>["calciteSortHandleAdd"]): void {
+  private handleAdd(event: CustomEvent<AddEventDetail>): void {
     const { addTo } = event.detail;
 
     const dragEl = event.target as ListItem["el"];
@@ -1283,7 +1273,7 @@ export class List extends LitElement {
     toEl.emitOrderChangeEvent(eventDetail);
   }
 
-  private handleMove(event: ToEvents<SortHandle>["calciteSortHandleMove"]): void {
+  private handleMove(event: CustomEvent<MoveEventDetail>): void {
     const { moveTo } = event.detail;
 
     const dragEl = event.target as ListItem["el"];
@@ -1327,7 +1317,7 @@ export class List extends LitElement {
     toEl.emitOrderChangeEvent(eventDetail);
   }
 
-  private handleReorder(event: ToEvents<SortHandle>["calciteSortHandleReorder"]): void {
+  private handleReorder(event: CustomEvent<ReorderEventDetail>): void {
     const { reorder } = event.detail;
 
     const dragEl = event.target as ListItem["el"];

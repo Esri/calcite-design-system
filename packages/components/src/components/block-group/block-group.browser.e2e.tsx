@@ -23,64 +23,6 @@ import { afterNextTask } from "../../tests/utils/timing";
 
 mockConsole();
 
-it.each(["drop", "cancel"] as const)(
-  "preserves the heading of a copied block at its source (%s)",
-  async (action) => {
-    const { el: source } = await mount<BlockGroup>(
-      <calcite-block-group drag-enabled group="copy-headings" id="copy-source-group" label="Source">
-        <calcite-block heading="Copied heading" id="copy-source" />
-      </calcite-block-group>,
-    );
-    const { el: destination } = await mount(
-      <calcite-block-group
-        drag-enabled
-        group="copy-headings"
-        id="copy-destination-group"
-        label="Destination"
-      >
-        <calcite-block heading="Destination heading" id="copy-target" />
-      </calcite-block-group>,
-    );
-    onTestFinished(() => commands.mouseUp());
-    const sourceBlock = page.elementLocator(source).getBySelector("#copy-source");
-    const original = sourceBlock.element();
-    source.canPull = () => "clone";
-    sourceBlock.element().setAttribute("heading", "Copied heading");
-    const handle = page.elementLocator(source).getBySelector("#copy-source calcite-sort-handle");
-    const trigger = handle.getByRole("button");
-    await expect.element(trigger).toBeVisible();
-    await expect.element(trigger).toBeEnabled();
-
-    await dragAndDrop(
-      trigger.element(),
-      page.elementLocator(destination).getBySelector("#copy-target").element(),
-      "center",
-      {
-        skipPointerUp: true,
-      },
-    );
-
-    const draggedSourceBlock = page
-      .elementLocator(source)
-      .getBySelector("#copy-source[data-dnd-dragging]");
-    const copyPlaceholder = page
-      .elementLocator(source)
-      .getBySelector('[data-dnd-placeholder="clone"]');
-    await expect.element(draggedSourceBlock).toHaveAttribute("heading", "Copied heading");
-    await expect
-      .element(copyPlaceholder.getByText("Copied heading", { exact: true }))
-      .toBeVisible();
-    if (action === "cancel") {
-      await userEvent.keyboard("{Escape}");
-    }
-    await commands.mouseUp();
-    await expect.poll(() => original.parentElement).toBe(action === "drop" ? destination : source);
-    const sourceBlockAfterDrag = source.querySelector("calcite-block")!;
-    expect(sourceBlockAfterDrag === original).toBe(action === "cancel");
-    expect(sourceBlockAfterDrag.id).toBe(action === "cancel" ? "copy-source" : "");
-  },
-);
-
 describe("accessible", () => {
   accessible(() =>
     mount(
@@ -600,7 +542,7 @@ describe("drag and drop", () => {
     onTestFinished(() => commands.mouseUp());
 
     const destination = page.getBySelector("#destination").element() as BlockGroup["el"];
-    destination.canPut = ({ newIndex }) => newIndex === 1;
+    destination.canPut = () => true;
     const sourceBlock = page.getBySelector("#source-block").element();
     const firstBlock = page.getBySelector("#first-block").element();
     const secondBlock = page.getBySelector("#second-block").element();
@@ -917,4 +859,67 @@ describe("drag and drop", () => {
     expect(onDestinationDragStart).not.toHaveBeenCalled();
     expect(onDestinationDragEnd).not.toHaveBeenCalled();
   });
+
+  it.each(["drop", "cancel"] as const)(
+    "preserves the heading of a copied block at its source (%s)",
+    async (action) => {
+      const { el: source } = await mount<BlockGroup>(
+        <calcite-block-group
+          drag-enabled
+          group="copy-headings"
+          id="copy-source-group"
+          label="Source"
+        >
+          <calcite-block heading="Copied heading" id="copy-source" />
+        </calcite-block-group>,
+      );
+      const { el: destination } = await mount(
+        <calcite-block-group
+          drag-enabled
+          group="copy-headings"
+          id="copy-destination-group"
+          label="Destination"
+        >
+          <calcite-block heading="Destination heading" id="copy-target" />
+        </calcite-block-group>,
+      );
+      onTestFinished(() => commands.mouseUp());
+      const sourceBlock = page.elementLocator(source).getBySelector("#copy-source");
+      const original = sourceBlock.element();
+      source.canPull = () => "clone";
+      sourceBlock.element().setAttribute("heading", "Copied heading");
+      const handle = page.getBySelector("#copy-source calcite-sort-handle");
+      const trigger = handle.getByRole("button");
+      await expect.element(trigger).toBeVisible();
+      await expect.element(trigger).toBeEnabled();
+
+      await dragAndDrop(
+        trigger.element(),
+        page.elementLocator(destination).getBySelector("#copy-target").element(),
+        "center",
+        { skipPointerUp: true },
+      );
+
+      const draggedSourceBlock = page
+        .elementLocator(source)
+        .getBySelector("#copy-source[data-dnd-dragging]");
+      const copyPlaceholder = page
+        .elementLocator(source)
+        .getBySelector('[data-dnd-placeholder="clone"]');
+      await expect.element(draggedSourceBlock).toHaveAttribute("heading", "Copied heading");
+      await expect
+        .element(copyPlaceholder.getByText("Copied heading", { exact: true }))
+        .toBeVisible();
+      if (action === "cancel") {
+        await userEvent.keyboard("{Escape}");
+      }
+      await commands.mouseUp();
+      await expect
+        .poll(() => original.parentElement)
+        .toBe(action === "drop" ? destination : source);
+      const sourceBlockAfterDrag = source.querySelector("calcite-block")!;
+      expect(sourceBlockAfterDrag === original).toBe(action === "cancel");
+      expect(sourceBlockAfterDrag.id).toBe(action === "cancel" ? "copy-source" : "");
+    },
+  );
 });

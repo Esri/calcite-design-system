@@ -118,74 +118,6 @@ it("uses the real dnd-kit pointer sensor to drag through the configured handle",
   );
 });
 
-it.each([true, false])("preserves a policy move when canPut returns %s", async (accepted) => {
-  let committing = false;
-  const canPut = vi.fn(({ dragEl }: DragDetail) => {
-    if (committing) {
-      page.getBySelector("#alternate").element().append(dragEl);
-      return accepted;
-    }
-
-    return true;
-  });
-  await mount(
-    html`<div>
-      <sortable-test
-        id="source"
-        drag-enabled
-        group="test-group"
-        style="display: block; width: 200px"
-      >
-        <div id="one" style="width: 200px; height: 48px">
-          <button class="handle" style="display: block; width: 100%; height: 100%">One</button>
-        </div>
-      </sortable-test>
-      <sortable-test
-        id="destination"
-        drag-enabled
-        group="test-group"
-        .canPut=${canPut}
-        style="display: block; width: 200px"
-      >
-        <div id="two" style="width: 200px; height: 48px">
-          <button class="handle" style="display: block; width: 100%; height: 100%">Two</button>
-        </div>
-      </sortable-test>
-      <sortable-test
-        id="alternate"
-        drag-enabled
-        group="alternate-group"
-        style="display: block; width: 200px"
-      >
-        <div id="three" style="width: 200px; height: 48px">
-          <button class="handle" style="display: block; width: 100%; height: 100%">Three</button>
-        </div>
-      </sortable-test>
-    </div>`,
-    { dynamicComponents: [SortableTest] },
-  );
-  const source = page.getBySelector("#source").element();
-  const destination = page.getBySelector("#destination").element();
-  const alternate = page.getBySelector("#alternate").element();
-  const item = page.getBySelector("#one").element();
-  const ended = vi.fn();
-  source.addEventListener("test-drag-end", ended);
-
-  await dragAndDrop(
-    page.getBySelector("#one .handle").element(),
-    page.getBySelector("#two").element(),
-    "bottom",
-    { skipPointerUp: true },
-  );
-  expect(item.parentElement).toBe(destination);
-  committing = true;
-  await commands.mouseUp();
-  await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
-
-  expect(canPut).toHaveBeenCalled();
-  expect(item.parentElement).toBe(alternate);
-});
-
 it.each([true, false])(
   "preserves a policy move made during hover when canPut returns %s",
   async (accepted) => {
@@ -260,14 +192,6 @@ it.each([true, false])(
 );
 
 it("does not commit a drop when the policy removes the source", async () => {
-  let committing = false;
-  const canPut = ({ fromEl }: DragDetail): boolean => {
-    if (committing) {
-      fromEl.remove();
-    }
-
-    return true;
-  };
   await mount(
     html`<div>
       <sortable-test
@@ -284,7 +208,6 @@ it("does not commit a drop when the policy removes the source", async () => {
         id="destination"
         drag-enabled
         group="test-group"
-        .canPut=${canPut}
         style="display: block; width: 200px"
       >
         <div id="two" style="width: 200px; height: 48px">
@@ -310,7 +233,7 @@ it("does not commit a drop when the policy removes the source", async () => {
     { skipPointerUp: true },
   );
   expect(item.parentElement).toBe(destination);
-  committing = true;
+  source.remove();
   await commands.mouseUp();
   await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
 

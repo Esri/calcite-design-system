@@ -1,7 +1,16 @@
 import { isEqual } from "es-toolkit";
 import { PropertyValues } from "lit";
 import { createRef } from "lit/directives/ref.js";
-import { LitElement, property, createEvent, h, method, state, JsxNode } from "@arcgis/lumina";
+import {
+  LitElement,
+  property,
+  createEvent,
+  h,
+  method,
+  state,
+  JsxNode,
+  ToEvents,
+} from "@arcgis/lumina";
 import { useDirection } from "@arcgis/lumina/controllers";
 import { getFirstTabbable, slotChangeHasAssignedElement } from "../../utils/dom";
 import type {
@@ -26,6 +35,7 @@ import T9nStrings from "./assets/t9n/messages.en.json";
 import { getDepth, getListItemChildren, listSelector } from "./utils";
 import { CSS, activeCellTestAttribute, ICONS, SLOTS } from "./resources";
 import { styles } from "./list-item.scss";
+import type { ListItemGroup } from "../list-item-group/list-item-group";
 
 declare global {
   interface DeclareElements {
@@ -528,11 +538,11 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
   constructor() {
     super();
-    this.listen(
+    this.listen<ToEvents<ListItemGroup>["calciteInternalListItemGroupDefaultSlotChange"]>(
       "calciteInternalListItemGroupDefaultSlotChange",
       this.handleCalciteInternalListDefaultSlotChanges,
     );
-    this.listen(
+    this.listen<ToEvents<List>["calciteInternalListDefaultSlotChange"]>(
       "calciteInternalListDefaultSlotChange",
       this.handleCalciteInternalListDefaultSlotChanges,
     );
