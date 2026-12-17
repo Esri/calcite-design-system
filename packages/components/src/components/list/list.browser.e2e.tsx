@@ -3249,12 +3249,13 @@ describe("drag and drop", () => {
       ).toEqual(["one", "three"]),
     );
     await vi.waitFor(() => expect(sourceValues().sort()).toEqual(["one", "two"]));
+    const sourceClone = page.getBySelector('#source > calcite-list-item[value="one"]');
     expect(sourceItem.parentElement).toBe(destination);
-    expect(sourceItems.nth(0).element()).not.toBe(sourceItem);
-    expect(sourceItems.nth(0).element().id).toBe("");
-    expect(sourceItems.nth(0).element().getAttribute("data-drag-state")).toBeNull();
+    expect(sourceClone.element()).not.toBe(sourceItem);
+    expect(sourceClone.element().id).toBe("");
+    expect(sourceClone.element().getAttribute("data-drag-state")).toBeNull();
     expect(sourceItem.getAttribute("data-drag-state")).toBe("updated");
-    expect((sourceItems.nth(0).element() as ListItem["el"]).metadata).toBeUndefined();
+    expect((sourceClone.element() as ListItem["el"]).metadata).toBeUndefined();
     expect(sourceItem.metadata).toBe(metadata);
     expect(dragEnd).toHaveBeenLastCalledWith(
       expect.objectContaining({ detail: expect.objectContaining({ dragEl: sourceItem }) }),
@@ -3361,11 +3362,12 @@ describe("drag and drop", () => {
   });
 
   it.each([
-    ["group mismatch", false],
-    ["canPut", true],
+    ["group mismatch", false, false],
+    ["canPut", true, false],
+    ["canPut after a source insertion", true, true],
   ] as const)(
     "keeps a same-list reorder when %s rejects the drop",
-    async (_rejection, rejectsWithCanPut) => {
+    async (_rejection, rejectsWithCanPut, insertSourceItem) => {
       const { el: source } = await mount<List>(
         <div>
           <calcite-list drag-enabled group="same-list-reorder" id="source" label="Source">
@@ -3396,6 +3398,8 @@ describe("drag and drop", () => {
       const ended = new Promise<void>((resolve) =>
         source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
       );
+      const onDragEnd = vi.fn();
+      source.addEventListener("calciteListDragEnd", onDragEnd, { once: true });
       await afterNextTask();
       await expect.element(handle).toBeVisible();
 
@@ -3409,13 +3413,21 @@ describe("drag and drop", () => {
       if (rejectsWithCanPut) {
         await vi.waitFor(() => canPut.mock.calls.length > 0);
       }
+      if (insertSourceItem) {
+        const insertedItem = document.createElement("calcite-list-item");
+        insertedItem.id = "same-list-reorder-inserted";
+        insertedItem.label = "X";
+        source.prepend(insertedItem);
+        await afterNextTask();
+      }
+      const expectedOrder = insertSourceItem ? ["X", "B", "A"] : ["B", "A"];
       expect(
         page
           .getBySelector("#source > calcite-list-item")
           .elements()
           .filter((item) => !item.hasAttribute("data-dnd-placeholder"))
           .map((item) => (item as ListItem["el"]).label),
-      ).toEqual(["B", "A"]);
+      ).toEqual(expectedOrder);
       await commands.mouseUp();
       await ended;
 
@@ -3425,8 +3437,13 @@ describe("drag and drop", () => {
           .elements()
           .filter((item) => !item.hasAttribute("data-dnd-placeholder"))
           .map((item) => (item as ListItem["el"]).label),
-      ).toEqual(["B", "A"]);
+      ).toEqual(expectedOrder);
       expect(sourceItem.parentElement).toBe(source);
+      expect(onDragEnd).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          detail: expect.objectContaining({ newIndex: expectedOrder.length - 1 }),
+        }),
+      );
     },
   );
 });

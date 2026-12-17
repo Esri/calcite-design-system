@@ -1304,7 +1304,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
               component: currentDragComponent,
               newIndex: getSortableItems(currentDragComponent).indexOf(activeDrag.item),
             }
-          : dropPosition;
+          : preserveAcceptedReorder && dropPosition
+            ? { ...dropPosition, rejected: false }
+            : dropPosition;
       const targetComponent =
         preserveAcceptedMove && currentDragComponent
           ? currentDragComponent
