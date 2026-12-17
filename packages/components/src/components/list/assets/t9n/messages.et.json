@@ -1,7 +1,7 @@
 {
-  "close": "Close",
-  "collapse": "Collapse",
-  "expand": "Expand",
+  "close": "Sule",
+  "collapse": "Ahenda",
+  "expand": "Laienda",
   "filterEnabled": "Filter aktiveeritud.",
   "total": "Objekte kokku: {count}."
 }
