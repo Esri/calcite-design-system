@@ -19,7 +19,7 @@ import type { Block } from "../block/block";
 import type { BlockGroup } from "./block-group";
 import { dragAndDrop } from "../../tests/utils/interactions";
 import { commands } from "../../tests/utils/commands";
-import { afterNextTask } from "../../tests/utils/timing";
+import { afterNextFrame, afterNextTask } from "../../tests/utils/timing";
 
 mockConsole();
 
@@ -628,8 +628,8 @@ describe("drag and drop", () => {
     expect(sourceClone.id).toBe("");
   });
 
-  it("inserts copied blocks after the last block in a wrapped row", async () => {
-    const { el: source } = await mount<BlockGroup>(
+  const renderWrappedBlockGroups = () =>
+    mount<BlockGroup>(
       <div>
         <calcite-block-group drag-enabled group="wrapped-copy" id="wrapped-source">
           <calcite-block
@@ -662,6 +662,9 @@ describe("drag and drop", () => {
         </calcite-block-group>
       </div>,
     );
+
+  it("inserts copied blocks after the last block in a wrapped row", async () => {
+    const { el: source } = await renderWrappedBlockGroups();
     onTestFinished(() => commands.mouseUp());
     source.canPull = () => "clone";
 
@@ -920,6 +923,36 @@ describe("drag and drop", () => {
       const sourceBlockAfterDrag = source.querySelector("calcite-block")!;
       expect(sourceBlockAfterDrag === original).toBe(action === "cancel");
       expect(sourceBlockAfterDrag.id).toBe(action === "cancel" ? "copy-source" : "");
+    },
+  );
+
+  it.each(["move", "copy"] as const)(
+    "drops after a lone block on the last wrapped row (%s)",
+    async (operation) => {
+      const { el: source } = await renderWrappedBlockGroups();
+      onTestFinished(() => commands.mouseUp());
+      if (operation === "copy") {
+        source.canPull = () => "clone";
+      }
+
+      const sourceBlock = page.getBySelector("#wrapped-source-block").element();
+      const handle = page.elementLocator(sourceBlock).getBySelector("calcite-sort-handle");
+      const target = page.getBySelector("#wrapped-third-block").element();
+      const ended = vi.fn();
+      source.addEventListener("calciteBlockGroupDragEnd", ended);
+      await expect.element(handle).toBeVisible();
+      // Start in the source so a preview in the first row cannot displace the target.
+      await dragAndDrop(handle.element(), sourceBlock, "center", { skipPointerUp: true });
+      const bounds = target.getBoundingClientRect();
+      await commands.mouseMove(bounds.right - 1, bounds.top + bounds.height / 2);
+      await afterNextFrame();
+      await commands.mouseUp();
+      await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
+
+      expect(target.nextElementSibling).toBe(sourceBlock);
+      expect(page.elementLocator(source).getBySelector("calcite-block")).toHaveLength(
+        operation === "copy" ? 1 : 0,
+      );
     },
   );
 });

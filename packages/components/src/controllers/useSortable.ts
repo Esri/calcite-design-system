@@ -302,11 +302,10 @@ function isHorizontalTarget(
   center: { x: number; y: number },
   sortables: Map<HTMLElement, Sortable> | undefined,
 ): boolean {
-  const adjacentItemsBounds = [targetItem.nextElementSibling, targetItem.previousElementSibling]
+  const adjacentBounds = [targetItem.nextElementSibling, targetItem.previousElementSibling]
     .filter((item): item is HTMLElement => item instanceof HTMLElement && !!sortables?.has(item))
-    .map(getDragBounds);
-  const adjacentBounds =
-    adjacentItemsBounds.find((bounds) => bounds.top <= center.y && bounds.bottom > center.y) ?? adjacentItemsBounds[0];
+    .map(getDragBounds)
+    .find((bounds) => bounds.top <= center.y && bounds.bottom > center.y);
   return adjacentBounds
     ? Math.abs(adjacentBounds.left + adjacentBounds.width / 2 - center.x) >
         Math.abs(adjacentBounds.top + adjacentBounds.height / 2 - center.y)
@@ -885,16 +884,14 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     let policyFailed = false;
     let currentComponent = getSortableComponent(record, dragEl);
     let toComponent = canceled ? (currentComponent ?? fromComponent) : (dropPosition?.component ?? fromComponent);
+    const destinationItems = getSortableItems(toComponent);
     let movedByPolicy = activeDrag.itemMovedByPolicy ?? false;
     let dropCanceled =
       movedByPolicy ||
       canceled ||
       !currentComponent ||
       !isDropInteractive(fromComponent, toComponent, dragEl) ||
-      (fromComponent !== toComponent && !canTransferBetweenComponents(fromComponent, toComponent)) ||
-      (!!dropPosition?.item &&
-        record.acceptedPullOperations.get(toComponent)?.operation === "clone" &&
-        !getSortableItems(toComponent).includes(dropPosition.item));
+      (fromComponent !== toComponent && !canTransferBetweenComponents(fromComponent, toComponent));
     const removedDestination =
       !currentComponent &&
       activeDrag.oldParent.isConnected &&
@@ -910,13 +907,12 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       !!dropPosition &&
       fromComponent !== toComponent &&
       record.acceptedPullOperations.get(toComponent)?.operation === "clone";
-    const destinationItems = getSortableItems(toComponent);
     const otherItems = destinationItems.filter((item) => item !== dragEl);
     let newIndex = dropCanceled ? oldIndex : destinationItems.indexOf(dragEl);
     if (cloning && dropPosition) {
       if (copyIndex !== undefined) {
         newIndex = copyIndex;
-      } else if (dropPosition.item) {
+      } else if (dropPosition.item && otherItems.includes(dropPosition.item)) {
         newIndex = otherItems.indexOf(dropPosition.item) + Number(dropPosition.placement === "after");
       } else {
         const anchor = record.acceptedPullOperations.get(toComponent)?.items[dropPosition.newIndex - 1];

@@ -2844,35 +2844,69 @@ describe("drag and drop", () => {
     expect(sourceItem.parentElement).toBe(source);
   });
 
-  it("cancels the drop when its insertion target is removed", async () => {
-    const { el: source } = await mount<List>(
-      <div>
-        <calcite-list drag-enabled group="removed-target" id="source" label="Source">
-          <calcite-list-item id="removed-target-source-item" label="A" />
-        </calcite-list>
-        <calcite-list drag-enabled group="removed-target" id="destination" label="Destination">
-          <calcite-list-item id="removed-target-row" label="1" />
-        </calcite-list>
-      </div>,
-    );
-    const destination = page.getBySelector("#destination").element() as List["el"];
-    const sourceItem = page.getBySelector("#removed-target-source-item").element();
-    const handle = page.getBySelector("#removed-target-source-item calcite-sort-handle");
-    const target = page.getBySelector("#removed-target-row").element();
-    await afterNextTask();
-    const ended = vi.fn();
-    source.addEventListener("calciteListDragEnd", ended);
-    await expect.element(handle).toBeVisible();
+  it.each(["move", "clone"] as const)(
+    "keeps an accepted %s when its insertion target is removed",
+    async (operation) => {
+      const { el: source } = await mount<List>(
+        <div>
+          <calcite-list drag-enabled group="removed-target" id="source" label="Source">
+            <calcite-list-item id="removed-target-source-item" label="A" />
+          </calcite-list>
+          <calcite-list
+            drag-enabled
+            group="removed-target"
+            id="destination"
+            label="Destination"
+            style="block-size: 100px"
+          >
+            <calcite-list-item id="removed-target-row" label="1" />
+          </calcite-list>
+        </div>,
+      );
+      const destination = page.getBySelector("#destination").element() as List["el"];
+      const sourceItem = page.getBySelector("#removed-target-source-item").element();
+      const handle = page.getBySelector("#removed-target-source-item calcite-sort-handle");
+      const target = page.getBySelector("#removed-target-row").element();
+      source.canPull = operation === "clone" ? () => "clone" : undefined;
+      await afterNextTask();
+      const ended = vi.fn();
+      const sourceOrderChange = vi.fn();
+      const destinationOrderChange = vi.fn();
+      source.addEventListener("calciteListDragEnd", ended);
+      source.addEventListener("calciteListOrderChange", sourceOrderChange);
+      destination.addEventListener("calciteListOrderChange", destinationOrderChange);
+      await expect.element(handle).toBeVisible();
 
-    await dragAndDrop(handle.element(), target, "top", { skipPointerUp: true });
-    expect(sourceItem.parentElement).toBe(destination);
-    target.remove();
-    await commands.mouseUp();
-    await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
+      await dragAndDrop(handle.element(), target, "top", { skipPointerUp: true });
+      await vi.waitUntil(
+        () =>
+          sourceItem.parentElement === destination ||
+          destination.querySelector('[data-dnd-placeholder="copy"]') !== null,
+      );
+      target.remove();
+      await commands.mouseUp();
+      await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
 
-    expect(target.isConnected).toBe(false);
-    expect(sourceItem.parentElement).toBe(source);
-  });
+      expect(target.isConnected).toBe(false);
+      expect(sourceItem.parentElement).toBe(destination);
+      const expectedDetail = {
+        dragEl: sourceItem,
+        fromEl: source,
+        toEl: destination,
+        oldIndex: 0,
+        newIndex: 0,
+      };
+      expect(sourceOrderChange).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ detail: expect.objectContaining(expectedDetail) }),
+      );
+      expect(destinationOrderChange).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ detail: expect.objectContaining(expectedDetail) }),
+      );
+      expect(ended).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ detail: expect.objectContaining(expectedDetail) }),
+      );
+    },
+  );
 
   it("keeps the item in its source when the destination is removed", async () => {
     const { el: source } = await mount<List>(
