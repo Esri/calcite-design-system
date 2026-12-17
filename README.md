@@ -194,17 +194,17 @@ We welcome contributions to this project. See [CONTRIBUTING.md](./CONTRIBUTING.m
 </tr>
 <tr>
   <td align="center">
-    <a href="https://github.com/pr3tori4n">
-      <img src="https://avatars.githubusercontent.com/u/12614215?v=4" width="100;" alt="pr3tori4n"/>
-      <br />
-      <sub><b>Harry Robbins</b></sub>
-    </a>
-  </td>
-  <td align="center">
     <a href="https://github.com/jona7150">
       <img src="https://avatars.githubusercontent.com/u/6035795?v=4" width="100;" alt="jona7150"/>
       <br />
       <sub><b>Jonathan Turpin</b></sub>
+    </a>
+  </td>
+  <td align="center">
+    <a href="https://github.com/pr3tori4n">
+      <img src="https://avatars.githubusercontent.com/u/12614215?v=4" width="100;" alt="pr3tori4n"/>
+      <br />
+      <sub><b>Harry Robbins</b></sub>
     </a>
   </td>
   <td align="center">
