@@ -174,14 +174,12 @@ class Test extends LitElement {
   onDragMove = vi.fn();
   onDragStart = vi.fn<(detail: DragDetail) => void>();
   onDragSort = vi.fn();
-  onSortDestinationChange = vi.fn();
   canPull?: (detail: DragDetail) => boolean | "clone";
   @property() canPut?: (detail: DragDetail) => boolean;
   @property({ type: Boolean }) dragEnabled = false;
   @property({ type: Boolean }) disabled = false;
   @property({ type: Boolean }) sortDisabled = false;
   @property() group?: string;
-  @property() layout: "horizontal" | "vertical" | "grid" = "vertical";
 }
 
 class SlotTest extends LitElement {
@@ -225,9 +223,9 @@ afterEach(() => {
   mountedComponents.length = 0;
 });
 
-const mountDragEnabled = async (layout: "horizontal" | "vertical" | "grid" = "vertical") => {
+const mountDragEnabled = async () => {
   const result = await mount(
-    html`<sortable-test drag-enabled group="test-group" layout=${layout}>
+    html`<sortable-test drag-enabled group="test-group">
       <div id="one"><button class="handle"></button></div>
       <div id="two"><button class="handle"></button></div>
     </sortable-test>`,
@@ -358,37 +356,6 @@ it("rejects a destination nested inside the dragged item", async () => {
   expect(accept({ data: sourceSortable.data })).toBe(false);
 });
 
-it.each([
-  { layout: "horizontal", direction: "ltr", position: { x: 100, y: 50 } },
-  { layout: "horizontal", direction: "rtl", position: { x: 0, y: 50 } },
-  { layout: "vertical", direction: "ltr", position: { x: 50, y: 100 } },
-  { layout: "grid", direction: "ltr", position: { x: 100, y: 60 } },
-] as const)(
-  "uses the $layout destination axis ($direction)",
-  async ({ layout, direction, position }) => {
-    const source = await mountDragEnabled();
-    const target = await mountDragEnabled(layout);
-    target.component.el.dir = direction;
-    target.component.canPut = vi.fn(() => true);
-
-    await vi.waitFor(() => expect(sortableInstances).toHaveLength(4));
-
-    const sourceSortable = getSortableFor(source.component, "one")!;
-    const targetSortable = getSortableFor(target.component, "one")!;
-    dragOperation.position.current.x = position.x;
-    dragOperation.position.current.y = position.y;
-    dragOperation.source = { ...sourceSortable, sortable: sourceSortable };
-
-    const collide = monitorListeners.get("collision") as (event: {
-      collisions: { id: unknown }[];
-    }) => void;
-    const collisions = [{ id: targetSortable.options.id }];
-    collide({ collisions });
-    expect(collisions).toHaveLength(1);
-    expect(target.component.canPut).toHaveBeenCalledWith(expect.objectContaining({ newIndex: 1 }));
-  },
-);
-
 it("preserves ungrouped sorting when sortDisabled is true", async () => {
   const ungrouped = await mount(
     html`<sortable-test drag-enabled sort-disabled>
@@ -427,23 +394,20 @@ it("preserves ungrouped sorting when sortDisabled is true", async () => {
   expect(groupedAccept({ data: groupedSource.data })).toBe(false);
 });
 
-it.each(["horizontal", "vertical"] as const)(
-  "preserves optimistic sorting for %s layout without keyboard sorting",
-  async (layout) => {
-    await mountDragEnabled(layout);
+it("preserves optimistic sorting without keyboard sorting", async () => {
+  await mountDragEnabled();
 
-    await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
 
-    const sortableOptions = createSortableSpy.mock.calls[0][0] as Record<string, unknown>;
-    const getPlugins = sortableOptions.plugins as (plugins: unknown[]) => unknown[];
-    const additionalPlugin = vi.fn();
+  const sortableOptions = createSortableSpy.mock.calls[0][0] as Record<string, unknown>;
+  const getPlugins = sortableOptions.plugins as (plugins: unknown[]) => unknown[];
+  const additionalPlugin = vi.fn();
 
-    expect(getPlugins([keyboardPlugin, optimisticSortingPlugin, additionalPlugin])).toEqual([
-      optimisticSortingPlugin,
-      additionalPlugin,
-    ]);
-  },
-);
+  expect(getPlugins([keyboardPlugin, optimisticSortingPlugin, additionalPlugin])).toEqual([
+    optimisticSortingPlugin,
+    additionalPlugin,
+  ]);
+});
 
 it("does not notify components whose dragging is disabled", async () => {
   const { component: inactiveComponent } = await mount(Test);
@@ -469,21 +433,6 @@ it("does not notify components whose dragging is disabled", async () => {
   expect(activeComponent.onDragStart).toHaveBeenCalledWith(
     expect.objectContaining({ newIndex: null, oldIndex: 0 }),
   );
-});
-
-it("does not refresh peer menus for transfer-policy changes on an ungrouped component", async () => {
-  const { component: source } = await mountDragEnabled();
-  const { component: destination } = await mountDragEnabled();
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
-
-  destination.group = undefined;
-  await vi.waitFor(() => expect(source.onSortDestinationChange).toHaveBeenCalledOnce());
-  source.onSortDestinationChange.mockClear();
-
-  destination.canPut = () => true;
-  await destination.updateComplete;
-
-  expect(source.onSortDestinationChange).not.toHaveBeenCalled();
 });
 
 it("queues a reset while a drag is active and flushes it after the drag ends", async () => {

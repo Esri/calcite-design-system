@@ -1,16 +1,7 @@
 import { isEqual } from "es-toolkit";
 import { PropertyValues } from "lit";
 import { createRef } from "lit/directives/ref.js";
-import {
-  LitElement,
-  property,
-  createEvent,
-  h,
-  method,
-  state,
-  JsxNode,
-  ToEvents,
-} from "@arcgis/lumina";
+import { LitElement, property, createEvent, h, method, state, JsxNode } from "@arcgis/lumina";
 import { useDirection } from "@arcgis/lumina/controllers";
 import { getFirstTabbable, slotChangeHasAssignedElement } from "../../utils/dom";
 import type {
@@ -35,7 +26,6 @@ import T9nStrings from "./assets/t9n/messages.en.json";
 import { getDepth, getListItemChildren, listSelector } from "./utils";
 import { CSS, activeCellTestAttribute, ICONS, SLOTS } from "./resources";
 import { styles } from "./list-item.scss";
-import type { ListItemGroup } from "../list-item-group/list-item-group";
 
 declare global {
   interface DeclareElements {
@@ -538,11 +528,11 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
   constructor() {
     super();
-    this.listen<ToEvents<ListItemGroup>["calciteInternalListItemGroupDefaultSlotChange"]>(
+    this.listen(
       "calciteInternalListItemGroupDefaultSlotChange",
       this.handleCalciteInternalListDefaultSlotChanges,
     );
-    this.listen<ToEvents<List>["calciteInternalListDefaultSlotChange"]>(
+    this.listen(
       "calciteInternalListDefaultSlotChange",
       this.handleCalciteInternalListDefaultSlotChanges,
     );
@@ -594,10 +584,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
     const shouldEmitMetadataChange = metadataChanged && !isEqual(this.metadata, previousMetadata);
 
     if (
-      (changes.has("dragDisabled") ||
-        changes.has("label") ||
-        changes.has("description") ||
-        shouldEmitMetadataChange) &&
+      (changes.has("label") || changes.has("description") || shouldEmitMetadataChange) &&
       this.hasUpdated
     ) {
       this.emitCalciteInternalListItemChange();
@@ -652,11 +639,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
     this.sortHandleEl.open = this.sortHandleOpen;
   }
 
-  private handleCalciteInternalListDefaultSlotChanges(
-    event:
-      | ToEvents<ListItemGroup>["calciteInternalListItemGroupDefaultSlotChange"]
-      | ToEvents<List>["calciteInternalListDefaultSlotChange"],
-  ): void {
+  private handleCalciteInternalListDefaultSlotChanges(event: CustomEvent<void>): void {
     event.stopPropagation();
     this.handleExpandableChange(this.defaultSlotRef.value);
   }
@@ -666,27 +649,23 @@ export class ListItem extends LitElement implements SortableComponentItem {
     this.sortHandleOpenHandler();
   }
 
-  private handleSortHandleBeforeOpen(
-    event: ToEvents<SortHandle>["calciteSortHandleBeforeOpen"],
-  ): void {
+  private handleSortHandleBeforeOpen(event: CustomEvent<void>): void {
     event.stopPropagation();
     this.calciteListItemSortHandleBeforeOpen.emit();
   }
 
-  private handleSortHandleBeforeClose(
-    event: ToEvents<SortHandle>["calciteSortHandleBeforeClose"],
-  ): void {
+  private handleSortHandleBeforeClose(event: CustomEvent<void>): void {
     event.stopPropagation();
     this.calciteListItemSortHandleBeforeClose.emit();
   }
 
-  private handleSortHandleClose(event: ToEvents<SortHandle>["calciteSortHandleClose"]): void {
+  private handleSortHandleClose(event: CustomEvent<void>): void {
     event.stopPropagation();
     this.sortHandleOpen = false;
     this.calciteListItemSortHandleClose.emit();
   }
 
-  private handleSortHandleOpen(event: ToEvents<SortHandle>["calciteSortHandleOpen"]): void {
+  private handleSortHandleOpen(event: CustomEvent<void>): void {
     event.stopPropagation();
     this.sortHandleOpen = true;
     this.calciteListItemSortHandleOpen.emit();

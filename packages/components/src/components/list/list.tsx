@@ -546,10 +546,7 @@ export class List extends LitElement {
       "calciteSortHandleAdd",
       this.handleSortAdd,
     );
-    this.listen<ToEvents<ListItem>["calciteInternalListItemSelect"]>(
-      "calciteInternalListItemSelect",
-      this.handleCalciteInternalListItemSelect,
-    );
+    this.listen("calciteInternalListItemSelect", this.handleCalciteInternalListItemSelect);
     this.listen<ToEvents<ListItem>["calciteInternalListItemSelectMultiple"]>(
       "calciteInternalListItemSelectMultiple",
       this.handleCalciteInternalListItemSelectMultiple,
@@ -599,7 +596,6 @@ export class List extends LitElement {
     if (
       (changes.has("filterEnabled") && (this.hasUpdated || this.filterEnabled !== false)) ||
       changes.has("group") ||
-      (changes.has("disabled") && (this.hasUpdated || this.disabled !== false)) ||
       (changes.has("sortDisabled") && (this.hasUpdated || this.sortDisabled !== false)) ||
       (changes.has("dragEnabled") && (this.hasUpdated || this.dragEnabled !== false)) ||
       (changes.has("selectionMode") && (this.hasUpdated || this.selectionMode !== "none")) ||
@@ -727,9 +723,7 @@ export class List extends LitElement {
     this.updateListItemsDebounced();
   }
 
-  private handleCalciteListItemToggle(
-    event: ToEvents<ListItem>["calciteInternalListItemToggle"],
-  ): void {
+  private handleCalciteListItemToggle(event: CustomEvent): void {
     if (this.parentListEl) {
       return;
     }
@@ -738,9 +732,7 @@ export class List extends LitElement {
     this.borderItems();
   }
 
-  private handleCalciteInternalFocusPreviousItem(
-    event: ToEvents<ListItem>["calciteInternalFocusPreviousItem"],
-  ): void {
+  private handleCalciteInternalFocusPreviousItem(event: CustomEvent): void {
     if (this.parentListEl) {
       return;
     }
@@ -757,9 +749,7 @@ export class List extends LitElement {
     }
   }
 
-  private handleCalciteInternalListItemActive(
-    event: ToEvents<ListItem>["calciteInternalListItemActive"],
-  ): void {
+  private handleCalciteInternalListItemActive(event: CustomEvent): void {
     if (this.parentListEl) {
       return;
     }
@@ -813,9 +803,7 @@ export class List extends LitElement {
     this.handleMove(event);
   }
 
-  private handleCalciteInternalListItemSelect(
-    event: ToEvents<ListItem>["calciteInternalListItemSelect"],
-  ): void {
+  private handleCalciteInternalListItemSelect(event: CustomEvent): void {
     if (this.parentListEl) {
       return;
     }
@@ -832,7 +820,9 @@ export class List extends LitElement {
   }
 
   private handleCalciteInternalListItemSelectMultiple(
-    event: ToEvents<ListItem>["calciteInternalListItemSelectMultiple"],
+    event: CustomEvent<{
+      selectMultiple: boolean;
+    }>,
   ): void {
     if (this.parentListEl) {
       return;
@@ -857,11 +847,7 @@ export class List extends LitElement {
     }
   }
 
-  private handleCalciteInternalListItemChange(
-    event:
-      | ToEvents<ListItem>["calciteInternalListItemChange"]
-      | ToEvents<ListItemGroup>["calciteInternalListItemGroupChange"],
-  ): void {
+  private handleCalciteInternalListItemChange(event: CustomEvent): void {
     if (this.parentListEl) {
       return;
     }
@@ -870,9 +856,7 @@ export class List extends LitElement {
     this.handleListItemChange();
   }
 
-  private handleCalciteInternalListItemGroupDefaultSlotChange(
-    event: ToEvents<ListItemGroup>["calciteInternalListItemGroupDefaultSlotChange"],
-  ): void {
+  private handleCalciteInternalListItemGroupDefaultSlotChange(event: CustomEvent): void {
     if (this.parentListEl) {
       return;
     }
@@ -903,11 +887,6 @@ export class List extends LitElement {
 
   onGlobalDragEnd(): void {
     this.connectObserver();
-    this.updateListItemsDebounced();
-  }
-
-  onSortDestinationChange(): void {
-    this.updateListItemsDebounced();
   }
 
   onDragEnd(detail: ListDragDetail): void {
@@ -1093,7 +1072,7 @@ export class List extends LitElement {
     this.performFilter();
   }
 
-  private handleFilterChange(event: ToEvents<Filter>["calciteFilterChange"]): void {
+  private handleFilterChange(event: CustomEvent): void {
     event.stopPropagation();
     const { value } = event.currentTarget as Filter["el"];
     this.filterText = value;
@@ -1118,14 +1097,15 @@ export class List extends LitElement {
   }
 
   private updateGroupItems(): void {
-    const { dragEnabled, el, group, scale } = this;
+    const { el, group, scale } = this;
 
-    const lists =
-      dragEnabled && group
-        ? Array.from(getRootNode(el).querySelectorAll<List["el"]>(`${listSelector}[group]`)).filter(
-            (list) => list.group === group && !list.disabled && list.dragEnabled,
-          )
-        : [];
+    const rootNode = getRootNode(el);
+
+    const lists = group
+      ? Array.from(
+          rootNode.querySelectorAll<List["el"]>(`${listSelector}[group="${group}"]`),
+        ).filter((list) => !list.disabled && list.dragEnabled)
+      : [];
 
     this.sortHandleMenuItems = lists.map((element) => ({
       element,
@@ -1233,19 +1213,7 @@ export class List extends LitElement {
     oldIndex: number;
     type: "move" | "add";
   }): boolean {
-    if (
-      !fromEl ||
-      !fromEl.isConnected ||
-      fromEl.disabled ||
-      !fromEl.dragEnabled ||
-      !fromEl.group ||
-      !toEl ||
-      toEl.group !== fromEl.group ||
-      toEl === fromEl ||
-      toEl.disabled ||
-      !toEl.dragEnabled ||
-      dragEl.contains(toEl)
-    ) {
+    if (!fromEl || !toEl || toEl === fromEl || dragEl.contains(toEl)) {
       return false;
     }
 
@@ -1267,24 +1235,13 @@ export class List extends LitElement {
         oldIndex,
       }) ?? true;
 
-    return (
-      fromEl.isConnected &&
-      !fromEl.disabled &&
-      fromEl.dragEnabled &&
-      !!fromEl.group &&
-      toEl.group === fromEl.group &&
-      toEl.isConnected &&
-      !toEl.disabled &&
-      toEl.dragEnabled &&
-      (type === "add" ? canPull === "clone" : canPull === true) &&
-      canPut
-    );
+    return (type === "add" ? canPull === "clone" : canPull === true) && canPut;
   }
 
   private handleAdd(event: ToEvents<SortHandle>["calciteSortHandleAdd"]): void {
     const { addTo } = event.detail;
 
-    const dragEl = event.target as unknown as ListItem["el"];
+    const dragEl = event.target as ListItem["el"];
     const fromEl = dragEl?.parentElement as List["el"];
     const toEl = addTo.element as List["el"];
     const fromElItems = Array.from(fromEl.children).filter(isListItem);
@@ -1301,10 +1258,6 @@ export class List extends LitElement {
         oldIndex,
       })
     ) {
-      return;
-    }
-
-    if (dragEl.parentElement !== fromEl) {
       return;
     }
 
@@ -1333,7 +1286,7 @@ export class List extends LitElement {
   private handleMove(event: ToEvents<SortHandle>["calciteSortHandleMove"]): void {
     const { moveTo } = event.detail;
 
-    const dragEl = event.target as unknown as ListItem["el"];
+    const dragEl = event.target as ListItem["el"];
     const fromEl = dragEl?.parentElement as List["el"];
     const toEl = moveTo.element as List["el"];
     const fromElItems = Array.from(fromEl.children).filter(isListItem);
@@ -1350,10 +1303,6 @@ export class List extends LitElement {
         oldIndex,
       })
     ) {
-      return;
-    }
-
-    if (dragEl.parentElement !== fromEl) {
       return;
     }
 
@@ -1381,7 +1330,7 @@ export class List extends LitElement {
   private handleReorder(event: ToEvents<SortHandle>["calciteSortHandleReorder"]): void {
     const { reorder } = event.detail;
 
-    const dragEl = event.target as unknown as ListItem["el"];
+    const dragEl = event.target as ListItem["el"];
     const parentEl = dragEl?.parentElement as List["el"];
 
     if (!parentEl) {

@@ -272,10 +272,6 @@ export class BlockGroup extends LitElement {
       "calciteInternalBlockChange",
       this.updateBlockChildrenExpanded,
     );
-    this.listen<ToEvents<Block>["calciteInternalBlockDragDisabledChange"]>(
-      "calciteInternalBlockDragDisabledChange",
-      this.handleCalciteInternalBlockDragDisabledChange,
-    );
   }
 
   override connectedCallback(): void {
@@ -288,7 +284,6 @@ export class BlockGroup extends LitElement {
   override willUpdate(changes: PropertyValues<this>): void {
     if (
       changes.has("group") ||
-      (changes.has("disabled") && (this.hasUpdated || this.disabled !== false)) ||
       (changes.has("canPull") && this.hasUpdated) ||
       (changes.has("canPut") && this.hasUpdated) ||
       (changes.has("dragEnabled") && (this.hasUpdated || this.dragEnabled !== false)) ||
@@ -347,17 +342,15 @@ export class BlockGroup extends LitElement {
   }
 
   private updateGroupItems(): void {
-    const { dragEnabled, el, group } = this;
+    const { el, group } = this;
 
-    const blockGroups =
-      dragEnabled && group
-        ? Array.from(
-            getRootNode(el).querySelectorAll<BlockGroup["el"]>(`${blockGroupSelector}[group]`),
-          ).filter(
-            (blockGroup) =>
-              blockGroup.group === group && !blockGroup.disabled && blockGroup.dragEnabled,
-          )
-        : [];
+    const rootNode = getRootNode(el);
+
+    const blockGroups = group
+      ? Array.from(
+          rootNode.querySelectorAll<BlockGroup["el"]>(`${blockGroupSelector}[group="${group}"]`),
+        ).filter((blockGroup) => !blockGroup.disabled && blockGroup.dragEnabled)
+      : [];
 
     this.sortHandleMenuItems = blockGroups.map((element) => ({
       element,
@@ -369,17 +362,6 @@ export class BlockGroup extends LitElement {
   private handleCalciteInternalAssistiveTextChange(event: CustomEvent): void {
     this.assistiveText = event.detail.message;
     event.stopPropagation();
-  }
-
-  private handleCalciteInternalBlockDragDisabledChange(
-    event: ToEvents<Block>["calciteInternalBlockDragDisabledChange"],
-  ): void {
-    if (event.target.parentElement?.closest(blockGroupSelector) !== this.el) {
-      return;
-    }
-
-    event.stopPropagation();
-    this.updateBlockItemsDebounced();
   }
 
   private handleSortReorder(event: ToEvents<SortHandle>["calciteSortHandleReorder"]): void {
@@ -423,11 +405,6 @@ export class BlockGroup extends LitElement {
 
   onGlobalDragEnd(): void {
     this.connectObserver();
-    this.updateBlockItemsDebounced();
-  }
-
-  onSortDestinationChange(): void {
-    this.updateBlockItemsDebounced();
   }
 
   onDragEnd(detail: BlockDragDetail): void {
@@ -473,9 +450,11 @@ export class BlockGroup extends LitElement {
     });
   }
 
-  private updateBlockChildrenExpanded(event: ToEvents<Block>["calciteInternalBlockChange"]): void {
-    const el = event.target;
-    if (el.parentElement?.closest(blockGroupSelector) === this.el) {
+  private updateBlockChildrenExpanded(
+    event: CustomEvent<{ el: Block["el"]; parentElement?: BlockGroup["el"] }>,
+  ): void {
+    const { el, parentElement } = event.detail;
+    if (parentElement === this.el) {
       event.stopPropagation();
 
       const blockChildren: Block["el"][] = this.blockAndGroups.filter((item): item is Block["el"] =>
@@ -529,19 +508,7 @@ export class BlockGroup extends LitElement {
     oldIndex: number | undefined;
     type: "move" | "add";
   }): boolean {
-    if (
-      !fromEl ||
-      !fromEl.isConnected ||
-      fromEl.disabled ||
-      !fromEl.dragEnabled ||
-      !fromEl.group ||
-      !toEl ||
-      toEl.group !== fromEl.group ||
-      toEl === fromEl ||
-      toEl.disabled ||
-      !toEl.dragEnabled ||
-      dragEl.contains(toEl)
-    ) {
+    if (!fromEl || !toEl || toEl === fromEl || dragEl.contains(toEl)) {
       return false;
     }
 
@@ -563,24 +530,13 @@ export class BlockGroup extends LitElement {
         oldIndex,
       }) ?? true;
 
-    return (
-      fromEl.isConnected &&
-      !fromEl.disabled &&
-      fromEl.dragEnabled &&
-      !!fromEl.group &&
-      toEl.group === fromEl.group &&
-      toEl.isConnected &&
-      !toEl.disabled &&
-      toEl.dragEnabled &&
-      (type === "add" ? canPull === "clone" : canPull === true) &&
-      canPut
-    );
+    return (type === "add" ? canPull === "clone" : canPull === true) && canPut;
   }
 
   private handleAdd(event: ToEvents<SortHandle>["calciteSortHandleAdd"]): void {
     const { addTo } = event.detail;
 
-    const dragEl = event.target as unknown as Block["el"];
+    const dragEl = event.target as Block["el"];
     const fromEl = dragEl?.parentElement as BlockGroup["el"];
     const toEl = addTo.element as BlockGroup["el"];
     const fromElItems = Array.from(fromEl.children).filter(isBlock);
@@ -597,10 +553,6 @@ export class BlockGroup extends LitElement {
         oldIndex,
       })
     ) {
-      return;
-    }
-
-    if (dragEl.parentElement !== fromEl) {
       return;
     }
 
@@ -628,7 +580,7 @@ export class BlockGroup extends LitElement {
   private handleMove(event: ToEvents<SortHandle>["calciteSortHandleMove"]): void {
     const { moveTo } = event.detail;
 
-    const dragEl = event.target as unknown as Block["el"];
+    const dragEl = event.target as Block["el"];
     const fromEl = dragEl?.parentElement as BlockGroup["el"];
     const toEl = moveTo.element as BlockGroup["el"];
     const fromElItems = Array.from(fromEl.children).filter(isBlock);
@@ -645,10 +597,6 @@ export class BlockGroup extends LitElement {
         oldIndex,
       })
     ) {
-      return;
-    }
-
-    if (dragEl.parentElement !== fromEl) {
       return;
     }
 
@@ -676,7 +624,7 @@ export class BlockGroup extends LitElement {
   private handleReorder(event: ToEvents<SortHandle>["calciteSortHandleReorder"]): void {
     const { reorder } = event.detail;
 
-    const dragEl = event.target as unknown as Block["el"];
+    const dragEl = event.target as Block["el"];
     const parentEl = dragEl?.parentElement as BlockGroup["el"];
 
     if (!parentEl) {
