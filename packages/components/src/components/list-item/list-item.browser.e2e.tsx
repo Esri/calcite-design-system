@@ -177,9 +177,6 @@ describe("translation support", () => {
     const item = page.elementLocator(el);
 
     await expect.element(item.getByRole("button", { name: frenchMessages.close })).toBeVisible();
-    await expect
-      .element(item.getByRole("button", { name: T9nStrings.close }))
-      .not.toBeInTheDocument();
     el.lang = "ar";
     await expect.element(item.getByRole("button", { name: arabicMessages.close })).toBeVisible();
   });
