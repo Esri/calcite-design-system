@@ -1451,9 +1451,10 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
  * `slotRef` switches item discovery to the slot's assigned elements and resets on `slotchange`.
  *
  * dnd-kit provides pointer sensing, collision detection, and per-item sortable state. This controller adds
- * Calcite's transfer policy: cross-component drops require a matching group and may be further restricted by
- * `canPull` and `canPut`. It also manages copy placeholders, restores canceled moves, and clones accepted copy drops
- * with `cloneNode(true)` before invoking the component callbacks. Releasing outside after the pointer leaves an
+ * Calcite's transfer policy requires a destination group. Groups must match unless the destination's `canPut` allows
+ * the transfer; the source's `canPull` can reject or clone it. This controller also manages copy placeholders,
+ * restores canceled moves, and clones accepted copy drops with `cloneNode(true)` before invoking component callbacks.
+ * Releasing outside after the pointer leaves an
  * accepted move or copy keeps the new position, subject to the final transfer policy. Components apply their own order/data
  * updates in `onDragSort`.
  *
