@@ -21693,7 +21693,7 @@
     ],
     "category": "Weather",
     "release": "4.7.0",
-    "codepoint": null
+    "codepoint": 61969
   },
   "arcgis-arcade": {
     "alias": [
@@ -21709,7 +21709,7 @@
     ],
     "category": "Brand",
     "release": "4.7.0",
-    "codepoint": null
+    "codepoint": 61970
   },
   "x-shield": {
     "alias": [
@@ -21728,6 +21728,6 @@
     ],
     "category": "Objects",
     "release": "4.7.0",
-    "codepoint": null
+    "codepoint": 61968
   }
 }
