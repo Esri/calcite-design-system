@@ -135,7 +135,7 @@ export class Fab extends LitElement {
   @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * Specifies text to accompany the component's icon.
+   * Specifies text that accompanies the component's icon.
    *
    * @public
    */
