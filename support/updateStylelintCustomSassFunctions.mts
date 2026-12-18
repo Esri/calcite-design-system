@@ -34,7 +34,7 @@ import { format, resolveConfig } from "prettier";
     }
   });
 
-  const stylelintConfigPath = join(import.meta.dirname, "..", "packages", "components", ".stylelintrc.cjs");
+  const stylelintConfigPath = join(import.meta.dirname, "..", "packages", "components", ".stylelintrc.ts");
 
   try {
     const stylelintConfigContent = readFileSync(stylelintConfigPath, "utf8");

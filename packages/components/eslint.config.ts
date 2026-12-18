@@ -1,5 +1,5 @@
-import calciteCoreConfig from "@esri/eslint-config-calcite/core.js";
-import calciteJsxConfig from "@esri/eslint-config-calcite/jsx.js";
+import calciteCoreConfig from "@esri/eslint-config-calcite/core.ts";
+import calciteJsxConfig from "@esri/eslint-config-calcite/jsx.ts";
 import calcitePlugin from "@esri/eslint-plugin-calcite-components";
 import vitestPlugin from "@vitest/eslint-plugin";
 import globals from "globals";
@@ -11,7 +11,7 @@ import storybookPlugin from "eslint-plugin-storybook";
 
 export default tseslint.config(
   {
-    ignores: ["**/dist", "**/docs", "**/*.d.ts"],
+    ignores: ["**/dist", "**/docs", "**/*.d.ts", ".stylelintrc.ts.*.mjs"],
   },
 
   {
@@ -30,7 +30,7 @@ export default tseslint.config(
         jsxFragmentName: "Fragment",
         jsxPragma: "h",
         tsconfigRootDir: import.meta.dirname,
-        project: ["tsconfig.eslint.json"],
+        project: ["tsconfig.eslint.json", "tsconfig.node.json"],
       },
     },
 
@@ -156,7 +156,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/controllers/**/*.{js,jsx,ts,tsx}"],
+    files: ["src/controllers/**/*.{ts,tsx}"],
     rules: {
       "unicorn/filename-case": "off",
     },

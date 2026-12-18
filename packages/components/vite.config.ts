@@ -7,10 +7,11 @@ import { useLumina } from "@arcgis/lumina-compiler";
 import { defaultExclude } from "vitest/config";
 import { playwright } from "@vitest/browser-playwright";
 import { playwrightCommands as customBrowserModeCommandsPlugin } from "vitest-browser-commands";
-import customElementDependenciesPlugin from "./build/plugins/custom-element-dependencies";
-import removeTestDataAttr from "./build/transforms/remove-test-data-attributes";
-import { version } from "./package.json";
-import { timeZoneBrowserTestMatch } from "./src/tests/time-zone";
+import tsconfig from "@esri/calcite-typescript-config/tsconfig.base.json" with { type: "json" };
+import customElementDependenciesPlugin from "./build/plugins/custom-element-dependencies.ts";
+import removeTestDataAttr from "./build/transforms/remove-test-data-attributes.ts";
+import packageJson from "./package.json" with { type: "json" };
+import { timeZoneBrowserTestMatch } from "./src/tests/time-zone.ts";
 
 const nonEsmDependencies = ["interactjs"];
 const runBrowserTests = process.env.BROWSER_TESTS === "true";
@@ -31,6 +32,12 @@ export function createConfig({
 }: ComponentsViteConfigOptions = {}): UserConfig {
   const lumina = useLumina({
     build: {
+      // Lumina currently resolves ES2025 to the unsupported LatestStandard enum alias.
+      cdn: {
+        esbuildOptions: {
+          target: tsconfig.compilerOptions.target,
+        },
+      },
       dependencies: {
         // Workaround for https://github.com/Esri/calcite-design-system/issues/10761
         bundleIn: nonEsmDependencies,
@@ -53,7 +60,7 @@ export function createConfig({
   });
 
   return {
-    build: { minify: false },
+    build: { minify: false, target: tsconfig.compilerOptions.target },
     cacheDir: runBrowserTests ? undefined : "node_modules/.pnpm/.vite/puppeteer",
 
     ssr: {
@@ -78,7 +85,7 @@ export function createConfig({
     define: {
       __CALCITE_BUILD_DATE__: JSON.stringify(new Date().toISOString().split("T")[0]),
       __CALCITE_REVISION__: JSON.stringify(execSync("git rev-parse --short HEAD", { encoding: "utf-8" }).trim()),
-      __CALCITE_VERSION__: JSON.stringify(version),
+      __CALCITE_VERSION__: JSON.stringify(packageJson.version),
     },
 
     test: test ?? {

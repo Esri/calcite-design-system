@@ -1,5 +1,5 @@
 {
-  "extends": "@esri/calcite-typescript-config/tsconfig.base.json",
+  "extends": "@esri/calcite-typescript-config/tsconfig.node.json",
   "compilerOptions": {
     "declaration": true,
     "module": "node18",
@@ -7,7 +7,7 @@
     "outDir": "dist",
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "types": ["vitest/globals"]
+    "types": ["node", "vitest/globals"]
   },
   "include": ["src", "**/*.ts"]
 }

@@ -1,18 +1,15 @@
+import type { Configuration } from "lint-staged";
 import { resolve } from "node:path";
-import baseConfig from "../../lint-staged.config.mjs";
+import baseConfig from "../../lint-staged.config.ts";
 
-/**
- * @filename: lint-staged.config.mjs
- * @type {import('lint-staged').Configuration}
- */
 export default {
   ...baseConfig,
-  "*.{m,c}js": (absolutePaths) => {
+  "*.{ts,cjs}": (absolutePaths) => {
     const files = absolutePaths.join(" ");
     const { dirname } = import.meta;
     return [
-      `eslint --fix ${files}`,
+      `eslint --flag unstable_native_nodejs_ts_config --fix ${files}`,
       `prettier --ignore-path ${resolve(dirname, "../../.prettierignore")} --write ${files}`,
     ];
   },
-};
+} satisfies Configuration;
