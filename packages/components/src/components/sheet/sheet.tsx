@@ -616,9 +616,8 @@ export class Sheet extends LitElement {
   @property({ reflect: true, useDefault: true }) modal = false;
 
   /**
-   * When `true`, displays and positions the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true })
   get open(): boolean {
