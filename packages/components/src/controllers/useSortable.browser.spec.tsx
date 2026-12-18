@@ -286,6 +286,22 @@ it("creates one dnd-kit sortable per assigned item with the configured handle", 
   await expect.element(firstHandle).toBeInTheDocument();
 });
 
+it("destroys and recreates sortables when dragEnabled changes", async () => {
+  const { component } = await mountDragEnabled();
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  component.dragEnabled = false;
+
+  await vi.waitFor(() => expect(destroySortableSpy).toHaveBeenCalledTimes(2));
+  expect(createSortableSpy).toHaveBeenCalledTimes(2);
+
+  component.dragEnabled = true;
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
+  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
+});
+
 it("queues a reset while a drag is active and flushes it after the drag ends", async () => {
   const { component } = await mountDragEnabled();
 
@@ -316,30 +332,6 @@ it("queues a reset while a drag is active and flushes it after the drag ends", a
 
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
   expect(destroySortableSpy.mock.calls.length).toBeGreaterThan(0);
-});
-
-it("destroys and recreates sortables when dragEnabled changes", async () => {
-  const { component } = await mountDragEnabled();
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
-
-  component.dragEnabled = false;
-
-  await vi.waitFor(() => expect(destroySortableSpy).toHaveBeenCalledTimes(2));
-  expect(createSortableSpy).toHaveBeenCalledTimes(2);
-
-  component.dragEnabled = true;
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
-  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
-});
-
-it("uses pointer input without the dnd-kit keyboard sensor", async () => {
-  await mountDragEnabled();
-
-  expect(configuredSensors).toHaveBeenCalledTimes(1);
-  expect(configuredSensors.mock.calls[0][0]).toHaveLength(1);
-  expect(configuredSensors.mock.calls[0][0]).not.toContain(keyboardSensor);
 });
 
 it("disables dnd-kit drop animation and accessibility attributes", async () => {
@@ -419,32 +411,6 @@ it("preserves optimistic sorting without keyboard sorting", async () => {
     optimisticSortingPlugin,
     additionalPlugin,
   ]);
-});
-
-it("does not notify components whose dragging is disabled", async () => {
-  const { component: inactiveComponent } = await mount(Test);
-  mountedComponents.push(inactiveComponent);
-  const { component: activeComponent } = await mountDragEnabled();
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
-
-  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
-  const sortableOptions = createSortableSpy.mock.calls[0][0];
-
-  dragStartListener({
-    operation: {
-      source: {
-        data: sortableOptions.data,
-        initialIndex: sortableOptions.index,
-      },
-    },
-  });
-
-  expect(activeComponent.onGlobalDragStart).toHaveBeenCalledTimes(1);
-  expect(inactiveComponent.onGlobalDragStart).not.toHaveBeenCalled();
-  expect(activeComponent.onDragStart).toHaveBeenCalledWith(
-    expect.objectContaining({ newIndex: null, oldIndex: 0 }),
-  );
 });
 
 it("flushes queued resets and restores the item when a transfer policy throws", async () => {
@@ -1069,4 +1035,38 @@ it("keeps sortable IDs unique when item IDs are reused", async () => {
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(5));
   const itemIds = createSortableSpy.mock.calls.slice(-3).map(([options]) => options.id);
   expect(new Set(itemIds).size).toBe(3);
+});
+
+it("does not notify components whose dragging is disabled", async () => {
+  const { component: inactiveComponent } = await mount(Test);
+  mountedComponents.push(inactiveComponent);
+  const { component: activeComponent } = await mountDragEnabled();
+
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
+  const sortableOptions = createSortableSpy.mock.calls[0][0];
+
+  dragStartListener({
+    operation: {
+      source: {
+        data: sortableOptions.data,
+        initialIndex: sortableOptions.index,
+      },
+    },
+  });
+
+  expect(activeComponent.onGlobalDragStart).toHaveBeenCalledTimes(1);
+  expect(inactiveComponent.onGlobalDragStart).not.toHaveBeenCalled();
+  expect(activeComponent.onDragStart).toHaveBeenCalledWith(
+    expect.objectContaining({ newIndex: null, oldIndex: 0 }),
+  );
+});
+
+it("uses pointer input without the dnd-kit keyboard sensor", async () => {
+  await mountDragEnabled();
+
+  expect(configuredSensors).toHaveBeenCalledTimes(1);
+  expect(configuredSensors.mock.calls[0][0]).toHaveLength(1);
+  expect(configuredSensors.mock.calls[0][0]).not.toContain(keyboardSensor);
 });

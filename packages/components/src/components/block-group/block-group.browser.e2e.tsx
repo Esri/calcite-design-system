@@ -687,9 +687,6 @@ describe("drag and drop", () => {
       skipPointerUp: true,
       moveSteps: 2,
     });
-    await expect
-      .element(page.elementLocator(secondBlock))
-      .toHaveAttribute("data-calcite-sort-position", "after");
     const placeholder = page.getBySelector('#wrapped-destination [data-dnd-placeholder="copy"]');
     await expect.element(placeholder).toBeVisible();
     expect(placeholder.element().previousElementSibling).toBe(secondBlock);

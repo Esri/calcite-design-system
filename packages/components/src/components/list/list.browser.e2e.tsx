@@ -1290,61 +1290,60 @@ describe("drag and drop", () => {
     await commands.mouseUp();
   });
 
-  it("does not copy when returning over another item in a sort-disabled source", async () => {
-    const changed = vi.fn();
-    const { el: source, component: sourceComponent } = await mount<List>(
-      <div style="display: flex; gap: 40px">
-        <calcite-list
-          drag-enabled
-          group="copies"
-          id="source"
-          label="Source"
-          sort-disabled
-          style="width: 240px"
-        >
-          <calcite-list-item id="source-item" label="Source item" />
-          <calcite-list-item id="source-sibling" label="Source sibling" />
-        </calcite-list>
-        <calcite-list
-          drag-enabled
-          group="copies"
-          id="destination"
-          label="Destination"
-          oncalciteListOrderChange={changed}
-          style="width: 240px"
-        >
-          <calcite-list-item id="destination-item" label="Destination item" />
-        </calcite-list>
-      </div>,
-    );
-    source.canPull = () => "clone";
-    const handle = page.getBySelector("#source-item calcite-sort-handle");
-    await expect.element(handle).toBeVisible();
-    const item = page.getBySelector("#source-item").element();
-    const sibling = page.getBySelector("#source-sibling").element();
-    const destination = page.getBySelector("#destination");
-    const target = page.getBySelector("#destination-item");
-    const ended = vi.spyOn(sourceComponent, "onDragEnd");
+  it.each(["clone", "move"] as const)(
+    "does not %s when returning over another item in a sort-disabled source",
+    async (operation) => {
+      const changed = vi.fn();
+      const { el: source, component: sourceComponent } = await mount<List>(
+        <div style="display: flex; gap: 40px">
+          <calcite-list
+            drag-enabled
+            group="copies"
+            id="source"
+            label="Source"
+            sort-disabled
+            style="width: 240px"
+          >
+            <calcite-list-item id="source-item" label="Source item" />
+            <calcite-list-item id="source-sibling" label="Source sibling" />
+          </calcite-list>
+          <calcite-list
+            drag-enabled
+            group="copies"
+            id="destination"
+            label="Destination"
+            oncalciteListOrderChange={changed}
+            style="width: 240px"
+          >
+            <calcite-list-item id="destination-item" label="Destination item" />
+          </calcite-list>
+        </div>,
+      );
+      source.canPull = () => (operation === "clone" ? "clone" : true);
+      const handle = page.getBySelector("#source-item calcite-sort-handle");
+      await expect.element(handle).toBeVisible();
+      const item = page.getBySelector("#source-item").element();
+      const sibling = page.getBySelector("#source-sibling").element();
+      const destination = page.getBySelector("#destination");
+      const target = page.getBySelector("#destination-item");
+      const ended = vi.spyOn(sourceComponent, "onDragEnd");
 
-    await dragAndDrop(handle.element(), target.element(), "center", { skipPointerUp: true });
-    const copyGap = destination.getBySelector('[data-dnd-placeholder="copy"]');
-    await expect.element(copyGap).toBeVisible();
-    const copyGapBounds = copyGap.element().getBoundingClientRect();
-    const targetBounds = target.element().getBoundingClientRect();
-    expect(
-      copyGapBounds.bottom <= targetBounds.top || copyGapBounds.top >= targetBounds.bottom,
-    ).toBe(true);
-    const bounds = sibling.getBoundingClientRect();
-    await commands.mouseMove(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
-    await afterNextFrame();
-    await commands.mouseUp();
-    await vi.waitFor(() => expect(ended).toHaveBeenCalledTimes(1));
-    await expect.element(copyGap).not.toBeInTheDocument();
+      await dragAndDrop(handle.element(), target.element(), "center", { skipPointerUp: true });
+      const copyGap = destination.getBySelector('[data-dnd-placeholder="copy"]');
+      expect(copyGap.elements()).toHaveLength(operation === "clone" ? 1 : 0);
+      expect(item.parentElement).toBe(operation === "clone" ? source : destination.element());
+      const bounds = sibling.getBoundingClientRect();
+      await commands.mouseMove(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+      await afterNextFrame();
+      await commands.mouseUp();
+      await vi.waitFor(() => expect(ended).toHaveBeenCalledTimes(1));
+      await expect.element(copyGap).not.toBeInTheDocument();
 
-    expect(Array.from(source.children)).toEqual([item, sibling]);
-    expect(destination.getBySelector("calcite-list-item").elements()).toEqual([target.element()]);
-    expect(changed).not.toHaveBeenCalled();
-  });
+      expect(Array.from(source.children)).toEqual([item, sibling]);
+      expect(destination.getBySelector("calcite-list-item").elements()).toEqual([target.element()]);
+      expect(changed).not.toHaveBeenCalled();
+    },
+  );
 
   it.each(["top", "bottom"] as const)(
     "keeps an accepted copy at the %s when released just outside the destination",
@@ -2762,6 +2761,8 @@ describe("drag and drop", () => {
             style="block-size: 100px"
           >
             <calcite-list-item id="removed-target-row" label="1" />
+            <calcite-list-item id="removed-target-second" label="2" />
+            <calcite-list-item id="removed-target-third" label="3" />
           </calcite-list>
         </div>,
       );
@@ -2807,6 +2808,11 @@ describe("drag and drop", () => {
       expect(ended).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ detail: expect.objectContaining(expectedDetail) }),
       );
+      expect(Array.from(destination.children, (item) => item.id)).toEqual([
+        sourceItem.id,
+        "removed-target-second",
+        "removed-target-third",
+      ]);
     },
   );
 
@@ -3358,4 +3364,108 @@ describe("drag and drop", () => {
       );
     },
   );
+
+  it("keeps a nested copy preview visible when the pointer remains over its destination", async () => {
+    const { el: source } = await renderNestedList();
+    source.canPull = () => "clone";
+    const item = page.getBySelector("#root-sibling");
+    const handle = item.getBySelector("calcite-sort-handle");
+    const destination = page.getBySelector("#grandchildren");
+    const target = page.getBySelector("#grandchild-two");
+    await expect.element(handle).toBeVisible();
+
+    await dragAndDrop(handle.element(), target.element(), "bottom", {
+      moveSteps: 20,
+      skipPointerUp: true,
+    });
+
+    const copyGap = page.getBySelector('#grandchildren > [data-dnd-placeholder="copy"]');
+    await expect.element(copyGap).toBeVisible();
+    const bounds = copyGap.element().getBoundingClientRect();
+    await commands.mouseMove(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+    await afterNextFrame();
+    await expect.element(copyGap).toBeVisible();
+    await commands.mouseUp();
+
+    await expect.poll(() => item.element().parentElement).toBe(destination.element());
+    await expect
+      .element(page.getBySelector("#root-sibling").last())
+      .toHaveProperty("label", "Root sibling");
+  });
+
+  it("commits a copy relative to its target after a row is inserted during drop", async () => {
+    const { el: source } = await mount<List>(
+      <div style="display: flex; gap: 40px">
+        <calcite-list drag-enabled group="copy-index" id="source" label="Source">
+          <calcite-list-item id="copy-index-source" label="Source row" />
+        </calcite-list>
+        <calcite-list
+          drag-enabled
+          group="copy-index"
+          id="destination"
+          label="Destination"
+          style="inline-size: 240px"
+        >
+          <calcite-list-item id="copy-index-target" label="Target row" />
+          <calcite-list-item id="copy-index-last" label="Last row" />
+        </calcite-list>
+      </div>,
+    );
+    source.canPull = () => "clone";
+    const item = page.getBySelector("#copy-index-source").element();
+    const handle = page.getBySelector("#copy-index-source calcite-sort-handle");
+    const target = page.getBySelector("#copy-index-target").element();
+    const destination = page.getBySelector("#destination").element();
+    await expect.element(handle).toBeVisible();
+
+    await dragAndDrop(handle.element(), target, "top", { skipPointerUp: true });
+
+    const copyGap = page.getBySelector('#destination > [data-dnd-placeholder="copy"]');
+    await expect.element(copyGap).toBeVisible();
+    expect(copyGap.element().nextElementSibling).toBe(target);
+    const bounds = copyGap.element().getBoundingClientRect();
+    await commands.mouseMove(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+    await afterNextFrame();
+    const ended = new Promise<void>((resolve) =>
+      source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
+    );
+    window.addEventListener(
+      "pointerup",
+      () => {
+        requestAnimationFrame(() => {
+          const inserted = document.createElement("calcite-list-item");
+          inserted.id = "copy-index-inserted";
+          inserted.label = "Inserted row";
+          destination.prepend(inserted);
+        });
+      },
+      { capture: true, once: true },
+    );
+
+    await commands.mouseUp();
+    await ended;
+
+    expect(Array.from(destination.children, (child) => child.id)).toEqual([
+      "copy-index-inserted",
+      item.id,
+      target.id,
+      "copy-index-last",
+    ]);
+  });
+
+  it("moves into a nested list within the bounds of a sort-disabled source", async () => {
+    const { el: root } = await renderNestedList();
+    root.sortDisabled = true;
+    await afterNextTask();
+
+    const item = page.getBySelector("#root-sibling");
+    const handle = item.getBySelector("calcite-sort-handle");
+    const destination = page.getBySelector("#grandchildren");
+    const target = page.getBySelector("#grandchild-two");
+    await expect.element(handle).toBeVisible();
+
+    await dragAndDrop(handle.element(), target.element(), "bottom", { moveSteps: 20 });
+
+    await expect.poll(() => item.element().parentElement).toBe(destination.element());
+  });
 });
