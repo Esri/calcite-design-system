@@ -742,3 +742,42 @@ it.each([
   expect(getComputedStyle(item).boxShadow).toBe(initialShadow);
   expect(getComputedStyle(item, "::before").content).toBe(initialOutline);
 });
+
+it("does not restore an item removed by a before-order listener", async () => {
+  await mount(
+    <div style="display: flex; gap: 30px">
+      <calcite-list drag-enabled group="removed" id="source" label="Source">
+        <calcite-list-item id="removed-item" label="Item" />
+      </calcite-list>
+      <calcite-list drag-enabled group="removed" id="destination" label="Destination">
+        <calcite-list-item id="destination-item" label="Destination item" />
+      </calcite-list>
+    </div>,
+  );
+  const source = page.getBySelector("#source").element() as List["el"];
+  const destination = page.getBySelector("#destination").element();
+  const item = page.getBySelector("#removed-item").element();
+  const target = page.getBySelector("#destination-item").element();
+  const handle = page.getBySelector("#removed-item calcite-sort-handle");
+  const changed = vi.fn();
+  const ended = vi.fn();
+  const before = vi.fn((event: Event) => {
+    if ((event as CustomEvent<{ toEl: HTMLElement }>).detail.toEl === destination) {
+      item.remove();
+    }
+  });
+  source.addEventListener("calciteListBeforeOrderChange", before);
+  source.addEventListener("calciteListOrderChange", changed);
+  destination.addEventListener("calciteListOrderChange", changed);
+  source.addEventListener("calciteListDragEnd", ended);
+  onTestFinished(() => commands.mouseUp());
+  await expect.element(handle).toBeVisible();
+  await dragAndDrop(handle.element(), target, "top");
+  await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
+
+  expect(before).toHaveBeenCalledWith(
+    expect.objectContaining({ detail: expect.objectContaining({ toEl: destination }) }),
+  );
+  expect(item.isConnected).toBe(false);
+  expect(changed).not.toHaveBeenCalled();
+});

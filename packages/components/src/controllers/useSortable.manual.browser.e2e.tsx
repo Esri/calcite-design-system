@@ -190,7 +190,7 @@ describe.each(["list", "block-group"] as const)("%s manual sorting", (component)
     const previewInput = preview.getBySelector("input");
     await expect.element(previewInput).toHaveAttribute("id", "preview-input");
     await expect.element(previewInput).toHaveAttribute("name", "choice");
-    await expect.element(previewInput).toHaveAttribute("form", "preview-form");
+    await expect.element(previewInput).not.toHaveAttribute("form");
 
     await userEvent.keyboard("{Escape}");
     await commands.mouseUp();
@@ -942,3 +942,143 @@ it("allows a keyed renderer to apply and subsequently change the requested order
   render();
   expect(Array.from(source.children)).toEqual([third, second]);
 });
+
+it.each(["list", "block-group"] as const)(
+  "keeps explicit form controls out of the %s drag preview submission",
+  async (component) => {
+    const form = document.createElement("form");
+    form.id = "sorting-preview-form";
+    await mount(
+      <div>
+        {form}
+        {component === "list" ? (
+          <calcite-list drag-enabled group="preview" label="Source" sort-mode="manual">
+            <calcite-list-item id="preview-source" label="Source">
+              <input form="sorting-preview-form" name="choice" value="source" />
+            </calcite-list-item>
+          </calcite-list>
+        ) : (
+          <calcite-block-group drag-enabled group="preview" label="Source" sort-mode="manual">
+            <calcite-block heading="Source" id="preview-source">
+              <input form="sorting-preview-form" name="choice" value="source" />
+            </calcite-block>
+          </calcite-block-group>
+        )}
+        {component === "list" ? (
+          <calcite-list
+            drag-enabled
+            group="preview"
+            id="preview-destination"
+            label="Destination"
+            sort-mode="manual"
+          >
+            <calcite-list-item id="preview-target" label="Target" />
+          </calcite-list>
+        ) : (
+          <calcite-block-group
+            drag-enabled
+            group="preview"
+            id="preview-destination"
+            label="Destination"
+            sort-mode="manual"
+          >
+            <calcite-block heading="Target" id="preview-target" />
+          </calcite-block-group>
+        )}
+      </div>,
+    );
+    const handle = page.getBySelector("#preview-source calcite-sort-handle");
+    const target = page.getBySelector("#preview-target").element();
+    const preview = page.getBySelector("body > [inert][aria-hidden='true']");
+    onTestFinished(() => commands.mouseUp());
+    await expect.element(handle).toBeVisible();
+    await dragAndDrop(handle.element(), target, "top", { skipPointerUp: true });
+    await expect.element(preview).toBeInTheDocument();
+
+    expect(new FormData(form).getAll("choice")).toEqual(["source"]);
+    await commands.mouseUp();
+  },
+);
+
+it.each(["list", "block-group"] as const)(
+  "recalculates the %s order request index after a before-order listener inserts a row",
+  async (component) => {
+    const requestEvent =
+      component === "list" ? "calciteListOrderRequest" : "calciteBlockGroupOrderRequest";
+    const beforeEvent =
+      component === "list" ? "calciteListBeforeOrderChange" : "calciteBlockGroupBeforeOrderChange";
+    await mount(
+      component === "list" ? (
+        <div>
+          <calcite-list
+            drag-enabled
+            group="live-index"
+            id="live-source"
+            label="Source"
+            sort-mode="manual"
+          >
+            <calcite-list-item id="live-source-item" label="Source item" />
+          </calcite-list>
+          <calcite-list
+            drag-enabled
+            group="live-index"
+            id="live-destination"
+            label="Destination"
+            sort-mode="manual"
+          >
+            <calcite-list-item id="live-target" label="Target" />
+          </calcite-list>
+        </div>
+      ) : (
+        <div>
+          <calcite-block-group
+            drag-enabled
+            group="live-index"
+            id="live-source"
+            label="Source"
+            sort-mode="manual"
+          >
+            <calcite-block heading="Source item" id="live-source-item" />
+          </calcite-block-group>
+          <calcite-block-group
+            drag-enabled
+            group="live-index"
+            id="live-destination"
+            label="Destination"
+            sort-mode="manual"
+          >
+            <calcite-block heading="Target" id="live-target" />
+          </calcite-block-group>
+        </div>
+      ),
+    );
+    const source = page.getBySelector("#live-source").element() as List["el"] | BlockGroup["el"];
+    const destination = page.getBySelector("#live-destination").element() as
+      | List["el"]
+      | BlockGroup["el"];
+    const target = page.getBySelector("#live-target").element();
+    const handle = page.getBySelector("#live-source-item calcite-sort-handle");
+    const request = vi.fn();
+    const before = vi.fn(() => {
+      const added = document.createElement(
+        component === "list" ? "calcite-list-item" : "calcite-block",
+      );
+      added.setAttribute(component === "list" ? "label" : "heading", "Inserted");
+      destination.prepend(added);
+    });
+    source.addEventListener(requestEvent, request);
+    source.addEventListener(beforeEvent, before, { once: true });
+    await expect.element(handle).toBeVisible();
+
+    await dragAndDrop(handle.element(), target, "top");
+    await vi.waitFor(() => expect(request).toHaveBeenCalledOnce());
+
+    expect(before).toHaveBeenCalledOnce();
+    expect(destination.lastElementChild).toBe(target);
+    expect(request.mock.calls[0][0].detail).toMatchObject({
+      toEl: destination,
+      newIndex: 1,
+      operation: "move",
+    });
+  },
+);

@@ -40,7 +40,7 @@ interface ActiveDrag {
   oldParent: HTMLElement;
   nextSibling: ChildNode | null;
   provisionalParent?: Element;
-  itemMovedByPolicy?: boolean;
+  itemChangedByCallback?: boolean;
   copy: HTMLElement;
 }
 
@@ -787,6 +787,8 @@ function getManagerRecord(document: Document): SortableManagerRecord {
                   if (!dragPreview) {
                     // Native cloning intentionally omits non-reflected properties, runtime state, and non-cloneable shadow roots.
                     dragPreview = data.item.cloneNode(true) as HTMLElement;
+                    dragPreview.removeAttribute("form");
+                    dragPreview.querySelectorAll("[form]").forEach((control) => control.removeAttribute("form"));
                     dragPreview.inert = true;
                     dragPreview.setAttribute("aria-hidden", "true");
                     dragPreview.style.pointerEvents = "none";
@@ -902,7 +904,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     },
     pointerPosition?: { x: number; y: number },
   ): void => {
-    if (record.activeDrag?.itemMovedByPolicy) {
+    if (record.activeDrag?.itemChangedByCallback) {
       event.preventDefault();
       return;
     }
@@ -1134,6 +1136,15 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         record.dropCanceled = true;
         return;
       }
+      if (!dragEl.isConnected || getSortableComponent(record, dragEl) !== previousComponent) {
+        event.preventDefault();
+        if (record.activeDrag) {
+          record.activeDrag.itemChangedByCallback = true;
+        }
+        source.sortable.index = source.initialIndex;
+        source.sortable.group = source.initialGroup;
+        return;
+      }
     }
     const restoreSource =
       clone && record.activeDrag && (source.group !== source.initialGroup || source.index !== source.initialIndex);
@@ -1234,7 +1245,20 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         isDropInteractive(fromComponent, toComponent, dragEl) &&
         (fromComponent === toComponent || canTransferBetweenComponents(fromComponent, toComponent))
       ) {
-        fromComponent.onOrderRequest?.({ ...detail, oldIndex, newIndex, operation });
+        const currentSourceItems = getSortableItems(fromComponent);
+        const currentDestinationItems =
+          fromComponent === toComponent ? currentSourceItems : getSortableItems(toComponent);
+        const insertionItems = currentDestinationItems.filter((item) => item !== dragEl);
+        const targetIndex = dropPosition.item ? insertionItems.indexOf(dropPosition.item) : -1;
+        if (currentSourceItems.includes(dragEl) && (!dropPosition.item || targetIndex !== -1)) {
+          const currentNewIndex = dropPosition.item
+            ? targetIndex + Number(dropPosition.placement === "after")
+            : insertionItems.length;
+          if (fromComponent !== toComponent || currentSourceItems.indexOf(dragEl) !== currentNewIndex) {
+            const currentDetail = makeDragDetail(fromComponent.el, toComponent.el, dragEl, oldIndex, currentNewIndex);
+            fromComponent.onOrderRequest?.({ ...currentDetail, oldIndex, newIndex: currentNewIndex, operation });
+          }
+        }
       }
     }
     fromComponent.onDragEnd(detail);
@@ -1255,7 +1279,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     let currentComponent = getSortableComponent(record, dragEl);
     let toComponent = canceled ? (currentComponent ?? fromComponent) : (dropPosition?.component ?? fromComponent);
     const destinationItems = getSortableItems(toComponent);
-    let movedByPolicy = activeDrag.itemMovedByPolicy ?? false;
+    let movedByPolicy = activeDrag.itemChangedByCallback ?? false;
     let dropCanceled =
       movedByPolicy ||
       canceled ||
@@ -1373,7 +1397,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     // Prefer a nested sortable over an ancestor list container that also contains the pointer.
     manager.monitor.addEventListener("collision", (event) => {
       const { collisions } = event;
-      if (record.activeDrag?.itemMovedByPolicy) {
+      if (record.activeDrag?.itemChangedByCallback) {
         event.preventDefault();
         return;
       }
@@ -1497,7 +1521,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
                   makeDragDetail(from.component.el, to.component.el, dragEl, source.initialIndex, newIndex),
                 );
             if (record.activeDrag && dragEl.parentElement !== parentBeforePolicy) {
-              record.activeDrag.itemMovedByPolicy = true;
+              record.activeDrag.itemChangedByCallback = true;
               source.sortable.index = source.initialIndex;
               source.sortable.group = source.initialGroup;
               record.pendingPullOperations.clear();
