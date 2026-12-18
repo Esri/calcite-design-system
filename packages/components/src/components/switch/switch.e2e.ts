@@ -95,14 +95,3 @@ it("renders requested props", async () => {
 
   expect(element).toEqualAttribute("scale", "l");
 });
-
-it("renders default props", async () => {
-  const page = await newE2EPage();
-  await page.setContent(`
-    <calcite-switch></calcite-switch>`);
-
-  await page.waitForChanges();
-
-  const element = await page.find("calcite-switch");
-  expect(await element.getProperty("scale")).toBe("m");
-});

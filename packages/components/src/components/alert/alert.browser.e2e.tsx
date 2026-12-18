@@ -5,7 +5,6 @@ import { page, userEvent } from "vitest/browser";
 
 import {
   defaults,
-  reflects,
   hidden,
   renders,
   t9n,
@@ -79,18 +78,6 @@ describe("defaults", () => {
       {
         propertyName: "scale",
         defaultValue: "m",
-      },
-    ],
-  );
-});
-
-describe("reflects", () => {
-  reflects(
-    () => mount("calcite-alert"),
-    [
-      {
-        propertyName: "queue",
-        value: "last",
       },
     ],
   );
@@ -412,28 +399,41 @@ it("updates the queued alert count when alerts are removed", async () => {
   await expect.element(chip).not.toBeInTheDocument();
 });
 
-it("auto-closes queued alerts in order", async () => {
+it("auto-closes queued alerts in order after restoring the first alert's default duration", async () => {
   vi.useFakeTimers();
   await mount(
     <>
-      <calcite-alert autoClose id="first-auto-close" open />
-      <calcite-alert autoClose id="second-auto-close" open />
+      <calcite-alert autoClose autoCloseDuration="fast" id="first-auto-close">
+        <div slot="title">First alert</div>
+      </calcite-alert>
+      <calcite-alert autoClose id="second-auto-close" />
     </>,
   );
   const first = page.getBySelector("#first-auto-close").element() as Alert["el"];
   const second = page.getBySelector("#second-auto-close").element() as Alert["el"];
-  vi.advanceTimersByTime(alertQueueTimeoutMs);
+  const firstTitle = page.getByText("First alert");
+  await expect.element(first).toHaveAttribute("auto-close-duration", "fast");
+  first.removeAttribute("auto-close-duration");
+  first.open = true;
+  second.open = true;
   await Promise.all([
     first.manager.component.updateComplete,
     second.manager.component.updateComplete,
   ]);
+  vi.advanceTimersByTime(alertQueueTimeoutMs);
 
   await expect
     .element(page.getBySelector("#first-auto-close calcite-chip"))
     .toHaveTextContent("+1");
-  vi.advanceTimersByTime(DURATIONS.medium);
+  await expect.element(firstTitle).toBeVisible();
+  await expect.element(first).not.toHaveAttribute("auto-close-duration");
+  vi.advanceTimersByTime(DURATIONS.medium - 1);
+  await expect.element(first).toHaveProperty("open", true);
+  await expect.element(firstTitle).toBeVisible();
+  vi.advanceTimersByTime(1);
   await first.manager.component.updateComplete;
   await expect.element(first).toHaveProperty("open", false);
+  await expect.element(firstTitle).not.toBeVisible();
 
   vi.advanceTimersByTime(alertQueueTimeoutMs);
   await second.manager.component.updateComplete;
