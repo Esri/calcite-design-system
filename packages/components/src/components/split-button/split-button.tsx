@@ -174,9 +174,8 @@ export class SplitButton extends LitElement {
   @property({ reflect: true, useDefault: true }) active = false;
 
   /**
-   * Specifies the appearance style of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) appearance: Extract<
     "outline" | "outline-fill" | "solid" | "transparent",

@@ -183,9 +183,8 @@ export class Notice extends LitElement {
   //#region Public Properties
 
   /**
-   * Specifies the appearance of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) appearance: Extract<
     "transparent" | "outline-fill",
