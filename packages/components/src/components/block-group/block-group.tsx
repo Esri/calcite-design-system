@@ -1,5 +1,6 @@
 import { debounce } from "es-toolkit";
 import { PropertyValues } from "lit";
+import { createRef } from "lit/directives/ref.js";
 import {
   LitElement,
   property,
@@ -12,10 +13,10 @@ import {
 } from "@arcgis/lumina";
 import { createObserver } from "../../utils/observers";
 import {
-  MoveEventDetail,
-  SortMenuItem,
-  ReorderEventDetail,
   AddEventDetail,
+  MoveEventDetail,
+  ReorderEventDetail,
+  SortMenuItem,
 } from "../sort-handle/types";
 import { DEBOUNCE } from "../../utils/resources";
 import { Block } from "../block/block";
@@ -28,6 +29,7 @@ import { useInteractive } from "../../controllers/useInteractive";
 import { useSortable } from "../../controllers/useSortable";
 import { blockGroupSelector, blockSelector, CSS, isBlockGroup } from "./resources";
 import { styles } from "./block-group.scss";
+import { styles as sortableStyles } from "../../styles/component/sortable.scss";
 import { styles as screenReaderStyles } from "../../styles/component/screen-reader.scss";
 import type { BlockDragDetail } from "./types";
 import { updateBlockChildren } from "./utils";
@@ -66,15 +68,13 @@ export class BlockGroup extends LitElement {
 
   //#region Static Members
 
-  static override styles = [styles, screenReaderStyles];
+  static override styles = [styles, screenReaderStyles, sortableStyles];
 
   //#endregion
 
   //#region Private Properties
 
-  dragSelector = blockSelector;
-
-  handleSelector = "calcite-sort-handle";
+  defaultSlotRef = createRef<HTMLSlotElement>();
 
   mutationObserver = createObserver("mutation", () => {
     this.updateBlockItemsDebounced();
@@ -87,8 +87,6 @@ export class BlockGroup extends LitElement {
   private focusSetter = useFocusable<this>()(this).setFocus;
 
   private parentBlockGroupEl?: BlockGroup["el"];
-
-  private sortable = useSortable<this>()(this);
 
   private updateBlockItemsDebounced = debounce(this.updateBlockItems, DEBOUNCE.nextTick);
 
@@ -108,13 +106,18 @@ export class BlockGroup extends LitElement {
 
   /**
    * When provided, the method will be called to determine whether the element can be moved from the component.
+   * During drag-and-drop, returning `"clone"` leaves a deep DOM clone in the source and moves the original item
+   * to the destination. The clone captures the light DOM and attributes at drag start, except for the block's
+   * `id`. It does not preserve non-reflected properties or listeners.
+   * The sort menu instead creates a shallow clone in the destination and leaves the original in the source.
    *
    * @public
    */
   @property() canPull?: (detail: BlockDragDetail) => boolean | "clone";
 
   /**
-   * When provided, the method will be called to determine whether the element can be added from another `calcite-block-group`.
+   * When provided and this block group has a group, the method determines whether an item can be added
+   * from another `calcite-block-group`. For pointer drag-and-drop, it can also allow transfers from a different group.
    *
    * @public
    */
@@ -136,7 +139,9 @@ export class BlockGroup extends LitElement {
   /**
    * Specifies the component's group identifier.
    *
-   * To drag elements from one `calcite-block-group` into another, both must have the same group value.
+   * To drag elements from one `calcite-block-group` into another, both must have the same group value,
+   * unless the destination has a group and its `canPut` method allows the transfer.
+   * The sort menu only offers destinations with the same group value.
    *
    * @public
    */
@@ -245,6 +250,11 @@ export class BlockGroup extends LitElement {
 
   constructor() {
     super();
+    useSortable<this>({
+      dragSelector: blockSelector,
+      handleSelector: "calcite-sort-handle",
+      slotRef: this.defaultSlotRef,
+    })(this);
 
     this.listen(
       "calciteInternalAssistiveTextChange",
@@ -272,7 +282,6 @@ export class BlockGroup extends LitElement {
   override connectedCallback(): void {
     this.connectObserver();
     this.updateBlockItemsDebounced();
-    this.sortable.reset();
     this.setParentBlockGroup();
     this.cancelable.add(this.updateBlockItemsDebounced);
   }
@@ -335,8 +344,6 @@ export class BlockGroup extends LitElement {
         item.sortDisabled = sortDisabled;
       }
     });
-
-    this.sortable.reset();
   }
 
   private updateGroupItems(): void {
@@ -693,7 +700,7 @@ export class BlockGroup extends LitElement {
             class={CSS.groupContainer}
             role="group"
           >
-            <slot onSlotChange={this.handleDefaultSlotChange} />
+            <slot onSlotChange={this.handleDefaultSlotChange} ref={this.defaultSlotRef} />
           </div>
           {loading ? <calcite-scrim class={CSS.scrim} loading={loading} /> : null}
         </div>
