@@ -5,7 +5,13 @@ import { createObserver } from "../../utils/observers";
 import { CSS, isFieldGroup } from "./resources";
 import { styles } from "./field-group.scss";
 
+/**
+ * @public
+ */
 type Layout = "columns" | "horizontal" | "vertical";
+/**
+ * @public
+ */
 type Columns = 1 | 2 | 3 | 4 | 5 | 6;
 
 type AffixInput = LitElement & { affixWidth?: UseAffixWidth };
@@ -51,6 +57,7 @@ declare module "@arcgis/lumina" {
 
 /**
  * @public
+ * @docGroup Inputs
  */
 export class FieldGroup extends LitElement {
   //#region Type-only metadata members

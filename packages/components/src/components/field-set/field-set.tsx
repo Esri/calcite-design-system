@@ -44,6 +44,7 @@ declare module "@arcgis/lumina" {
 
 /**
  * @public
+ * @docGroup Inputs
  */
 export class FieldSet extends LitElement {
   //#region Type-only metadata members
