@@ -145,8 +145,8 @@ catalogs:
       specifier: 1.7.2
       version: 1.7.2
     es-toolkit:
-      specifier: 1.49.0
-      version: 1.49.0
+      specifier: 1.54.0
+      version: 1.54.0
     eslint:
       specifier: 10.10.0
       version: 10.10.0
@@ -262,8 +262,8 @@ catalogs:
       specifier: 2.9.18
       version: 2.9.18
     type-fest:
-      specifier: 5.6.0
-      version: 5.6.0
+      specifier: 5.10.0
+      version: 5.10.0
     typescript:
       specifier: 6.0.3
       version: 6.0.3
@@ -318,13 +318,13 @@ catalogs:
       version: 0.0.6
     es-toolkit:
       specifier: ^1.39.8
-      version: 1.49.0
+      version: 1.54.0
     focus-trap:
       specifier: ^8.2.1
-      version: 8.2.5
+      version: 8.2.6
     interactjs:
       specifier: ^1.10.27
-      version: 1.10.28
+      version: 1.10.29
     lit:
       specifier: ^3.3.0
       version: 3.3.3
@@ -333,7 +333,7 @@ catalogs:
       version: 1.15.7
     tabbable:
       specifier: ^6.5.0
-      version: 6.5.2
+      version: 6.5.3
     timezone-groups:
       specifier: ^1.0.1
       version: 1.0.1
@@ -442,7 +442,7 @@ importers:
         version: 2.9.18
       type-fest:
         specifier: 'catalog:'
-        version: 5.6.0
+        version: 5.10.0
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -484,13 +484,13 @@ importers:
         version: 0.0.6(@floating-ui/utils@0.2.12)
       es-toolkit:
         specifier: catalog:dependency-ranges
-        version: 1.49.0
+        version: 1.54.0
       focus-trap:
         specifier: catalog:dependency-ranges
-        version: 8.2.5
+        version: 8.2.6
       interactjs:
         specifier: catalog:dependency-ranges
-        version: 1.10.28
+        version: 1.10.29
       lit:
         specifier: catalog:dependency-ranges
         version: 3.3.3
@@ -499,7 +499,7 @@ importers:
         version: 1.15.7
       tabbable:
         specifier: catalog:dependency-ranges
-        version: 6.5.2
+        version: 6.5.3
       timezone-groups:
         specifier: catalog:dependency-ranges
         version: 1.0.1
@@ -752,7 +752,7 @@ importers:
         version: 9.2.5
       es-toolkit:
         specifier: 'catalog:'
-        version: 1.49.0
+        version: 1.54.0
       eslint:
         specifier: 'catalog:'
         version: 10.10.0(jiti@1.21.7)(supports-color@10.2.2)
@@ -776,7 +776,7 @@ importers:
         version: 5.4.4(tslib@2.8.1)
       type-fest:
         specifier: 'catalog:'
-        version: 5.6.0
+        version: 5.10.0
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -1034,7 +1034,7 @@ importers:
         version: 1.7.2
       es-toolkit:
         specifier: 'catalog:'
-        version: 1.49.0
+        version: 1.54.0
       eslint:
         specifier: 'catalog:'
         version: 10.10.0(jiti@1.21.7)(supports-color@10.2.2)
@@ -1127,7 +1127,7 @@ packages:
 
   '@arcgis/api-extractor@6.0.0-next.16':
     resolution: {integrity: sha512-uHGbmFP9bjQgpa9VL9VBBy89rhq1mZyKDfzw96oJBKXwkR5+YmOSEOcHHC7CdAtULK1stM1m/P+XUt4SkWsrEw==}
-    deprecated: Upgrade to 6.0.0-next.70
+    deprecated: Upgrade to 6.0.0-next.72
     hasBin: true
     peerDependencies:
       typescript: ~6.0.3
@@ -1138,14 +1138,14 @@ packages:
 
   '@arcgis/eslint-config@6.0.0-next.16':
     resolution: {integrity: sha512-hRsimAzaSwOqwyNTj6BBF6oqx3cWBoqOEZSyud/4A1jJRL6jlXpETspZt4GVABg3NB4larEdNd1Bh/pnwlvHPw==}
-    deprecated: Upgrade to 6.0.0-next.70
+    deprecated: Upgrade to 6.0.0-next.72
     peerDependencies:
       eslint: ^10.6.0
 
   '@arcgis/lumina-compiler@6.0.0-next.16':
     resolution: {integrity: sha512-GeMflc23OmxGSIuGRma52EqGFB82gaGonHVgNq0tJm9cVwSKkc0nYYjbX6w1AtRLADFQC4+rNazDpbmVNZZ27Q==}
     engines: {node: '>=24.11.0'}
-    deprecated: Upgrade to 6.0.0-next.70
+    deprecated: Upgrade to 6.0.0-next.72
     peerDependencies:
       '@arcgis/lumina': ~6.0.0-next.16
       lit: ^3.3.0
@@ -1161,7 +1161,7 @@ packages:
 
   '@arcgis/lumina@6.0.0-next.16':
     resolution: {integrity: sha512-tS5/Q5+tv+nXa71Iozy3o/0HsMg0cIHcbq/coDZ3qGoT84Nec8Hlx4xkvhNS084PpMqkjZT7s5JCceOJ53W/nQ==}
-    deprecated: Upgrade to 6.0.0-next.70
+    deprecated: Upgrade to 6.0.0-next.72
     peerDependencies:
       '@lit/context': ^1.1.6
       lit: ^3.3.0
@@ -1171,11 +1171,11 @@ packages:
 
   '@arcgis/node-toolkit@6.0.0-next.16':
     resolution: {integrity: sha512-ngwtRbtr/mHgGjYQBna7zoc21R0eStkWgVlCKbIFaI4zC7TZ2F8aDu02ppMWQQw6QKIAgaEm8jmPMCxW7wftPQ==}
-    deprecated: Upgrade to 6.0.0-next.70
+    deprecated: Upgrade to 6.0.0-next.72
 
   '@arcgis/toolkit@6.0.0-next.16':
     resolution: {integrity: sha512-l2LERqf+8r8DiO5BVipLES3XBWc+gRLpYq9d2rYoGPjB+4xb0Qk/ugNxa95cifA1yUptxhtmrNnnRO2a3RwtJA==}
-    deprecated: Upgrade to 6.0.0-next.70
+    deprecated: Upgrade to 6.0.0-next.72
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -2215,6 +2215,9 @@ packages:
 
   '@interactjs/types@1.10.28':
     resolution: {integrity: sha512-vPmu4HWmsg0Fub3BPKGk7DuozkhgVK84TVkziY47v8Uh0A14gph55/vVRaQN4oZov0lGNJNK6Jyddim2qd/4vw==}
+
+  '@interactjs/types@1.10.29':
+    resolution: {integrity: sha512-m7GrYjsr2xI1TYukxkseshevq432tKQ9c0vwukPdiYMYF5QrWaIjHiavnHIM2KpuBdvNtp5fbW/MnPuUsp4MeQ==}
 
   '@isaacs/cliui@8.0.2':
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
@@ -5063,8 +5066,8 @@ packages:
     resolution: {integrity: sha512-j6vWzfrGVfyXxge+O0x5sh6cvxAog0a/4Rdd2K36zCMV5eJ+/+tOAngRO8cODMNWbVRdVlmGZQL2YS3yR8bIUA==}
     engines: {node: '>= 0.4'}
 
-  es-toolkit@1.49.0:
-    resolution: {integrity: sha512-G5iZ6Pc/FNRY/soKZHC+TxGDD83rHUDXxzaWhGCX44vAv/tMs56WMusnm/KMNK+luUPsgA9U28cGr4RDlSzL2g==}
+  es-toolkit@1.54.0:
+    resolution: {integrity: sha512-FJGi3boRWj37yPXkjLxSJnz0NZoDrBZbmWFz1EBu4bi57oeiOubUrucPwm4TEF4z5G4RIfD28utqMrXa/evTNQ==}
 
   es5-ext@0.10.64:
     resolution: {integrity: sha512-p2snDhiLaXe6dahss1LddxqEm+SkuDvV8dnIQG0MWjyHpcMNfXKPE+/Cc0y+PhxJX3A4xGNeFCj5oc0BUh6deg==}
@@ -5526,8 +5529,8 @@ packages:
   flatted@3.4.2:
     resolution: {integrity: sha512-PjDse7RzhcPkIJwy5t7KPWQSZ9cAbzQXcafsetQoD7sOJRQlGikNbx7yZp2OotDnJyrDcbyRq3Ttb18iYOqkxA==}
 
-  focus-trap@8.2.5:
-    resolution: {integrity: sha512-VrqfyRXaHZ0EkhXlfyalszmhnSN9yjdYXwlwLSRoJrDJ0/eswY5J5Avj/Hcd/PrOHCMnsMhwx7+7+s1kmv9Asg==}
+  focus-trap@8.2.6:
+    resolution: {integrity: sha512-4V7uTf/7Ax3ynfbey6K3o8NOfIz+go9atKNtFU+KCP5NWhyvn2M/Qk4HY+9kOi8NWujpglRGe0y6G3r/L5M/Pw==}
 
   follow-redirects@1.16.0:
     resolution: {integrity: sha512-y5rN/uOsadFT/JfYwhxRS5R7Qce+g3zG97+JrtFZlC9klX/W5hD7iiLzScI4nZqUS7DNUdhPgw4xI8W2LuXlUw==}
@@ -5969,8 +5972,8 @@ packages:
       '@types/node':
         optional: true
 
-  interactjs@1.10.28:
-    resolution: {integrity: sha512-QCa4ksTPd2p/FZ4I6hrH6fogjLqru1TxYywRiKYNuLZtrlAxTIYUa/MYsE7PnUgWZJU3SrGVDjiz065BeaXYng==}
+  interactjs@1.10.29:
+    resolution: {integrity: sha512-FplxcAOooBwIWF5i/DrUZ/QhqMfziksJJfKGy+dPeyc9ztmIT9VRXeZE89eyWMHvERtcDHWeDRBenBkX5zACgA==}
 
   ip-address@10.2.0:
     resolution: {integrity: sha512-/+S6j4E9AHvW9SWMSEY9Xfy66O5PWvVEJ08O0y5JGyEKQpojb0K0GKpz/v5HJ/G0vi3D2sjGK78119oXZeE0qA==}
@@ -8426,8 +8429,8 @@ packages:
     resolution: {integrity: sha512-U+/AXT6LWsxnj2vz9HeUuPWBNgdWxjyIEjEPdbJARC9txmgPzo2VEdqnFo4hHaNyMPtycyVJrSaQYeQv/PoyyA==}
     engines: {node: ^14.18.0 || >=16.0.0}
 
-  tabbable@6.5.2:
-    resolution: {integrity: sha512-XgdnB1nGU6KU4VgMnZPaZCx7M1hBrLyEiZYau2G2gq9UT0d7d4FUBlNX7vvPlm/B1vk1PjrzJBx9Lbv4fsqS9g==}
+  tabbable@6.5.3:
+    resolution: {integrity: sha512-j4SIctxVKG30ZFqT+NETm1f6NS5fiE6WGCXvwvwnUTKB1GptoRzY1oHbBroG2B7aAalbCOVwXZouUXqgbwnEAQ==}
 
   table@6.9.0:
     resolution: {integrity: sha512-9kY+CygyYM6j02t5YFHbNz2FN5QmYGv9zAjVp4lCDjlCw7amdckXlEt/bjMhUIfj4ThGRE4gCUH5+yGnNuPo5A==}
@@ -8659,8 +8662,8 @@ packages:
     resolution: {integrity: sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA==}
     engines: {node: '>=16'}
 
-  type-fest@5.6.0:
-    resolution: {integrity: sha512-8ZiHFm91orbSAe2PSAiSVBVko18pbhbiB3U9GglSzF/zCGkR+rxpHx6sEMCUm4kxY4LjDIUGgCfUMtwfZfjfUA==}
+  type-fest@5.10.0:
+    resolution: {integrity: sha512-NoSdpq/WEiAg5sjmBkmV/hfxv6HJH4NqPNrqjtSO5CwRmpsDfaf4begxW34KdJykH/l1yHtwBWQkCRdoXO8mPA==}
     engines: {node: '>=20'}
 
   type@2.7.3:
@@ -10297,6 +10300,8 @@ snapshots:
       '@types/node': 24.10.0
 
   '@interactjs/types@1.10.28': {}
+
+  '@interactjs/types@1.10.29': {}
 
   '@isaacs/cliui@8.0.2':
     dependencies:
@@ -13154,7 +13159,7 @@ snapshots:
       has-tostringtag: 1.0.2
       hasown: 2.0.4
 
-  es-toolkit@1.49.0: {}
+  es-toolkit@1.54.0: {}
 
   es5-ext@0.10.64:
     dependencies:
@@ -13812,9 +13817,9 @@ snapshots:
 
   flatted@3.4.2: {}
 
-  focus-trap@8.2.5:
+  focus-trap@8.2.6:
     dependencies:
-      tabbable: 6.5.2
+      tabbable: 6.5.3
 
   follow-redirects@1.16.0(debug@4.4.3(supports-color@10.2.2)):
     optionalDependencies:
@@ -14300,9 +14305,9 @@ snapshots:
     optionalDependencies:
       '@types/node': 24.10.0
 
-  interactjs@1.10.28:
+  interactjs@1.10.29:
     dependencies:
-      '@interactjs/types': 1.10.28
+      '@interactjs/types': 1.10.29
 
   ip-address@10.2.0: {}
 
@@ -17358,7 +17363,7 @@ snapshots:
       '@dual-bundle/import-meta-resolve': 4.2.1
       '@pkgr/core': 0.3.6
 
-  tabbable@6.5.2: {}
+  tabbable@6.5.3: {}
 
   table@6.9.0:
     dependencies:
@@ -17618,7 +17623,7 @@ snapshots:
 
   type-fest@4.41.0: {}
 
-  type-fest@5.6.0:
+  type-fest@5.10.0:
     dependencies:
       tagged-tag: 1.0.0
 
