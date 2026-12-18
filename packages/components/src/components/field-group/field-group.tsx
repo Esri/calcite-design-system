@@ -16,6 +16,16 @@ declare global {
   }
 }
 
+/** @public */
+interface FieldGroupSlots {
+  /**
+   * A slot for adding controls, `calcite-field-group`, and `calcite-field-set` components.
+   *
+   * @public
+   */
+  "": Node[];
+}
+
 declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
@@ -40,10 +50,16 @@ declare module "@arcgis/lumina" {
 }
 
 /**
- * @slot - A slot for adding controls, `calcite-field-group`, and `calcite-field-set` components.
  * @public
  */
 export class FieldGroup extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: FieldGroupSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = styles;
