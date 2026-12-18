@@ -228,7 +228,7 @@ export class Button extends LitElement {
   @property({ reflect: true }) iconStart?: IconName;
 
   /**
-   * Specifies the kind of the component, which will apply to the border and background if applicable.
+   * Specifies the component's kind, which determines border and background styling, if applicable.
    *
    * @public
    */
