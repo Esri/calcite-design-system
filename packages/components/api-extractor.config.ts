@@ -289,6 +289,14 @@ When \`"controls-disabled"\` is specified, edits are saved on blur.`,
         offsetSkidding: {
           description: "Specifies the distance to position the component along the `referenceElement`.",
         },
+        open(_apiProperty, apiClass) {
+          return {
+            description:
+              apiClass.name === "Notice"
+                ? "When `true`, the component is visible."
+                : "When `true`, displays and positions the component.",
+          };
+        },
         overlayPositioning: {
           description:
             'Specifies the type of positioning to use for overlaid content.\n\n- `"absolute"` works for most cases - positioning the component inside of overflowing parent containers, which affects the container\'s layout.\n\n- `"fixed"` is used to escape an overflowing parent container, or when the reference element\'s `position` CSS property is `"fixed"`.',
@@ -394,8 +402,7 @@ The component should not be placed within its own \`referenceElement\` to avoid 
           const descriptionOverrides: Record<string, string> = {
             AutocompleteItem:
               "When `true`, the component is selected. The parent `calcite-autocomplete` synchronizes this property with its non-empty `value`; declarative selection is preserved when no initial value is provided, but is cleared when a controlled value is explicitly reset.",
-            Card:
-              "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
+            Card: "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
             FlowItem: "When `true`, the component is displayed within a parent `calcite-flow`.",
             ListItem:
               'When `true` and the parent `calcite-list`\'s `selectionMode` is `"single"`, `"single-persist"`, or `"multiple"`, the component is selected.',
