@@ -227,6 +227,12 @@ function restoreSortableItem({ item, oldParent, nextSibling }: ActiveDrag): void
   }
 }
 
+function restoreActiveDrag(activeDrag: ActiveDrag, sortable: Sortable): void {
+  restoreSortableItem(activeDrag);
+  activeDrag.provisionalParent = activeDrag.oldParent;
+  sortable.group = sortable.initialGroup;
+}
+
 function canTransferBetweenComponents(fromComponent: SortableComponent, toComponent: SortableComponent): boolean {
   return !!toComponent.group && (fromComponent.group === toComponent.group || !!toComponent.canPut);
 }
@@ -696,9 +702,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     const manualMove = move && !relatedEl;
     const previousComponent = restoreSource || manualMove ? getSortableComponent(record, dragEl) : undefined;
     if (restoreSource) {
-      restoreSortableItem(activeDrag);
-      activeDrag.provisionalParent = activeDrag.oldParent;
-      source.sortable.group = source.initialGroup;
+      restoreActiveDrag(activeDrag, source.sortable);
     }
     const placeholder = dragEl.nextElementSibling;
     if (placeholder?.hasAttribute("data-dnd-placeholder")) {
@@ -788,6 +792,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       currentComponent = getSortableComponent(record, dragEl);
       dropCanceled ||=
         !currentComponent ||
+        (operation === "move" && currentComponent !== toComponent) ||
         !isDropInteractive(fromComponent, toComponent, dragEl) ||
         !canTransferBetweenComponents(fromComponent, toComponent);
       if (!dropCanceled && !acceptedOperation && !cloning && (fromComponent.canPull || toComponent.canPut)) {
@@ -824,16 +829,16 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       referenceParent.insertBefore(dragEl, referenceItem);
     }
 
-    const detail = makeDragDetail(fromComponent.el, toComponent.el, dragEl, oldIndex, newIndex);
+    const makeDetail = (): DragDetail => makeDragDetail(fromComponent.el, toComponent.el, dragEl, oldIndex, newIndex);
     const orderChanged = !dropCanceled && (fromComponent !== toComponent || oldIndex !== newIndex);
     endGlobalDrag();
     if (orderChanged) {
-      fromComponent.onDragSort(detail);
+      fromComponent.onDragSort(makeDetail());
       if (fromComponent !== toComponent) {
-        toComponent.onDragSort(detail);
+        toComponent.onDragSort(makeDetail());
       }
     }
-    fromComponent.onDragEnd(detail);
+    fromComponent.onDragEnd(makeDetail());
     if (policyFailed) {
       throw policyError;
     }
@@ -1030,9 +1035,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
           if (source && isSortable(source)) {
             const currentComponent = getSortableComponent(record, activeDrag.item);
             if (currentComponent && currentComponent !== sourceComponent) {
-              restoreSortableItem(activeDrag);
-              activeDrag.provisionalParent = activeDrag.oldParent;
-              source.sortable.group = source.initialGroup;
+              restoreActiveDrag(activeDrag, source.sortable);
               updateSortableIndices(record, [currentComponent, sourceComponent], activeDrag.item, source.sortable);
               clearDropPosition(record);
               record.dropPosition = { component: sourceComponent };
@@ -1047,7 +1050,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     manager.monitor.addEventListener("dragend", (event) => {
       const activeDrag = record.activeDrag;
       const dropPosition = record.dropPosition;
-      const acceptedDropPosition = dropPosition?.rejected ? record.acceptedDropPosition : undefined;
+      const previousAcceptedDropPosition = dropPosition?.rejected ? record.acceptedDropPosition : undefined;
       const source = event.operation.source;
       if (activeDrag && !activeDrag.item.isConnected && source && isSortable(source)) {
         source.sortable.index = source.sortable.initialIndex;
@@ -1055,22 +1058,21 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       }
       const targetData = event.operation.target ? getSortableItemData(event.operation.target) : undefined;
       const position = record.manager.dragOperation.position.current;
-      const copyPlaceholder = dropPosition?.copyPlaceholder ?? acceptedDropPosition?.copyPlaceholder;
+      const copyPlaceholder = dropPosition?.copyPlaceholder ?? previousAcceptedDropPosition?.copyPlaceholder;
       const overCopyPlaceholder =
         copyPlaceholder?.isConnected && new DOMRectangle(copyPlaceholder).containsPoint(position);
       const currentDragComponent = activeDrag && getSortableComponent(record, activeDrag.item);
-      const acceptedComponent =
-        currentDragComponent &&
-        record.acceptedDropPosition?.component === currentDragComponent &&
-        record.acceptedPullOperations.get(currentDragComponent) === "move" &&
-        (!dropPosition || dropPosition.rejected)
-          ? currentDragComponent
+      const acceptedDropPosition =
+        record.acceptedDropPosition &&
+        (dropPosition?.rejected ||
+          (!dropPosition &&
+            currentDragComponent &&
+            currentDragComponent === record.acceptedDropPosition.component &&
+            record.acceptedPullOperations.get(currentDragComponent) === "move"))
+          ? record.acceptedDropPosition
           : undefined;
-      const finalDropPosition = acceptedComponent
-        ? { component: acceptedComponent }
-        : (acceptedDropPosition ?? dropPosition);
+      const finalDropPosition = acceptedDropPosition ?? dropPosition;
       const targetComponent =
-        acceptedComponent ??
         acceptedDropPosition?.component ??
         (overCopyPlaceholder && dropPosition
           ? dropPosition.component
@@ -1164,7 +1166,7 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
  * One dnd-kit manager is shared per document. When `dragEnabled` is true and the component is not disabled, each
  * eligible direct child gets a dnd-kit Sortable and the component host gets a Droppable. `dragSelector` filters
  * eligible children, `handleSelector` selects the pointer handle (defaulting to `calcite-sort-handle`), and
- * `slotRef` switches item discovery to the slot's assigned elements and resets on `slotchange`.
+ * `slotRef` switches item discovery to the slot's assigned elements and resets when those items change.
  *
  * dnd-kit handles pointer sensing, collisions, and optimistic placement for item-to-item moves.
  * Calcite handles placement for container drops and copy previews.
@@ -1241,8 +1243,18 @@ export const useSortable = <T extends SortableComponent>(
       const registration = createSortable(sortableComponent, currentRecord);
       const slot = options.slotRef?.value;
       if (slot) {
-        slot.addEventListener("slotchange", reset);
-        registration.removeSlotListener = () => slot.removeEventListener("slotchange", reset);
+        const resetIfItemsChanged = (): void => {
+          const registeredItems = [...registration.sortables.keys()];
+          const currentItems = getSortableItems(sortableComponent);
+          if (
+            registeredItems.length !== currentItems.length ||
+            registeredItems.some((item, index) => item !== currentItems[index])
+          ) {
+            reset();
+          }
+        };
+        slot.addEventListener("slotchange", resetIfItemsChanged);
+        registration.removeSlotListener = () => slot.removeEventListener("slotchange", resetIfItemsChanged);
       }
     }
 

@@ -168,9 +168,9 @@ class Test extends LitElement {
 
   onGlobalDragStart = vi.fn();
   onGlobalDragEnd = vi.fn();
-  onDragEnd = vi.fn();
+  onDragEnd = vi.fn<(detail: DragDetail) => void>();
   onDragStart = vi.fn<(detail: DragDetail) => void>();
-  onDragSort = vi.fn();
+  onDragSort = vi.fn<(detail: DragDetail) => void>();
   canPull?: (detail: DragDetail) => boolean | "clone";
   @property() canPut?: (detail: DragDetail) => boolean;
   @property({ type: Boolean }) dragEnabled = false;
@@ -1019,4 +1019,100 @@ it("keeps the accepted copy when a later destination rejects the drop", async ()
   expect(sourceClone).toBeDefined();
   expect(sourceClone).not.toBe(item);
   expect(acceptedDestination.el.querySelector('[data-dnd-placeholder="copy"]')).toBeNull();
+});
+
+it("cancels a move when dnd-kit does not place the item in the accepted destination", async () => {
+  const { component: source } = await mountDragEnabled();
+  const { component: destination } = await mountDragEnabled();
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
+
+  const sourceSortable = getSortableFor(source, "one")!;
+  const targetSortable = getSortableFor(destination, "one")!;
+  const sourceDraggable = { ...sourceSortable, sortable: sourceSortable };
+  const targetDraggable = { ...targetSortable, sortable: targetSortable };
+  const item = source.el.querySelector<HTMLElement>("#one")!;
+  const collisionListener = monitorListeners.get("collision") as (event: {
+    collisions: { id: unknown }[];
+  }) => void;
+  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
+  const dragOverListener = monitorListeners.get("dragover") as (event: unknown) => void;
+  const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
+
+  dragStartListener({ operation: { source: sourceDraggable } });
+  dragOperation.source = sourceDraggable;
+  collisionListener({ collisions: [{ id: targetSortable.options.id }] });
+  dragOverListener({
+    operation: { source: sourceDraggable, target: targetDraggable },
+    preventDefault: vi.fn(),
+  });
+  expect(item.parentElement).toBe(source.el);
+
+  dragEndListener({
+    canceled: false,
+    operation: { source: sourceDraggable, target: targetDraggable },
+  });
+  await afterNextFrame();
+
+  expect(item.parentElement).toBe(source.el);
+  expect(source.onDragSort).not.toHaveBeenCalled();
+  expect(destination.onDragSort).not.toHaveBeenCalled();
+  expect(source.onDragEnd).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ toEl: source.el, oldIndex: 0, newIndex: 0 }),
+  );
+});
+
+it("does not rebuild slot sortables when copy placeholders change assigned elements", async () => {
+  const result = await mount(
+    html`<sortable-slot-test drag-enabled>
+      <div id="one"><button class="handle"></button></div>
+      <div id="two"><button class="handle"></button></div>
+    </sortable-slot-test>`,
+    { dynamicComponents: [SlotTest] },
+  );
+  const { component } = result;
+  mountedComponents.push(component);
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  const placeholder = document.createElement("div");
+  placeholder.setAttribute("data-dnd-placeholder", "copy");
+  component.el.append(placeholder);
+  await afterNextFrame();
+  expect(createSortableSpy).toHaveBeenCalledTimes(2);
+
+  placeholder.remove();
+  await afterNextFrame();
+  expect(createSortableSpy).toHaveBeenCalledTimes(2);
+});
+
+it("passes a separate drag detail to each callback", async () => {
+  const { component: source } = await mountDragEnabled();
+  const { component: destination } = await mountDragEnabled();
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
+
+  const sourceSortable = getSortableFor(source, "one")!;
+  const targetSortable = getSortableFor(destination, "two")!;
+  const sourceDraggable = { ...sourceSortable, sortable: sourceSortable };
+  const targetDraggable = { ...targetSortable, sortable: targetSortable };
+  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
+  const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
+  source.onDragSort.mockImplementation((detail) => {
+    detail.newIndex = 99;
+  });
+
+  dragStartListener({ operation: { source: sourceDraggable } });
+  dragOver(sourceSortable, targetSortable);
+  dragEndListener({
+    canceled: false,
+    operation: { source: sourceDraggable, target: targetDraggable },
+  });
+  await afterNextFrame();
+
+  const sourceSortDetail = source.onDragSort.mock.calls[0][0];
+  const destinationSortDetail = destination.onDragSort.mock.calls[0][0];
+  const dragEndDetail = source.onDragEnd.mock.calls[0][0];
+  expect(sourceSortDetail.newIndex).toBe(99);
+  expect(destinationSortDetail.newIndex).toBe(1);
+  expect(dragEndDetail.newIndex).toBe(1);
+  expect(destinationSortDetail).not.toBe(sourceSortDetail);
+  expect(dragEndDetail).not.toBe(sourceSortDetail);
 });

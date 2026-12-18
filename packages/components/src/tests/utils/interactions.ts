@@ -35,30 +35,15 @@ export async function dragAndDrop(
           ? destinationRect.bottom - 1
           : destinationRect.top + destinationRect.height / 2,
   };
-  const dispatch = async (
-    type: "pointerdown" | "pointermove" | "pointerup",
-    clientX: number,
-    clientY: number,
-  ): Promise<void> => {
-    if (type === "pointerdown") {
-      await commands.mouseMove(clientX, clientY);
-      await commands.mouseDown();
-    } else if (type === "pointermove") {
-      await commands.mouseMove(clientX, clientY);
-    } else {
-      await commands.mouseUp();
-    }
-  };
-
   await afterNextFrame();
-  await dispatch("pointerdown", start.clientX, start.clientY);
+  await commands.mouseMove(start.clientX, start.clientY);
+  await commands.mouseDown();
 
   const moveSteps = options.moveSteps ?? 5;
 
   for (let step = 1; step <= moveSteps; step++) {
     const progress = step / moveSteps;
-    await dispatch(
-      "pointermove",
+    await commands.mouseMove(
       start.clientX + (end.clientX - start.clientX) * progress,
       start.clientY + (end.clientY - start.clientY) * progress,
     );
@@ -70,7 +55,7 @@ export async function dragAndDrop(
   }
 
   if (!options.skipPointerUp) {
-    await dispatch("pointerup", end.clientX, end.clientY);
+    await commands.mouseUp();
   }
 
   await afterNextFrame();
