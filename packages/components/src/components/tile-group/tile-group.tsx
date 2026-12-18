@@ -97,9 +97,8 @@ export class TileGroup extends LitElement implements SelectableGroupComponent {
   @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * Specifies the component's selected items.
-   *
    * @public
+   * @copyDoc
    * @readonly
    */
   @property({ useDefault: true }) selectedItems: Tile["el"][] = [];
