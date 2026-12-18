@@ -140,7 +140,7 @@ allowBuilds:
   "ttf2woff2": false
   "unrs-resolver": false
 overrides:
-  "@unrs/resolver-binding-wasm32-wasi>@napi-rs/wasm-runtime": "1.1.4"
+  "@unrs/resolver-binding-wasm32-wasi>@napi-rs/wasm-runtime": "1.3.0"
   "stylelint-use-logical-spec>stylelint": "17.13.0"
 packages:
   - "packages/*"
