@@ -731,10 +731,9 @@ describe("filter item data updates", () => {
         <calcite-list-item label="Item2" value="item2">
           <p slot="description">{descriptionToken}</p>
         </calcite-list-item>
+        <calcite-list-item description="non-matching items" value="item3" />
       </calcite-list>,
     );
-
-    await expect.element(el).toHaveProperty("filteredItems", []);
     el.filterText = descriptionToken;
     await waitForFilteredLength(el, 2);
   });

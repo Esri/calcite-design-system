@@ -578,6 +578,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
     this.level = getDepth(el) + 1;
     this.setSelectionDefaults();
     if (this.descriptionSlotElements.length > 0) {
+      this.updateDescription(this.descriptionSlotElements);
       this.observeDescriptionSlot(this.descriptionSlotElements);
     }
   }
