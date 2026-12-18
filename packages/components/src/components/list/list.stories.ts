@@ -6688,7 +6688,7 @@ export const nestedSelectionModes = (): string =>
       </calcite-list-item>
     </calcite-list>`;
 
-export const slottedDescription = (): string =>
+export const itemsWithSlottedDescription = (): string =>
   html` <calcite-list style="width: 250px;">
     <calcite-list-item label="Heading1">
       <calcite-text slot="description" truncate-position="middle">
@@ -6706,7 +6706,7 @@ export const slottedDescription = (): string =>
       </calcite-text>
     </calcite-list-item>
     <calcite-list-item label="Heading4">
-      <calcite-text slot="description" max-lines="2">
+      <calcite-text slot="description" max-lines="1">
         This is a really long description that will likely overflow the container if it is not handled properly.
       </calcite-text>
     </calcite-list-item>
