@@ -3,7 +3,7 @@
   "clear": "Rensa värde",
   "confirmInlineEditingChanges": "Spara",
   "enableInlineEditing": "Redigera",
-  "invalidNumber": "Please enter a number.",
+  "invalidNumber": "Ange ett tal.",
   "loading": "Läser in",
   "required": "Obligatoriskt"
 }

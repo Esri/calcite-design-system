@@ -95,13 +95,15 @@ export class Link extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true, converter: stringOrBoolean }) download: string | boolean = false;
+  @property({ reflect: true, converter: stringOrBoolean, useDefault: true }) download:
+    | string
+    | boolean = false;
 
   /**
    * Specifies the URL of the linked resource, which can be set as an absolute or relative path.

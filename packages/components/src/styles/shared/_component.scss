@@ -76,7 +76,7 @@
     }
   }
 
-  :host([scale="m"]) {
+  :host(:is([scale="m"], :not([scale]))) {
     .clear-button--container {
       padding: var(--calcite-space-2xs);
       padding-inline-end: var(--calcite-space-sm);

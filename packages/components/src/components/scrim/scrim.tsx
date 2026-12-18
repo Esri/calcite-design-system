@@ -23,6 +23,12 @@ declare module "@arcgis/lumina" {
      * @public
      */
     "--calcite-scrim-background": "*";
+    /**
+     * Specifies the size of the loading indicator. When omitted, the size adapts to the component's dimensions.
+     *
+     * @public
+     */
+    "--calcite-scrim-loader-size": "*";
   }
 }
 
@@ -75,13 +81,6 @@ export class Scrim extends LitElement {
   //#region Public Properties
 
   /**
-   * Specifies the size of the loader. When omitted, the size adapts to the component's dimensions.
-   *
-   * @public
-   */
-  @property() loaderScale?: Scale;
-
-  /**
    * Specifies the text displayed by the loader.
    *
    * @public
@@ -94,7 +93,7 @@ export class Scrim extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -144,7 +143,7 @@ export class Scrim extends LitElement {
 
   override render(): JsxNode {
     const { hasContent, loading, loaderText, messages } = this;
-    const loaderScale = this.loaderScale ?? this.autoLoaderScale;
+    const loaderScale = this.autoLoaderScale;
 
     return (
       <div class={CSS.scrim}>

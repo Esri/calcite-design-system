@@ -60,7 +60,7 @@
     --calcite-internal-chip-border-color: var(--calcite-chip-border-color, var(--calcite-color-border-inverse));
   }
 
-  &:host([kind="neutral"]) {
+  &:host(:is([kind="neutral"], :not([kind]))) {
     --calcite-internal-chip-border-color: var(--calcite-chip-border-color, var(--calcite-color-border-1));
   }
 }
@@ -73,7 +73,7 @@
     var(--calcite-theme-color-surface-2, var(--calcite-color-foreground-1))
   );
 }
-:host([appearance="solid"]) {
+:host(:is([appearance="solid"], :not([appearance]))) {
   --calcite-internal-chip-border-color: transparent;
   --calcite-internal-chip-selectable-hover-border-color: transparent;
   --calcite-internal-chip-selectable-active-border-color: transparent;
@@ -102,14 +102,14 @@
     --calcite-internal-chip-background-color: var(--calcite-chip-background-color, var(--calcite-color-inverse));
   }
 
-  &:host([kind="neutral"]) {
+  &:host(:is([kind="neutral"], :not([kind]))) {
     --calcite-internal-chip-background-color: var(
       --calcite-chip-background-color,
       var(--calcite-theme-color-surface-3, var(--calcite-color-foreground-2))
     );
   }
 }
-:host([kind="neutral"]) {
+:host(:is([kind="neutral"], :not([kind]))) {
   .container {
     color: var(--calcite-chip-text-color, var(--calcite-color-text-1));
   }
@@ -119,8 +119,8 @@
   opacity: 1;
 }
 
-:host([appearance="solid"]) {
-  &:host([kind="neutral"]) {
+:host(:is([appearance="solid"], :not([appearance]))) {
+  &:host(:is([kind="neutral"], :not([kind]))) {
     --calcite-internal-chip-selectable-hover-background-color: var(
       --calcite-theme-color-surface-4,
       var(--calcite-color-foreground-3)
@@ -140,7 +140,7 @@
 }
 
 :host([appearance="outline-fill"]) {
-  &:host([kind="neutral"]) {
+  &:host(:is([kind="neutral"], :not([kind]))) {
     --calcite-internal-chip-selectable-hover-background-color: var(
       --calcite-theme-color-surface-3,
       var(--calcite-color-foreground-2)
@@ -167,7 +167,7 @@
 }
 
 :host([appearance="outline"]) {
-  &:host([kind="neutral"]) {
+  &:host(:is([kind="neutral"], :not([kind]))) {
     --calcite-internal-chip-selectable-hover-background-color: var(--calcite-color-transparent-hover);
     --calcite-internal-chip-selectable-hover-border-color: var(--calcite-color-border-input);
     --calcite-internal-chip-selectable-active-background-color: var(--calcite-color-transparent-press);
@@ -262,7 +262,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-chip-close-padding: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
 
   .container {

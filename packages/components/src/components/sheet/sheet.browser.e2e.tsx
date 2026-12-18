@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Fragment, h } from "@arcgis/lumina";
 import { page, userEvent } from "vitest/browser";
 import { mount } from "@arcgis/lumina-compiler/testing";
+import { camelToKebab as propToAttr } from "@arcgis/toolkit/string";
 import { commands } from "../../tests/utils/commands";
 
 import {
@@ -350,18 +351,28 @@ describe("content behavior", () => {
     await expect.element(panel).toHaveProperty("topLayerDisabled", false);
   });
 
-  it("forwards menuPlacement updates to the internal panel", async () => {
-    const { el } = await mountSheet(undefined);
-    const panel = page.getBySelector("calcite-panel");
+  it.for([
+    ["menuPlacement", "top-start", "bottom-end"],
+    ["overlayPositioning", "fixed", "absolute"],
+    ["scale", "l", "m"],
+  ])(
+    "forwards %s overrides and restores the default after attribute removal",
+    async ([property, override, defaultValue]) => {
+      const { el } = await mountSheet(undefined);
+      const panel = page.getBySelector("calcite-panel");
+      const attribute = propToAttr(property);
 
-    el.menuPlacement = "top-start";
+      await expect.element(el).not.toHaveAttribute(attribute);
+      await expect.element(panel).toHaveProperty(property, defaultValue);
 
-    await expect.element(panel).toHaveProperty("menuPlacement", "top-start");
+      el.setAttribute(attribute, override);
+      await expect.element(panel).toHaveProperty(property, override);
 
-    el.menuPlacement = "right";
-
-    await expect.element(panel).toHaveProperty("menuPlacement", "right");
-  });
+      el.removeAttribute(attribute);
+      await expect.element(el).toHaveProperty(property, defaultValue);
+      await expect.element(panel).toHaveProperty(property, defaultValue);
+    },
+  );
 
   it("closes through beforeClose and can be reopened", async () => {
     const beforeClose = vi.fn<NonNullable<Sheet["beforeClose"]>>().mockResolvedValue(undefined);
@@ -998,6 +1009,18 @@ describe("modal", () => {
     el.open = false;
 
     await expect.element(document.documentElement).not.toHaveProperty("style.overflow", "hidden");
+  });
+
+  it("keeps the non-modal embedded container interactive", async () => {
+    await mount<Sheet>(
+      <calcite-sheet embedded label="Embedded sheet" open>
+        <button type="button">inside</button>
+      </calcite-sheet>,
+    );
+
+    await expect
+      .element(page.getBySelector(`.${CSS.containerEmbedded}`))
+      .toHaveStyle({ pointerEvents: "auto" });
   });
 
   it("allows interaction outside without rendering a scrim or blocking document scroll", async () => {

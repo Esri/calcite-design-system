@@ -65,13 +65,13 @@ export class FieldGroup extends LitElement {
   @property({ type: Number, reflect: true }) columns?: Columns;
 
   /** Defines the component's layout. */
-  @property({ reflect: true }) layout: Layout = "vertical";
+  @property({ reflect: true, useDefault: true }) layout: Layout = "vertical";
 
   /** When `true`, slotted `calcite-input` prefixes share the same width. */
-  @property({ reflect: true }) prefixAutoWidth = false;
+  @property({ reflect: true, useDefault: true }) prefixAutoWidth = false;
 
   /** When `true`, slotted `calcite-input` suffixes share the same width. */
-  @property({ reflect: true }) suffixAutoWidth = false;
+  @property({ reflect: true, useDefault: true }) suffixAutoWidth = false;
 
   //#endregion
 

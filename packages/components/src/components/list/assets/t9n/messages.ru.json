@@ -1,7 +1,7 @@
 {
-  "close": "Close",
-  "collapse": "Collapse",
-  "expand": "Expand",
+  "close": "Закрыть",
+  "collapse": "Свернуть",
+  "expand": "Развернуть",
   "filterEnabled": "Фильтр включен.",
   "total": "Всего элементов: {count}."
 }

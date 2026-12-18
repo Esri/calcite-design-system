@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.7.0-next.9](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.8...@esri/calcite-ui-icons@4.7.0-next.9) (2026-12-18)
+
+### Features
+
+- add x-shield, partly cloudy night, and arcgis arcade ([#15908](https://github.com/Esri/calcite-design-system/issues/15908))
+
 ## [4.7.0-next.8](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.7...@esri/calcite-ui-icons@4.7.0-next.8) (2026-12-11)
 
 ### Bug Fixes
