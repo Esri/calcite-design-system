@@ -191,10 +191,8 @@ export class MenuItem extends LitElement {
   @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * Defines the relationship between the `href` value and the current document.
-   *
    * @public
-   * @see [MDN - rel](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel)
+   * @copyDoc
    */
   @property({ reflect: true }) rel?: string;
 

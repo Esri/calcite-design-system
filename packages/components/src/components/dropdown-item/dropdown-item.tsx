@@ -151,9 +151,8 @@ export class DropdownItem extends LitElement {
   @property() label?: string;
 
   /**
-   * Specifies the relationship to the linked resource defined in `href`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) rel?: string;
 
