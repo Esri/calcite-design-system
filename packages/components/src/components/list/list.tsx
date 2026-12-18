@@ -39,10 +39,16 @@ import type { ListItemGroup } from "../list-item-group/list-item-group";
 import { CSS_UTILITY, DEBOUNCE } from "../../utils/resources";
 import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
-import { useSortable } from "../../controllers/useSortable";
+import { useSortable, type SortMode } from "../../controllers/useSortable";
 import { CSS, SLOTS } from "./resources";
 import T9nStrings from "./assets/t9n/messages.en.json";
-import { ListDisplayMode, ListDragDetail, ListElement } from "./types";
+import {
+  ListDisplayMode,
+  ListDragDetail,
+  ListDragStartDetail,
+  ListElement,
+  ListOrderRequestDetail,
+} from "./types";
 import { styles } from "./list.scss";
 import { styles as sortableStyles } from "../../styles/component/sortable.scss";
 import { styles as screenReaderStyles } from "../../styles/component/screen-reader.scss";
@@ -127,6 +133,12 @@ export class List extends LitElement {
   filterEl?: Filter["el"];
 
   defaultSlotRef = createRef<HTMLSlotElement>();
+
+  private sortable = useSortable<this>({
+    dragSelector: listItemSelector,
+    handleSelector: "calcite-sort-handle",
+    slotRef: this.defaultSlotRef,
+  })(this);
 
   private focusableItems: ListItem["el"][] = [];
 
@@ -234,10 +246,10 @@ export class List extends LitElement {
 
   /**
    * When provided, the method will be called to determine whether the element can be moved from the component.
-   * During drag-and-drop, returning `"clone"` leaves a deep DOM clone in the source and moves the original item
+   * During automatic drag-and-drop, returning `"clone"` leaves a deep DOM clone in the source and moves the original item
    * to the destination. The clone captures the light DOM and attributes at drag start, except for the item's
    * `id`. It does not preserve non-reflected properties or listeners.
-   * The sort menu instead creates a shallow clone in the destination and leaves the original in the source.
+   * In automatic mode, the sort menu instead creates a shallow clone in the destination and leaves the original in the source.
    *
    * @public
    */
@@ -439,6 +451,16 @@ export class List extends LitElement {
    */
   @property({ reflect: true, useDefault: true }) sortDisabled = false;
 
+  /**
+   * Specifies who manages item order.
+   *
+   * In `"manual"` mode, the application handles `calciteListOrderRequest` and renders the new order.
+   * Items do not reorder during dragging. Transfers require both components to have the same mode.
+   *
+   * @public
+   */
+  @property({ reflect: true }) sortMode: SortMode = "automatic";
+
   //#endregion
 
   //#region Public Methods
@@ -497,7 +519,7 @@ export class List extends LitElement {
    *
    * @public
    */
-  calciteListDragStart = createEvent<ListDragDetail>({ cancelable: false });
+  calciteListDragStart = createEvent<ListDragStartDetail>({ cancelable: false });
 
   /**
    * Fires when the component's filter has changed.
@@ -507,11 +529,33 @@ export class List extends LitElement {
   calciteListFilter = createEvent({ cancelable: false });
 
   /**
+   * Fires before the component's item order changes.
+   *
+   * Calling `event.preventDefault()` cancels the proposed reorder, allowing apps to control item order.
+   * In automatic mode, earlier accepted changes in the same drag still emit an order-change event unless the drag is canceled.
+   * In manual mode, fires on drop or a sort-menu action before an order request, rather than during dragging.
+   *
+   * @public
+   */
+  calciteListBeforeOrderChange = createEvent<ListDragDetail>({ cancelable: true });
+
+  /**
    * Fires when the component's item order changes.
    *
    * @public
    */
   calciteListOrderChange = createEvent<ListDragDetail>({ cancelable: false });
+
+  /**
+   * Fires on the source component when a drop or sort-menu action requests an order change in `"manual"` mode.
+   *
+   * The application must update its data and render the new order. No items are moved or cloned by the component.
+   * `newIndex` is the destination index after removing the source item for a move.
+   * Canceled and unchanged operations do not emit this event. `calciteListOrderChange` is not emitted in this mode.
+   *
+   * @public
+   */
+  calciteListOrderRequest = createEvent<ListOrderRequestDetail>({ cancelable: false });
 
   //#endregion
 
@@ -519,11 +563,6 @@ export class List extends LitElement {
 
   constructor() {
     super();
-    useSortable<this>({
-      dragSelector: listItemSelector,
-      handleSelector: "calcite-sort-handle",
-      slotRef: this.defaultSlotRef,
-    })(this);
     this.listen("calciteInternalListItemToggle", this.handleCalciteListItemToggle);
     this.listen("calciteInternalFocusPreviousItem", this.handleCalciteInternalFocusPreviousItem);
     this.listen("calciteInternalListItemActive", this.handleCalciteInternalListItemActive);
@@ -590,6 +629,7 @@ export class List extends LitElement {
       (changes.has("filterEnabled") && (this.hasUpdated || this.filterEnabled !== false)) ||
       changes.has("group") ||
       (changes.has("sortDisabled") && (this.hasUpdated || this.sortDisabled !== false)) ||
+      (changes.has("sortMode") && this.hasUpdated) ||
       (changes.has("dragEnabled") && (this.hasUpdated || this.dragEnabled !== false)) ||
       (changes.has("selectionMode") && (this.hasUpdated || this.selectionMode !== "none")) ||
       (changes.has("selectionAppearance") &&
@@ -642,24 +682,28 @@ export class List extends LitElement {
         item.interactionMode = interactionMode;
 
         item.moveToItems = sortHandleMenuItems.filter((moveToItem) =>
-          this.validateSortMenuItem({
-            type: "move",
-            fromEl,
-            toEl: moveToItem.element as List["el"],
-            dragEl: item,
-            newIndex: 0,
-            oldIndex: fromElItems.indexOf(item),
+          this.sortable.canTransfer({
+            operation: "move",
+            detail: {
+              fromEl,
+              toEl: moveToItem.element,
+              dragEl: item,
+              newIndex: 0,
+              oldIndex: fromElItems.indexOf(item),
+            },
           }),
         );
 
         item.addToItems = this.sortHandleMenuItems.filter((moveToItem) =>
-          this.validateSortMenuItem({
-            type: "add",
-            fromEl,
-            toEl: moveToItem.element as List["el"],
-            dragEl: item,
-            newIndex: 0,
-            oldIndex: fromElItems.indexOf(item),
+          this.sortable.canTransfer({
+            operation: "clone",
+            detail: {
+              fromEl,
+              toEl: moveToItem.element,
+              dragEl: item,
+              newIndex: 0,
+              oldIndex: fromElItems.indexOf(item),
+            },
           }),
         );
 
@@ -770,7 +814,7 @@ export class List extends LitElement {
   }
 
   private handleSortReorder(event: CustomEvent<ReorderEventDetail>): void {
-    if (this.parentListEl || event.defaultPrevented) {
+    if ((this.parentListEl && this.sortMode !== "manual") || event.defaultPrevented) {
       return;
     }
 
@@ -779,7 +823,7 @@ export class List extends LitElement {
   }
 
   private handleSortAdd(event: CustomEvent<AddEventDetail>): void {
-    if (this.parentListEl || event.defaultPrevented) {
+    if ((this.parentListEl && this.sortMode !== "manual") || event.defaultPrevented) {
       return;
     }
 
@@ -788,7 +832,7 @@ export class List extends LitElement {
   }
 
   private handleSortMove(event: CustomEvent<MoveEventDetail>): void {
-    if (this.parentListEl || event.defaultPrevented) {
+    if ((this.parentListEl && this.sortMode !== "manual") || event.defaultPrevented) {
       return;
     }
 
@@ -875,20 +919,29 @@ export class List extends LitElement {
   }
 
   onGlobalDragStart(): void {
-    this.disconnectObserver();
+    if (this.sortMode !== "manual") {
+      this.disconnectObserver();
+    }
   }
 
   onGlobalDragEnd(): void {
     this.connectObserver();
+    if (this.sortMode !== "manual") {
+      this.updateListItemsDebounced();
+    }
   }
 
   onDragEnd(detail: ListDragDetail): void {
     this.calciteListDragEnd.emit(detail);
   }
 
-  onDragStart(detail: ListDragDetail): void {
+  onDragStart(detail: ListDragStartDetail): void {
     detail.dragEl.sortHandleOpen = false;
     this.calciteListDragStart.emit(detail);
+  }
+
+  onDragBeforeSort(detail: ListDragDetail): Event {
+    return this.calciteListBeforeOrderChange.emit(detail);
   }
 
   onDragSort(detail: ListDragDetail): void {
@@ -896,6 +949,10 @@ export class List extends LitElement {
     this.updateListItemsDebounced();
 
     this.calciteListOrderChange.emit(detail);
+  }
+
+  onOrderRequest(detail: ListOrderRequestDetail): void {
+    this.calciteListOrderRequest.emit(detail);
   }
 
   private setParentList(): void {
@@ -1191,142 +1248,61 @@ export class List extends LitElement {
     }
   }
 
-  private validateSortMenuItem({
-    fromEl,
-    toEl,
-    dragEl,
-    newIndex,
-    oldIndex,
-    type,
-  }: {
-    fromEl?: List["el"];
-    toEl?: List["el"];
-    dragEl: ListItem["el"];
-    newIndex: number;
-    oldIndex: number;
-    type: "move" | "add";
-  }): boolean {
-    if (!fromEl || !toEl || toEl === fromEl || dragEl.contains(toEl)) {
-      return false;
-    }
-
-    const canPull =
-      fromEl.canPull?.({
-        toEl,
-        fromEl,
-        dragEl,
-        newIndex,
-        oldIndex,
-      }) ?? true;
-
-    const canPut =
-      toEl.canPut?.({
-        toEl,
-        fromEl,
-        dragEl,
-        newIndex,
-        oldIndex,
-      }) ?? true;
-
-    return (type === "add" ? canPull === "clone" : canPull === true) && canPut;
-  }
-
   private handleAdd(event: CustomEvent<AddEventDetail>): void {
-    const { addTo } = event.detail;
-
-    const dragEl = event.target as ListItem["el"];
-    const fromEl = dragEl?.parentElement as List["el"];
-    const toEl = addTo.element as List["el"];
-    const fromElItems = Array.from(fromEl.children).filter(isListItem);
-    const oldIndex = fromElItems.indexOf(dragEl);
-    const newIndex = 0;
-
-    if (
-      !this.validateSortMenuItem({
-        type: "add",
-        fromEl,
-        toEl,
-        dragEl,
-        newIndex,
-        oldIndex,
-      })
-    ) {
-      return;
-    }
-
-    dragEl.sortHandleOpen = false;
-
-    this.disconnectObserver();
-
-    const newEl = dragEl.cloneNode();
-    toEl.prepend(newEl);
-    expandedAncestors(dragEl);
-    this.updateListItemsDebounced();
-    this.connectObserver();
-
-    const eventDetail = {
-      dragEl,
-      fromEl,
-      toEl,
-      newIndex,
-      oldIndex,
-    };
-
-    this.calciteListOrderChange.emit(eventDetail);
-    toEl.emitOrderChangeEvent(eventDetail);
+    this.handleTransfer(
+      event.target as ListItem["el"],
+      event.detail.addTo.element as List["el"],
+      "clone",
+    );
   }
 
   private handleMove(event: CustomEvent<MoveEventDetail>): void {
-    const { moveTo } = event.detail;
+    this.handleTransfer(
+      event.target as ListItem["el"],
+      event.detail.moveTo.element as List["el"],
+      "move",
+    );
+  }
 
-    const dragEl = event.target as ListItem["el"];
-    const fromEl = dragEl?.parentElement as List["el"];
-    const toEl = moveTo.element as List["el"];
-    const fromElItems = Array.from(fromEl.children).filter(isListItem);
-    const oldIndex = fromElItems.indexOf(dragEl);
-    const newIndex = 0;
+  private handleTransfer(
+    dragEl: ListItem["el"],
+    toEl: List["el"],
+    operation: "move" | "clone",
+  ): void {
+    const parentEl = dragEl?.parentElement;
+    const fromEl = dragEl?.closest<List["el"]>(listSelector);
 
-    if (
-      !this.validateSortMenuItem({
-        type: "move",
-        fromEl,
-        toEl,
-        dragEl,
-        newIndex,
-        oldIndex,
-      })
-    ) {
+    if (!parentEl || !fromEl) {
       return;
     }
 
-    dragEl.sortHandleOpen = false;
+    const fromElItems = Array.from(parentEl.children).filter(isListItem);
+    const oldIndex = fromElItems.indexOf(dragEl);
+    const newIndex = 0;
 
-    this.disconnectObserver();
+    const eventDetail = { dragEl, fromEl, toEl, newIndex, oldIndex };
 
-    toEl.prepend(dragEl);
-    expandedAncestors(dragEl);
-    this.updateListItemsDebounced();
-    this.connectObserver();
-
-    const eventDetail = {
-      dragEl,
-      fromEl,
-      toEl,
-      newIndex,
-      oldIndex,
-    };
-
-    this.calciteListOrderChange.emit(eventDetail);
-    toEl.emitOrderChangeEvent(eventDetail);
+    this.sortable.requestOrderChange({
+      detail: eventDetail,
+      operation,
+      onAccepted: () => (dragEl.sortHandleOpen = false),
+      apply: () => {
+        this.disconnectObserver();
+        toEl.prepend(operation === "clone" ? dragEl.cloneNode() : dragEl);
+        expandedAncestors(dragEl);
+        this.connectObserver();
+      },
+    });
   }
 
   private handleReorder(event: CustomEvent<ReorderEventDetail>): void {
     const { reorder } = event.detail;
 
     const dragEl = event.target as ListItem["el"];
-    const parentEl = dragEl?.parentElement as List["el"];
+    const parentEl = dragEl?.parentElement;
+    const listEl = dragEl?.closest<List["el"]>(listSelector);
 
-    if (!parentEl) {
+    if (!parentEl || !listEl) {
       return;
     }
 
@@ -1353,24 +1329,20 @@ export class List extends LitElement {
         break;
     }
 
-    this.disconnectObserver();
+    const eventDetail = { dragEl, fromEl: listEl, toEl: listEl, newIndex, oldIndex };
 
-    const referenceEl =
-      reorder === "up" || reorder === "top"
-        ? sameParentItems[newIndex]
-        : sameParentItems[newIndex].nextSibling;
-
-    parentEl.insertBefore(dragEl, referenceEl);
-
-    this.updateListItemsDebounced();
-    this.connectObserver();
-
-    this.calciteListOrderChange.emit({
-      dragEl,
-      fromEl: parentEl,
-      toEl: parentEl,
-      newIndex,
-      oldIndex,
+    this.sortable.requestOrderChange({
+      detail: eventDetail,
+      operation: "move",
+      apply: () => {
+        this.disconnectObserver();
+        const referenceEl =
+          reorder === "up" || reorder === "top"
+            ? sameParentItems[newIndex]
+            : sameParentItems[newIndex].nextSibling;
+        parentEl.insertBefore(dragEl, referenceEl);
+        this.connectObserver();
+      },
     });
   }
 
