@@ -77,9 +77,8 @@ export class Tree extends LitElement {
   @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * Specifies the component's selected items.
-   *
    * @public
+   * @copyDoc
    * @readonly
    */
   @property({ useDefault: true }) selectedItems: TreeItem["el"][] = [];

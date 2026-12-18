@@ -393,9 +393,8 @@ export class List extends LitElement {
   @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * The currently selected items.
-   *
    * @public
+   * @copyDoc
    * @readonly
    */
   @property({ useDefault: true }) selectedItems: ListItem["el"][] = [];
