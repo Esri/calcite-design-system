@@ -525,7 +525,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   /**
    * When the component resides in a form,
-   * specifies the latest allowed date ("yyyy-mm-dd").
+   * specifies the latest allowed date (`"yyyy-mm-dd"`).
    *
    * @public
    */
@@ -546,7 +546,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   /**
    * When the component resides in a form,
-   * specifies the earliest allowed date ("yyyy-mm-dd").
+   * specifies the earliest allowed date (`"yyyy-mm-dd"`).
    *
    * @public
    */
