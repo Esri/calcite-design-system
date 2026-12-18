@@ -232,6 +232,7 @@ describe("translation support", () => {
     );
     const itemLocator = page.getByTestId("item");
     const item = itemLocator.element() as ListItem["el"];
+    const arabicCloseButton = itemLocator.getByRole("button", { name: arabicMessages.close });
 
     await expect
       .element(itemLocator.getByRole("button", { name: frenchMessages.close }))
@@ -240,9 +241,7 @@ describe("translation support", () => {
     item.expanded = true;
     await expect.element(itemLocator.getByTitle(frenchMessages.collapse)).toBeVisible();
     item.lang = "ar";
-    await expect
-      .element(itemLocator.getByRole("button", { name: arabicMessages.close }))
-      .toBeVisible();
+    await expect.element(arabicCloseButton).toBeVisible();
     await expect.element(itemLocator.getByTitle(arabicMessages.collapse)).toBeVisible();
 
     el.messageOverrides = { close: "List close", collapse: "List collapse" };
@@ -252,9 +251,7 @@ describe("translation support", () => {
     await expect.element(itemLocator.getByRole("button", { name: "Item close" })).toBeVisible();
     item.messageOverrides = undefined;
     el.messageOverrides = undefined;
-    await expect
-      .element(itemLocator.getByRole("button", { name: arabicMessages.close }))
-      .toBeVisible();
+    await expect.element(arabicCloseButton).toBeVisible();
 
     item.removeAttribute("lang");
     await expect.element(itemLocator.getByRole("button", { name: "Close" })).toBeVisible();
@@ -272,8 +269,14 @@ describe("translation support", () => {
     const item = page.getByTestId("item");
 
     await expect.element(item.getByRole("button", { name: frenchMessages.close })).toBeVisible();
+    const addedItem = document.createElement("calcite-list-item");
+    addedItem.closable = true;
+    group.append(addedItem);
     group.setAttribute("lang", "ar");
     await expect.element(item.getByRole("button", { name: arabicMessages.close })).toBeVisible();
+    await expect
+      .element(page.elementLocator(addedItem).getByRole("button", { name: arabicMessages.close }))
+      .toBeVisible();
     group.removeAttribute("lang");
     await expect.element(item.getByRole("button", { name: "Close" })).toBeVisible();
   });
@@ -288,18 +291,16 @@ describe("translation support", () => {
     container.lang = "fr";
     const itemLocator = page.getByTestId("item");
     const item = itemLocator.element() as ListItem["el"];
+    const closeButton = itemLocator.getByRole("button", { name: "Close" });
+    const frenchCloseButton = itemLocator.getByRole("button", { name: frenchMessages.close });
 
-    await expect.element(itemLocator.getByRole("button", { name: "Close" })).toBeVisible();
+    await expect.element(closeButton).toBeVisible();
     container.append(item);
-    await expect
-      .element(itemLocator.getByRole("button", { name: frenchMessages.close }))
-      .toBeVisible();
+    await expect.element(frenchCloseButton).toBeVisible();
     el.append(item);
-    await expect.element(itemLocator.getByRole("button", { name: "Close" })).toBeVisible();
+    await expect.element(closeButton).toBeVisible();
     container.append(item);
-    await expect
-      .element(itemLocator.getByRole("button", { name: frenchMessages.close }))
-      .toBeVisible();
+    await expect.element(frenchCloseButton).toBeVisible();
   });
 
   it("preserves messages when an item is reordered within the same list", async () => {
@@ -340,15 +341,15 @@ describe("translation support", () => {
     );
     const itemLocator = page.getByTestId("item");
     const item = itemLocator.element() as ListItem["el"];
+    const frenchExpandButton = itemLocator.getByTitle(frenchMessages.expand);
+    const frenchCloseButton = itemLocator.getByRole("button", { name: frenchMessages.close });
 
     await expect.element(itemLocator.getByTitle("Expand")).toBeVisible();
     await expect.element(itemLocator.getByRole("button", { name: "Close" })).toBeVisible();
 
     el.lang = "fr";
-    await expect.element(itemLocator.getByTitle(frenchMessages.expand)).toBeVisible();
-    await expect
-      .element(itemLocator.getByRole("button", { name: frenchMessages.close }))
-      .toBeVisible();
+    await expect.element(frenchExpandButton).toBeVisible();
+    await expect.element(frenchCloseButton).toBeVisible();
     item.expanded = true;
     await expect.element(itemLocator.getByTitle(frenchMessages.collapse)).toBeVisible();
 
@@ -364,10 +365,8 @@ describe("translation support", () => {
 
     item.messageOverrides = undefined;
     el.messageOverrides = undefined;
-    await expect.element(itemLocator.getByTitle(frenchMessages.expand)).toBeVisible();
-    await expect
-      .element(itemLocator.getByRole("button", { name: frenchMessages.close }))
-      .toBeVisible();
+    await expect.element(frenchExpandButton).toBeVisible();
+    await expect.element(frenchCloseButton).toBeVisible();
 
     el.lang = "ar";
     await expect.element(itemLocator.getByTitle(arabicMessages.expand)).toBeVisible();

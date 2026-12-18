@@ -146,14 +146,17 @@ export class List extends LitElement {
 
   private itemLocaleMessages = new Map<
     SupportedLocale,
-    { bundle: typeof T9nStrings; messages: typeof T9nStrings }
+    { path: string; bundle: typeof T9nStrings; messages: typeof T9nStrings }
   >();
 
+  private globalDragActive = false;
+
+  private pendingItemLocaleBundles = new Map<string, Promise<typeof T9nStrings>>();
+
   mutationObserver = createObserver("mutation", (records) => {
-    if (records.some((record) => record.type === "childList")) {
+    if (!this.globalDragActive && records.some((record) => record.type === "childList")) {
       this.willPerformFilter = true;
       this.updateListItemsDebounced();
-      return;
     }
 
     if (this.messages._loading) {
@@ -161,9 +164,33 @@ export class List extends LitElement {
     }
 
     const affectedItems = new Set<ListItem["el"]>();
-    for (const target of new Set(records.map((record) => record.target))) {
+    for (const record of records) {
+      if (this.globalDragActive || record.type !== "childList") {
+        continue;
+      }
+      for (const node of record.addedNodes) {
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+          continue;
+        }
+        const element = node as Element;
+        if (isListItem(element) && element.closest(listSelector) === this.el) {
+          affectedItems.add(element);
+        }
+        for (const item of element.querySelectorAll(listItemSelector)) {
+          if (item.closest(listSelector) === this.el) {
+            affectedItems.add(item);
+          }
+        }
+      }
+    }
+
+    const languageTargets = new Set(
+      records
+        .filter((record) => record.type === "attributes")
+        .map((record) => record.target as Element),
+    );
+    for (const target of languageTargets) {
       if (
-        !(target instanceof Element) ||
         target === this.el ||
         !this.el.contains(target) ||
         target.closest(listSelector) !== this.el
@@ -603,6 +630,9 @@ export class List extends LitElement {
     this.setParentList();
     this.setListItemGroups();
     this.cancelable.add(this.updateListItemsDebounced);
+    if (this.hasUpdated) {
+      this.updateAllItemMessages();
+    }
   }
 
   async load(): Promise<void> {
@@ -651,6 +681,7 @@ export class List extends LitElement {
   }
 
   override disconnectedCallback(): void {
+    this.globalDragActive = false;
     this.disconnectObserver();
     this.unobserveFilterRow();
   }
@@ -674,21 +705,42 @@ export class List extends LitElement {
   private updateItemMessages(item: ListItem["el"]): void {
     const { t9nLocale } = getElementLocale(item);
     if (t9nLocale === this.messages._t9nLocale) {
-      item.messages = this.messages;
-    } else {
-      void this.updateItemLocaleMessages(item, t9nLocale);
+      if (item.messages !== this.messages) {
+        item.messages = this.messages;
+      }
+      return;
     }
+
+    const cached = this.itemLocaleMessages.get(t9nLocale);
+    if (
+      cached?.path === getAssetPath("./assets/list/t9n") &&
+      item.messages === cached.messages &&
+      cached.messages.close === (this.messageOverrides?.close ?? cached.bundle.close) &&
+      cached.messages.collapse === (this.messageOverrides?.collapse ?? cached.bundle.collapse) &&
+      cached.messages.expand === (this.messageOverrides?.expand ?? cached.bundle.expand)
+    ) {
+      return;
+    }
+
+    void this.updateItemLocaleMessages(item, t9nLocale);
   }
 
   private async updateItemLocaleMessages(
     item: ListItem["el"],
     t9nLocale: SupportedLocale,
   ): Promise<void> {
-    const messages = await fetchT9nStringsBundle<typeof T9nStrings>(
-      t9nLocale,
-      getAssetPath("./assets/list/t9n"),
-      "messages.",
-    );
+    const path = getAssetPath("./assets/list/t9n");
+    const key = `${path}/messages.${t9nLocale}.json`;
+    let pending = this.pendingItemLocaleBundles.get(key);
+    if (!pending) {
+      pending = fetchT9nStringsBundle<typeof T9nStrings>(t9nLocale, path, "messages.");
+      this.pendingItemLocaleBundles.set(key, pending);
+      void pending.then(
+        () => this.pendingItemLocaleBundles.delete(key),
+        () => this.pendingItemLocaleBundles.delete(key),
+      );
+    }
+    const messages = await pending;
     await customElements.whenDefined(listItemSelector);
     if (!item.isConnected || item.closest(listSelector) !== this.el) {
       return;
@@ -715,7 +767,8 @@ export class List extends LitElement {
     const cached = this.itemLocaleMessages.get(t9nLocale);
 
     if (
-      cached?.bundle === messages &&
+      cached?.path === path &&
+      cached.bundle === messages &&
       cached.messages.close === close &&
       cached.messages.collapse === collapse &&
       cached.messages.expand === expand
@@ -723,7 +776,7 @@ export class List extends LitElement {
       item.messages = cached.messages;
     } else {
       const resolved = { ...messages, close, collapse, expand };
-      this.itemLocaleMessages.set(t9nLocale, { bundle: messages, messages: resolved });
+      this.itemLocaleMessages.set(t9nLocale, { path, bundle: messages, messages: resolved });
       item.messages = resolved;
     }
   }
@@ -751,9 +804,6 @@ export class List extends LitElement {
 
     items.forEach((item) => {
       if (item.closest(listSelector) === el) {
-        if (!this.messages._loading) {
-          this.updateItemMessages(item);
-        }
         item.scale = scale;
         item.selectionAppearance = selectionAppearance;
         item.selectionMode = selectionMode;
@@ -980,7 +1030,7 @@ export class List extends LitElement {
     this.mutationObserver?.observe(this.el, {
       attributes: true,
       attributeFilter: ["lang"],
-      childList: true,
+      childList: !this.globalDragActive,
       subtree: true,
     });
   }
@@ -1000,10 +1050,12 @@ export class List extends LitElement {
   }
 
   onGlobalDragStart(): void {
-    this.disconnectObserver();
+    this.globalDragActive = true;
+    this.connectObserver();
   }
 
   onGlobalDragEnd(): void {
+    this.globalDragActive = false;
     this.connectObserver();
     this.updateAllItemMessages();
   }
