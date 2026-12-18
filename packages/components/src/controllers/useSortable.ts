@@ -1244,11 +1244,13 @@ export const useSortable = <T extends SortableComponent>(
       const slot = options.slotRef?.value;
       if (slot) {
         const resetIfItemsChanged = (): void => {
-          const registeredItems = [...registration.sortables.keys()];
           const currentItems = getSortableItems(sortableComponent);
           if (
-            registeredItems.length !== currentItems.length ||
-            registeredItems.some((item, index) => item !== currentItems[index])
+            registration.sortables.size !== currentItems.length ||
+            currentItems.some((item, index) => {
+              const sortable = registration.sortables.get(item);
+              return !sortable || sortable.index !== index;
+            })
           ) {
             reset();
           }

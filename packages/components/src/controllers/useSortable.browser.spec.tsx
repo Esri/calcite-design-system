@@ -1116,3 +1116,41 @@ it("passes a separate drag detail to each callback", async () => {
   expect(destinationSortDetail).not.toBe(sourceSortDetail);
   expect(dragEndDetail).not.toBe(sourceSortDetail);
 });
+
+it("reuses slot sortables when dnd-kit indices match the reordered items", async () => {
+  const { component } = await mount(
+    html`<sortable-slot-test drag-enabled>
+      <div id="one"><button class="handle"></button></div>
+      <div id="two"><button class="handle"></button></div>
+    </sortable-slot-test>`,
+    { dynamicComponents: [SlotTest] },
+  );
+  mountedComponents.push(component);
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  const [one, two] = component.el.children;
+  const slot = component.slotRef.value!;
+  const sortableFor = (item: Element) =>
+    sortableInstances.find((sortable) => sortable.element === item)!;
+  const waitForSlotChange = () =>
+    new Promise<void>((resolve) =>
+      slot.addEventListener("slotchange", () => resolve(), { once: true }),
+    );
+
+  let slotChanged = waitForSlotChange();
+  one.before(two);
+  sortableFor(two).index = 0;
+  sortableFor(one).index = 1;
+  await slotChanged;
+  await afterNextFrame();
+
+  expect(destroySortableSpy).not.toHaveBeenCalled();
+  expect(createSortableSpy).toHaveBeenCalledTimes(2);
+
+  slotChanged = waitForSlotChange();
+  two.before(one);
+  await slotChanged;
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
+
+  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
+});
