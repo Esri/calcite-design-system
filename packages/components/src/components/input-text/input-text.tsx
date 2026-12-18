@@ -463,11 +463,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
-   * When the component resides in a form,
-   * specifies the maximum length of text for the component's value.
-   *
    * @public
-   * @see [MDN - maxlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#maxlength)
+   * @copyDoc
    */
   @property({ reflect: true }) maxLength?: number;
 

@@ -239,6 +239,16 @@ When \`"controls-disabled"\` is specified, edits are saved on blur.`,
           description:
             "Specifies the component's fallback `menuPlacement` when its initial or specified `menuPlacement` has insufficient space available.",
         },
+        maxLength: {
+          description:
+            "When the component resides in a form, specifies the maximum string length of the component's `value`.",
+          docsTags: [
+            {
+              name: "see",
+              text: `[MDN - maxlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/maxlength)`,
+            },
+          ],
+        },
         menuOpen(_apiProperty, apiClass) {
           const descriptionOverrides: Record<string, string> = {
             ActionGroup: "When `true`, the `calcite-action-menu` is open.",
@@ -394,8 +404,7 @@ The component should not be placed within its own \`referenceElement\` to avoid 
           const descriptionOverrides: Record<string, string> = {
             AutocompleteItem:
               "When `true`, the component is selected. The parent `calcite-autocomplete` synchronizes this property with its non-empty `value`; declarative selection is preserved when no initial value is provided, but is cleared when a controlled value is explicitly reset.",
-            Card:
-              "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
+            Card: "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
             FlowItem: "When `true`, the component is displayed within a parent `calcite-flow`.",
             ListItem:
               'When `true` and the parent `calcite-list`\'s `selectionMode` is `"single"`, `"single-persist"`, or `"multiple"`, the component is selected.',
