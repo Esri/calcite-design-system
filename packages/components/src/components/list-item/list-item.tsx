@@ -12,6 +12,7 @@ import {
   ToEvents,
 } from "@arcgis/lumina";
 import { useDirection } from "@arcgis/lumina/controllers";
+import { getElementLocale, startLocaleObserver } from "@arcgis/toolkit/intl/dom";
 import { getFirstTabbable, slotChangeHasAssignedElement } from "../../utils/dom";
 import type {
   SelectionMode,
@@ -30,6 +31,7 @@ import { ListDisplayMode } from "../list/types";
 import { styles as sortableStyles } from "../../styles/component/sortable.scss";
 import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
+import { getAssetPath } from "../../runtime";
 import T9nStrings from "../list/assets/t9n/messages.en.json";
 import { getDepth, getListItemChildren, listSelector } from "./utils";
 import { CSS, activeCellTestAttribute, ICONS, SLOTS } from "./resources";
@@ -186,6 +188,10 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
   private sortHandleEl?: SortHandle["el"];
 
+  private disconnectLocaleObserver?: () => void;
+
+  private hasConnected = false;
+
   private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
@@ -297,10 +303,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property() messageOverrides?: Partial<Pick<typeof T9nStrings, "close" | "collapse" | "expand">>;
 
   /** @internal */
-  @property({ attribute: false }) messages?: Pick<
-    typeof T9nStrings,
-    "close" | "collapse" | "expand"
-  >;
+  @property({ attribute: false }) messages?: List["messages"]["_overrides"];
 
   /**
    * Provides additional metadata to the component. Primary use is for a filter on the parent `calcite-list`.
@@ -550,8 +553,27 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
   override connectedCallback(): void {
     const { el } = this;
-    this.messages = undefined;
+    if (this.hasConnected) {
+      this.messages = undefined;
+    }
+    this.hasConnected = true;
     this.parentListEl = el.closest(listSelector) || undefined;
+    if (!this.parentListEl) {
+      this.disconnectLocaleObserver = startLocaleObserver<typeof T9nStrings>(
+        el,
+        () => getAssetPath("./assets"),
+        ({ t9nLocale, t9nStrings }) => {
+          if (
+            el.isConnected &&
+            !this.parentListEl &&
+            getElementLocale(el).t9nLocale === t9nLocale
+          ) {
+            this.messages = t9nStrings;
+          }
+        },
+        "list",
+      );
+    }
     this.level = getDepth(el) + 1;
     this.setSelectionDefaults();
   }
@@ -612,6 +634,8 @@ export class ListItem extends LitElement implements SortableComponentItem {
   }
 
   disconnectedCallback() {
+    this.disconnectLocaleObserver?.();
+    this.disconnectLocaleObserver = undefined;
     focusMap.clear();
   }
 

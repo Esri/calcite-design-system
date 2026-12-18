@@ -222,6 +222,86 @@ describe("is focusable", () => {
 describe("translation support", () => {
   t9n(() => mount("calcite-list"));
 
+  it("uses an item's effective language and preserves message override precedence", async () => {
+    const { el } = await mount<List>(
+      <calcite-list display-mode="nested" lang="en">
+        <calcite-list-item closable data-testid="item" lang="fr">
+          <calcite-list-item />
+        </calcite-list-item>
+      </calcite-list>,
+    );
+    const item = el.querySelector("calcite-list-item")!;
+    const itemLocator = page.getByTestId("item");
+
+    await expect
+      .element(itemLocator.getByRole("button", { name: frenchMessages.close }))
+      .toBeVisible();
+    await expect.element(itemLocator.getByTitle(frenchMessages.expand)).toBeVisible();
+    item.expanded = true;
+    await expect.element(itemLocator.getByTitle(frenchMessages.collapse)).toBeVisible();
+    item.lang = "ar";
+    await expect
+      .element(itemLocator.getByRole("button", { name: arabicMessages.close }))
+      .toBeVisible();
+    await expect.element(itemLocator.getByTitle(arabicMessages.collapse)).toBeVisible();
+
+    el.messageOverrides = { close: "List close", collapse: "List collapse" };
+    await expect.element(itemLocator.getByRole("button", { name: "List close" })).toBeVisible();
+    await expect.element(itemLocator.getByTitle("List collapse")).toBeVisible();
+    item.messageOverrides = { close: "Item close" };
+    await expect.element(itemLocator.getByRole("button", { name: "Item close" })).toBeVisible();
+    item.messageOverrides = undefined;
+    el.messageOverrides = undefined;
+    await expect
+      .element(itemLocator.getByRole("button", { name: arabicMessages.close }))
+      .toBeVisible();
+
+    item.removeAttribute("lang");
+    await expect.element(itemLocator.getByRole("button", { name: "Close" })).toBeVisible();
+  });
+
+  it("updates an item's inherited language within a list", async () => {
+    const { el } = await mount<List>(
+      <calcite-list lang="en">
+        <calcite-list-item-group lang="fr">
+          <calcite-list-item closable data-testid="item" />
+        </calcite-list-item-group>
+      </calcite-list>,
+    );
+    const group = el.querySelector("calcite-list-item-group")!;
+    const item = page.getByTestId("item");
+
+    await expect.element(item.getByRole("button", { name: frenchMessages.close })).toBeVisible();
+    group.lang = "ar";
+    await expect.element(item.getByRole("button", { name: arabicMessages.close })).toBeVisible();
+    group.removeAttribute("lang");
+    await expect.element(item.getByRole("button", { name: "Close" })).toBeVisible();
+  });
+
+  it("updates translations when an item moves into and out of a list", async () => {
+    const { el } = await mount<List>(
+      <calcite-list lang="en">
+        <calcite-list-item closable data-testid="item" />
+      </calcite-list>,
+    );
+    const container = el.parentElement!;
+    container.lang = "fr";
+    const item = el.querySelector("calcite-list-item")!;
+    const itemLocator = page.getByTestId("item");
+
+    await expect.element(itemLocator.getByRole("button", { name: "Close" })).toBeVisible();
+    container.append(item);
+    await expect
+      .element(itemLocator.getByRole("button", { name: frenchMessages.close }))
+      .toBeVisible();
+    el.append(item);
+    await expect.element(itemLocator.getByRole("button", { name: "Close" })).toBeVisible();
+    container.append(item);
+    await expect
+      .element(itemLocator.getByRole("button", { name: frenchMessages.close }))
+      .toBeVisible();
+  });
+
   it("updates item messages when the list language or overrides change", async () => {
     const { el } = await mount<List>(
       <calcite-list display-mode="nested" lang="en">

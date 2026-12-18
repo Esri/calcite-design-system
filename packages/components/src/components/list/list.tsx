@@ -1,5 +1,7 @@
 import { debounce } from "es-toolkit";
 import { PropertyValues } from "lit";
+import { fetchT9nStringsBundle, type SupportedLocale } from "@arcgis/toolkit/intl";
+import { getElementLocale } from "@arcgis/toolkit/intl/dom";
 import {
   createEvent,
   h,
@@ -48,6 +50,7 @@ import type { SortHandle } from "../sort-handle/sort-handle";
 import { isListItem } from "../list-item/resources";
 import { toAriaBoolean } from "../../utils/aria";
 import { logger } from "../../utils/logger";
+import { getAssetPath } from "../../runtime";
 
 declare global {
   interface DeclareElements {
@@ -606,7 +609,7 @@ export class List extends LitElement {
     this.propagatedMessages = this.messages;
     for (const item of this.el.querySelectorAll(listItemSelector)) {
       if (item.closest(listSelector) === this.el) {
-        item.messages = this.messages;
+        this.updateItemMessages(item);
       }
     }
   }
@@ -619,6 +622,47 @@ export class List extends LitElement {
   //#endregion
 
   //#region Private Methods
+
+  private updateItemMessages(item: ListItem["el"]): void {
+    const { t9nLocale } = getElementLocale(item);
+    if (t9nLocale === this.messages._t9nLocale) {
+      item.messages = this.messages;
+    } else {
+      void this.updateItemLocaleMessages(item, t9nLocale);
+    }
+  }
+
+  private async updateItemLocaleMessages(
+    item: ListItem["el"],
+    t9nLocale: SupportedLocale,
+  ): Promise<void> {
+    const messages = await fetchT9nStringsBundle<typeof T9nStrings>(
+      t9nLocale,
+      getAssetPath("./assets/list/t9n"),
+      "messages.",
+    );
+    await item.componentOnReady();
+    if (
+      !item.isConnected ||
+      item.closest(listSelector) !== this.el ||
+      getElementLocale(item).t9nLocale !== t9nLocale ||
+      this.messages._loading
+    ) {
+      return;
+    }
+
+    if (t9nLocale === this.messages._t9nLocale) {
+      item.messages = this.messages;
+      return;
+    }
+
+    item.messages = {
+      ...messages,
+      close: this.messageOverrides?.close ?? messages.close,
+      collapse: this.messageOverrides?.collapse ?? messages.collapse,
+      expand: this.messageOverrides?.expand ?? messages.expand,
+    };
+  }
 
   private updateListItems(): void {
     this.updateFilterRowHeight();
@@ -644,7 +688,7 @@ export class List extends LitElement {
     items.forEach((item) => {
       if (item.closest(listSelector) === el) {
         if (!this.messages._loading) {
-          item.messages = this.messages;
+          this.updateItemMessages(item);
         }
         item.scale = scale;
         item.selectionAppearance = selectionAppearance;
@@ -869,7 +913,12 @@ export class List extends LitElement {
   }
 
   private connectObserver(): void {
-    this.mutationObserver?.observe(this.el, { childList: true, subtree: true });
+    this.mutationObserver?.observe(this.el, {
+      attributes: true,
+      attributeFilter: ["lang"],
+      childList: true,
+      subtree: true,
+    });
   }
 
   private disconnectObserver(): void {
@@ -892,6 +941,7 @@ export class List extends LitElement {
 
   onGlobalDragEnd(): void {
     this.connectObserver();
+    this.updateListItemsDebounced();
   }
 
   onDragEnd(detail: ListDragDetail): void {
