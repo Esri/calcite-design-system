@@ -32,6 +32,7 @@ oncalcite
 ## frameworks/libs
 preact
 tailwindcss
+TSESTree
 
 ## general
 autofilled
