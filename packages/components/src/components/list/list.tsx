@@ -144,6 +144,11 @@ export class List extends LitElement {
 
   private listItemGroups: ListItemGroup["el"][] = [];
 
+  private itemLocaleMessages = new Map<
+    SupportedLocale,
+    { bundle: typeof T9nStrings; messages: typeof T9nStrings }
+  >();
+
   mutationObserver = createObserver("mutation", (records) => {
     if (records.some((record) => record.type === "childList")) {
       this.willPerformFilter = true;
@@ -685,6 +690,10 @@ export class List extends LitElement {
       "messages.",
     );
     await customElements.whenDefined(listItemSelector);
+    if (!item.isConnected || item.closest(listSelector) !== this.el) {
+      return;
+    }
+
     await item.componentOnReady();
     if (
       !item.isConnected ||
@@ -700,12 +709,23 @@ export class List extends LitElement {
       return;
     }
 
-    item.messages = {
-      ...messages,
-      close: this.messageOverrides?.close ?? messages.close,
-      collapse: this.messageOverrides?.collapse ?? messages.collapse,
-      expand: this.messageOverrides?.expand ?? messages.expand,
-    };
+    const close = this.messageOverrides?.close ?? messages.close;
+    const collapse = this.messageOverrides?.collapse ?? messages.collapse;
+    const expand = this.messageOverrides?.expand ?? messages.expand;
+    const cached = this.itemLocaleMessages.get(t9nLocale);
+
+    if (
+      cached?.bundle === messages &&
+      cached.messages.close === close &&
+      cached.messages.collapse === collapse &&
+      cached.messages.expand === expand
+    ) {
+      item.messages = cached.messages;
+    } else {
+      const resolved = { ...messages, close, collapse, expand };
+      this.itemLocaleMessages.set(t9nLocale, { bundle: messages, messages: resolved });
+      item.messages = resolved;
+    }
   }
 
   private updateListItems(): void {

@@ -304,8 +304,10 @@ describe("translation support", () => {
 
   it("preserves messages when an item is reordered within the same list", async () => {
     const { el } = await mount<List>(
-      <calcite-list messageOverrides={{ close: "Dismiss" }}>
-        <calcite-list-item closable data-testid="item" />
+      <calcite-list display-mode="nested" messageOverrides={{ close: "Dismiss" }}>
+        <calcite-list-item closable data-testid="item">
+          <calcite-list-item label="Child" />
+        </calcite-list-item>
         <calcite-list-item label="Other item" />
       </calcite-list>,
     );
@@ -317,6 +319,7 @@ describe("translation support", () => {
     el.append(item);
     expect(item.messages?.close).toBe("Dismiss");
     await expect.element(closeButton).toBeVisible();
+    await expect.element(itemLocator.getByTitle("Expand")).toBeVisible();
 
     const previousMessages = item.messages;
     item.remove();
@@ -324,6 +327,7 @@ describe("translation support", () => {
     el.append(item);
     expect(item.messages).not.toBe(previousMessages);
     await expect.element(closeButton).toBeVisible();
+    await expect.element(itemLocator.getByTitle(frenchMessages.expand)).toBeVisible();
   });
 
   it("updates item messages when the list language or overrides change", async () => {
