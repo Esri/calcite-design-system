@@ -9,3 +9,7 @@ export const CSS = {
  * Use this type guard to narrow an element or event target to this component's element type.
  */
 export const isListItemGroup = isTag("calcite-list-item-group");
+
+export const SLOTS = {
+  heading: "heading",
+};
