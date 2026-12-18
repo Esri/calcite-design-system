@@ -46,7 +46,7 @@ describe("embedded", () => {
     const sheetOpen = waitForEvent(document, "calciteSheetOpen");
     await mount(
       <calcite-shell>
-        <calcite-shell-panel slot={SLOTS.panelStart}>
+        <calcite-shell-panel focusTrapDisabled slot={SLOTS.panelStart}>
           <calcite-block expandable heading="Example" />
         </calcite-shell-panel>
         <calcite-panel heading="Content">

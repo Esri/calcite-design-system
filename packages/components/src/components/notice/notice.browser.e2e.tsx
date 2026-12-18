@@ -92,13 +92,17 @@ describe("is focusable", () => {
 
   describe("when closable => focuses on close button", () => {
     focusable(
-      () =>
-        mount(
-          <calcite-notice closable id="notice-1" open>
+      async () => {
+        const { promise: opened, resolve } = Promise.withResolvers<void>();
+        const fixture = await mount(
+          <calcite-notice closable id="notice-1" oncalciteNoticeOpen={() => resolve()} open>
             <div slot="title">Title Text</div>
             <div slot="message">Message Text</div>
           </calcite-notice>,
-        ),
+        );
+        await opened;
+        return fixture;
+      },
       {
         shadowFocusTargetSelector: `.${CSS.close}`,
       },
