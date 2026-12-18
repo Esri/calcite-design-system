@@ -118,12 +118,12 @@ export class TileGroup extends LitElement implements SelectableGroupComponent {
   > = "icon";
 
   /**
-   * Specifies the selection mode.
+   * Specifies the selection mode of the component.
    *
-   * - `"multiple"` allows any number of selected items.
-   * - `"single"` allows only one selected item.
-   * - `"single-persist"` allows only one selected item and prevents de-selection.
-   * - `"none"` allows no selected items.
+   * - `"multiple"` allows any number of selections.
+   * - `"single"` allows only one selection.
+   * - `"single-persist"` allows one selection and prevents de-selection.
+   * - `"none"` does not allow any selections.
    *
    * @public
    */
