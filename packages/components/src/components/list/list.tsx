@@ -765,7 +765,9 @@ export class List extends LitElement {
       );
     }
     const messages = await pending;
-    await customElements.whenDefined(listItemSelector);
+    if (typeof item.componentOnReady !== "function") {
+      await customElements.whenDefined(listItemSelector);
+    }
     if (!item.isConnected || item.closest(listSelector) !== this.el) {
       return;
     }
@@ -782,6 +784,11 @@ export class List extends LitElement {
 
     if (t9nLocale === this.messages._t9nLocale) {
       item.messages = this.messages;
+      return;
+    }
+
+    if (path !== getAssetPath("./assets/list/t9n")) {
+      this.updateItemMessages(item);
       return;
     }
 

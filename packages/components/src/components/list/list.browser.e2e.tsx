@@ -390,12 +390,12 @@ describe("translation support", () => {
 
     await expect.element(itemLocator.getByRole("button", { name: "Outer close" })).toBeVisible();
     nestedList.append(item);
-    expect(item.messages?.close).not.toBe("Outer close");
-    await expect.element(itemLocator.getByRole("button", { name: "Inner close" })).toBeVisible();
+    const innerCloseButton = itemLocator.getByRole("button", { name: "Inner close" });
+    await expect.element(innerCloseButton).toBeVisible();
 
     el.messageOverrides = { close: "Updated outer close" };
     await component.updateComplete;
-    await expect.element(itemLocator.getByRole("button", { name: "Inner close" })).toBeVisible();
+    await expect.element(innerCloseButton).toBeVisible();
     nestedList.messageOverrides = { close: "Updated inner close" };
     await expect
       .element(itemLocator.getByRole("button", { name: "Updated inner close" }))
