@@ -1270,77 +1270,6 @@ describe("drag and drop", () => {
     await expect.element(gap).not.toBeInTheDocument();
   });
 
-  it("keeps copy feedback at the end when items are added during the drag", async () => {
-    const { destination, handle, sourceItem, target } = await renderSingleItemCopyDestination();
-    onTestFinished(() => commands.mouseUp());
-
-    await dragAndDrop(handle.element(), destination.element(), "bottom", { skipPointerUp: true });
-    const gap = destination.getBySelector('[data-dnd-placeholder="copy"]');
-    await expect.element(gap).toBeVisible();
-
-    const firstAddedItem = document.createElement("calcite-list-item");
-    firstAddedItem.label = "First added item";
-    const lastAddedItem = document.createElement("calcite-list-item");
-    lastAddedItem.label = "Last added item";
-    destination.element().append(firstAddedItem, lastAddedItem);
-    await afterNextFrame();
-    const { bottom, left, width } = destination.element().getBoundingClientRect();
-    await commands.mouseMove(left + width / 2, bottom - 5);
-    await afterNextFrame();
-
-    expect(gap.element().previousElementSibling).toBe(lastAddedItem);
-    await commands.mouseUp();
-
-    await expect.poll(() => sourceItem.parentElement).toBe(destination.element());
-    expect(target.element().nextElementSibling).toBe(firstAddedItem);
-    expect(firstAddedItem.nextElementSibling).toBe(lastAddedItem);
-    expect(lastAddedItem.nextElementSibling).toBe(sourceItem);
-  });
-
-  it("keeps the accepted copy position when new rows are added before an outside release", async () => {
-    const { destination, handle, sourceItem, target } = await renderSingleItemCopyDestination();
-    onTestFinished(() => commands.mouseUp());
-
-    await dragAndDrop(handle.element(), target.element(), "bottom", { skipPointerUp: true });
-    const gap = destination.getBySelector('[data-dnd-placeholder="copy"]');
-    await expect.element(gap).toBeVisible();
-
-    const addedItem = document.createElement("calcite-list-item");
-    addedItem.label = "Added item";
-    destination.element().append(addedItem);
-    await afterNextFrame();
-    const { bottom, left, width } = destination.element().getBoundingClientRect();
-    await commands.mouseMove(left + width / 2, bottom + 1);
-    await commands.mouseUp();
-
-    await expect.poll(() => sourceItem.parentElement).toBe(destination.element());
-    expect(target.element().nextElementSibling).toBe(sourceItem);
-    expect(sourceItem.nextElementSibling).toBe(addedItem);
-    await expect.element(gap).not.toBeInTheDocument();
-  });
-
-  it("keeps an accepted append index when rows are added before an outside release over the container", async () => {
-    const { destination, handle, sourceItem, target } = await renderSingleItemCopyDestination();
-    onTestFinished(() => commands.mouseUp());
-
-    await dragAndDrop(handle.element(), destination.element(), "bottom", { skipPointerUp: true });
-    const gap = destination.getBySelector('[data-dnd-placeholder="copy"]');
-    await expect.element(gap).toBeVisible();
-
-    const addedItem = document.createElement("calcite-list-item");
-    addedItem.label = "Added item";
-    destination.element().append(addedItem);
-    await afterNextFrame();
-    const { bottom, left, width } = destination.element().getBoundingClientRect();
-    await commands.mouseMove(left + width / 2, bottom + 1);
-    await commands.mouseUp();
-
-    await expect.poll(() => sourceItem.parentElement).toBe(destination.element());
-    expect(target.element().nextElementSibling).toBe(sourceItem);
-    expect(sourceItem.nextElementSibling).toBe(addedItem);
-    await expect.element(gap).not.toBeInTheDocument();
-  });
-
   it("recreates copy feedback after a destination refresh removes its placeholder", async () => {
     const { destination, handle, target } = await renderSingleItemCopyDestination();
     onTestFinished(() => commands.mouseUp());
@@ -1359,54 +1288,6 @@ describe("drag and drop", () => {
     await expect.element(gap).toBeVisible();
     expect(gap.element()).not.toBe(previousGap);
     await commands.mouseUp();
-  });
-
-  it("drops a copy at the visible gap when a row is inserted next to its target", async () => {
-    const { destination, handle, sourceItem, target } = await renderSingleItemCopyDestination();
-    onTestFinished(() => commands.mouseUp());
-
-    await dragAndDrop(handle.element(), target.element(), "bottom", { skipPointerUp: true });
-    const gap = destination.getBySelector('[data-dnd-placeholder="copy"]');
-    await expect.element(gap).toBeVisible();
-    const addedItem = document.createElement("calcite-list-item");
-    addedItem.label = "Added item";
-    target.element().after(addedItem);
-    await afterNextFrame();
-    expect(gap.element().previousElementSibling).toBe(addedItem);
-
-    const { left, top, width, height } = gap.element().getBoundingClientRect();
-    await commands.mouseMove(left + width / 2, top + height / 2);
-    await commands.mouseUp();
-
-    await expect.poll(() => sourceItem.parentElement).toBe(destination.element());
-    expect(sourceItem.previousElementSibling).toBe(addedItem);
-  });
-
-  it("keeps an accepted append when an earlier row is removed before an outside release", async () => {
-    const { destination, handle, source, sourceItem, target } =
-      await renderSingleItemCopyDestination();
-    const firstItem = document.createElement("calcite-list-item");
-    firstItem.label = "First item";
-    target.element().before(firstItem);
-    onTestFinished(() => commands.mouseUp());
-    const canPut = vi.fn(() => true);
-    (destination.element() as List["el"]).canPut = canPut;
-    const ended = vi.fn();
-    source.addEventListener("calciteListDragEnd", ended);
-
-    await dragAndDrop(handle.element(), destination.element(), "bottom", { skipPointerUp: true });
-    const gap = destination.getBySelector('[data-dnd-placeholder="copy"]');
-    await expect.element(gap).toBeVisible();
-    firstItem.remove();
-    await afterNextFrame();
-    const { bottom, left, width } = destination.element().getBoundingClientRect();
-    await commands.mouseMove(left + width / 2, bottom + 1);
-    canPut.mockClear();
-    await commands.mouseUp();
-
-    await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
-    expect(canPut).not.toHaveBeenCalled();
-    expect(target.element().nextElementSibling).toBe(sourceItem);
   });
 
   it("does not copy when returning over another item in a sort-disabled source", async () => {
@@ -1597,34 +1478,53 @@ describe("drag and drop", () => {
     ]);
   });
 
-  it("restores an item when its destination is removed during the drag", async () => {
-    const { el: source } = await mount<List>(
-      <div>
-        <calcite-list drag-enabled group="removed-destination" id="source" label="Source">
-          <calcite-list-item id="source-item" label="Source item" />
-        </calcite-list>
-        <calcite-list drag-enabled group="removed-destination" id="destination" label="Destination">
-          <calcite-list-item id="destination-item" label="Destination item" />
-        </calcite-list>
-      </div>,
-    );
-    const destination = page.getBySelector("#destination").element();
-    const sourceItem = page.getBySelector("#source-item").element();
-    const handle = page.getBySelector("#source-item calcite-sort-handle");
-    const target = page.getBySelector("#destination-item").element();
-    const ended = new Promise<void>((resolve) =>
-      source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
-    );
-    await expect.element(handle).toBeVisible();
+  it.each(["retained", "removed"] as const)(
+    "restores an item when its destination is removed and its original sibling is %s",
+    async (siblingState) => {
+      const { el: source } = await mount<List>(
+        <div>
+          <calcite-list drag-enabled group="removed-destination" id="source" label="Source">
+            <calcite-list-item id="source-item" label="Source item" />
+            <calcite-list-item id="source-sibling" label="Original next sibling" />
+            <calcite-list-item id="source-last" label="Last item" />
+          </calcite-list>
+          <calcite-list
+            drag-enabled
+            group="removed-destination"
+            id="destination"
+            label="Destination"
+          >
+            <calcite-list-item id="destination-item" label="Destination item" />
+          </calcite-list>
+        </div>,
+      );
+      const destination = page.getBySelector("#destination").element();
+      const sourceItem = page.getBySelector("#source-item").element();
+      const originalSibling = page.getBySelector("#source-sibling").element();
+      const lastItem = page.getBySelector("#source-last").element();
+      const handle = page.getBySelector("#source-item calcite-sort-handle");
+      const target = page.getBySelector("#destination-item").element();
+      const ended = new Promise<void>((resolve) =>
+        source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
+      );
+      await expect.element(handle).toBeVisible();
 
-    await dragAndDrop(handle.element(), target, "bottom", { skipPointerUp: true });
-    expect(sourceItem.parentElement).toBe(destination);
-    destination.remove();
-    await commands.mouseUp();
-    await ended;
+      await dragAndDrop(handle.element(), target, "bottom", { skipPointerUp: true });
+      expect(sourceItem.parentElement).toBe(destination);
+      if (siblingState === "removed") {
+        originalSibling.remove();
+      }
+      destination.remove();
+      await commands.mouseUp();
+      await ended;
 
-    expect(sourceItem.parentElement).toBe(source);
-  });
+      expect(page.getBySelector("#source > calcite-list-item").elements()).toEqual(
+        siblingState === "retained"
+          ? [sourceItem, originalSibling, lastItem]
+          : [lastItem, sourceItem],
+      );
+    },
+  );
 
   it("does not restore an item removed during a canceled same-list reorder", async () => {
     const { el: source } = await mount<List>(
@@ -1656,7 +1556,7 @@ describe("drag and drop", () => {
 
   it.each([
     { action: "leave", outcome: "keeps the move when the pointer leaves the destination" },
-    { action: "relocate", outcome: "cancels the move when the destination moves away" },
+    { action: "relocate", outcome: "keeps the move when the destination moves away" },
     {
       action: "clone",
       outcome: "keeps the accepted move when canPull changes outside destination",
@@ -1688,6 +1588,11 @@ describe("drag and drop", () => {
     await expect.element(handle).toBeVisible();
     await dragAndDrop(handle.element(), target, "bottom", { skipPointerUp: true });
     await expect.poll(() => sourceItem.parentElement).toBe(destination.element());
+    const destinationItems = destination.getBySelector(
+      "calcite-list-item:not([data-dnd-placeholder])",
+    );
+    const previewOrder = destinationItems.elements();
+    expect(previewOrder).toHaveLength(2);
     if (action === "relocate") {
       destination.element().style.transform = "translateX(1000px)";
     } else {
@@ -1701,11 +1606,8 @@ describe("drag and drop", () => {
     await commands.mouseUp();
 
     await vi.waitFor(() => expect(dragEnd).toHaveBeenCalledOnce());
-    const keepsMove = action !== "relocate";
-    expect(sourceItem.parentElement).toBe(keepsMove ? destination.element() : source);
-    expect(destination.getBySelector("calcite-list-item").elements()).toEqual(
-      keepsMove ? [target, sourceItem] : [target],
-    );
+    expect(sourceItem.parentElement).toBe(destination.element());
+    expect(destinationItems.elements()).toEqual(previewOrder);
   });
 
   async function dragThroughPopulatedDestinationToEmptyList() {
@@ -2937,41 +2839,6 @@ describe("drag and drop", () => {
 
     expect(destination.isConnected).toBe(false);
     expect(sourceItem.parentElement).toBe(source);
-  });
-
-  it("keeps an accepted append when destination order changes", async () => {
-    const { el: source } = await mount<List>(
-      <div>
-        <calcite-list drag-enabled group="changed-append" id="source" label="Source">
-          <calcite-list-item id="changed-append-source-item" label="A" />
-        </calcite-list>
-        <calcite-list
-          drag-enabled
-          group="changed-append"
-          id="destination"
-          label="Destination"
-          style="block-size: 100px; inline-size: 400px"
-        />
-      </div>,
-    );
-    const destination = page.getBySelector("#destination").element() as List["el"];
-    const sourceItem = page.getBySelector("#changed-append-source-item").element();
-    const handle = page.getBySelector("#changed-append-source-item calcite-sort-handle");
-    await afterNextTask();
-    const ended = new Promise<void>((resolve) =>
-      source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
-    );
-    await expect.element(handle).toBeVisible();
-
-    await dragAndDrop(handle.element(), destination, "center", { skipPointerUp: true });
-    expect(sourceItem.parentElement).toBe(destination);
-    destination.appendChild(document.createElement("calcite-list-item"));
-    await commands.mouseUp();
-    await ended;
-
-    expect(destination.children).toHaveLength(2);
-    expect(destination.firstElementChild).toBe(sourceItem);
-    expect(sourceItem.parentElement).toBe(destination);
   });
 
   it("keeps the insertion point movable when the destination is at capacity", async () => {

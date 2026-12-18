@@ -519,54 +519,58 @@ describe("drag and drop", () => {
     expect(sourceOne.parentElement).toBe(source);
   });
 
-  it("inserts transferred blocks on the horizontal pointer axis", async () => {
-    await mount<BlockGroup>(
-      <div>
-        <calcite-block-group drag-enabled group="horizontal" id="source" label="Source">
-          <calcite-block heading="Source" id="source-block" />
-        </calcite-block-group>
-        <calcite-block-group drag-enabled group="horizontal" id="destination" label="Destination">
-          <calcite-block
-            heading="First"
-            id="first-block"
-            style="display: inline-block; inline-size: 180px; vertical-align: top"
-          />
-          <calcite-block
-            heading="Second"
-            id="second-block"
-            style="display: inline-block; inline-size: 180px; vertical-align: top"
-          />
-        </calcite-block-group>
-      </div>,
-    );
-    onTestFinished(() => commands.mouseUp());
+  it.each(["left", "right"] as const)(
+    "keeps the previewed order after a transfer onto the %s side of a horizontal target",
+    async (side) => {
+      await mount<BlockGroup>(
+        <div>
+          <calcite-block-group drag-enabled group="horizontal" id="source" label="Source">
+            <calcite-block heading="Source" id="source-block" />
+          </calcite-block-group>
+          <calcite-block-group drag-enabled group="horizontal" id="destination" label="Destination">
+            <calcite-block
+              heading="First"
+              id="first-block"
+              style="display: inline-block; inline-size: 180px; vertical-align: top"
+            />
+            <calcite-block
+              heading="Second"
+              id="second-block"
+              style="display: inline-block; inline-size: 180px; vertical-align: top"
+            />
+          </calcite-block-group>
+        </div>,
+      );
+      onTestFinished(() => commands.mouseUp());
 
-    const destination = page.getBySelector("#destination").element() as BlockGroup["el"];
-    destination.canPut = () => true;
-    const sourceBlock = page.getBySelector("#source-block").element();
-    const firstBlock = page.getBySelector("#first-block").element();
-    const secondBlock = page.getBySelector("#second-block").element();
-    const firstBounds = firstBlock.getBoundingClientRect();
-    const secondBounds = secondBlock.getBoundingClientRect();
-    expect(firstBounds.top).toBe(secondBounds.top);
-    expect(firstBounds.left + firstBounds.width / 2).toBeLessThan(
-      secondBounds.left + secondBounds.width / 2,
-    );
+      const destination = page.getBySelector("#destination").element() as BlockGroup["el"];
+      destination.canPut = () => true;
+      const sourceBlock = page.getBySelector("#source-block").element();
+      const firstBlock = page.getBySelector("#first-block").element();
+      const secondBlock = page.getBySelector("#second-block").element();
+      const firstBounds = firstBlock.getBoundingClientRect();
+      const secondBounds = secondBlock.getBoundingClientRect();
+      expect(firstBounds.top).toBe(secondBounds.top);
+      expect(firstBounds.left + firstBounds.width / 2).toBeLessThan(
+        secondBounds.left + secondBounds.width / 2,
+      );
 
-    const handle = page.getBySelector("#source-block calcite-sort-handle");
-    await expect.element(handle).toBeVisible();
-    await dragAndDrop(handle.element(), firstBlock, "right");
+      const handle = page.getBySelector("#source-block calcite-sort-handle");
+      await expect.element(handle).toBeVisible();
+      const destinationItems = page.getBySelector(
+        "#destination > calcite-block:not([data-dnd-placeholder])",
+      );
+      const ended = vi.fn();
+      sourceBlock.parentElement!.addEventListener("calciteBlockGroupDragEnd", ended);
+      await dragAndDrop(handle.element(), firstBlock, side, { moveSteps: 2, skipPointerUp: true });
+      const previewOrder = destinationItems.elements();
+      expect(previewOrder).toContain(sourceBlock);
+      await commands.mouseUp();
 
-    await vi.waitFor(() =>
-      expect(
-        page
-          .getBySelector("#destination > calcite-block")
-          .elements()
-          .map((block) => (block as Block["el"]).heading),
-      ).toEqual(["First", "Source", "Second"]),
-    );
-    expect(sourceBlock.parentElement).toBe(destination);
-  });
+      await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
+      expect(destinationItems.elements()).toEqual(previewOrder);
+    },
+  );
 
   it("preserves horizontal layout for copy placeholders", async () => {
     const { el: source } = await mount<BlockGroup>(
