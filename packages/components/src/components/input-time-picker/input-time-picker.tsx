@@ -391,10 +391,8 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
   @property({ reflect: true, useDefault: true }) placement: LogicalPlacement = "auto";
 
   /**
-   * When `true`, the component's `value` can be read, but controls are not accessible and the `value` cannot be modified.
-   *
    * @public
-   * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) readOnly = false;
 

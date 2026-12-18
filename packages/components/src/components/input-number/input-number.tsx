@@ -578,10 +578,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   @property() prefixText?: string;
 
   /**
-   * When `true`, the component's `value` can be read, but cannot be modified.
-   *
    * @public
-   * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) readOnly = false;
 
