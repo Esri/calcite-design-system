@@ -5,7 +5,12 @@
         "category": "corner-radius"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-corner-radius)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["CORNER_RADIUS"]
       },
       "$type": "borderRadius",
       "$value": "{core.size.default.none}"
@@ -15,16 +20,33 @@
         "category": "corner-radius",
         "docs": "deprecated"
       },
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-corner-radius-sharp)"
+        },
+        "com.figma.hiddenFromPublishing": true,
+        "com.figma.scopes": ["CORNER_RADIUS"]
+      },
       "$type": "borderRadius",
       "$value": "{core.size.default.none}",
-      "$description": "Deprecated in v3.1.0, removal target v6.0.0 - Use `--calcite-corner-radius-none` instead."
+      "$deprecated": {
+        "severity": "warning",
+        "message": "Deprecated in v3.1.0, removal target v6.0.0 - Use `--calcite-corner-radius-none` instead.",
+        "replacementToken": "{corner-radius.none}",
+        "removeAfter": "v6.0.0"
+      }
     },
     "none": {
       "attributes": {
         "category": "corner-radius"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-corner-radius-none)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["CORNER_RADIUS"]
       },
       "$type": "borderRadius",
       "$value": "{core.size.default.none}",
@@ -35,7 +57,12 @@
         "category": "corner-radius"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-corner-radius-xs)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["CORNER_RADIUS"]
       },
       "$type": "borderRadius",
       "$value": "{core.size.default.2}"
@@ -45,7 +72,12 @@
         "category": "corner-radius"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-corner-radius-sm)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["CORNER_RADIUS"]
       },
       "$type": "borderRadius",
       "$value": "{core.size.default.4}",
@@ -56,16 +88,33 @@
         "category": "corner-radius",
         "docs": "deprecated"
       },
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-corner-radius-round)"
+        },
+        "com.figma.hiddenFromPublishing": true,
+        "com.figma.scopes": ["CORNER_RADIUS"]
+      },
       "$type": "borderRadius",
       "$value": "{core.size.default.4}",
-      "$description": "Deprecated in v3.1.0, removal target v6.0.0 - Use `--calcite-corner-radius-sm` instead."
+      "$deprecated": {
+        "severity": "warning",
+        "message": "Deprecated in v3.1.0, removal target v6.0.0 - Use `--calcite-corner-radius-sm` instead.",
+        "replacementToken": "{corner-radius.sm}",
+        "removeAfter": "v6.0.0"
+      }
     },
     "pill": {
       "attributes": {
         "category": "corner-radius"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-corner-radius-pill)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["CORNER_RADIUS"]
       },
       "$type": "borderRadius",
       "$value": "{core.size.default.9999}"

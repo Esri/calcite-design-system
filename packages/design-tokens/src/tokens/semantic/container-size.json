@@ -6,6 +6,13 @@
           "attributes": {
             "category": "breakpoint"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-height-2xs-min)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
+          },
           "$type": "dimension",
           "$value": "{core.container-size.0}",
           "$description": "Small handheld devices and mini-windows"
@@ -13,6 +20,13 @@
         "max": {
           "attributes": {
             "category": "breakpoint"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-height-2xs-max)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.154}",
@@ -24,6 +38,13 @@
           "attributes": {
             "category": "breakpoint"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-height-xs-min)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
+          },
           "$type": "dimension",
           "$value": "{core.container-size.154} + 1",
           "$description": "Handheld devices"
@@ -31,6 +52,13 @@
         "max": {
           "attributes": {
             "category": "breakpoint"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-height-xs-max)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.328}",
@@ -42,6 +70,13 @@
           "attributes": {
             "category": "breakpoint"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-height-sm-min)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
+          },
           "$type": "dimension",
           "$value": "{core.container-size.328} + 1",
           "$description": "Small tablets"
@@ -49,6 +84,13 @@
         "max": {
           "attributes": {
             "category": "breakpoint"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-height-sm-max)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.504}",
@@ -60,6 +102,13 @@
           "attributes": {
             "category": "breakpoint"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-height-md-min)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
+          },
           "$type": "dimension",
           "$value": "{core.container-size.504} + 1",
           "$description": "Small laptops"
@@ -67,6 +116,13 @@
         "max": {
           "attributes": {
             "category": "breakpoint"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-height-md-max)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.678}",
@@ -78,6 +134,13 @@
           "attributes": {
             "category": "breakpoint"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-height-lg-min)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
+          },
           "$type": "dimension",
           "$value": "{core.container-size.678} + 1",
           "$description": "Large laptops and desktop computers"
@@ -85,6 +148,13 @@
         "max": {
           "attributes": {
             "category": "breakpoint"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-height-lg-max)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.854}",
@@ -95,6 +165,13 @@
         "min": {
           "attributes": {
             "category": "breakpoint"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-height-xl-min)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.854} + 1",
@@ -108,6 +185,13 @@
           "attributes": {
             "category": "breakpoint"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-width-2xs-min)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
+          },
           "$type": "dimension",
           "$value": "{core.container-size.0}",
           "$description": "Small handheld devices and mini-windows"
@@ -115,6 +199,13 @@
         "max": {
           "attributes": {
             "category": "breakpoint"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-width-2xs-max)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.320}",
@@ -126,6 +217,13 @@
           "attributes": {
             "category": "breakpoint"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-width-xs-min)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
+          },
           "$type": "dimension",
           "$value": "{core.container-size.320} + 1",
           "$description": "Handheld devices"
@@ -133,6 +231,13 @@
         "max": {
           "attributes": {
             "category": "breakpoint"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-width-xs-max)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.476}",
@@ -144,6 +249,13 @@
           "attributes": {
             "category": "breakpoint"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-width-sm-min)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
+          },
           "$type": "dimension",
           "$value": "{core.container-size.476} + 1",
           "$description": "Small tablets"
@@ -151,6 +263,13 @@
         "max": {
           "attributes": {
             "category": "breakpoint"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-width-sm-max)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.768}",
@@ -162,6 +281,13 @@
           "attributes": {
             "category": "breakpoint"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-width-md-min)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
+          },
           "$type": "dimension",
           "$value": "{core.container-size.768} + 1",
           "$description": "Small laptops"
@@ -169,6 +295,13 @@
         "max": {
           "attributes": {
             "category": "breakpoint"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-width-md-max)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.1152}",
@@ -180,6 +313,13 @@
           "attributes": {
             "category": "breakpoint"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-width-lg-min)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
+          },
           "$type": "dimension",
           "$value": "{core.container-size.1152} + 1",
           "$description": "Large laptops and desktop computers"
@@ -187,6 +327,13 @@
         "max": {
           "attributes": {
             "category": "breakpoint"
+          },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-width-lg-max)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
           },
           "$type": "dimension",
           "$value": "{core.container-size.1440}",
@@ -198,6 +345,13 @@
           "attributes": {
             "category": "breakpoint"
           },
+          "$extensions": {
+            "com.figma.codeSyntax": {
+              "Web": "var(--calcite-container-size-width-xl-min)"
+            },
+            "com.figma.hiddenFromPublishing": false,
+            "com.figma.scopes": ["ALL_SCOPES"]
+          },
           "$type": "dimension",
           "$value": "{core.container-size.1440} + 1",
           "$description": "Projectors and televisions"
@@ -208,12 +362,26 @@
       "attributes": {
         "category": "breakpoint"
       },
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-container-size-margin)"
+        },
+        "com.figma.hiddenFromPublishing": true,
+        "com.figma.scopes": ["ALL_SCOPES"]
+      },
       "$type": "spacing",
       "$value": "{core.size.default.24}"
     },
     "gutter": {
       "attributes": {
         "category": "breakpoint"
+      },
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-container-size-gutter)"
+        },
+        "com.figma.hiddenFromPublishing": true,
+        "com.figma.scopes": ["ALL_SCOPES"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.16}"
@@ -223,6 +391,13 @@
         "attributes": {
           "category": "breakpoint"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-container-size-content-fluid)"
+          },
+          "com.figma.hiddenFromPublishing": false,
+          "com.figma.scopes": ["ALL_SCOPES"]
+        },
         "$type": "sizing",
         "$value": "{core.size.relative.100}",
         "$description": "for fluid grid widths"
@@ -230,6 +405,13 @@
       "fixed": {
         "attributes": {
           "category": "breakpoint"
+        },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-container-size-content-fixed)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["ALL_SCOPES"]
         },
         "$type": "sizing",
         "$value": "{core.container-size.1440}",
