@@ -106,9 +106,8 @@ export class Link extends LitElement {
     | boolean = false;
 
   /**
-   * Specifies the URL of the linked resource, which can be set as an absolute or relative path.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) href?: string;
 

@@ -218,9 +218,8 @@ export class SplitButton extends LitElement {
   @property() flipPlacements?: FlipPlacement[];
 
   /**
-   * Specifies the URL of the linked resource, which can be set as an absolute or relative path.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) href?: string;
 
