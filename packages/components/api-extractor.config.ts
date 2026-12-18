@@ -309,6 +309,22 @@ When \`"controls-disabled"\` is specified, edits are saved on blur.`,
         range: {
           description: "When `true`, enables selecting a start and end date.",
         },
+        readOnly(_apiProperty, apiClass) {
+          const controlsRestricted = ["Combobox", "InputDatePicker", "InputTimePicker", "InputTimeZone"].includes(
+            apiClass.name,
+          );
+          return {
+            description: controlsRestricted
+              ? "When `true`, the component's `value` can be read, but controls are not accessible and the `value` cannot be modified."
+              : "When `true`, the component's `value` can be read, but cannot be modified.",
+            docsTags: [
+              {
+                name: "see",
+                text: "[MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)",
+              },
+            ],
+          };
+        },
         referenceElement(_apiProperty, apiClass) {
           const interactivityOverrides: Record<string, string> = {
             Dropdown:
@@ -394,8 +410,7 @@ The component should not be placed within its own \`referenceElement\` to avoid 
           const descriptionOverrides: Record<string, string> = {
             AutocompleteItem:
               "When `true`, the component is selected. The parent `calcite-autocomplete` synchronizes this property with its non-empty `value`; declarative selection is preserved when no initial value is provided, but is cleared when a controlled value is explicitly reset.",
-            Card:
-              "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
+            Card: "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
             FlowItem: "When `true`, the component is displayed within a parent `calcite-flow`.",
             ListItem:
               'When `true` and the parent `calcite-list`\'s `selectionMode` is `"single"`, `"single-persist"`, or `"multiple"`, the component is selected.',
