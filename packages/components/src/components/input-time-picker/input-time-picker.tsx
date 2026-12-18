@@ -279,7 +279,7 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
   //#region Public Properties
 
   /**
-   * When `true`, displays a clear button when the component has a value.
+   * When `true` and the component has a `value`, a clear button is displayed.
    *
    * @public
    */
