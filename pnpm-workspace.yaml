@@ -55,7 +55,7 @@ catalog:
   "dedent": "1.7.2"
   "es-toolkit": "1.49.0"
   "eslint": "10.10.0"
-  "eslint-config-prettier": "10.1.8"
+  "eslint-config-prettier": "10.2.0"
   "eslint-plugin-jsdoc": "62.9.0"
   "eslint-plugin-perfectionist": "5.12.1"
   "eslint-plugin-storybook": "10.5.10"
