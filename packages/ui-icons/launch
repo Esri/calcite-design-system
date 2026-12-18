@@ -1,2 +1,12 @@
-#!/usr/bin/env node
-import "./launch.ts";
+#!/bin/sh
+set -eu
+
+cd "$(dirname "$0")"
+
+# Finder doesn't load the shell profile that normally puts mise on PATH.
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+if command -v mise >/dev/null 2>&1; then
+  exec mise exec -- node ./launch.ts
+fi
+
+exec node ./launch.ts

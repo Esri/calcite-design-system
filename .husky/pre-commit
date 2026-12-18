@@ -52,15 +52,14 @@ check_ui_icon_name_consistency() {
 
 check_ui_icon_keywords() {
   staged_files="$(
-    git diff --cached --name-only --diff-filter=ACM | grep -E "^packages/ui-icons/docs/keywords\.json$" || true
+    git diff --cached --name-only -- packages/ui-icons/icons packages/ui-icons/fantasticonrc.json packages/ui-icons/docs/keywords.json
   )"
 
   if [ -n "$staged_files" ]; then
-    pnpm --filter @esri/calcite-ui-icons util:fix-keywords || {
-      echo "Error: Failed to fix UI icon keywords."
+    node packages/ui-icons/bin/update-keywords.ts --staged || {
+      echo "Couldn't update UI icon codepoints automatically. Your changes are still available. Share the details above with a maintainer if you need help."
       exit 1
     }
-    git add packages/ui-icons/docs/keywords.json
   fi
 
   unset staged_files
