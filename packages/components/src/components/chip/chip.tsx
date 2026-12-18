@@ -198,7 +198,7 @@ export class Chip extends LitElement {
   @property({ useDefault: true }) interactive = false;
 
   /**
-   * Specifies the kind of the component, which will apply to border and background if applicable.
+   * Specifies the component's kind, which determines border and background styling, if applicable.
    *
    * @public
    */
