@@ -130,9 +130,8 @@ export class TreeItem extends LitElement {
   @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
-   * When `true`, expands the component and its contents.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) expanded = false;
 

@@ -274,9 +274,8 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @property({ reflect: true, useDefault: true }) dragHandle = false;
 
   /**
-   * When `true`, expands the component and its contents.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) expanded = false;
 
