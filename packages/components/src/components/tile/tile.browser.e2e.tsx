@@ -65,7 +65,7 @@ describe("defaults", () => {
       { propertyName: "hidden", defaultValue: false },
       { propertyName: "iconFlipRtl", defaultValue: false },
       { propertyName: "interactive", defaultValue: false },
-      { propertyName: "layout", defaultValue: "horizontal" },
+      { propertyName: "layout", defaultValue: "vertical" },
       { propertyName: "scale", defaultValue: "m" },
       { propertyName: "selected", defaultValue: false },
       { propertyName: "selectionAppearance", defaultValue: "icon" },
@@ -117,6 +117,7 @@ describe("reflects", () => {
       { propertyName: "href", value: "http://www.esri.com" },
       { propertyName: "icon", value: "layers" },
       { propertyName: "iconFlipRtl", value: true },
+      { propertyName: "layout", value: "horizontal" },
       { propertyName: "scale", value: "s" },
       { propertyName: "selected", value: true },
       { propertyName: "selectionAppearance", value: "highlight" },
@@ -186,6 +187,79 @@ describe("renders", () => {
 
 describe("slots", () => {
   slots(() => mount("calcite-tile"), SLOTS);
+
+  it.for([
+    { startSlot: SLOTS.contentStart, endSlot: SLOTS.contentEnd },
+    { startSlot: SLOTS.contentTop, endSlot: SLOTS.contentBottom },
+  ])(
+    "places $startSlot content before $endSlot content with spacing when they are the only content",
+    async ({ startSlot, endSlot }) => {
+      await mount(
+        <calcite-tile>
+          <div slot={startSlot} style="block-size: 20px;">
+            Start
+          </div>
+          <div slot={endSlot} style="block-size: 20px;">
+            End
+          </div>
+        </calcite-tile>,
+      );
+      const start = page.getByText("Start").element();
+      const end = page.getByText("End").element();
+
+      await expect.poll(() => getComputedStyle(start).marginBlockEnd).not.toBe("0px");
+      expect(start.getBoundingClientRect().bottom).toBeLessThan(end.getBoundingClientRect().top);
+    },
+  );
+
+  it.for([
+    { startSlot: SLOTS.contentStart, endSlot: SLOTS.contentEnd },
+    { startSlot: SLOTS.contentTop, endSlot: SLOTS.contentBottom },
+  ])(
+    "adds inline spacing instead of block spacing to $startSlot content in horizontal layout",
+    async ({ startSlot, endSlot }) => {
+      await mount(
+        <calcite-tile layout="horizontal">
+          <div slot={startSlot}>Start</div>
+          <div slot={endSlot}>End</div>
+        </calcite-tile>,
+      );
+      const start = page.getByText("Start").element();
+
+      await expect.poll(() => getComputedStyle(start).marginInlineEnd).not.toBe("0px");
+      expect(getComputedStyle(start).marginBlockEnd).toBe("0px");
+    },
+  );
+
+  it.for([
+    { startSlot: SLOTS.contentStart, endSlot: SLOTS.contentEnd },
+    { startSlot: SLOTS.contentTop, endSlot: SLOTS.contentBottom },
+  ])(
+    "shrinks $startSlot and $endSlot content to fit side by side in horizontal layout",
+    async ({ startSlot, endSlot }) => {
+      const image =
+        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='175' height='175'></svg>";
+      const { el } = await mount(
+        <calcite-tile layout="horizontal" style="inline-size: 200px;">
+          <img alt="" slot={startSlot} src={image} />
+          <img alt="" slot={endSlot} src={image} />
+        </calcite-tile>,
+      );
+      const start = el.querySelector<HTMLImageElement>(`[slot="${startSlot}"]`)!;
+      const end = el.querySelector<HTMLImageElement>(`[slot="${endSlot}"]`)!;
+      await Promise.all([start.decode(), end.decode()]);
+
+      const tileRect = el.getBoundingClientRect();
+      const startRect = start.getBoundingClientRect();
+      const endRect = end.getBoundingClientRect();
+
+      expect(startRect.width).toBeLessThan(start.naturalWidth);
+      expect(endRect.width).toBeLessThan(end.naturalWidth);
+      expect(startRect.right).toBeLessThanOrEqual(endRect.left);
+      expect(startRect.left).toBeGreaterThanOrEqual(tileRect.left);
+      expect(endRect.right).toBeLessThanOrEqual(tileRect.right);
+    },
+  );
 });
 
 describe("focusable", () => {

@@ -71,14 +71,22 @@ calcite-link {
 
 .content-container,
 .row {
-  align-items: flex-start;
   display: flex;
+  align-items: flex-start;
 }
 
 .content-container {
-  flex-direction: column;
   @include shared.word-break();
   inline-size: var(--calcite-container-size-content-fluid);
+}
+
+:host(:is([layout="vertical"], :not([layout]))) .content-container {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+:host([layout="horizontal"]) .content-container {
+  align-items: center;
 }
 
 .text-content-container {
@@ -120,6 +128,8 @@ calcite-link {
   .text-content {
     text-align: center;
   }
+  slot[name="content-start"]::slotted(*),
+  slot[name="content-end"]::slotted(*),
   slot[name="content-bottom"]::slotted(*),
   slot[name="content-top"]::slotted(*) {
     align-self: center;
@@ -177,8 +187,32 @@ calcite-link {
   gap: var(--calcite-internal-tile-spacing);
 }
 
-.content-container--has-only-content-top-and-bottom slot[name="content-top"]::slotted(*) {
-  margin-block-end: var(--calcite-internal-tile-spacing);
+:host(:is([layout="vertical"], :not([layout]))) {
+  .content-container--has-only-content-start-and-end slot[name="content-start"]::slotted(*),
+  .content-container--has-only-content-start-and-end slot[name="content-top"]::slotted(*) {
+    margin-block-end: var(--calcite-internal-tile-spacing);
+  }
+}
+
+:host([layout="horizontal"]) {
+  .content-container--has-only-content-start-and-end {
+    .text-content-container {
+      display: none;
+    }
+
+    slot[name="content-start"]::slotted(*),
+    slot[name="content-top"]::slotted(*),
+    slot[name="content-end"]::slotted(*),
+    slot[name="content-bottom"]::slotted(*) {
+      flex: 1 1 0;
+      min-inline-size: 0;
+    }
+
+    slot[name="content-start"]::slotted(*),
+    slot[name="content-top"]::slotted(*) {
+      margin-inline-end: var(--calcite-internal-tile-spacing);
+    }
+  }
 }
 
 :host([selection-appearance="highlight"]) {
