@@ -3468,4 +3468,57 @@ describe("drag and drop", () => {
 
     await expect.poll(() => item.element().parentElement).toBe(destination.element());
   });
+
+  it("keeps an accepted copy when another list rejects the drop", async () => {
+    const { el: source } = await mount<List>(
+      <div>
+        <calcite-list drag-enabled group="copy-then-reject" id="source" label="Source">
+          <calcite-list-item id="copy-then-reject-source" label="A" />
+          <calcite-list-item id="copy-then-reject-source-next" label="B" />
+        </calcite-list>
+        <calcite-list drag-enabled group="copy-then-reject" id="accepted" label="Accepted">
+          <calcite-list-item id="copy-then-reject-accepted" label="C" />
+        </calcite-list>
+        <calcite-list drag-enabled group="copy-then-reject" id="rejected" label="Rejected">
+          <calcite-list-item id="copy-then-reject-rejected" label="D" />
+        </calcite-list>
+      </div>,
+    );
+    const accepted = page.getBySelector("#accepted").element() as List["el"];
+    const rejected = page.getBySelector("#rejected").element() as List["el"];
+    const sourceItem = page.getBySelector("#copy-then-reject-source").element();
+    const acceptedTarget = page.getBySelector("#copy-then-reject-accepted").element();
+    const rejectedTarget = page.getBySelector("#copy-then-reject-rejected").element();
+    const handle = page.getBySelector("#copy-then-reject-source calcite-sort-handle");
+    const canPut = vi.fn(() => false);
+    source.canPull = () => "clone";
+    accepted.canPut = () => true;
+    rejected.canPut = canPut;
+    await afterNextTask();
+    const ended = new Promise<void>((resolve) =>
+      source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
+    );
+    await expect.element(handle).toBeVisible();
+
+    await dragAndDrop(handle.element(), acceptedTarget, "bottom", { skipPointerUp: true });
+
+    const copyPlaceholder = page.getBySelector('#accepted [data-dnd-placeholder="copy"]');
+    await expect.element(copyPlaceholder).toBeInTheDocument();
+    expect(sourceItem.parentElement).toBe(source);
+
+    await commands.mouseMove(
+      rejectedTarget.getBoundingClientRect().left +
+        rejectedTarget.getBoundingClientRect().width / 2,
+      rejectedTarget.getBoundingClientRect().top +
+        rejectedTarget.getBoundingClientRect().height / 2,
+    );
+    await vi.waitFor(() => expect(canPut).toHaveBeenCalled());
+    await commands.mouseUp();
+    await ended;
+
+    expect(sourceItem.parentElement).toBe(accepted);
+    await expect.element(page.getBySelector("#source > calcite-list-item")).toHaveLength(2);
+    await expect.element(page.getBySelector("#accepted > calcite-list-item")).toHaveLength(2);
+    await expect.element(copyPlaceholder).not.toBeInTheDocument();
+  });
 });

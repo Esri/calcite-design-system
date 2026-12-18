@@ -521,7 +521,6 @@ export class List extends LitElement {
     super();
     useSortable<this>({
       dragSelector: listItemSelector,
-      handleSelector: "calcite-sort-handle",
       slotRef: this.defaultSlotRef,
     })(this);
     this.listen("calciteInternalListItemToggle", this.handleCalciteListItemToggle);

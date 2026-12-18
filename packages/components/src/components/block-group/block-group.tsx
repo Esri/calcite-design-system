@@ -252,7 +252,6 @@ export class BlockGroup extends LitElement {
     super();
     useSortable<this>({
       dragSelector: blockSelector,
-      handleSelector: "calcite-sort-handle",
       slotRef: this.defaultSlotRef,
     })(this);
 

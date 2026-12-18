@@ -21,7 +21,6 @@ interface SortableItemData {
   item?: HTMLElement;
 }
 type PullOperation = "move" | "clone";
-
 type SortableItem = HTMLElement & { updateComplete?: Promise<unknown> };
 
 interface ActiveDrag {
@@ -55,6 +54,7 @@ interface SortableManagerRecord {
   registrations: Map<SortableComponent, SortableRegistration>;
   activeDrag?: ActiveDrag;
   dropPosition?: DropPosition;
+  acceptedDropPosition?: DropPosition;
   pendingReset: Map<SortableComponent, () => void>;
   pendingPullOperation?: { element: HTMLElement; operation: PullOperation };
   acceptedPullOperations: Map<SortableComponent, PullOperation>;
@@ -292,24 +292,24 @@ function getCopyPlacement(
   return isAfterTarget(component, horizontal, position, center) ? "after" : "before";
 }
 
-function canReuseAcceptedMove(record: SortableManagerRecord, { component, item }: SortableItemData): boolean {
-  const { activeDrag, dropPosition } = record;
-  return (
-    !!activeDrag &&
+function getAcceptedPullOperation(
+  record: SortableManagerRecord,
+  component: SortableComponent,
+): PullOperation | undefined {
+  const { activeDrag, acceptedDropPosition } = record;
+  return activeDrag &&
     activeDrag.component !== component &&
-    !activeDrag.component.canPull &&
-    !!component.canPut &&
-    record.acceptedPullOperations.get(component) === "move" &&
-    dropPosition?.component === component &&
-    dropPosition.item === item &&
+    acceptedDropPosition?.component === component &&
     ownsSortableItem(component, activeDrag.item)
-  );
+    ? record.acceptedPullOperations.get(component)
+    : undefined;
 }
 
 function clearDropPosition(record: SortableManagerRecord): void {
-  const position = record.dropPosition;
-  clearDropIndicator(position);
+  clearDropIndicator(record.dropPosition);
+  clearDropIndicator(record.acceptedDropPosition);
   record.dropPosition = undefined;
+  record.acceptedDropPosition = undefined;
 }
 
 function clearDropIndicator(position?: DropPosition): void {
@@ -578,6 +578,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     record.activeDrag = undefined;
     record.pendingPullOperation = undefined;
     record.acceptedPullOperations.clear();
+    record.acceptedDropPosition = undefined;
     record.registrations.forEach((_registration, component) => component.onGlobalDragEnd?.());
     flushPendingReset();
   };
@@ -606,7 +607,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     const sourceData = source ? getSortableItemData(source) : undefined;
     const targetData = target && "data" in target ? (target.data as SortableItemData) : undefined;
     const currentPosition = pointerPosition ?? record.manager.dragOperation.position.current;
-    const copyPlaceholder = record.dropPosition?.copyPlaceholder;
+    const copyPlaceholder = record.dropPosition?.copyPlaceholder ?? record.acceptedDropPosition?.copyPlaceholder;
     if (copyPlaceholder && new DOMRectangle(copyPlaceholder).containsPoint(currentPosition)) {
       event.preventDefault();
       return;
@@ -640,7 +641,11 @@ function getManagerRecord(document: Document): SortableManagerRecord {
 
     if (fromComponent !== toComponent && !canTransferBetweenComponents(fromComponent, toComponent)) {
       event.preventDefault();
-      clearDropPosition(record);
+      if (record.acceptedDropPosition) {
+        record.dropPosition = { ...record.acceptedDropPosition, rejected: true };
+      } else {
+        clearDropPosition(record);
+      }
       return;
     }
 
@@ -669,8 +674,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       !!previousPosition?.copyPlaceholder?.isConnected &&
       previousPosition.item === relatedEl &&
       previousPosition.placement === placement;
-    if (!reuseCopyPlaceholder) {
+    if (!reuseCopyPlaceholder && !rejectedTransfer) {
       clearDropIndicator(record.dropPosition);
+      clearDropIndicator(record.acceptedDropPosition);
     }
     record.dropPosition = {
       component: toComponent,
@@ -679,6 +685,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       copyPlaceholder: reuseCopyPlaceholder ? previousPosition.copyPlaceholder : undefined,
       rejected: rejectedTransfer,
     };
+    if (!rejectedTransfer) {
+      record.acceptedDropPosition = record.dropPosition;
+    }
 
     const activeDrag = record.activeDrag;
     const restoreSource =
@@ -905,9 +914,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
               detached = true;
             }
             const parentBeforePolicy = dragEl.parentElement;
-            const operation = canReuseAcceptedMove(record, to)
-              ? "move"
-              : getPullOperationForActiveDrag(record.activeDrag, from.component, to.component, dragEl);
+            const operation =
+              getAcceptedPullOperation(record, to.component) ??
+              getPullOperationForActiveDrag(record.activeDrag, from.component, to.component, dragEl);
             if (record.activeDrag && dragEl.parentElement !== parentBeforePolicy) {
               record.activeDrag.itemMovedByPolicy = true;
               source.sortable.index = source.initialIndex;
@@ -932,7 +941,13 @@ function getManagerRecord(document: Document): SortableManagerRecord {
           collisions.shift();
         }
       } finally {
-        if (detached && placeholder && parent && record.dropPosition?.copyPlaceholder === placeholder) {
+        if (
+          detached &&
+          placeholder &&
+          parent &&
+          (record.dropPosition?.copyPlaceholder === placeholder ||
+            record.acceptedDropPosition?.copyPlaceholder === placeholder)
+        ) {
           parent.insertBefore(placeholder, nextSibling?.parentNode === parent ? nextSibling : null);
         }
       }
@@ -976,6 +991,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         copy,
       };
       record.dropPosition = undefined;
+      record.acceptedDropPosition = undefined;
       startGlobalDrag();
       component.onDragStart(makeDragDetail(component.el, component.el, item, source.initialIndex, null));
     }),
@@ -1025,16 +1041,13 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         }
         return;
       }
-
-      if (acceptedCopy) {
-        clearDropIndicator(dropPosition);
-      }
     }),
     // Copy placeholders are plain DOM nodes, so resolve drops over them from pointer bounds rather than dnd-kit targets.
     // Wait for dnd-kit's final render before committing the move/clone or restoring a canceled drag.
     manager.monitor.addEventListener("dragend", (event) => {
       const activeDrag = record.activeDrag;
       const dropPosition = record.dropPosition;
+      const acceptedDropPosition = dropPosition?.rejected ? record.acceptedDropPosition : undefined;
       const source = event.operation.source;
       if (activeDrag && !activeDrag.item.isConnected && source && isSortable(source)) {
         source.sortable.index = source.sortable.initialIndex;
@@ -1042,19 +1055,23 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       }
       const targetData = event.operation.target ? getSortableItemData(event.operation.target) : undefined;
       const position = record.manager.dragOperation.position.current;
-      const copyPlaceholder = dropPosition?.copyPlaceholder;
+      const copyPlaceholder = dropPosition?.copyPlaceholder ?? acceptedDropPosition?.copyPlaceholder;
       const overCopyPlaceholder =
         copyPlaceholder?.isConnected && new DOMRectangle(copyPlaceholder).containsPoint(position);
       const currentDragComponent = activeDrag && getSortableComponent(record, activeDrag.item);
       const acceptedComponent =
         currentDragComponent &&
+        record.acceptedDropPosition?.component === currentDragComponent &&
         record.acceptedPullOperations.get(currentDragComponent) === "move" &&
         (!dropPosition || dropPosition.rejected)
           ? currentDragComponent
           : undefined;
-      const finalDropPosition = acceptedComponent ? { component: acceptedComponent } : dropPosition;
+      const finalDropPosition = acceptedComponent
+        ? { component: acceptedComponent }
+        : (acceptedDropPosition ?? dropPosition);
       const targetComponent =
         acceptedComponent ??
+        acceptedDropPosition?.component ??
         (overCopyPlaceholder && dropPosition
           ? dropPosition.component
           : activeDrag && targetData?.item === activeDrag.item
@@ -1066,7 +1083,8 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       requestAnimationFrame(async () => {
         await record.manager.renderer.rendering;
 
-        const copyIndex = activeDrag && dropPosition ? getCopyInsertionIndex(dropPosition, activeDrag.item) : undefined;
+        const copyIndex =
+          activeDrag && finalDropPosition ? getCopyInsertionIndex(finalDropPosition, activeDrag.item) : undefined;
         clearDropPosition(record);
 
         if (!activeDrag) {

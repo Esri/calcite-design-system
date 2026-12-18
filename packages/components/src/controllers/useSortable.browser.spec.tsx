@@ -521,133 +521,22 @@ it("keeps an accepted transfer when policy changes before the deferred commit", 
   expect(item.parentElement).toBe(destination.el);
 });
 
-it("updates the accepted operation when a clone becomes a move at the same index", async () => {
+it("reuses an accepted move policy as the pointer crosses rows", async () => {
   const { component: source } = await mountDragEnabled();
   const { component: destination } = await mountDragEnabled();
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
 
   const sourceSortable = getSortableFor(source, "one")!;
   const targetSortable = getSortableFor(destination, "one")!;
-  dropTargets.set(targetSortable.options.id, {
-    element: targetSortable.options.element,
-    data: targetSortable.options.data,
-    sortable: targetSortable,
-    shape: { containsPoint: () => true },
-  });
-  const sourceDraggable = { ...sourceSortable, sortable: sourceSortable };
-  const targetDraggable = {
-    ...targetSortable,
-    sortable: targetSortable,
-    shape: { containsPoint: () => true },
-  };
-  const item = source.el.querySelector<HTMLElement>("#one")!;
-  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
-  const collisionListener = monitorListeners.get("collision") as (event: {
-    collisions: { id: unknown }[];
-  }) => void;
-  const dragMoveListener = monitorListeners.get("dragmove") as (event: unknown) => void;
-  let pullOperation: boolean | "clone" = "clone";
-  source.canPull = () => pullOperation;
-  destination.el.style.display = "block";
-  destination.el.style.inlineSize = "400px";
-  const targetBounds = destination.el.getBoundingClientRect();
-  dragOperation.position.current.x = targetBounds.left + targetBounds.width / 2;
-  dragOperation.position.current.y = targetBounds.top + targetBounds.height / 2;
-
-  dragStartListener({ operation: { source: sourceDraggable } });
-  dragOperation.source = sourceDraggable;
-  collisionListener({ collisions: [{ id: targetSortable.options.id }] });
-  dragOver(sourceSortable, targetSortable);
-  expect(item.parentElement).toBe(source.el);
-  expect(destination.el.querySelector('[data-dnd-placeholder="copy"]')).not.toBeNull();
-
-  pullOperation = true;
-  collisionListener({ collisions: [{ id: targetSortable.options.id }] });
-  dragOver(sourceSortable, targetSortable);
-  expect(item.parentElement).toBe(destination.el);
-  dragMoveListener({
-    operation: { source: sourceDraggable, target: targetDraggable },
-    to: dragOperation.position.current,
-  });
-
-  const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
-  dragEndListener({
-    canceled: false,
-    operation: { source: sourceDraggable, target: targetDraggable },
-  });
-  await afterNextFrame();
-  expect(item.parentElement).toBe(destination.el);
-  expect(source.el.children).toHaveLength(1);
-  expect(destination.el.querySelector('[data-dnd-placeholder="copy"]')).toBeNull();
-});
-
-it("does not restore a copy placeholder after moving to a rejected destination", async () => {
-  const { component: source } = await mountDragEnabled();
-  const { component: acceptedDestination } = await mountDragEnabled();
-  const { component: rejectedDestination } = await mountDragEnabled();
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
-
-  const sourceSortable = getSortableFor(source, "one")!;
-  const acceptedTarget = getSortableFor(acceptedDestination, "one")!;
-  const rejectedTarget = getSortableFor(rejectedDestination, "one")!;
-  dropTargets.set(acceptedTarget.options.id, {
-    element: acceptedTarget.options.element,
-    data: acceptedTarget.options.data,
-    sortable: acceptedTarget,
-    shape: { containsPoint: () => true },
-  });
-  dropTargets.set(rejectedTarget.options.id, {
-    element: rejectedTarget.options.element,
-    data: rejectedTarget.options.data,
-    sortable: rejectedTarget,
-    shape: { containsPoint: () => true },
-  });
-  source.canPull = () => "clone";
-  rejectedDestination.canPut = () => false;
-  const sourceDraggable = { ...sourceSortable, sortable: sourceSortable };
-  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
-  const collisionListener = monitorListeners.get("collision") as (event: {
-    collisions: { id: unknown }[];
-  }) => void;
-  const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
-
-  acceptedDestination.el.style.display = "block";
-  acceptedDestination.el.style.inlineSize = "400px";
-  rejectedDestination.el.style.display = "block";
-  rejectedDestination.el.style.inlineSize = "400px";
-  rejectedDestination.el.style.marginInlineStart = "600px";
-  const acceptedBounds = acceptedDestination.el.getBoundingClientRect();
-  dragOperation.position.current.x = acceptedBounds.left + acceptedBounds.width / 2;
-  dragOperation.position.current.y = acceptedBounds.top + acceptedBounds.height / 2;
-  dragStartListener({ operation: { source: sourceDraggable } });
-  dragOperation.source = sourceDraggable;
-  collisionListener({ collisions: [{ id: acceptedTarget.options.id }] });
-  dragOver(sourceSortable, acceptedTarget);
-  expect(acceptedDestination.el.querySelector('[data-dnd-placeholder="copy"]')).not.toBeNull();
-
-  const rejectedBounds = rejectedDestination.el.getBoundingClientRect();
-  dragOperation.position.current.x = rejectedBounds.left + rejectedBounds.width / 2;
-  dragOperation.position.current.y = rejectedBounds.top + rejectedBounds.height / 2;
-  collisionListener({ collisions: [{ id: rejectedTarget.options.id }] });
-
-  expect(acceptedDestination.el.querySelector('[data-dnd-placeholder="copy"]')).toBeNull();
-  dragEndListener({ canceled: true, operation: { source: sourceDraggable, target: undefined } });
-  await afterNextFrame();
-});
-
-it("reuses an accepted move over the same target after a row is inserted", async () => {
-  const { component: source } = await mountDragEnabled();
-  const { component: destination } = await mountDragEnabled();
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
-
-  const sourceSortable = getSortableFor(source, "one")!;
-  const targetSortable = getSortableFor(destination, "one")!;
-  dropTargets.set(targetSortable.options.id, {
-    element: targetSortable.options.element,
-    data: targetSortable.options.data,
-    sortable: targetSortable,
-    shape: { containsPoint: () => true },
-  });
+  const secondTargetSortable = getSortableFor(destination, "two")!;
+  for (const target of [targetSortable, secondTargetSortable]) {
+    dropTargets.set(target.options.id, {
+      element: target.options.element,
+      data: target.options.data,
+      sortable: target,
+      shape: { containsPoint: () => true },
+    });
+  }
   const sourceDraggable = { ...sourceSortable, sortable: sourceSortable };
   const item = source.el.querySelector<HTMLElement>("#one")!;
   const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
@@ -655,7 +544,9 @@ it("reuses an accepted move over the same target after a row is inserted", async
     collisions: { id: unknown }[];
   }) => void;
   const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
+  const canPull = vi.fn(() => true);
   const canPut = vi.fn(() => true);
+  source.canPull = canPull;
   destination.canPut = canPut;
 
   dragStartListener({ operation: { source: sourceDraggable } });
@@ -664,10 +555,10 @@ it("reuses an accepted move over the same target after a row is inserted", async
   dragOver(sourceSortable, targetSortable);
   expect(item.parentElement).toBe(destination.el);
 
-  const insertedItem = document.createElement("div");
-  destination.el.querySelector<HTMLElement>("#one")!.before(insertedItem);
-  collisionListener({ collisions: [{ id: targetSortable.options.id }] });
+  collisionListener({ collisions: [{ id: secondTargetSortable.options.id }] });
+  dragOver(sourceSortable, secondTargetSortable);
 
+  expect(canPull).toHaveBeenCalledOnce();
   expect(canPut).toHaveBeenCalledOnce();
   expect(item.parentElement).toBe(destination.el);
   dragEndListener({ canceled: true, operation: { source: sourceDraggable, target: undefined } });
@@ -1069,4 +960,63 @@ it("uses pointer input without the dnd-kit keyboard sensor", async () => {
   expect(configuredSensors).toHaveBeenCalledTimes(1);
   expect(configuredSensors.mock.calls[0][0]).toHaveLength(1);
   expect(configuredSensors.mock.calls[0][0]).not.toContain(keyboardSensor);
+});
+
+it("keeps the accepted copy when a later destination rejects the drop", async () => {
+  const { component: source } = await mountDragEnabled();
+  const { component: acceptedDestination } = await mountDragEnabled();
+  const { component: rejectedDestination } = await mountDragEnabled();
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
+
+  const sourceSortable = getSortableFor(source, "one")!;
+  const acceptedTarget = getSortableFor(acceptedDestination, "one")!;
+  const rejectedTarget = getSortableFor(rejectedDestination, "one")!;
+  for (const target of [acceptedTarget, rejectedTarget]) {
+    dropTargets.set(target.options.id, {
+      element: target.options.element,
+      data: target.options.data,
+      sortable: target,
+      shape: { containsPoint: () => true },
+    });
+  }
+  source.canPull = () => "clone";
+  rejectedDestination.canPut = () => false;
+  const sourceDraggable = { ...sourceSortable, sortable: sourceSortable };
+  const item = source.el.querySelector<HTMLElement>("#one")!;
+  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
+  const collisionListener = monitorListeners.get("collision") as (event: {
+    collisions: { id: unknown }[];
+  }) => void;
+  const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
+
+  acceptedDestination.el.style.display = "block";
+  acceptedDestination.el.style.inlineSize = "400px";
+  rejectedDestination.el.style.display = "block";
+  rejectedDestination.el.style.inlineSize = "400px";
+  rejectedDestination.el.style.marginInlineStart = "600px";
+  const acceptedBounds = acceptedDestination.el.getBoundingClientRect();
+  dragOperation.position.current.x = acceptedBounds.left + acceptedBounds.width / 2;
+  dragOperation.position.current.y = acceptedBounds.top + acceptedBounds.height / 2;
+  dragStartListener({ operation: { source: sourceDraggable } });
+  dragOperation.source = sourceDraggable;
+  collisionListener({ collisions: [{ id: acceptedTarget.options.id }] });
+  dragOver(sourceSortable, acceptedTarget);
+  expect(acceptedDestination.el.querySelector('[data-dnd-placeholder="copy"]')).not.toBeNull();
+
+  const rejectedBounds = rejectedDestination.el.getBoundingClientRect();
+  dragOperation.position.current.x = rejectedBounds.left + rejectedBounds.width / 2;
+  dragOperation.position.current.y = rejectedBounds.top + rejectedBounds.height / 2;
+  collisionListener({ collisions: [{ id: rejectedTarget.options.id }] });
+
+  expect(acceptedDestination.el.querySelector('[data-dnd-placeholder="copy"]')).not.toBeNull();
+  dragEndListener({ canceled: false, operation: { source: sourceDraggable, target: undefined } });
+  await afterNextFrame();
+
+  expect(item.parentElement).toBe(acceptedDestination.el);
+  const sourceClone = Array.from(source.el.children).find(
+    (element) => element instanceof HTMLElement && element.localName === "div" && !element.id,
+  );
+  expect(sourceClone).toBeDefined();
+  expect(sourceClone).not.toBe(item);
+  expect(acceptedDestination.el.querySelector('[data-dnd-placeholder="copy"]')).toBeNull();
 });
