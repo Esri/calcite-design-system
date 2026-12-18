@@ -138,9 +138,8 @@ export class Link extends LitElement {
   @property() label?: string;
 
   /**
-   * Specifies the relationship to the linked resource defined in `href`.
-   *
    * @public
+   * @copyDoc
    */
   @property() rel?: string;
 
