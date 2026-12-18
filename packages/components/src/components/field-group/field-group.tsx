@@ -41,6 +41,7 @@ declare module "@arcgis/lumina" {
 
 /**
  * @slot - A slot for adding controls, `calcite-field-group`, and `calcite-field-set` components.
+ * @public
  */
 export class FieldGroup extends LitElement {
   //#region Static Members

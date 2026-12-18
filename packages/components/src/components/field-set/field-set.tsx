@@ -27,6 +27,7 @@ declare module "@arcgis/lumina" {
 }
 
 /**
+ * @public
  * @slot - A slot for adding controls and `calcite-field-group`s.
  * @slot legend - A slot for adding legend content.
  */
