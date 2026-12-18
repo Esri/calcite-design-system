@@ -677,6 +677,68 @@ describe("filter item data updates", () => {
     await waitForFilteredLength(el, 1);
   });
 
+  it("updates filtered items when slotted description text changes in item", async () => {
+    const descriptionToken = "updated-description-token";
+    const { el } = await mount<List>(
+      <calcite-list filter-enabled>
+        <calcite-list-item label="Item" value="item">
+          <calcite-text slot="description" />
+        </calcite-list-item>
+      </calcite-list>,
+    );
+    const description = page.getBySelector("calcite-text");
+
+    await waitForFilteredLength(el, 1);
+    el.filterProps = ["description"];
+    el.filterText = descriptionToken;
+    await waitForFilteredLength(el, 0);
+
+    description.element().textContent = descriptionToken;
+    await waitForFilteredLength(el, 1);
+  });
+
+  it("updates filtered items when an item with slotted description changes after reconnecting", async () => {
+    const descriptionToken = "updated-description-token";
+    const { el } = await mount<List>(
+      <calcite-list filter-enabled>
+        <calcite-list-item label="Item" value="item">
+          <calcite-text slot="description" />
+        </calcite-list-item>
+      </calcite-list>,
+    );
+    const listItem = page.getBySelector("calcite-list-item").element();
+    const description = page.getBySelector("calcite-text");
+
+    await waitForFilteredLength(el, 1);
+    el.filterProps = ["description"];
+    el.filterText = descriptionToken;
+    await waitForFilteredLength(el, 0);
+
+    el.removeChild(listItem);
+    el.append(listItem);
+
+    description.element().textContent = descriptionToken;
+    await waitForFilteredLength(el, 1);
+  });
+
+  it("filters items with matching slotted description", async () => {
+    const descriptionToken = "matching-description-token";
+    const { el } = await mount<List>(
+      <calcite-list filter-enabled>
+        <calcite-list-item label="Item1" value="item1">
+          <calcite-text slot="description">{descriptionToken}</calcite-text>
+        </calcite-list-item>
+        <calcite-list-item label="Item2" value="item2">
+          <p slot="description">{descriptionToken}</p>
+        </calcite-list-item>
+      </calcite-list>,
+    );
+
+    await expect.element(el).toHaveProperty("filteredItems", []);
+    el.filterText = descriptionToken;
+    await waitForFilteredLength(el, 2);
+  });
+
   it("updates filtered items when metadata changes", async () => {
     const metadataToken = "updated-metadata-token";
     const { el } = await mount<List>(

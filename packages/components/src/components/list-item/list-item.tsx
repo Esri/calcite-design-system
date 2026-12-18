@@ -40,6 +40,7 @@ import { getDepth, getListItemChildren, listSelector } from "./utils";
 import { CSS, activeCellTestAttribute, ICONS, SLOTS } from "./resources";
 import { styles } from "./list-item.scss";
 import type { ListItemGroup } from "../list-item-group/list-item-group";
+import { createObserver } from "../../utils/observers";
 
 declare global {
   interface DeclareElements {
@@ -196,6 +197,12 @@ export class ListItem extends LitElement implements SortableComponentItem {
   private handleGridRef = createRef<HTMLDivElement>();
 
   private sortHandleEl?: SortHandle["el"];
+
+  private descriptionSlotElements: Element[] = [];
+
+  private descriptionSlotObserver = createObserver("mutation", () =>
+    this.updateDescription(this.descriptionSlotElements),
+  );
 
   /**
    * Made into a prop for testing purposes only
@@ -570,6 +577,9 @@ export class ListItem extends LitElement implements SortableComponentItem {
     this.parentListEl = el.closest(listSelector) || undefined;
     this.level = getDepth(el) + 1;
     this.setSelectionDefaults();
+    if (this.descriptionSlotElements.length > 0) {
+      this.observeDescriptionSlot(this.descriptionSlotElements);
+    }
   }
 
   /**
@@ -631,6 +641,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   }
 
   disconnectedCallback() {
+    this.descriptionSlotObserver?.disconnect();
     focusMap.clear();
   }
 
@@ -778,10 +789,27 @@ export class ListItem extends LitElement implements SortableComponentItem {
   }
 
   private handleDescriptionSlotChange(event: Event): void {
-    this.hasSlottedDescription = slotChangeHasAssignedElement(event);
-    this.slottedDescription = slotChangeGetAssignedElements(event)
-      .map((el) => el.textContent?.trim())
-      .join(" ");
+    this.descriptionSlotElements = slotChangeGetAssignedElements(event);
+    this.hasSlottedDescription = this.descriptionSlotElements.length > 0;
+    this.updateDescription(this.descriptionSlotElements);
+    this.descriptionSlotObserver?.disconnect();
+    if (this.hasSlottedDescription) {
+      this.observeDescriptionSlot(this.descriptionSlotElements);
+    }
+  }
+
+  private observeDescriptionSlot(assignedElements: Element[]): void {
+    assignedElements.forEach((element) =>
+      this.descriptionSlotObserver?.observe(element, {
+        characterData: true,
+        childList: true,
+        subtree: true,
+      }),
+    );
+  }
+
+  private updateDescription(elements: Element[]): void {
+    this.slottedDescription = elements?.map((el) => el.textContent?.trim()).join(" ");
   }
 
   private handleToggleClick(): void {
