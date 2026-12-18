@@ -194,6 +194,7 @@ export class Filter extends LitElement {
    * Specifies the component's input placeholder text.
    *
    * @public
+   * @see [MDN - placeholder](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#placeholder)
    */
   @property() placeholder?: string;
 
