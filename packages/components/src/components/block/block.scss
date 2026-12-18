@@ -222,7 +222,7 @@ calcite-sort-handle {
   @include shared.word-break();
 
   padding: 0;
-  color: var(--calcite-block-description-text-color, var(--calcite-color-text-3));
+  color: var(--calcite-block-description-text-color, var(--calcite-color-text-2));
   font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-regular));
   line-height: var(--calcite-font-line-height-relative-snug);
 }
@@ -313,10 +313,6 @@ calcite-action-menu {
 }
 
 :host([expanded]) {
-  .description {
-    color: var(--calcite-block-description-text-color, var(--calcite-color-text-2));
-  }
-
   .icon--start {
     color: var(--calcite-block-icon-start-color, var(--calcite-block-icon-color, var(--calcite-color-text-1)));
   }
