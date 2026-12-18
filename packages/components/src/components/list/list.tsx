@@ -151,12 +151,18 @@ export class List extends LitElement {
 
   private globalDragActive = false;
 
+  private listItemsUpdatePending = false;
+
   private pendingItemLocaleBundles = new Map<string, Promise<typeof T9nStrings>>();
 
   mutationObserver = createObserver("mutation", (records) => {
-    if (!this.globalDragActive && records.some((record) => record.type === "childList")) {
-      this.willPerformFilter = true;
-      this.updateListItemsDebounced();
+    if (records.some((record) => record.type === "childList")) {
+      if (this.globalDragActive) {
+        this.listItemsUpdatePending = true;
+      } else {
+        this.willPerformFilter = true;
+        this.updateListItemsDebounced();
+      }
     }
 
     if (this.messages._loading) {
@@ -165,7 +171,7 @@ export class List extends LitElement {
 
     const affectedItems = new Set<ListItem["el"]>();
     for (const record of records) {
-      if (this.globalDragActive || record.type !== "childList") {
+      if (record.type !== "childList") {
         continue;
       }
       for (const node of record.addedNodes) {
@@ -682,6 +688,7 @@ export class List extends LitElement {
 
   override disconnectedCallback(): void {
     this.globalDragActive = false;
+    this.listItemsUpdatePending = false;
     this.disconnectObserver();
     this.unobserveFilterRow();
   }
@@ -698,6 +705,19 @@ export class List extends LitElement {
     for (const item of this.el.querySelectorAll(listItemSelector)) {
       if (item.closest(listSelector) === this.el) {
         this.updateItemMessages(item);
+      }
+    }
+  }
+
+  private updateItemTreeMessages(item: ListItem["el"]): void {
+    if (this.messages._loading) {
+      return;
+    }
+
+    this.updateItemMessages(item);
+    for (const descendant of item.querySelectorAll(listItemSelector)) {
+      if (descendant.closest(listSelector) === this.el) {
+        this.updateItemMessages(descendant);
       }
     }
   }
@@ -731,7 +751,11 @@ export class List extends LitElement {
   ): Promise<void> {
     const path = getAssetPath("./assets/list/t9n");
     const key = `${path}/messages.${t9nLocale}.json`;
-    let pending = this.pendingItemLocaleBundles.get(key);
+    const cachedEntry = this.itemLocaleMessages.get(t9nLocale);
+    let pending =
+      cachedEntry?.path === path
+        ? Promise.resolve(cachedEntry.bundle)
+        : this.pendingItemLocaleBundles.get(key);
     if (!pending) {
       pending = fetchT9nStringsBundle<typeof T9nStrings>(t9nLocale, path, "messages.");
       this.pendingItemLocaleBundles.set(key, pending);
@@ -782,6 +806,11 @@ export class List extends LitElement {
   }
 
   private updateListItems(): void {
+    if (this.globalDragActive) {
+      this.listItemsUpdatePending = true;
+      return;
+    }
+
     this.updateFilterRowHeight();
     this.updateGroupItems();
 
@@ -1030,7 +1059,7 @@ export class List extends LitElement {
     this.mutationObserver?.observe(this.el, {
       attributes: true,
       attributeFilter: ["lang"],
-      childList: !this.globalDragActive,
+      childList: true,
       subtree: true,
     });
   }
@@ -1058,6 +1087,11 @@ export class List extends LitElement {
     this.globalDragActive = false;
     this.connectObserver();
     this.updateAllItemMessages();
+    if (this.listItemsUpdatePending) {
+      this.listItemsUpdatePending = false;
+      this.willPerformFilter = true;
+      this.updateListItemsDebounced();
+    }
   }
 
   onDragEnd(detail: ListDragDetail): void {
@@ -1440,11 +1474,14 @@ export class List extends LitElement {
 
     this.disconnectObserver();
 
-    const newEl = dragEl.cloneNode();
+    const newEl = dragEl.cloneNode() as ListItem["el"];
     toEl.prepend(newEl);
     expandedAncestors(dragEl);
     this.updateListItemsDebounced();
     this.connectObserver();
+    if (toEl === this.el) {
+      this.updateItemTreeMessages(newEl);
+    }
 
     const eventDetail = {
       dragEl,
@@ -1489,6 +1526,9 @@ export class List extends LitElement {
     expandedAncestors(dragEl);
     this.updateListItemsDebounced();
     this.connectObserver();
+    if (toEl === this.el) {
+      this.updateItemTreeMessages(dragEl);
+    }
 
     const eventDetail = {
       dragEl,

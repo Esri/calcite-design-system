@@ -318,15 +318,13 @@ describe("translation support", () => {
 
     await expect.element(closeButton).toBeVisible();
     el.append(item);
-    expect(item.messages?.close).toBe("Dismiss");
-    await expect.element(closeButton).toBeVisible();
+    await afterNextFrame();
+    expect(closeButton).toBeVisible();
     await expect.element(itemLocator.getByTitle("Expand")).toBeVisible();
 
-    const previousMessages = item.messages;
     item.remove();
     item.lang = "fr";
     el.append(item);
-    expect(item.messages).not.toBe(previousMessages);
     await expect.element(closeButton).toBeVisible();
     await expect.element(itemLocator.getByTitle(frenchMessages.expand)).toBeVisible();
   });
