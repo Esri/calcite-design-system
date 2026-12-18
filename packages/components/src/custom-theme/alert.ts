@@ -1,5 +1,5 @@
 import "../components/alert/alert";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 import { SLOTS } from "../components/alert/resources";
 
 export const alertTokens = {

@@ -1,5 +1,5 @@
 import { placeholderImage } from "../../../.storybook/placeholder-image";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Avatar } from "./avatar";
 import "./avatar"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature

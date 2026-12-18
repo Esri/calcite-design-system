@@ -1,6 +1,6 @@
 import { iconNames } from "../../../.storybook/helpers";
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { setCSSVariables } from "../../tests/utils/css-token-values";
 import { Icon } from "./icon";

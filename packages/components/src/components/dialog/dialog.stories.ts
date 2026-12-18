@@ -1,5 +1,5 @@
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Dialog } from "./dialog";
 import { SLOTS } from "./resources";

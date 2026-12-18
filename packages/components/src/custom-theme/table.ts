@@ -4,7 +4,7 @@ import "../components/table-cell/table-cell";
 import "../components/table-header/table-header";
 import "../components/table-row/table-row";
 import "../components/table/table";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const tableTokens = {
   calciteTableCornerRadius: "",

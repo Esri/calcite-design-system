@@ -1,5 +1,5 @@
 import "../components/filter/filter";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const filterTokens = {
   calciteFilterContentSpace: "",

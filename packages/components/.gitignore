@@ -1,8 +1,6 @@
 __docs-temp__/*
 docs/
 *.js
-# Temporary modules generated while loading the TypeScript Stylelint config.
-.stylelintrc.ts.*.mjs
 src/components/icon/assets
 build/plugins/custom-element-dependencies.json
 node_modules

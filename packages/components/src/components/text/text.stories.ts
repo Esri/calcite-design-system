@@ -1,4 +1,4 @@
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { Text } from "./text";
 import type { StoryContext } from "@storybook/web-components-vite";
 

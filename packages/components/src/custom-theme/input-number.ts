@@ -1,5 +1,5 @@
 import "../components/input-number/input-number";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const inputNumberTokens = {
   calciteInputActionsBackgroundColor: "",

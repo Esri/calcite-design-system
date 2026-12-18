@@ -1,6 +1,6 @@
 import { Input } from "../input/input";
 import { boolean, modesDarkDefault } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { InlineEditable } from "./inline-editable";
 import "./inline-editable"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature

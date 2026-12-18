@@ -3,7 +3,7 @@ import "../components/card/card";
 import "../components/card-group/card-group";
 import "../components/link/link";
 import { placeholderImage } from "../../.storybook/placeholder-image";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const cardTokens = {
   calciteCardAccentColorSelected: "",

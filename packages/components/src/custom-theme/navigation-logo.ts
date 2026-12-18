@@ -1,5 +1,5 @@
 import "../components/navigation-logo/navigation-logo";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 import { boolean } from "../../.storybook/utils";
 
 export const navigationLogoTokens = {

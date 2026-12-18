@@ -1,6 +1,6 @@
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
 import { iconNames } from "../../../.storybook/helpers";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { SLOTS } from "../../../src/components/menu-item/resources";
 import type { MenuItem } from "./menu-item";
 import "../menu/menu"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature

@@ -1,5 +1,5 @@
 import { boolean, createBreakpointStories, modesDarkDefault } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { ColorPicker } from "./color-picker";
 import "./color-picker"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature

@@ -1,7 +1,7 @@
 import "../components/button/button";
 import "../components/label/label";
 import "../components/tooltip/tooltip";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const tooltipTokens = {
   calciteTooltipBackgroundColor: "",

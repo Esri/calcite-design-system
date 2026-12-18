@@ -1,7 +1,7 @@
 import "../components/autocomplete-item-group/autocomplete-item-group";
 import "../components/autocomplete-item/autocomplete-item";
 import "../components/autocomplete/autocomplete";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 import { SLOTS } from "../components/autocomplete/resources";
 
 export const autocompleteTokens = {

@@ -1,5 +1,5 @@
 import "../components/input/input";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const inputTokens = {
   calciteInputPrefixSize: "",
