@@ -67,7 +67,11 @@ export class FieldSet extends LitElement {
 
   //#region Public Properties
 
-  /** Specifies the component's legend text. */
+  /**
+   * Specifies the component's legend text.
+   *
+   * @public
+   */
   @property() legend?: string;
 
   //#endregion
