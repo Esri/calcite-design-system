@@ -545,16 +545,14 @@ export class InputText extends LitElement implements LabelableComponent, Textual
   @property() suffixText?: string;
 
   /**
-   * Specifies the validation icon to display under the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) validationIcon?: IconName | boolean;
 
   /**
-   * Specifies the validation message to display under the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() validationMessage?: string;
 
