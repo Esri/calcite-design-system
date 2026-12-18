@@ -1,20 +1,10 @@
 import type { PropertyValues } from "lit";
 import { LitElement, h, JsxNode, property } from "@arcgis/lumina";
-import type { Affix, UseAffixWidth } from "../../controllers/useAffixWidth";
+import type { Affix } from "../../controllers/useAffixWidth";
+import type { Columns, Layout, AffixInput } from "./types";
 import { createObserver } from "../../utils/observers";
 import { CSS, isFieldGroup } from "./resources";
 import { styles } from "./field-group.scss";
-
-/**
- * @public
- */
-type Layout = "columns" | "horizontal" | "vertical";
-/**
- * @public
- */
-type Columns = 1 | 2 | 3 | 4 | 5 | 6;
-
-type AffixInput = LitElement & { affixWidth?: UseAffixWidth };
 
 declare global {
   interface DeclareElements {
