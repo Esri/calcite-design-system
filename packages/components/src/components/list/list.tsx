@@ -1087,12 +1087,10 @@ export class List extends LitElement {
 
   onGlobalDragStart(): void {
     this.globalDragActive = true;
-    this.connectObserver();
   }
 
   onGlobalDragEnd(): void {
     this.globalDragActive = false;
-    this.connectObserver();
     this.updateAllItemMessages();
     if (this.listItemsUpdatePending) {
       this.listItemsUpdatePending = false;
