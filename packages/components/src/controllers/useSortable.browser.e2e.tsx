@@ -118,53 +118,6 @@ it("uses the real dnd-kit pointer sensor to drag through the configured handle",
   );
 });
 
-it("blocks another drag until the previous drop has committed", async () => {
-  const { component } = await mount(
-    html`<sortable-test drag-enabled group="test-group" style="display: block; width: 200px">
-      <div id="one" style="height: 48px"><button class="handle">One</button></div>
-      <div id="two" style="height: 48px"><button class="handle">Two</button></div>
-    </sortable-test>`,
-    { dynamicComponents: [SortableTest] },
-  );
-  const deferredCommits: FrameRequestCallback[] = [];
-  let deferCommit = true;
-  const requestAnimationFrame = window.requestAnimationFrame.bind(window);
-  const requestAnimationFrameSpy = vi
-    .spyOn(window, "requestAnimationFrame")
-    .mockImplementation((callback) => {
-      if (deferCommit && callback.constructor.name === "AsyncFunction") {
-        deferredCommits.push(callback);
-        return deferredCommits.length;
-      }
-
-      return requestAnimationFrame(callback);
-    });
-  onTestFinished(async () => {
-    deferCommit = false;
-    deferredCommits.splice(0).forEach((callback) => callback(performance.now()));
-    await commands.mouseUp();
-    requestAnimationFrameSpy.mockRestore();
-  });
-
-  const firstItem = page.getBySelector("#one");
-  const secondItem = page.getBySelector("#two");
-  await dragAndDrop(firstItem.getBySelector(".handle").element(), secondItem.element(), "bottom");
-  expect(component.onDragStart).toHaveBeenCalledOnce();
-  expect(component.onDragEnd).not.toHaveBeenCalled();
-  expect(deferredCommits).toHaveLength(1);
-
-  await dragAndDrop(secondItem.getBySelector(".handle").element(), firstItem.element(), "bottom");
-  expect(component.onDragStart).toHaveBeenCalledOnce();
-
-  deferCommit = false;
-  deferredCommits.splice(0).forEach((callback) => callback(performance.now()));
-  await vi.waitFor(() => expect(component.onDragEnd).toHaveBeenCalledOnce());
-
-  await dragAndDrop(secondItem.getBySelector(".handle").element(), firstItem.element(), "bottom");
-  await vi.waitFor(() => expect(component.onDragStart).toHaveBeenCalledTimes(2));
-  await vi.waitFor(() => expect(component.onDragEnd).toHaveBeenCalledTimes(2));
-});
-
 it.each(["move", "clone"] as const)(
   "commits an off-center %s at the previewed destination index",
   async (operation) => {

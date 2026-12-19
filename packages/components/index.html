@@ -3,19 +3,1217 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
-    <title>Demos</title>
+    <title>List drag-and-drop scenarios</title>
     <script src="/src/demos/_assets/head.ts"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--calcite-color-text-1);
+        background: var(--calcite-color-background);
+        font-family: var(--calcite-font-family);
+        font-size: var(--calcite-font-size-0);
+        letter-spacing: 0;
+      }
+
+      .page-header {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--calcite-spacing-lg);
+        padding: var(--calcite-spacing-md) var(--calcite-spacing-xl);
+        border-block-end: 1px solid var(--calcite-color-border-2);
+        background: var(--calcite-color-foreground-1);
+      }
+
+      .page-header > div {
+        flex: 1;
+        min-inline-size: 0;
+      }
+
+      #last-event {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: var(--calcite-font-size-2);
+      }
+
+      h2 {
+        margin: 0;
+        font-size: var(--calcite-font-size-1);
+      }
+
+      h3 {
+        margin: 0 0 var(--calcite-spacing-sm);
+        font-size: var(--calcite-font-size-0);
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 15rem minmax(0, 1fr);
+        max-inline-size: 100rem;
+        margin-inline: auto;
+      }
+
+      .sidebar {
+        position: sticky;
+        inset-block-start: 5rem;
+        align-self: start;
+        max-block-size: calc(100vh - 6rem);
+        overflow: auto;
+        padding: var(--calcite-spacing-lg);
+      }
+
+      #scenario-nav {
+        display: grid;
+        gap: var(--calcite-spacing-xxs);
+      }
+
+      #scenario-nav a {
+        display: flex;
+        align-items: center;
+        min-block-size: 2.25rem;
+        padding: var(--calcite-spacing-xs) var(--calcite-spacing-sm);
+        color: var(--calcite-color-text-1);
+        text-decoration: none;
+      }
+
+      #scenario-nav a:hover {
+        background: var(--calcite-color-foreground-2);
+      }
+
+      main {
+        min-inline-size: 0;
+        padding-inline: var(--calcite-spacing-xl);
+      }
+
+      .scenario {
+        padding-block: var(--calcite-spacing-xl);
+        border-block-end: 1px solid var(--calcite-color-border-2);
+        scroll-margin-block-start: 5rem;
+      }
+
+      .section-heading,
+      .case-controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--calcite-spacing-md);
+        margin-block-end: var(--calcite-spacing-lg);
+      }
+
+      .section-heading {
+        justify-content: space-between;
+      }
+
+      .case-controls calcite-label {
+        margin: 0;
+      }
+
+      .case-controls calcite-input-number {
+        inline-size: 6rem;
+      }
+
+      .case-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+        align-items: start;
+        gap: var(--calcite-spacing-lg);
+      }
+
+      .fixture {
+        min-inline-size: 0;
+      }
+
+      .fixture h3 {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--calcite-spacing-sm);
+      }
+
+      .drop-list {
+        display: block;
+        min-block-size: 10rem;
+        border: 1px solid var(--calcite-color-border-2);
+        background: var(--calcite-color-foreground-1);
+      }
+
+      .nested-list {
+        min-block-size: 3rem;
+      }
+
+      .scroll-list {
+        max-block-size: 24rem;
+        overflow: auto;
+      }
+
+      .empty-state {
+        display: grid;
+        min-block-size: 9rem;
+        place-items: center;
+        color: var(--calcite-color-text-3);
+      }
+
+      .muted,
+      [data-count] {
+        color: var(--calcite-color-text-3);
+        font-size: var(--calcite-font-size--1);
+      }
+
+      .state-output,
+      #event-log {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        font-family: var(--calcite-font-family-monospace);
+        font-size: var(--calcite-font-size--1);
+      }
+
+      .state-output {
+        max-block-size: 15rem;
+        overflow: auto;
+        padding: var(--calcite-spacing-md);
+      }
+
+      details {
+        margin-block-start: var(--calcite-spacing-xl);
+      }
+
+      summary {
+        cursor: pointer;
+        padding-block: var(--calcite-spacing-sm);
+      }
+
+      #event-log {
+        padding-inline-start: var(--calcite-spacing-lg);
+      }
+
+      #event-log li {
+        padding-block: var(--calcite-spacing-sm);
+        border-block-end: 1px solid var(--calcite-color-border-3);
+      }
+
+      @media (max-width: 760px) {
+        .workspace {
+          display: block;
+        }
+
+        .page-header,
+        main {
+          padding-inline: var(--calcite-spacing-md);
+        }
+
+        .sidebar {
+          position: static;
+          max-block-size: none;
+          padding: var(--calcite-spacing-md);
+        }
+
+        #scenario-nav {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
   </head>
 
   <body>
-    <demo-dom-swapper>
-      <!-- demo snippet start -->
+    <header class="page-header">
+      <div>
+        <h1>List drag and drop</h1>
+        <output id="last-event" class="muted" aria-live="polite">Idle</output>
+      </div>
+      <calcite-action
+        id="reset-all"
+        icon="reset"
+        text="Reset all scenarios"
+        title="Reset all scenarios"
+      ></calcite-action>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar">
+        <nav id="scenario-nav" aria-label="Scenarios"></nav>
+        <details>
+          <summary>Event log</summary>
+          <calcite-action
+            id="clear-events"
+            icon="trash"
+            text="Clear event log"
+            title="Clear event log"
+          ></calcite-action>
+          <ol id="event-log" reversed></ol>
+        </details>
+      </aside>
+      <main>
+        <section class="scenario" id="transfers">
+          <div class="section-heading">
+            <h2>01. Reordering, transfers, and empty targets</h2>
+            <calcite-action
+              data-reset="transfers"
+              icon="reset"
+              text="Reset transfers"
+              title="Reset transfers"
+            ></calcite-action>
+          </div>
+          <div class="case-grid">
+            <div class="fixture">
+              <h3>Places to visit <output data-count="places-planned"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="places-planned"
+                drag-enabled
+                group="places-group"
+                label="Places to visit"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Visited places <output data-count="places-visited"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="places-visited"
+                drag-enabled
+                group="places-group"
+                label="Visited places"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Empty destination <output data-count="places-empty"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="places-empty"
+                drag-enabled
+                group="places-group"
+                label="Empty destination"
+              ></calcite-list>
+            </div>
+          </div>
+        </section>
+        <section class="scenario" id="nested">
+          <div class="section-heading">
+            <h2>02. Parents, children, and grandchildren</h2>
+            <calcite-action
+              data-reset="nested"
+              icon="reset"
+              text="Reset nested lists"
+              title="Reset nested lists"
+            ></calcite-action>
+          </div>
+          <div class="case-grid">
+            <div class="fixture">
+              <h3>Worlds <output data-count="tree-source"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="tree-source"
+                display-mode="nested"
+                drag-enabled
+                group="nested-places"
+                label="Worlds"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Expeditions <output data-count="tree-destination"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="tree-destination"
+                display-mode="nested"
+                drag-enabled
+                group="nested-places"
+                label="Expeditions"
+              ></calcite-list>
+            </div>
+          </div>
+        </section>
+        <section class="scenario" id="copies">
+          <div class="section-heading">
+            <h2>03. Copy catalog and movable copies</h2>
+            <calcite-action
+              data-reset="copies"
+              icon="reset"
+              text="Reset copy lists"
+              title="Reset copy lists"
+            ></calcite-action>
+          </div>
+          <div class="case-grid">
+            <div class="fixture">
+              <h3>Copy-only catalog <output data-count="copy-catalog"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="copy-catalog"
+                drag-enabled
+                sort-disabled
+                group="copy-places"
+                label="Copy-only catalog"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>First collection <output data-count="copy-first"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="copy-first"
+                drag-enabled
+                group="copy-places"
+                label="First collection"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Second collection <output data-count="copy-second"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="copy-second"
+                drag-enabled
+                group="copy-places"
+                label="Second collection"
+              ></calcite-list>
+            </div>
+          </div>
+        </section>
+        <section class="scenario" id="acceptance">
+          <div class="section-heading">
+            <h2>04. Capacity, canPull, and canPut</h2>
+            <calcite-action
+              data-reset="acceptance"
+              icon="reset"
+              text="Reset acceptance rules"
+              title="Reset acceptance rules"
+            ></calcite-action>
+          </div>
+          <div class="case-controls">
+            <calcite-label layout="inline"
+              >Destination capacity
+              <calcite-input-number id="capacity" min="0" max="10" step="1" value="2" scale="s"></calcite-input-number
+            ></calcite-label>
+          </div>
+          <div class="case-grid">
+            <div class="fixture">
+              <h3>Move source <output data-count="rules-source"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="rules-source"
+                drag-enabled
+                group="rules-places"
+                label="Move source"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Limited destination <output data-count="rules-capacity"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="rules-capacity"
+                drag-enabled
+                group="rules-places"
+                label="Limited destination"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>canPull: false <output data-count="rules-no-pull"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="rules-no-pull"
+                drag-enabled
+                group="rules-places"
+                label="Cannot pull"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>canPut: false <output data-count="rules-no-put"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="rules-no-put"
+                drag-enabled
+                group="rules-places"
+                label="Cannot put"
+              ></calcite-list>
+            </div>
+          </div>
+        </section>
+        <section class="scenario" id="disabled">
+          <div class="section-heading">
+            <h2>05. Disabled items, lists, and sorting</h2>
+            <calcite-action
+              data-reset="disabled"
+              icon="reset"
+              text="Reset disabled states"
+              title="Reset disabled states"
+            ></calcite-action>
+          </div>
+          <div class="case-controls">
+            <calcite-label layout="inline"
+              ><calcite-checkbox checked data-target="disabled-target" data-property="disabled"></calcite-checkbox
+              >Disable destination</calcite-label
+            >
+            <calcite-label layout="inline"
+              ><calcite-checkbox checked data-target="locked-order" data-property="sortDisabled"></calcite-checkbox>Lock
+              destination order</calcite-label
+            >
+          </div>
+          <div class="case-grid">
+            <div class="fixture">
+              <h3>Mixed item states <output data-count="disabled-source"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="disabled-source"
+                drag-enabled
+                group="disabled-places"
+                label="Mixed item states"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Disabled destination <output data-count="disabled-target"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="disabled-target"
+                disabled
+                drag-enabled
+                group="disabled-places"
+                label="Disabled destination"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Transfers without reordering <output data-count="locked-order"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="locked-order"
+                drag-enabled
+                sort-disabled
+                group="disabled-places"
+                label="Locked order"
+              ></calcite-list>
+            </div>
+          </div>
+        </section>
+        <section class="scenario" id="vetoes">
+          <div class="section-heading">
+            <h2>06. Cancelable before-order events</h2>
+            <calcite-action data-reset="vetoes" icon="reset" text="Reset vetoes" title="Reset vetoes"></calcite-action>
+          </div>
+          <div class="case-controls">
+            <calcite-label layout="inline"
+              ><calcite-checkbox id="veto-source-enabled"></calcite-checkbox>Veto source</calcite-label
+            >
+            <calcite-label layout="inline"
+              ><calcite-checkbox id="veto-destination-enabled"></calcite-checkbox>Veto destination</calcite-label
+            >
+          </div>
+          <div class="case-grid">
+            <div class="fixture">
+              <h3>Source <output data-count="veto-source"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="veto-source"
+                drag-enabled
+                group="veto-places"
+                label="Veto source"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Destination <output data-count="veto-destination"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="veto-destination"
+                drag-enabled
+                group="veto-places"
+                label="Veto destination"
+              ></calcite-list>
+            </div>
+          </div>
+        </section>
+        <section class="scenario" id="manual">
+          <div class="section-heading">
+            <h2>07. Application-managed moves and copies</h2>
+            <calcite-action
+              data-reset="manual"
+              icon="reset"
+              text="Reset manual ordering"
+              title="Reset manual ordering"
+            ></calcite-action>
+          </div>
+          <div class="case-controls">
+            <calcite-label layout="inline"
+              ><calcite-checkbox id="apply-manual" data-apply-manual checked></calcite-checkbox>Apply order
+              requests</calcite-label
+            >
+          </div>
+          <div class="case-grid">
+            <div class="fixture">
+              <h3>Manual copy catalog <output data-count="manual-catalog"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="manual-catalog"
+                drag-enabled
+                sort-disabled
+                sort-mode="manual"
+                group="manual-places"
+                label="Manual catalog"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Manual source <output data-count="manual-source"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="manual-source"
+                drag-enabled
+                sort-mode="manual"
+                group="manual-places"
+                label="Manual source"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Manual destination <output data-count="manual-destination"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="manual-destination"
+                drag-enabled
+                sort-mode="manual"
+                group="manual-places"
+                label="Manual destination"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Automatic peer, same group <output data-count="manual-automatic"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="manual-automatic"
+                drag-enabled
+                group="manual-places"
+                label="Automatic peer"
+              ></calcite-list>
+            </div>
+          </div>
+          <pre class="state-output" data-state></pre>
+        </section>
+        <section class="scenario" id="groups">
+          <div class="section-heading">
+            <h2>08. Isolated groups</h2>
+            <calcite-action data-reset="groups" icon="reset" text="Reset groups" title="Reset groups"></calcite-action>
+          </div>
+          <div class="case-grid">
+            <div class="fixture">
+              <h3>Group A <output data-count="group-a"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="group-a"
+                drag-enabled
+                group="isolated-a"
+                label="Group A"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Group B <output data-count="group-b"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="group-b"
+                drag-enabled
+                group="isolated-b"
+                label="Group B"
+              ></calcite-list>
+            </div>
+          </div>
+        </section>
+        <section class="scenario" id="live">
+          <div class="section-heading">
+            <h2>09. Live mutations during a drag</h2>
+            <calcite-action
+              data-reset="live"
+              icon="reset"
+              text="Reset live mutations"
+              title="Reset live mutations"
+            ></calcite-action>
+          </div>
+          <div class="case-controls">
+            <calcite-label
+              >Mutation
+              <calcite-select id="live-operation" scale="s">
+                <calcite-option value="insert-source">Insert first source item</calcite-option>
+                <calcite-option value="remove-first-source">Remove first source item</calcite-option>
+                <calcite-option value="remove-dragged">Remove dragged item</calcite-option>
+                <calcite-option value="insert-destination">Insert first destination item</calcite-option>
+                <calcite-option value="remove-target">Remove indicated item</calcite-option>
+                <calcite-option value="disable-source">Disable source</calcite-option>
+                <calcite-option value="disable-destination">Disable destination</calcite-option>
+                <calcite-option value="disable-dragging">Disable destination dragging</calcite-option>
+                <calcite-option value="disconnect-destination">Disconnect destination</calcite-option>
+              </calcite-select>
+            </calcite-label>
+            <calcite-label
+              >Delay (seconds)<calcite-input-number
+                id="live-delay"
+                min="0.2"
+                max="10"
+                step="0.2"
+                value="1"
+                scale="s"
+              ></calcite-input-number
+            ></calcite-label>
+            <calcite-label layout="inline"
+              ><calcite-checkbox id="queue-mutation" checked></calcite-checkbox>Queue on drag start</calcite-label
+            >
+            <calcite-label layout="inline"
+              ><calcite-checkbox data-apply-manual checked></calcite-checkbox>Apply order requests</calcite-label
+            >
+            <calcite-action
+              id="apply-mutation"
+              icon="pencil"
+              text="Apply mutation now"
+              title="Apply mutation now"
+            ></calcite-action>
+            <output id="mutation-status" class="muted" aria-live="polite">Unchanged</output>
+          </div>
+          <div class="case-grid">
+            <div class="fixture">
+              <h3>Live source <output data-count="live-source"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="live-source"
+                drag-enabled
+                sort-mode="manual"
+                group="live-places"
+                label="Live source"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Live destination <output data-count="live-destination"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="live-destination"
+                drag-enabled
+                sort-mode="manual"
+                group="live-places"
+                label="Live destination"
+              ></calcite-list>
+            </div>
+          </div>
+          <pre class="state-output" data-state></pre>
+        </section>
+        <section class="scenario" id="filtering">
+          <div class="section-heading">
+            <h2>10. Filtering and selection</h2>
+            <calcite-action
+              data-reset="filtering"
+              icon="reset"
+              text="Reset filtering"
+              title="Reset filtering"
+            ></calcite-action>
+          </div>
+          <div class="case-grid">
+            <div class="fixture">
+              <h3>Filtered source <output data-count="filter-source"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="filter-source"
+                filter-enabled
+                selection-mode="multiple"
+                drag-enabled
+                group="filtered-places"
+                label="Filtered source"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Filtered destination <output data-count="filter-destination"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="filter-destination"
+                filter-enabled
+                selection-mode="multiple"
+                drag-enabled
+                group="filtered-places"
+                label="Filtered destination"
+              ></calcite-list>
+            </div>
+          </div>
+        </section>
+        <section class="scenario" id="rtl">
+          <div class="section-heading">
+            <h2>11. Right-to-left layout</h2>
+            <calcite-action
+              data-reset="rtl"
+              icon="reset"
+              text="Reset RTL lists"
+              title="Reset RTL lists"
+            ></calcite-action>
+          </div>
+          <div class="case-grid" dir="rtl">
+            <div class="fixture">
+              <h3>RTL source <output data-count="rtl-source"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="rtl-source"
+                drag-enabled
+                group="rtl-places"
+                label="RTL source"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>RTL destination <output data-count="rtl-destination"></output></h3>
+              <calcite-list
+                class="drop-list"
+                id="rtl-destination"
+                drag-enabled
+                group="rtl-places"
+                label="RTL destination"
+              ></calcite-list>
+            </div>
+          </div>
+        </section>
+        <section class="scenario" id="scrolling">
+          <div class="section-heading">
+            <h2>12. Long lists and autoscroll</h2>
+            <calcite-action
+              data-reset="scrolling"
+              icon="reset"
+              text="Reset long lists"
+              title="Reset long lists"
+            ></calcite-action>
+          </div>
+          <div class="case-grid">
+            <div class="fixture">
+              <h3>Long source <output data-count="scroll-source"></output></h3>
+              <calcite-list
+                class="drop-list scroll-list"
+                id="scroll-source"
+                drag-enabled
+                group="scroll-places"
+                label="Long source"
+              ></calcite-list>
+            </div>
+            <div class="fixture">
+              <h3>Long destination <output data-count="scroll-destination"></output></h3>
+              <calcite-list
+                class="drop-list scroll-list"
+                id="scroll-destination"
+                drag-enabled
+                group="scroll-places"
+                label="Long destination"
+              ></calcite-list>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module">
+      import { html, render } from "lit";
+      import { repeat } from "lit/directives/repeat.js";
 
-      <!-- use this page for quickly setting up your page for a bug fix/repro cases or feature enhancement -->
-      <!-- you can add a demo snippet by running `pnpm snippet` -->
+      await Promise.all(
+        ["calcite-list", "calcite-list-item", "calcite-checkbox"].map((tag) => customElements.whenDefined(tag)),
+      );
 
-      <!-- demo snippet end -->
-    </demo-dom-swapper>
-    <demo-options></demo-options>
+      const contexts = new Map();
+      const listContexts = new WeakMap();
+      const sections = [...document.querySelectorAll(".scenario")];
+      const initialSections = new Map(sections.map((section) => [section.id, section.cloneNode(true)]));
+      const directItems = (list) => [...list.children].filter((item) => item.localName === "calcite-list-item");
+      const getList = (section, id) => section.querySelector(`#${id}`);
+      const model = (label) => ({ id: crypto.randomUUID(), label });
+
+      function createItem(
+        label,
+        {
+          description = "",
+          value = crypto.randomUUID(),
+          children = [],
+          disabled = false,
+          dragDisabled = false,
+          selected = false,
+        } = {},
+      ) {
+        const item = document.createElement("calcite-list-item");
+        item.setAttribute("label", label);
+        item.setAttribute("description", description);
+        item.setAttribute("value", value);
+        item.toggleAttribute("disabled", disabled);
+        item.toggleAttribute("drag-disabled", dragDisabled);
+        item.toggleAttribute("selected", selected);
+        if (children.length) {
+          item.setAttribute("expanded", "");
+          const list = document.createElement("calcite-list");
+          list.setAttribute("label", `${label} children`);
+          list.setAttribute("group", "nested-places");
+          list.setAttribute("drag-enabled", "");
+          list.setAttribute("display-mode", "nested");
+          list.className = "nested-list";
+          list.append(
+            ...children.map((child) =>
+              typeof child === "string" ? createItem(child) : createItem(child.label, child),
+            ),
+          );
+          item.append(list);
+        }
+        return item;
+      }
+
+      function populate(section, id, labels) {
+        const list = getList(section, id);
+        const empty = document.createElement("div");
+        empty.slot = "empty-content";
+        empty.className = "empty-state";
+        empty.textContent = "No places";
+        list.append(
+          empty,
+          ...labels.map((entry) => (typeof entry === "string" ? createItem(entry) : createItem(entry.label, entry))),
+        );
+        return list;
+      }
+
+      function updateCounts(section) {
+        section.querySelectorAll("[data-count]").forEach((output) => {
+          const list = getList(section, output.dataset.count);
+          output.value = list ? String(directItems(list).length) : "Disconnected";
+        });
+      }
+
+      function renderManual(context) {
+        context.items.forEach((items, list) => {
+          render(
+            html`
+              ${repeat(
+                items,
+                (item) => item.id,
+                (item) => html`<calcite-list-item label=${item.label} value=${item.id}></calcite-list-item>`,
+              )}
+              <div class="empty-state" slot="empty-content">No places</div>
+            `,
+            list,
+          );
+        });
+        context.section.querySelector("[data-state]").textContent = JSON.stringify(
+          Object.fromEntries([...context.items].map(([list, items]) => [list.label, items.map((item) => item.label)])),
+          null,
+          2,
+        );
+        updateCounts(context.section);
+      }
+
+      const setups = {
+        transfers({ section }) {
+          populate(section, "places-planned", [
+            { label: "Narnia", description: "Land full of forests and valleys", value: "narnia" },
+            { label: "Kings Landing", description: "Capital of the Seven Kingdoms", value: "kings-landing" },
+            { label: "Neverland", description: "Where you never have to grow up", value: "neverland" },
+          ]);
+          populate(section, "places-visited", [
+            { label: "Gotham City", description: "Home to Wayne Industries", value: "gotham-city" },
+            { label: "The Shire", description: "Adventure at your fingertips", value: "the-shire" },
+            { label: "Hogsmeade", description: "The Three Broomsticks", value: "hogsmeade" },
+          ]);
+          populate(section, "places-empty", []);
+        },
+        nested({ section }) {
+          populate(section, "tree-source", [
+            {
+              label: "Narnia",
+              description: "Parent",
+              children: [
+                {
+                  label: "Lantern Waste",
+                  description: "Child",
+                  children: ["The lamppost", "Mr. Tumnus's cave", "The western woods"],
+                },
+                { label: "Eastern coast", description: "Child", children: ["Cair Paravel", "The great river"] },
+              ],
+            },
+            {
+              label: "Middle-earth",
+              description: "Parent",
+              children: [{ label: "The Shire", description: "Child", children: ["Bag End", "Buckland"] }, "Rivendell"],
+            },
+          ]);
+          populate(section, "tree-destination", [
+            {
+              label: "Expedition",
+              children: [{ label: "First stop", children: ["Base camp", "Lookout"] }, "Second stop"],
+            },
+          ]);
+        },
+        copies({ section }) {
+          const catalog = populate(section, "copy-catalog", ["Map", "Compass", "Field notebook"]);
+          catalog.canPull = () => "clone";
+          catalog.canPut = () => false;
+          populate(section, "copy-first", ["Camera"]);
+          populate(section, "copy-second", []);
+        },
+        acceptance({ section }) {
+          const source = populate(section, "rules-source", ["Narnia", "Neverland", "The Shire"]);
+          source.canPull = ({ fromEl, dragEl }) => fromEl.contains(dragEl);
+          const capacity = populate(section, "rules-capacity", ["Gotham City"]);
+          capacity.canPut = ({ toEl }) => directItems(toEl).length < Number(section.querySelector("#capacity").value);
+          populate(section, "rules-no-pull", ["Reserved place", "Protected place"]).canPull = () => false;
+          populate(section, "rules-no-put", ["Outbound only"]).canPut = () => false;
+        },
+        disabled({ section }) {
+          populate(section, "disabled-source", [
+            "Movable place",
+            { label: "Drag-disabled place", dragDisabled: true },
+            { label: "Disabled place", disabled: true },
+            "Another movable place",
+          ]);
+          populate(section, "disabled-target", ["Disabled destination item"]);
+          populate(section, "locked-order", ["First locked place", "Second locked place"]);
+        },
+        vetoes({ section }) {
+          populate(section, "veto-source", ["Narnia", "Neverland", "The Shire"]);
+          populate(section, "veto-destination", ["Gotham City", "Hogsmeade"]);
+        },
+        manual(context) {
+          const { section } = context;
+          const catalog = getList(section, "manual-catalog");
+          catalog.canPull = () => "clone";
+          catalog.canPut = () => false;
+          context.items = new Map([
+            [catalog, ["Map", "Compass"].map(model)],
+            [getList(section, "manual-source"), ["Narnia", "Neverland", "The Shire"].map(model)],
+            [getList(section, "manual-destination"), ["Gotham City"].map(model)],
+          ]);
+          populate(section, "manual-automatic", ["Automatic-only place"]);
+          renderManual(context);
+        },
+        groups({ section }) {
+          populate(section, "group-a", ["Narnia", "Neverland", "The Shire"]);
+          populate(section, "group-b", ["Gotham City", "Hogsmeade", "Rivendell"]);
+        },
+        live(context) {
+          const { section } = context;
+          context.items = new Map([
+            [
+              getList(section, "live-source"),
+              ["First place", "Second place", "Third place", "Fourth place"].map(model),
+            ],
+            [getList(section, "live-destination"), ["Existing first", "Existing second", "Existing third"].map(model)],
+          ]);
+          context.addedItems = 0;
+          renderManual(context);
+        },
+        filtering({ section }) {
+          populate(section, "filter-source", [
+            { label: "Narnia", description: "Forest", selected: true },
+            { label: "Neverland", description: "Island" },
+            { label: "The Shire", description: "Countryside" },
+            { label: "Gotham City", description: "City" },
+            { label: "Rivendell", description: "Valley" },
+            { label: "Kings Landing", description: "City" },
+          ]);
+          populate(section, "filter-destination", ["Hogsmeade", "Buckland", "Cair Paravel"]);
+        },
+        rtl({ section }) {
+          populate(section, "rtl-source", ["Narnia", "Neverland", "The Shire"]);
+          populate(section, "rtl-destination", ["Gotham City", "Hogsmeade"]);
+        },
+        scrolling({ section }) {
+          populate(
+            section,
+            "scroll-source",
+            Array.from({ length: 40 }, (_, index) => `Source place ${String(index + 1).padStart(2, "0")}`),
+          );
+          populate(
+            section,
+            "scroll-destination",
+            Array.from({ length: 20 }, (_, index) => `Destination place ${String(index + 1).padStart(2, "0")}`),
+          );
+        },
+      };
+
+      function applyMutation(context) {
+        const { section, items } = context;
+        const source = getList(section, "live-source");
+        const destination = [...items.keys()].find((list) => list.id === "live-destination");
+        const operation = section.querySelector("#live-operation").value;
+        switch (operation) {
+          case "insert-source":
+            items.get(source).unshift(model(`Added source ${++context.addedItems}`));
+            break;
+          case "remove-first-source":
+            items.get(source).shift();
+            break;
+          case "remove-dragged": {
+            const dragged = context.activeDrag?.dragEl;
+            if (!dragged) {
+              section.querySelector("#mutation-status").value = "No active drag";
+              return;
+            }
+            items.set(
+              context.activeDrag.fromEl,
+              items.get(context.activeDrag.fromEl).filter((item) => item.id !== dragged.value),
+            );
+            break;
+          }
+          case "insert-destination":
+            items.get(destination).unshift(model(`Added destination ${++context.addedItems}`));
+            break;
+          case "remove-target": {
+            const target = section.querySelector("calcite-list-item[data-calcite-sort-position]");
+            if (!target) {
+              section.querySelector("#mutation-status").value = "No indicated item";
+              return;
+            }
+            const list = target.parentElement;
+            items.set(
+              list,
+              items.get(list).filter((item) => item.id !== target.value),
+            );
+            break;
+          }
+          case "disable-source":
+            source.disabled = true;
+            break;
+          case "disable-destination":
+            destination.disabled = true;
+            break;
+          case "disable-dragging":
+            destination.dragEnabled = false;
+            break;
+          case "disconnect-destination":
+            destination.remove();
+            break;
+        }
+        renderManual(context);
+        section.querySelector("#mutation-status").value = operation;
+      }
+
+      function initialize(section) {
+        const context = { section };
+        contexts.set(section.id, context);
+        setups[section.id](context);
+        section.querySelectorAll("calcite-list").forEach((list) => listContexts.set(list, context));
+        updateCounts(section);
+      }
+
+      function resetScenario(id) {
+        const replacement = initialSections.get(id).cloneNode(true);
+        const context = contexts.get(id);
+        clearTimeout(context.mutationTimer);
+        context.section.replaceWith(replacement);
+        initialize(replacement);
+      }
+
+      sections.forEach((section) => {
+        const link = document.createElement("a");
+        link.href = `#${section.id}`;
+        link.textContent = section.querySelector("h2").textContent;
+        document.querySelector("#scenario-nav").append(link);
+        initialize(section);
+      });
+
+      document.addEventListener("click", (event) => {
+        const action = event.target.closest("calcite-action");
+        if (action?.dataset.reset) {
+          resetScenario(action.dataset.reset);
+        } else if (action?.id === "apply-mutation") {
+          applyMutation(contexts.get("live"));
+        } else if (action?.id === "reset-all") {
+          [...contexts.keys()].forEach(resetScenario);
+          document.querySelector("#event-log").replaceChildren();
+          document.querySelector("#last-event").value = "Idle";
+        } else if (action?.id === "clear-events") {
+          document.querySelector("#event-log").replaceChildren();
+          document.querySelector("#last-event").value = "Idle";
+        }
+      });
+
+      document.addEventListener("calciteCheckboxChange", (event) => {
+        const { target } = event;
+        if (target.dataset.target) {
+          document.getElementById(target.dataset.target)[target.dataset.property] = target.checked;
+        }
+      });
+
+      document.addEventListener("calciteListBeforeOrderChange", (event) => {
+        if (
+          (event.target.id === "veto-source" && document.querySelector("#veto-source-enabled").checked) ||
+          (event.target.id === "veto-destination" && document.querySelector("#veto-destination-enabled").checked)
+        ) {
+          event.preventDefault();
+        }
+      });
+
+      document.addEventListener("calciteListOrderRequest", (event) => {
+        const context = listContexts.get(event.target);
+        if (!context.section.querySelector("[data-apply-manual]").checked) {
+          return;
+        }
+        const { dragEl, fromEl, toEl, newIndex, operation } = event.detail;
+        const source = context.items.get(fromEl);
+        const destination = context.items.get(toEl);
+        const sourceIndex = source.findIndex((item) => item.id === dragEl.value);
+        if (sourceIndex === -1) {
+          return;
+        }
+        const restoreFocus = dragEl.matches(":focus-within");
+        const item =
+          operation === "clone"
+            ? { ...source[sourceIndex], id: crypto.randomUUID(), label: `${source[sourceIndex].label} (copy)` }
+            : source.splice(sourceIndex, 1)[0];
+        destination.splice(newIndex, 0, item);
+        renderManual(context);
+        if (restoreFocus) {
+          queueMicrotask(() =>
+            directItems(toEl)
+              .find((element) => element.value === item.id)
+              ?.setFocus(),
+          );
+        }
+      });
+
+      document.addEventListener("calciteListDragStart", (event) => {
+        const context = listContexts.get(event.detail.fromEl);
+        if (context?.section.id === "live") {
+          context.activeDrag = event.detail;
+          if (context.section.querySelector("#queue-mutation").checked) {
+            context.section.querySelector("#mutation-status").value = "Queued";
+            context.mutationTimer = setTimeout(
+              () => {
+                context.mutationTimer = undefined;
+                applyMutation(context);
+              },
+              Number(context.section.querySelector("#live-delay").value) * 1000,
+            );
+          }
+        }
+      });
+
+      document.addEventListener("calciteListDragEnd", (event) => {
+        const context = listContexts.get(event.detail.fromEl);
+        if (context?.section.id === "live") {
+          if (context.mutationTimer !== undefined) {
+            clearTimeout(context.mutationTimer);
+            context.mutationTimer = undefined;
+            context.section.querySelector("#mutation-status").value = "Queued mutation canceled";
+          }
+          context.activeDrag = undefined;
+        }
+      });
+
+      [
+        "calciteListDragStart",
+        "calciteListBeforeOrderChange",
+        "calciteListOrderRequest",
+        "calciteListOrderChange",
+        "calciteListDragEnd",
+      ].forEach((name) => {
+        document.addEventListener(name, (event) => {
+          const { fromEl, toEl, dragEl, oldIndex, newIndex, operation } = event.detail;
+          const context = listContexts.get(fromEl);
+          if (context) {
+            updateCounts(context.section);
+          }
+          const message = `${name.replace("calciteList", "")}${event.defaultPrevented ? " [vetoed]" : ""}: ${fromEl.label} -> ${toEl.label}; ${dragEl.label}; ${oldIndex ?? "-"} -> ${newIndex ?? "-"}${operation ? `; ${operation}` : ""}`;
+          const entry = document.createElement("li");
+          entry.textContent = message;
+          const log = document.querySelector("#event-log");
+          log.prepend(entry);
+          if (log.children.length > 30) {
+            log.lastElementChild.remove();
+          }
+          document.querySelector("#last-event").value = message;
+        });
+      });
+    </script>
   </body>
 </html>

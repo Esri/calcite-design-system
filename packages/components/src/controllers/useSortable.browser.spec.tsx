@@ -24,6 +24,7 @@ const {
   sortableInstances,
   dropTargets,
   dragOperation,
+  testState,
 } = vi.hoisted(() => ({
   createSortableSpy: vi.fn(),
   destroySortableSpy: vi.fn(),
@@ -39,6 +40,7 @@ const {
   optimisticSortingPlugin: vi.fn(),
   monitorListeners: new Map<string, unknown>(),
   dropTargets: new Map<unknown, unknown>(),
+  testState: { rendererRendering: Promise.resolve() },
   sortableInstances: [] as Array<{
     options: Record<string, unknown>;
     element: HTMLElement;
@@ -89,7 +91,9 @@ vi.mock("@dnd-kit/dom", () => {
     };
 
     renderer = {
-      rendering: Promise.resolve(),
+      get rendering() {
+        return testState.rendererRendering;
+      },
     };
 
     monitor = {
@@ -213,6 +217,7 @@ beforeEach(() => {
   dragOperation.position.current.x = 0;
   dragOperation.position.current.y = 0;
   dragOperation.source = undefined;
+  testState.rendererRendering = Promise.resolve();
 });
 
 afterEach(() => {
@@ -849,4 +854,36 @@ it("reuses slot sortables when dnd-kit indices match the reordered items", async
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
 
   expect(destroySortableSpy).toHaveBeenCalledTimes(2);
+});
+
+it("blocks pointer activation until the previous drop has committed", async () => {
+  const { component } = await mountDragEnabled();
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  const sourceSortable = getSortableFor(component, "one")!;
+  const source = { ...sourceSortable, sortable: sourceSortable };
+  const handle = component.el.querySelector<HTMLElement>(".handle")!;
+  const sensors = configuredSensors.mock.calls[0][0] as Array<{
+    options: { preventActivation: (event: PointerEvent, source: unknown) => boolean };
+  }>;
+  const preventActivation = sensors[0].options.preventActivation;
+  const pointerEvent = {
+    pointerType: "mouse",
+    composedPath: () => [handle],
+  } as unknown as PointerEvent;
+  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
+  const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
+  const rendering = Promise.withResolvers<void>();
+  testState.rendererRendering = rendering.promise;
+
+  dragStartListener({ operation: { source } });
+  dragEndListener({ canceled: false, operation: { source, target: source } });
+  await afterNextFrame();
+
+  expect(component.onDragEnd).not.toHaveBeenCalled();
+  expect(preventActivation(pointerEvent, source)).toBe(true);
+
+  rendering.resolve();
+  await vi.waitFor(() => expect(component.onDragEnd).toHaveBeenCalledOnce());
+  expect(preventActivation(pointerEvent, source)).toBe(false);
 });
