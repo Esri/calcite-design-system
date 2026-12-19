@@ -572,66 +572,6 @@ describe("drag and drop", () => {
     },
   );
 
-  it("preserves horizontal layout for copy placeholders", async () => {
-    const { el: source } = await mount<BlockGroup>(
-      <div>
-        <calcite-block-group drag-enabled group="horizontal-copy" id="copy-source" label="Source">
-          <calcite-block heading="Source" id="copy-source-block" />
-        </calcite-block-group>
-        <calcite-block-group
-          drag-enabled
-          group="horizontal-copy"
-          id="copy-destination"
-          label="Destination"
-          style="inline-size: 540px"
-        >
-          <calcite-block
-            heading="First"
-            id="copy-first-block"
-            style="display: inline-block; inline-size: 180px; vertical-align: top"
-          />
-          <calcite-block
-            heading="Second"
-            id="copy-second-block"
-            style="display: inline-block; inline-size: 180px; vertical-align: top"
-          />
-        </calcite-block-group>
-      </div>,
-    );
-    onTestFinished(() => commands.mouseUp());
-    source.canPull = vi.fn<NonNullable<BlockGroup["canPull"]>>(() => "clone");
-
-    const sourceBlock = page.getBySelector("#copy-source-block").element();
-    const firstBlock = page.getBySelector("#copy-first-block").element();
-    const secondBlock = page.getBySelector("#copy-second-block").element();
-    const handle = page.getBySelector("#copy-source-block calcite-sort-handle");
-    await expect.element(handle).toBeVisible();
-    await dragAndDrop(handle.element(), firstBlock, "right", { skipPointerUp: true });
-
-    expect(source.canPull).toHaveBeenCalled();
-    const copyPlaceholder = page.getBySelector('#copy-destination [data-dnd-placeholder="copy"]');
-    await expect.element(copyPlaceholder).toBeVisible();
-    const firstBounds = firstBlock.getBoundingClientRect();
-    const secondBounds = secondBlock.getBoundingClientRect();
-    const placeholderBounds = copyPlaceholder.element().getBoundingClientRect();
-    expect(firstBounds.top).toBe(secondBounds.top);
-    expect(placeholderBounds.top).toBe(firstBounds.top);
-    expect(placeholderBounds.left).toBe(firstBounds.right);
-    expect(placeholderBounds.right).toBe(secondBounds.left);
-    expect(placeholderBounds.width).toBe(firstBounds.width);
-
-    await commands.mouseUp();
-    const destination = page.getBySelector("#copy-destination > calcite-block");
-    await vi.waitFor(() => expect(destination.elements()).toHaveLength(3));
-    const destinationBlocks = destination.elements();
-    expect(destinationBlocks[0]).toBe(firstBlock);
-    expect(destinationBlocks[1]).toBe(sourceBlock);
-    expect(destinationBlocks[2]).toBe(secondBlock);
-    const sourceClone = source.querySelector("calcite-block")!;
-    expect(sourceClone).not.toBe(sourceBlock);
-    expect(sourceClone.id).toBe("");
-  });
-
   const renderWrappedBlockGroups = () =>
     mount<BlockGroup>(
       <div>
@@ -666,49 +606,6 @@ describe("drag and drop", () => {
         </calcite-block-group>
       </div>,
     );
-
-  it("inserts copied blocks after the last block in a wrapped row", async () => {
-    const { el: source } = await renderWrappedBlockGroups();
-    onTestFinished(() => commands.mouseUp());
-    source.canPull = () => "clone";
-
-    const handle = page.getBySelector("#wrapped-source-block calcite-sort-handle");
-    await expect.element(handle).toBeVisible();
-    const sourceBlock = page.getBySelector("#wrapped-source-block").element();
-    const firstBlock = page.getBySelector("#wrapped-first-block").element();
-    const secondBlock = page.getBySelector("#wrapped-second-block").element();
-    const thirdBlock = page.getBySelector("#wrapped-third-block").element();
-    expect(firstBlock.getBoundingClientRect().top).toBe(secondBlock.getBoundingClientRect().top);
-    expect(thirdBlock.getBoundingClientRect().top).toBeGreaterThan(
-      secondBlock.getBoundingClientRect().top,
-    );
-
-    await dragAndDrop(handle.element(), secondBlock, "right", {
-      skipPointerUp: true,
-      moveSteps: 2,
-    });
-    const placeholder = page.getBySelector('#wrapped-destination [data-dnd-placeholder="copy"]');
-    await expect.element(placeholder).toBeVisible();
-    expect(placeholder.element().previousElementSibling).toBe(secondBlock);
-
-    const placeholderBounds = placeholder.element().getBoundingClientRect();
-    await commands.mouseMove(
-      placeholderBounds.left + placeholderBounds.width / 2,
-      placeholderBounds.top + placeholderBounds.height / 2,
-    );
-    await commands.mouseUp();
-
-    const destination = page.getBySelector("#wrapped-destination > calcite-block");
-    await vi.waitFor(() => expect(destination.elements()).toHaveLength(4));
-    const destinationBlocks = destination.elements();
-    expect(destinationBlocks[0]).toBe(firstBlock);
-    expect(destinationBlocks[1]).toBe(secondBlock);
-    expect(destinationBlocks[2]).toBe(sourceBlock);
-    expect(destinationBlocks[3]).toBe(thirdBlock);
-    const sourceClone = source.querySelector("calcite-block")!;
-    expect(sourceClone).not.toBe(sourceBlock);
-    expect(sourceClone.id).toBe("");
-  });
 
   it("uses the horizontal axis for a single inline block", async () => {
     await mount<BlockGroup>(
@@ -904,15 +801,9 @@ describe("drag and drop", () => {
         { skipPointerUp: true },
       );
 
-      const draggedSourceBlock = page
-        .elementLocator(source)
-        .getBySelector("#copy-source[data-dnd-dragging]");
-      const copyPlaceholder = page
-        .elementLocator(source)
-        .getBySelector('[data-dnd-placeholder="clone"]');
-      await expect.element(draggedSourceBlock).toHaveAttribute("heading", "Copied heading");
+      await expect.poll(() => original.parentElement).toBe(destination);
       await expect
-        .element(copyPlaceholder.getByText("Copied heading", { exact: true }))
+        .element(page.elementLocator(source).getByText("Copied heading", { exact: true }))
         .toBeVisible();
       if (action === "cancel") {
         await userEvent.keyboard("{Escape}");

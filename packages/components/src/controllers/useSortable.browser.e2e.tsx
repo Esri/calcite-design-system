@@ -165,43 +165,52 @@ it("blocks another drag until the previous drop has committed", async () => {
   await vi.waitFor(() => expect(component.onDragEnd).toHaveBeenCalledTimes(2));
 });
 
-it("commits an off-center drag at the previewed destination index", async () => {
-  await mount(
-    html`<div style="display: flex; gap: 40px; padding: 20px">
-      <sortable-test id="source" drag-enabled group="transfer" style="width: 200px">
-        <div id="tall" style="height: 160px"><button class="handle">Move</button></div>
-      </sortable-test>
-      <sortable-test id="destination" drag-enabled group="transfer" style="width: 200px">
-        <div id="target" style="height: 48px">Target</div>
-      </sortable-test>
-    </div>`,
-    { dynamicComponents: [SortableTest] },
-  );
-  const item = page.getBySelector("#tall").element();
-  const target = page.getBySelector("#target").element();
-  const destination = page.getBySelector("#destination");
-  const destinationItems = destination.getBySelector(":scope > div:not([data-dnd-placeholder])");
-  const ended = vi.fn();
-  page.getBySelector("#source").element().addEventListener("test-drag-end", ended);
-  onTestFinished(() => commands.mouseUp());
-  await dragAndDrop(page.getByRole("button", { name: "Move" }).element(), target, "top", {
-    moveSteps: 3,
-    skipPointerUp: true,
-  });
-  const previewOrder = destinationItems.elements();
-  expect(previewOrder).toContain(item);
-  await commands.mouseUp();
-  await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
-  expect(destinationItems.elements()).toEqual(previewOrder);
-  expect(ended).toHaveBeenCalledWith(
-    expect.objectContaining({
-      detail: expect.objectContaining({
-        newIndex: previewOrder.indexOf(item),
-        toEl: destination.element(),
+it.each(["move", "clone"] as const)(
+  "commits an off-center %s at the previewed destination index",
+  async (operation) => {
+    await mount(
+      html`<div style="display: flex; gap: 40px; padding: 20px">
+        <sortable-test
+          id="source"
+          drag-enabled
+          group="transfer"
+          style="width: 200px"
+          .canPull=${() => (operation === "clone" ? "clone" : true)}
+        >
+          <div id="tall" style="height: 160px"><button class="handle">Move</button></div>
+        </sortable-test>
+        <sortable-test id="destination" drag-enabled group="transfer" style="width: 200px">
+          <div id="target" style="height: 48px">Target</div>
+        </sortable-test>
+      </div>`,
+      { dynamicComponents: [SortableTest] },
+    );
+    const item = page.getBySelector("#tall").element();
+    const target = page.getBySelector("#target").element();
+    const destination = page.getBySelector("#destination");
+    const destinationItems = destination.getBySelector(":scope > div:not([data-dnd-placeholder])");
+    const ended = vi.fn();
+    page.getBySelector("#source").element().addEventListener("test-drag-end", ended);
+    onTestFinished(() => commands.mouseUp());
+    await dragAndDrop(page.getByRole("button", { name: "Move" }).element(), target, "top", {
+      moveSteps: 3,
+      skipPointerUp: true,
+    });
+    const previewOrder = destinationItems.elements();
+    expect(previewOrder).toContain(item);
+    await commands.mouseUp();
+    await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
+    expect(destinationItems.elements()).toEqual(previewOrder);
+    expect(ended).toHaveBeenCalledWith(
+      expect.objectContaining({
+        detail: expect.objectContaining({
+          newIndex: previewOrder.indexOf(item),
+          toEl: destination.element(),
+        }),
       }),
-    }),
-  );
-});
+    );
+  },
+);
 
 it.each([true, false])(
   "preserves a policy move made during hover when canPut returns %s",

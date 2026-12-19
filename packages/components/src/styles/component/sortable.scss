@@ -29,13 +29,3 @@
 :host([data-dnd-dragging]) {
   box-shadow: var(--calcite-shadow-md);
 }
-
-::slotted([data-dnd-placeholder="copy"]) {
-  box-sizing: border-box;
-  flex: none;
-  border-width: var(--calcite-border-width-sm);
-  border-style: dashed;
-  border-color: var(--calcite-color-brand);
-  background-color: var(--calcite-theme-color-surface-3, var(--calcite-color-foreground-2));
-  pointer-events: none;
-}
