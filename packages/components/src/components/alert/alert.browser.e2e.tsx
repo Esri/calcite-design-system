@@ -5,7 +5,6 @@ import { page, userEvent } from "vitest/browser";
 
 import {
   defaults,
-  reflects,
   hidden,
   renders,
   t9n,
@@ -84,18 +83,6 @@ describe("defaults", () => {
   );
 });
 
-describe("reflects", () => {
-  reflects(
-    () => mount("calcite-alert"),
-    [
-      {
-        propertyName: "queue",
-        value: "last",
-      },
-    ],
-  );
-});
-
 describe("honors hidden attribute", () => {
   hidden(() => mount(<calcite-alert open />));
 });
@@ -139,7 +126,7 @@ it("retains close button during auto-close delay and closes when clicked", async
 
   vi.advanceTimersByTime(alertQueueTimeoutMs);
 
-  expect(alert.open).toBe(true);
+  await expect.element(alert).toHaveProperty("open", true);
 
   let closeButton = page.getBySelector(`#alert .${CSS.close}`);
   await expect.element(closeButton).toBeVisible();
@@ -155,7 +142,7 @@ it("retains close button during auto-close delay and closes when clicked", async
   await expect.element(closeButton).toBeVisible();
   await userEvent.click(closeButton);
 
-  expect(alert.open).toBe(false);
+  await expect.element(alert).toHaveProperty("open", false);
 });
 
 it("renders default and requested properties", async () => {
@@ -174,11 +161,11 @@ it("renders default and requested properties", async () => {
   const defaultIcon = page.getBySelector(`#default .${CSS.icon}`);
   const requestedIcon = page.getBySelector(`#requested .${CSS.icon}`);
 
-  expect(defaultAlert.kind).toBe("brand");
+  await expect.element(defaultAlert).toHaveProperty("kind", "brand");
   await expect.element(defaultClose).toBeInTheDocument();
   await expect.element(defaultIcon).not.toBeInTheDocument();
-  expect(requestedAlert.kind).toBe("warning");
-  expect(requestedAlert.autoCloseDuration).toBe("fast");
+  await expect.element(requestedAlert).toHaveProperty("kind", "warning");
+  await expect.element(requestedAlert).toHaveProperty("autoCloseDuration", "fast");
   await expect.element(requestedIcon).not.toBeInTheDocument();
 });
 
@@ -198,10 +185,10 @@ it("renders requested icons, including filled status icons", async () => {
 
   await expect.element(page.getBySelector(`#icon .${CSS.close}`)).toBeInTheDocument();
   await expect.element(page.getBySelector(`#icon .${CSS.icon}`)).toBeInTheDocument();
-  await expect.element(statusGlyph).toHaveAttribute("icon", "exclamationMarkTriangleF");
+  await expect.element(statusGlyph).toHaveAttribute("icon", "exclamation-mark-triangle-f");
 });
 
-it("closes after the configured auto-close duration", async () => {
+it("opens and closes after the configured auto-close duration", async () => {
   vi.useFakeTimers();
   const { el, reRender } = await mount<Alert>(
     <calcite-alert autoClose autoCloseDuration="fast" icon kind="success">
@@ -212,12 +199,16 @@ it("closes after the configured auto-close duration", async () => {
   el.open = true;
   await reRender();
   vi.advanceTimersByTime(alertQueueTimeoutMs);
-  await reRender();
-  expect(el.open).toBe(true);
+  await expect.element(el).toHaveProperty("open", true);
+  await expect.element(page.getByText("Title Text")).toBeVisible();
 
-  vi.advanceTimersByTime(DURATIONS.fast + alertQueueTimeoutMs);
-  await reRender();
-  expect(el.open).toBe(false);
+  vi.advanceTimersByTime(DURATIONS.fast - 1);
+  await expect.element(el).toHaveProperty("open", true);
+  await expect.element(page.getByText("Title Text")).toBeVisible();
+
+  vi.advanceTimersByTime(1);
+  await expect.element(el).toHaveProperty("open", false);
+  await expect.element(page.getByText("Title Text")).not.toBeVisible();
 });
 
 it("displays alerts according to their queue priority", async () => {
@@ -242,38 +233,85 @@ it("displays alerts according to their queue priority", async () => {
     alert3.manager.component.updateComplete,
   ]);
   vi.advanceTimersByTime(alertQueueTimeoutMs);
-  expect(alert1.active).toBe(false);
-  expect(alert2.active).toBe(false);
-  expect(alert3.active).toBe(true);
+  await expect.element(alert1).toHaveProperty("active", false);
+  await expect.element(alert2).toHaveProperty("active", false);
+  await expect.element(alert3).toHaveProperty("active", true);
 
   alert2.queue = "immediate";
   await alert2.manager.component.updateComplete;
   vi.advanceTimersByTime(alertQueueTimeoutMs);
-  expect(alert1.active).toBe(false);
-  expect(alert2.active).toBe(true);
-  expect(alert3.active).toBe(false);
+  await expect.element(alert1).toHaveProperty("active", false);
+  await expect.element(alert2).toHaveProperty("active", true);
+  await expect.element(alert3).toHaveProperty("active", false);
 
   alert1.queue = "next";
   await alert1.manager.component.updateComplete;
   alert2.open = false;
   await alert2.manager.component.updateComplete;
   vi.advanceTimersByTime(alertQueueTimeoutMs);
-  expect(alert1.active).toBe(true);
-  expect(alert2.active).toBe(false);
-  expect(alert3.active).toBe(false);
+  await expect.element(alert1).toHaveProperty("active", true);
+  await expect.element(alert2).toHaveProperty("active", false);
+  await expect.element(alert3).toHaveProperty("active", false);
 
   alert2.queue = "next";
   alert2.open = true;
   await alert2.manager.component.updateComplete;
-  expect(alert1.active).toBe(true);
-  expect(alert2.active).toBe(false);
+  await expect.element(alert1).toHaveProperty("active", true);
+  await expect.element(alert2).toHaveProperty("active", false);
 
   alert1.open = false;
   await alert1.manager.component.updateComplete;
   vi.advanceTimersByTime(alertQueueTimeoutMs);
-  expect(alert1.active).toBe(false);
-  expect(alert2.active).toBe(true);
-  expect(alert3.active).toBe(false);
+  await expect.element(alert1).toHaveProperty("active", false);
+  await expect.element(alert2).toHaveProperty("active", true);
+  await expect.element(alert3).toHaveProperty("active", false);
+});
+
+it("preserves the activation delay when an already-closed alert is assigned false", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const { el: closedAlert, reRender: reRenderClosedAlert } = await mount<Alert>(<calcite-alert />);
+  const { el: queuedAlert, reRender: reRenderQueuedAlert } = await mount<Alert>(<calcite-alert />);
+  const queuedAlertOpen = waitForEvent(queuedAlert, "calciteAlertOpen");
+
+  queuedAlert.open = true;
+  await reRenderQueuedAlert();
+  vi.advanceTimersByTime(alertQueueTimeoutMs - 1);
+
+  closedAlert.open = false;
+  await reRenderClosedAlert();
+  vi.advanceTimersByTime(1);
+
+  // Do not retry past the original activation deadline.
+  await expect.element(queuedAlert, { timeout: 0 }).toHaveProperty("active", true);
+  await queuedAlertOpen;
+});
+
+it("preserves the active alert and queue order when reassigning the default priority", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const { el: firstAlert, reRender } = await mount<Alert>(<calcite-alert open />);
+  const { el: secondAlert } = await mount<Alert>(<calcite-alert open />);
+  const firstAlertOpen = waitForEvent(firstAlert, "calciteAlertOpen");
+
+  vi.advanceTimersByTime(alertQueueTimeoutMs);
+  await firstAlertOpen;
+  await expect.element(firstAlert).toHaveProperty("active", true);
+  await expect.element(firstAlert).not.toHaveAttribute("queue");
+
+  firstAlert.queue = "last";
+  await reRender();
+  vi.advanceTimersByTime(alertQueueTimeoutMs);
+
+  await expect.element(firstAlert).toHaveAttribute("queue", "last");
+  await expect.element(firstAlert).toHaveProperty("active", true);
+  await expect.element(secondAlert).toHaveProperty("active", false);
+
+  const secondAlertOpen = waitForEvent(secondAlert, "calciteAlertOpen");
+  firstAlert.open = false;
+  await reRender();
+  vi.advanceTimersByTime(alertQueueTimeoutMs);
+
+  await expect.element(secondAlert).toHaveProperty("active", true);
+  await secondAlertOpen;
 });
 
 it("assigns placement classes", async () => {
@@ -361,36 +399,49 @@ it("updates the queued alert count when alerts are removed", async () => {
   await expect.element(chip).not.toBeInTheDocument();
 });
 
-it("auto-closes queued alerts in order", async () => {
+it("auto-closes queued alerts in order after restoring the first alert's default duration", async () => {
   vi.useFakeTimers();
   await mount(
     <>
-      <calcite-alert autoClose id="first-auto-close" open />
-      <calcite-alert autoClose id="second-auto-close" open />
+      <calcite-alert autoClose autoCloseDuration="fast" id="first-auto-close">
+        <div slot="title">First alert</div>
+      </calcite-alert>
+      <calcite-alert autoClose id="second-auto-close" />
     </>,
   );
   const first = page.getBySelector("#first-auto-close").element() as Alert["el"];
   const second = page.getBySelector("#second-auto-close").element() as Alert["el"];
-  vi.advanceTimersByTime(alertQueueTimeoutMs);
+  const firstTitle = page.getByText("First alert");
+  await expect.element(first).toHaveAttribute("auto-close-duration", "fast");
+  first.removeAttribute("auto-close-duration");
+  first.open = true;
+  second.open = true;
   await Promise.all([
     first.manager.component.updateComplete,
     second.manager.component.updateComplete,
   ]);
+  vi.advanceTimersByTime(alertQueueTimeoutMs);
 
   await expect
     .element(page.getBySelector("#first-auto-close calcite-chip"))
     .toHaveTextContent("+1");
-  vi.advanceTimersByTime(DURATIONS.medium);
+  await expect.element(firstTitle).toBeVisible();
+  await expect.element(first).not.toHaveAttribute("auto-close-duration");
+  vi.advanceTimersByTime(DURATIONS.medium - 1);
+  await expect.element(first).toHaveProperty("open", true);
+  await expect.element(firstTitle).toBeVisible();
+  vi.advanceTimersByTime(1);
   await first.manager.component.updateComplete;
-  expect(first.open).toBe(false);
+  await expect.element(first).toHaveProperty("open", false);
+  await expect.element(firstTitle).not.toBeVisible();
 
   vi.advanceTimersByTime(alertQueueTimeoutMs);
   await second.manager.component.updateComplete;
-  expect(second.active).toBe(true);
+  await expect.element(second).toHaveProperty("active", true);
 
   vi.advanceTimersByTime(DURATIONS.medium);
   await second.manager.component.updateComplete;
-  expect(second.open).toBe(false);
+  await expect.element(second).toHaveProperty("open", false);
 });
 
 describe("auto-close pause behavior", () => {
@@ -424,12 +475,12 @@ describe("auto-close pause behavior", () => {
 
     await userEvent.hover(container);
     vi.advanceTimersByTime(DURATIONS.medium);
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     await userEvent.unhover(container);
     vi.advanceTimersByTime(DURATIONS.medium);
     await el.manager.component.updateComplete;
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("pauses while focused and resumes after blur", async () => {
@@ -437,12 +488,12 @@ describe("auto-close pause behavior", () => {
 
     await (closeButton.element() as Action["el"]).setFocus();
     vi.advanceTimersByTime(DURATIONS.medium);
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     await userEvent.click(outsideButton);
     vi.advanceTimersByTime(DURATIONS.medium);
     await el.manager.component.updateComplete;
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 });
 

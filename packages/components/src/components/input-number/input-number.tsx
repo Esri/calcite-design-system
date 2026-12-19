@@ -13,6 +13,7 @@ import {
 } from "@arcgis/lumina";
 import { useDirection, useWatchAttributes } from "@arcgis/lumina/controllers";
 import { isPrimaryPointerButton, setRequestedIcon } from "../../utils/dom";
+import { type UseAffixWidth, useAffixWidth } from "../../controllers/useAffixWidth";
 import { Alignment, Scale, Status } from "../types";
 import { numberKeys } from "../../utils/key";
 import { getLabelText } from "../../utils/label";
@@ -23,6 +24,7 @@ import {
   BigDecimal,
   isValidNumber,
   parseNumberString,
+  sanitizeNumberCharacters,
   sanitizeNumberString,
 } from "../../utils/number";
 import { CSS_UTILITY } from "../../utils/resources";
@@ -61,136 +63,199 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the background color of the component's `clearable` and `number-button-type` elements.
+     *
+     * @public
      */
     "--calcite-input-actions-background-color": "*";
     /**
      * Specifies the background color of the component's `clearable` and `number-button-type` elements when hovered.
+     *
+     * @public
      */
     "--calcite-input-actions-background-color-hover": "*";
     /**
      * Specifies the background color of the component's `clearable` and `number-button-type` elements when pressed.
+     *
+     * @public
      */
     "--calcite-input-actions-background-color-press": "*";
     /**
      * Specifies the icon color of the component's `clearable` and `number-button-type` elements.
+     *
+     * @public
      */
     "--calcite-input-actions-icon-color": "*";
     /**
      * Specifies the icon color of the component's `clearable` and `number-button-type` elements when hovered.
+     *
+     * @public
      */
     "--calcite-input-actions-icon-color-hover": "*";
     /**
      * Specifies the icon color of the component's `clearable` and `number-button-type` elements when pressed.
+     *
+     * @public
      */
     "--calcite-input-actions-icon-color-press": "*";
     /**
      * When `loading`, specifies the background color of the component's `loading` element.
+     *
+     * @public
      */
     "--calcite-input-loading-background-color": "*";
     /**
      * When `loading`, specifies the fill color of the component's `loading` element.
+     *
+     * @public
      */
     "--calcite-input-loading-fill-color": "*";
     /**
      * Specifies the component's background color.
+     *
+     * @public
      */
     "--calcite-input-number-background-color": "*";
     /**
      * Specifies the component's border color.
+     *
+     * @public
      */
     "--calcite-input-number-border-color": "*";
     /**
      * Specifies the component's border radius.
+     *
+     * @public
      */
     "--calcite-input-number-corner-radius": "*";
     /**
      * Specifies the component's icon color.
+     *
+     * @public
      */
     "--calcite-input-number-icon-color": "*";
     /**
      * Specifies the component's height.
+     *
+     * @public
      */
     "--calcite-input-number-height": "*";
     /**
      * Specifies the text color of the component's placeholder.
+     *
+     * @public
      */
     "--calcite-input-number-placeholder-text-color": "*";
     /**
      * Specifies the component's text color.
+     *
+     * @public
      */
     "--calcite-input-number-text-color": "*";
     /**
      * Specifies the component's text color when focused.
+     *
+     * @public
      */
     "--calcite-input-number-text-color-focus": "*";
     /**
      * When `prefixText` is provided, specifies the width of the component's prefix element.
+     *
+     * @public
      */
     "--calcite-input-prefix-size": "*";
     /**
      * When `prefixText` is provided, specifies the text color of the component's prefix element.
+     *
+     * @public
      */
     "--calcite-input-prefix-text-color": "*";
     /**
      * When `suffixText` is provided, specifies the width of the component's suffix element.
+     *
+     * @public
      */
     "--calcite-input-suffix-size": "*";
     /**
      * When `suffixText` is provided, specifies the text color of the component's suffix element.
+     *
+     * @public
      */
     "--calcite-input-suffix-text-color": "*";
     /**
      * When `inlineEdit` is defined and `inlineEditing` is not set, specifies the component's background color when hovered.
+     *
+     * @public
      */
     "--calcite-input-number-inline-edit-background-color-hover": "*";
     /**
      * When `inlineEdit` is defined, specifies the background color of the component's editing controls.
+     *
+     * @public
      */
     "--calcite-input-number-inline-edit-control-background-color": "*";
     /**
      * When `inlineEdit` is defined, specifies the background color of the component's editing controls when hovered.
+     *
+     * @public
      */
     "--calcite-input-number-inline-edit-control-background-color-hover": "*";
     /**
      * When `inlineEdit` is defined, specifies the background color of the component's editing controls when pressed.
+     *
+     * @public
      */
     "--calcite-input-number-inline-edit-control-background-color-press": "*";
     /**
      * When `inlineEdit` is defined, specifies the corner radius of the component's editing controls.
+     *
+     * @public
      */
     "--calcite-input-number-inline-edit-control-corner-radius": "*";
     /**
      * When `inlineEdit` is `true`, specifies the loader color of the component's confirm control.
+     *
+     * @public
      */
     "--calcite-input-number-inline-edit-control-loader-color": "*";
     /**
      * When `inlineEdit` is defined, specifies the text color of the component's editing controls.
+     *
+     * @public
      */
     "--calcite-input-number-inline-edit-control-text-color": "*";
     /**
      * When `inlineEdit` is defined, specifies the text color of the component's editing controls when pressed or hovered.
+     *
+     * @public
      */
     "--calcite-input-number-inline-edit-control-text-color-press": "*";
   }
 }
 
+/** @public */
 interface InputNumberSlots {
   /**
    * A slot for positioning a `calcite-action` or other interactive content adjacent to the component.
+   *
+   * @public
    */
   action: Node[];
   /**
    * A slot for rendering content next to the component's `labelText`.
+   *
+   * @public
    */
   "label-content": Node[];
 }
 
 /**
+ * @public
  * @docGroup Inputs
  */
 export class InputNumber extends LitElement implements LabelableComponent, NumericInputComponent {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: InputNumberSlots;
 
   //#endregion
@@ -214,6 +279,26 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
 
   /** number text input element for locale */
   private childNumberRef = createRef<HTMLInputElement>();
+  prefixRef = createRef<HTMLDivElement>();
+  suffixRef = createRef<HTMLDivElement>();
+  private _affixWidth = useAffixWidth<InputNumber>({
+    getTrailingWidth: (affix) =>
+      affix === "suffix"
+        ? Math.ceil(this.numberButtonWrapperRef.value?.getBoundingClientRect().width ?? 0)
+        : 0,
+    trailingWidthReady: async () => {
+      const actions = this.numberButtonWrapperRef.value?.querySelectorAll("calcite-action") ?? [];
+      await Promise.all(Array.from(actions, (action) => action.componentOnReady()));
+    },
+    trailingWidthProperties: ["numberButtonType", "readOnly"],
+  })(this);
+
+  private numberButtonWrapperRef = createRef<HTMLDivElement>();
+
+  /** @private */
+  @property({ attribute: false, useDefault: true }) get affixWidth(): UseAffixWidth {
+    return this._affixWidth;
+  }
 
   private enableInlineEditingButtonRef = createRef<Action["el"]>();
 
@@ -253,8 +338,6 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
@@ -334,159 +417,235 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
 
   //#region Public Properties
 
-  /** Specifies the text alignment of the component's `value`. */
-  @property({ reflect: true }) alignment: Alignment = "start";
+  /**
+   * Specifies the text alignment of the component's `value`.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) alignment: Alignment = "start";
 
   /**
-   * Specifies the type of content to autocomplete, for use in forms.
-   * Read the native attribute's documentation on MDN for more info.
-   *
-   * @see [MDN - autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete)
+   * @public
+   * @copyDoc
    */
   @property() autocomplete?: AutoFill;
 
-  /** When `true` and the component has a `value`, a clear button is displayed. */
-  @property({ reflect: true }) clearable = false;
+  /**
+   * When `true` and the component has a `value`, a clear button is displayed.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) clearable = false;
 
   /**
-   * When `true`, prevents interaction and decreases the component's opacity.
-   *
-   * @see [MDN - disabled](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/disabled)
+   * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
-  /** @copyDoc  */
-  @property({ reflect: true }) inlineEditing = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) inlineEditing = false;
 
-  /** @copyDoc  */
-  @property({ reflect: true, converter: inlineEditConverter }) inlineEdit:
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, converter: inlineEditConverter, useDefault: true }) inlineEdit:
     | boolean
     | "controls-disabled" = false;
 
-  /** @copyDoc  */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() inlineEditingBeforeConfirm?: () => Promise<void>;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) form?: string;
 
-  /** When `true`, number values are displayed with a group separator corresponding to the language and country format. */
-  @property({ reflect: true }) groupSeparator = false;
+  /**
+   * When `true`, number values are displayed with a group separator corresponding to the language and country format.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) groupSeparator = false;
 
   /**
-   * Specifies an icon to display.
-   *
+   * @public
+   * @copyDoc
    * @futureBreaking Remove boolean type as it is not supported.
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
-  /** When `true` and the element direction is right-to-left (`"rtl"`), flips the component`s `icon`. */
-  @property({ reflect: true }) iconFlipRtl = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
-  /** When `true`, restricts the component to integer numbers only and disables exponential notation. */
-  @property() integer = false;
+  /**
+   * When `true`, restricts the component to integer numbers only and disables exponential notation.
+   *
+   * @public
+   */
+  @property({ useDefault: true }) integer = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() label?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() labelText?: string;
 
-  /** When `true`, displays a busy indicator. */
-  @property({ reflect: true }) loading = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * Toggles locale formatting for numbers.
-   *
-   * @private
    */
-  @property() localeFormat = false;
+  @property({ useDefault: true }) localeFormat = false;
 
   /**
    * When the component resides in a form,
    * specifies the maximum `value`.
    *
+   * @public
    * @see [MDN - max](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#max)
    */
   @property({ reflect: true }) max?: number;
 
-  /** @copyDoc */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property() messageOverrides?: Omit<typeof this.messages._overrides, "invalidNumber">;
 
   /**
    * When the component resides in a form,
    * specifies the minimum `value`.
    *
+   * @public
    * @see [MDN - min](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#min)
    */
   @property({ reflect: true }) min?: number;
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - name](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#name)
    */
   @property({ reflect: true }) name?: string;
 
-  /** Specifies the placement of the buttons. */
-  @property({ reflect: true }) numberButtonType: InputPlacement = "vertical";
+  /**
+   * Specifies the placement of the buttons.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) numberButtonType: InputPlacement = "vertical";
 
-  /** Specifies the Unicode numeral system used by the component for localization. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 
   /**
    * Specifies the component's placeholder text.
    *
+   * @public
    * @see [MDN - placeholder](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#placeholder)
    */
   @property() placeholder?: string;
 
-  /** Specifies text to display at the start of the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() prefixText?: string;
 
   /**
    * When `true`, the component's `value` can be read, but cannot be modified.
    *
+   * @public
    * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
    * the component must have a `value` in order for the form to submit.
+   *
+   * @public
    */
-  @property({ reflect: true }) required = false;
-
-  /** Specifies the size of the component. */
-  @property({ reflect: true }) scale: Scale = "m";
-
-  /** Specifies the input field's status, which determines message and icons. */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
-   * Specifies the granularity that the component's `value` must adhere to.
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
+
+  /**
+   * Specifies the granularity the component's `value` must adhere to.
    *
+   * @public
    * @see [MDN - step](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/step)
    */
   @property({ reflect: true }) step?: number | "any";
 
-  /** Specifies text to display at the end of the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() suffixText?: string;
 
-  /** Specifies the validation icon to display under the component. */
+  /**
+   * Specifies the validation icon to display under the component.
+   *
+   * @public
+   */
   @property({ reflect: true, converter: stringOrBoolean }) validationIcon?: IconName | boolean;
 
-  /** Specifies the validation message to display under the component. */
+  /**
+   * Specifies the validation message to display under the component.
+   *
+   * @public
+   */
   @property() validationMessage?: string;
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - ValidityState](https://developer.mozilla.org/en-US/docs/Web/API/ValidityState)
    */
   @property({ readOnly: true }) validity!: ValidityState;
 
-  /** The component's value. */
-  @property()
+  /**
+   * Specifies the component's value.
+   *
+   * @public
+   */
+  @property({ useDefault: true })
   get value(): string {
     return this._value;
   }
@@ -508,7 +667,10 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
 
   //#region Public Methods
 
-  /** Selects the text of the component's `value`. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @method()
   async selectText(): Promise<void> {
     this.childNumberRef.value?.select();
@@ -517,8 +679,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
   /**
    * Sets focus on the component.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -530,26 +692,46 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
 
   //#region Events
 
-  /** Fires each time a new `value` is committed. */
+  /**
+   * Fires each time a new `value` is committed.
+   *
+   * @public
+   */
   calciteInputNumberChange = createEvent({ cancelable: false });
 
-  /** When `inlineEdit` is defined, fires when editing is cancelled. */
+  /**
+   * When `inlineEdit` is defined, fires when editing is cancelled.
+   *
+   * @public
+   */
   calciteInputNumberInlineEditingCancel = createEvent({ cancelable: false });
 
-  /** When `inlineEdit` is defined, fires when `inlineEditing` is enabled or disabled. */
+  /**
+   * When `inlineEdit` is defined, fires when `inlineEditing` is enabled or disabled.
+   *
+   * @public
+   */
   calciteInputNumberInlineEditingChange = createEvent({ cancelable: false });
 
-  /** When `inlineEdit` is `true`, fires after editing is confirmed. */
+  /**
+   * When `inlineEdit` is `true`, fires after editing is confirmed.
+   *
+   * @public
+   */
   calciteInputNumberInlineEditingConfirm = createEvent({ cancelable: false });
 
-  /** When `inlineEdit` is `false`, fires each time a new `value` is typed. */
+  /**
+   * When `inlineEdit` is `false`, fires each time a new `value` is typed.
+   *
+   * @public
+   */
   calciteInputNumberInput = createEvent();
 
-  /** @private */
   calciteInternalInputNumberBlur = createEvent({ cancelable: false });
 
-  /** @private */
   calciteInternalInputNumberFocus = createEvent({ cancelable: false });
+  /** @private */
+  calciteInternalAffixChange = createEvent({ cancelable: false });
 
   //#endregion
 
@@ -560,6 +742,11 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     useLabel(this);
     this.listen("click", this.clickHandler);
     this.listen("keydown", this.keyDownHandler);
+    this.listen("luminaFormResetCallback", () => {
+      if (this.defaultValue === "") {
+        this.setNumberValue({ origin: "direct", value: "" });
+      }
+    });
   }
 
   override connectedCallback(): void {
@@ -900,6 +1087,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       return;
     }
 
+    const inputElement = event.currentTarget as HTMLInputElement;
     const value = this.valueForEditing;
 
     if (value === "Infinity" || value === "-Infinity") {
@@ -939,14 +1127,13 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       if (event.key === "Enter") {
         if (this.isStagingInlineEditingValue) {
           event.preventDefault();
-          const input = event.currentTarget as HTMLInputElement;
           if (!this.inlineEditControlsDisabled) {
             await this.inlineEditManager.confirm(this.inlineEditingBeforeConfirm, (loading) => {
               this.inlineEditingLoading = loading;
             });
             this.focusEnableInlineEditingButton();
           } else {
-            input.blur();
+            inputElement.blur();
           }
           return;
         }
@@ -962,33 +1149,31 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     };
 
     if (event.key === numberStringFormatter.decimal && !this.integer) {
-      if (!value && !this.childNumberRef.value?.value) {
+      const decimalIndex = inputElement.value.indexOf(numberStringFormatter.decimal);
+      if (!value && !inputElement.value) {
         return;
       }
-      if (value && this.childNumberRef.value?.value.indexOf(numberStringFormatter.decimal) === -1) {
-        return;
-      }
-    }
-    if (/[eE]/.test(event.key) && !this.integer) {
-      if (!value && !this.childNumberRef.value?.value) {
-        return;
-      }
-      if (value && this.childNumberRef.value && !/[eE]/.test(this.childNumberRef.value.value)) {
-        return;
-      }
-    }
-
-    if (event.key === "-") {
-      if (!value && !this.childNumberRef.value?.value) {
+      if (value && decimalIndex === -1) {
         return;
       }
       if (
         value &&
-        this.childNumberRef.value &&
-        this.childNumberRef.value.value.split("-").length <= 2
+        Number(decimalIndex) >= Number(inputElement.selectionStart) &&
+        Number(decimalIndex) < Number(inputElement.selectionEnd)
       ) {
         return;
       }
+    }
+    if (/[eE]/.test(event.key) && !this.integer) {
+      if (!value && !inputElement.value) {
+        return;
+      }
+      if (value && !/[eE]/.test(inputElement.value)) {
+        return;
+      }
+    }
+    if (event.key === "-" && inputElement.value.split("-").length <= 2) {
+      return;
     }
     event.preventDefault();
   }
@@ -1087,32 +1272,31 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       useGrouping: this.groupSeparator,
     };
 
+    value = sanitizeNumberCharacters(value);
+
     const previousDraftValue = this.valueForEditing;
     const shouldStageValue = origin === "user" && this.isStagingInlineEditingValue;
-    const isValueDeleted =
-      this.previousValue?.length > value.length || previousDraftValue?.length > value.length;
 
     const valueHandleInteger = this.integer ? value.replace(/[e.]/g, "") : value;
 
-    const hasTrailingDecimalSeparator =
-      valueHandleInteger.charAt(valueHandleInteger.length - 1) === ".";
+    const hasTrailingDecimalSeparator = value.length > 1 && value.endsWith(".");
 
     const hasLeadingMinusSign = valueHandleInteger.charAt(0) === "-";
     const hasLeadingZeros = valueHandleInteger.match(/^-?(0+)\d/);
 
-    const sanitizedValue =
-      hasTrailingDecimalSeparator && isValueDeleted
-        ? valueHandleInteger
-        : sanitizeNumberString(valueHandleInteger);
+    const sanitizedValue = sanitizeNumberString(valueHandleInteger);
 
     const newValue =
       value && !sanitizedValue
         ? isValidNumber(this.previousValue)
           ? this.previousValue
           : ""
-        : sanitizedValue;
+        : isValidNumber(value)
+          ? sanitizedValue
+          : "";
 
-    let newLocalizedValue = numberStringFormatter.localize(newValue);
+    let newLocalizedValue =
+      value === "." ? numberStringFormatter.decimal : numberStringFormatter.localize(value);
 
     if (origin !== "connected" && !hasTrailingDecimalSeparator) {
       newLocalizedValue = addLocalizedTrailingDecimalZeros(
@@ -1122,8 +1306,8 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       );
     }
 
-    // adds localized trailing decimal separator
-    if (hasTrailingDecimalSeparator && isValueDeleted) {
+    // adds back localized trailing decimal separator removed by numberStringFormatter.localize()
+    if (hasTrailingDecimalSeparator) {
       newLocalizedValue = `${newLocalizedValue}${numberStringFormatter.decimal}`;
     }
 
@@ -1148,6 +1332,10 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     } else {
       this.userChangedValue = origin === "user" && this.value !== validNewValue;
       this.value = validNewValue;
+    }
+
+    if (origin !== "connected") {
+      this.updateValidity(value);
     }
 
     const localizedCharAllowlist = new Set([
@@ -1182,10 +1370,17 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
       if (calciteInputNumberInputEvent.defaultPrevented) {
         this.value = this.previousValue;
         this.displayedValue = numberStringFormatter.localize(this.previousValue);
+        this.updateValidity();
       } else if (committing && !shouldStageValue) {
         this.emitChangeIfUserModified();
       }
     }
+  }
+
+  private updateValidity(value: string = this.value): void {
+    const badInput = !!value && !isValidNumber(value);
+    const message = badInput ? this.messages.invalidNumber : undefined;
+    this.formSupport.setValidity({ badInput }, message);
   }
 
   private inputNumberKeyUpHandler(): void {
@@ -1284,14 +1479,22 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     );
 
     const numberButtonsVertical = (
-      <div class={CSS.numberButtonWrapper}>
+      <div class={CSS.numberButtonWrapper} ref={this.numberButtonWrapperRef}>
         {numberButtonsHorizontalUp}
         {numberButtonsHorizontalDown}
       </div>
     );
 
-    const prefixText = <div class={CSS.prefix}>{this.prefixText}</div>;
-    const suffixText = <div class={CSS.suffix}>{this.suffixText}</div>;
+    const prefixText = (
+      <div class={CSS.prefix} ref={this.prefixRef}>
+        {this.prefixText}
+      </div>
+    );
+    const suffixText = (
+      <div class={CSS.suffix} ref={this.suffixRef}>
+        {this.suffixText}
+      </div>
+    );
 
     const childEl = (
       <input

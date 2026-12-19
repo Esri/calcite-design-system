@@ -39,14 +39,6 @@ it.skip("should receive focus when clicked", async () => {
   expect(await page.evaluate(() => document.activeElement!.id)).toEqual(swatch1.id);
 });
 
-it("renders default props when none are provided", async () => {
-  const page = await newE2EPage();
-  await page.setContent(`<calcite-swatch>Swatch content</calcite-swatch>`);
-
-  const element = await page.find("calcite-swatch");
-  expect(element).toEqualAttribute("scale", "m");
-});
-
 it("renders requested props when valid props are provided", async () => {
   const page = await newE2EPage();
   await page.setContent(`<calcite-swatch scale="l">Swatch content</calcite-swatch>`);

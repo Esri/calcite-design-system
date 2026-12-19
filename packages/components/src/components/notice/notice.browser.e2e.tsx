@@ -66,7 +66,14 @@ describe("accessible", () => {
 });
 
 describe("defaults", () => {
-  defaults(() => mount("calcite-notice"), [{ propertyName: "scale", defaultValue: "m" }]);
+  defaults(
+    () => mount("calcite-notice"),
+    [
+      { propertyName: "kind", defaultValue: "brand" },
+      { propertyName: "open", defaultValue: false },
+      { propertyName: "scale", defaultValue: "m" },
+    ],
+  );
 });
 
 describe("is focusable", () => {
@@ -209,26 +216,6 @@ describe("theme", () => {
           },
         ],
       });
-    });
-  });
-  describe("deprecated", () => {
-    themed(() => mount(noticeHTML("brand")), {
-      "--calcite-notice-width": {
-        shadowSelector: `.${CSS.container}`,
-        targetProp: "width",
-      },
-      "--calcite-notice-close-background-color-focus": [
-        {
-          shadowSelector: `.${CSS.close}`,
-          targetProp: "--calcite-action-background-color-hover",
-          state: "focus",
-        },
-        {
-          shadowSelector: `.${CSS.close}`,
-          targetProp: "--calcite-action-background-color-hover",
-          state: "hover",
-        },
-      ],
     });
   });
 });

@@ -21,7 +21,7 @@ import {
 import { createObserver } from "../../utils/observers";
 import { ExpandToggle, toggleActionBarChildActionText } from "../functional/ExpandToggle";
 import { Layout, Position, Scale, SelectionAppearance } from "../types";
-import { OverlayPositioning } from "../../utils/floating-ui";
+import type { OverlayPositioning } from "../../controllers/useFloatingUi";
 import { DEBOUNCE } from "../../utils/resources";
 import { useT9n } from "../../controllers/useT9n";
 import { useCancelable } from "../../controllers/useCancelable";
@@ -51,52 +51,73 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the component's background color.
+     *
+     * @public
      */
     "--calcite-action-bar-background-color": "*";
     /**
      * Specifies the component's border radius when `floating` is `true`.
+     *
+     * @public
      */
     "--calcite-action-bar-corner-radius": "*";
     /**
      * When `layout` is `"vertical"`, specifies the component's maximum width.
+     *
+     * @public
      */
     "--calcite-action-bar-expanded-max-width": "*";
     /**
      * Specifies the space between slotted components in the component.
+     *
+     * @public
      */
     "--calcite-action-bar-items-space": "*";
     /**
      * Specifies the component's shadow when `floating` is `true`.
+     *
+     * @public
      */
     "--calcite-action-bar-shadow": "*";
   }
 }
 
+/** @public */
 interface ActionBarSlots {
   /**
    * A slot for adding `calcite-action`s that will appear at the top of the component.
+   *
+   * @public
    */
   "": Node[];
   /**
    * A slot for adding `calcite-action`s that will appear at the end of the component, prior to the collapse/expand button.
+   *
+   * @public
    */
   "actions-end": Node[];
   /**
    * A slot for adding `calcite-action`s that will appear at the start of the component. When `expandPosition` is `"start"`, actions in this slot will render after the collapse/expand button.
+   *
+   * @public
    */
   "actions-start": Node[];
   /**
    * A slot to set the `calcite-tooltip` for the expand toggle.
+   *
+   * @public
    */
   "expand-tooltip": Node[];
 }
 
 /**
+ * @public
  * @docGroup Actions
  */
 export class ActionBar extends LitElement {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: ActionBarSlots;
 
   //#endregion
@@ -317,8 +338,6 @@ export class ActionBar extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
@@ -357,34 +376,63 @@ export class ActionBar extends LitElement {
 
   //#region Public Properties
 
-  /** Specifies an accessible name for the last `calcite-action-group`. */
+  /**
+   * Specifies an accessible name for the last `calcite-action-group`.
+   *
+   * @public
+   */
   @property() actionsEndGroupLabel?: string;
 
-  /** Specifies an accessible name for the first `calcite-action-group`. */
+  /**
+   * Specifies an accessible name for the first `calcite-action-group`.
+   *
+   * @public
+   */
   @property() actionsStartGroupLabel?: string;
 
   /**
    * When `true`, the component is in a floating state.
+   *
+   * @public
    */
-  @property({ reflect: true }) floating = false;
+  @property({ reflect: true, useDefault: true }) floating = false;
 
-  /** When `true`, the expand/collapse toggle button is not shown. */
-  @property({ reflect: true }) expandToggleDisabled = false;
+  /**
+   * When `true`, the expand/collapse toggle button is not shown.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) expandToggleDisabled = false;
 
   /**
    * When `true`, expands the component.
    *
    * The `expanded` or `textEnabled` state of `calcite-action`, `calcite-action-group`, and `calcite-action-menu` children is synced when this property is toggled, not during initialization.
    * When a child `calcite-action` specifies `textEnabled` as `true`, its `text` initially displays adjacent to its `icon` regardless of expansion.
+   *
+   * @public
    */
-  @property({ reflect: true }) expanded = false;
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
-  /** Specifies the position of the expand `calcite-action`. */
-  @property({ reflect: true }) expandPosition: Extract<"start" | "end", Position> = "end";
+  /**
+   * Specifies the position of the expand `calcite-action`.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) expandPosition: Extract<
+    "start" | "end",
+    Position
+  > = "end";
 
-  /** Specifies the layout direction of the actions. */
-  @property({ reflect: true }) layout: Extract<"horizontal" | "vertical" | "grid", Layout> =
-    "vertical";
+  /**
+   * Specifies the layout direction of the actions.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    "horizontal" | "vertical" | "grid",
+    Layout
+  > = "vertical";
 
   /**
    * Specifies how the component handles `calcite-action`s that overflow the available space, where:
@@ -395,18 +443,25 @@ export class ActionBar extends LitElement {
    * or columns (has no effect when `layout` is `"grid"`), and
    *
    * `"none"` applies no overflow handling.
+   *
+   * @public
    */
-  @property({ reflect: true }) overflowMode: "collapse" | "wrap" | "none" = "collapse";
+  @property({ reflect: true, useDefault: true }) overflowMode: "collapse" | "wrap" | "none" =
+    "collapse";
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
    * When `true`, disables automatically overflowing `calcite-action`s that won't fit into menus.
    *
+   * @public
    * @deprecated in v5.2.0, removal target v7.0.0 - Use `overflowMode="none"` instead.
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get overflowActionsDisabled(): boolean {
     return this.overflowMode === "none";
   }
@@ -420,8 +475,12 @@ export class ActionBar extends LitElement {
     this.overflowMode = value ? "none" : "collapse";
   }
 
-  /** @copyDoc */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * When `expandToggleDisabled` is `false`, specifies the expand toggle's chevron direction.
@@ -430,14 +489,23 @@ export class ActionBar extends LitElement {
    * - `"end"` positions the expand toggle's chevron away from the end of the component when `expanded` is `false`.
    *
    * When `expanded` is `true`, the chevron direction is reversed.
+   *
+   * @public
    */
   @property({ reflect: true }) position?: Extract<"start" | "end", Position>;
 
-  /** Specifies the size of the expand `calcite-action`. */
-  @property({ reflect: true }) scale: Scale = "m";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
-  /** Specifies the selection appearance of the component */
-  @property({ reflect: true }) selectionAppearance: Extract<
+  /**
+   * Specifies the component's selection appearance.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) selectionAppearance: Extract<
     "neutral" | "highlight",
     SelectionAppearance
   > = "neutral";
@@ -448,8 +516,6 @@ export class ActionBar extends LitElement {
 
   /**
    * Overflows actions that won't fit into menus.
-   *
-   * @private
    */
   @method()
   async overflowActions(): Promise<void> {
@@ -467,8 +533,8 @@ export class ActionBar extends LitElement {
   /**
    * Sets focus on the component's first focusable element.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -480,13 +546,25 @@ export class ActionBar extends LitElement {
 
   //#region Events
 
-  /** Fires when the component's content area is collapsed. */
+  /**
+   * Fires when the component's content area is collapsed.
+   *
+   * @public
+   */
   calciteActionBarCollapse = createEvent({ cancelable: false });
 
-  /** Fires when the component's content area is expanded. */
+  /**
+   * Fires when the component's content area is expanded.
+   *
+   * @public
+   */
   calciteActionBarExpand = createEvent({ cancelable: false });
 
-  /** Fires when the `expanded` property is toggled. */
+  /**
+   * Fires when the `expanded` property is toggled.
+   *
+   * @public
+   */
   calciteActionBarToggle = createEvent({ cancelable: false });
 
   //#endregion
@@ -565,7 +643,7 @@ export class ActionBar extends LitElement {
       this.overflowModeHandler();
     }
 
-    if (changes.has("expanded") && this.hasUpdated) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded && this.hasUpdated) {
       this.expandedHandler();
       if (this.expanded) {
         this.calciteActionBarExpand.emit();
@@ -882,7 +960,12 @@ export class ActionBar extends LitElement {
     let previousOffset: number | null = null;
 
     items.forEach((item) => {
-      const offset = getWrapItemCrossOffset({ item, containerRect, horizontal, rtl });
+      const offset = getWrapItemCrossOffset({
+        item,
+        containerRect,
+        horizontal,
+        rtl,
+      });
 
       if (previousOffset !== null && Math.abs(offset - previousOffset) > 1) {
         lineOffsets.push(offset);

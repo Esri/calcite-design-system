@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Ridimensionamento abilitato. Utilizzare i tasti shift e freccia per ridimensionare la finestra di dialogo."
+  "close": "Chiudi",
+  "resizeEnabled": "Ridimensionamento abilitato. Utilizzare i tasti freccia per ridimensionare il foglio. Tenere premuto Maiusc per incrementi più ampi."
 }

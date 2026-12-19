@@ -8,7 +8,7 @@ import { StatusIconDefaults } from "./resources";
 import type { InputMessage } from "./input-message";
 
 describe("defaults", () => {
-  defaults(() => mount("calcite-input-message"), [{ propertyName: "scale", defaultValue: "m" }]);
+  defaults(() => mount("calcite-input-message"), { scale: "m", status: "idle" });
 });
 
 describe("accessible", () => {
@@ -92,10 +92,6 @@ describe("theme", () => {
       {
         "--calcite-input-message-spacing-value": {
           targetProp: "marginBlockStart",
-        },
-        "--calcite-ui-icon-color": {
-          shadowSelector: `.${CSS.inputMessageIcon}`,
-          targetProp: "color",
         },
       },
     );

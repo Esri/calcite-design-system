@@ -1,4 +1,7 @@
 {
+  "close": "Luk",
+  "collapse": "Skjul",
+  "expand": "Udvid",
   "filterEnabled": "Filter aktiveret.",
   "total": "Elementer i alt: {count}."
 }

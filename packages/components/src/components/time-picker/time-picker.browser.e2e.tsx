@@ -1,22 +1,28 @@
 import { h } from "@arcgis/lumina";
+import { supportedLocales } from "@arcgis/toolkit/intl";
 import { it, expect, describe } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { page, userEvent } from "vitest/browser";
 import { defaults, focusable, hidden, renders, t9n, accessible, themed } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
-import { supportedNlsLocales } from "../date-picker/utils";
+import { getMessages } from "../../tests/utils/t9n";
 import { formatTimePart, getLocaleHourFormat, localizeTimeString } from "../../utils/time";
 import { CSS } from "./resources";
+import type { TimePicker } from "./time-picker";
 
 mockConsole();
 
 describe("accessible", () => {
-  describe("default", () => {
-    accessible(() => mount("calcite-time-picker"));
-  });
-
-  describe("using seconds", () => {
-    accessible(() => mount(<calcite-time-picker step={1} value="00:00:00" />));
+  describe.each([
+    ["default", <calcite-time-picker />],
+    ["using seconds", <calcite-time-picker step={1} value="00:00:00" />],
+  ] as const)("%s", (_name, timePicker) => {
+    accessible(async () => {
+      const result = await mount<TimePicker>(timePicker);
+      await getMessages(result.component);
+      await result.component.updateComplete;
+      return result;
+    });
   });
 });
 
@@ -58,7 +64,7 @@ describe("translation support", () => {
 });
 
 describe("l10n", () => {
-  supportedNlsLocales.forEach((locale) => {
+  supportedLocales.forEach((locale) => {
     if (locale !== "en") {
       return;
     }

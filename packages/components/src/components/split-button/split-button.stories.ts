@@ -229,6 +229,21 @@ export const darkModeRTL = (): string => html`
 
 darkModeRTL.parameters = { themes: modesDarkDefault };
 
+export const roundedCornersLTRAndRTL = (): string => html`
+  <div style="--calcite-split-button-corner-radius: 20px;">
+    <calcite-split-button dir="ltr" primary-text="LTR" dropdown-label="Additional options">
+      <calcite-dropdown-group selection-mode="none">
+        <calcite-dropdown-item>Option 2</calcite-dropdown-item>
+      </calcite-dropdown-group>
+    </calcite-split-button>
+    <calcite-split-button dir="rtl" primary-text="RTL" dropdown-label="Additional options">
+      <calcite-dropdown-group selection-mode="none">
+        <calcite-dropdown-item>Option 2</calcite-dropdown-item>
+      </calcite-dropdown-group>
+    </calcite-split-button>
+  </div>
+`;
+
 export const disabled = (): string => html`
   <calcite-split-button disabled>
     <calcite-dropdown-group selection-mode="none">
@@ -356,3 +371,38 @@ export const primaryAsADownloadAppearanceOutlineFill = (): string =>
       <calcite-dropdown-item>Option 4</calcite-dropdown-item>
     </calcite-dropdown-group>
   </calcite-split-button>`;
+
+export const longPrimaryText = (): string => html`
+  <style>
+    .container {
+      width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+  </style>
+  <div class="container">
+    <p>width="full"</p>
+    <calcite-split-button primary-text="very long text that can be truncated in narrow layout" width="full">
+      <calcite-dropdown-group selection-mode="none" group-title="Veggies">
+        <calcite-dropdown-item>Pea</calcite-dropdown-item>
+        <calcite-dropdown-item>Parsnip</calcite-dropdown-item>
+        <calcite-dropdown-item>Radish</calcite-dropdown-item>
+        <calcite-dropdown-item>Tomato</calcite-dropdown-item>
+        <calcite-dropdown-item>Rutabaga</calcite-dropdown-item>
+        <calcite-dropdown-item>Bean</calcite-dropdown-item>
+      </calcite-dropdown-group>
+    </calcite-split-button>
+    <p>width="auto"</p>
+    <calcite-split-button primary-text="very long text that can be truncated in narrow layout" width="auto">
+      <calcite-dropdown-group selection-mode="none" group-title="Veggies">
+        <calcite-dropdown-item>Pea</calcite-dropdown-item>
+        <calcite-dropdown-item>Parsnip</calcite-dropdown-item>
+        <calcite-dropdown-item>Radish</calcite-dropdown-item>
+        <calcite-dropdown-item>Tomato</calcite-dropdown-item>
+        <calcite-dropdown-item>Rutabaga</calcite-dropdown-item>
+        <calcite-dropdown-item>Bean</calcite-dropdown-item>
+      </calcite-dropdown-group>
+    </calcite-split-button>
+  </div>
+`;

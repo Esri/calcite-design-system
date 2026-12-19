@@ -5,11 +5,11 @@ export type FlowDirection = "advancing" | "retreating" | "standby";
 /**
  * Interface for defining the structure of a flow item.
  *
- * See the following examples for a custom flow item implementation:
- * https://github.com/Esri/calcite-design-system/blob/dev/packages/components/src/demos/flow.html
- * https://codepen.io/driskull/pen/gOVzLbx?editors=0010
+ * See the below example of a custom flow item implementation.
  *
+ * @public
  * @example
+ * ```ts
  * class CustomFlowItem extends HTMLElement {
  *   constructor() {
  *     super();
@@ -97,7 +97,7 @@ export type FlowDirection = "advancing" | "retreating" | "standby";
  *   }
  *
  *   async beforeBack() {
- *     // no op
+ *     // intentional no-op
  *   }
  *
  *   async setFocus() {
@@ -106,7 +106,9 @@ export type FlowDirection = "advancing" | "retreating" | "standby";
  * }
  *
  * customElements.define("custom-flow-item", CustomFlowItem);
+ * ```
  */
 export type FlowItemLike = Pick<FlowItem["el"], "beforeBack" | "menuOpen" | "setFocus" | "showBackButton" | "selected">;
 
+/** @public */
 export type FlowItemLikeElement = FlowItemLike & HTMLElement;

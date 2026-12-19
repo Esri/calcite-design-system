@@ -1,34 +1,5 @@
 {
   "spacing": {
-    "fixed": {
-      "sm": {
-        "attributes": {
-          "category": "spacing",
-          "docs": "unlisted"
-        },
-        "$type": "spacing",
-        "$value": "{core.size.default.8}",
-        "$description": "Deprecated in v3.0.0, removal target v6.0.0 - Use `--calcite-space-sm` instead."
-      },
-      "md": {
-        "attributes": {
-          "category": "spacing",
-          "docs": "unlisted"
-        },
-        "$type": "spacing",
-        "$value": "{core.size.default.12}",
-        "$description": "Deprecated in v3.0.0, removal target v6.0.0 - Use `--calcite-space-md` instead."
-      },
-      "lg": {
-        "attributes": {
-          "category": "spacing",
-          "docs": "unlisted"
-        },
-        "$type": "spacing",
-        "$value": "{core.size.default.14}",
-        "$description": "Deprecated in v3.0.0, removal target v6.0.0 - Use `--calcite-space-md-plus` instead."
-      }
-    },
     "default": {
       "none": {
         "attributes": {

@@ -1,10 +1,10 @@
 import { describe, expect, it, beforeEach, MockInstance } from "vitest";
-import { defaultLocale } from "@arcgis/toolkit/intl";
-import { supportedNlsLocales } from "../components/date-picker/utils";
+import { defaultLocale, supportedLocales } from "@arcgis/toolkit/intl";
 import {
   dateTimeFormatCache,
   defaultNumberingSystem,
   getDateFormatSupportedLocale,
+  getDateTextSupportedLocale,
   getDateTimeFormat,
   numberingSystems,
   numberStringFormatter,
@@ -38,7 +38,7 @@ describe("NumberStringFormat", () => {
     expect(numberStringFormatter.numberFormatOptions.locale).toBe(defaultLocale);
   });
 
-  describe.each(supportedNlsLocales)("locales", (locale) => {
+  describe.each([...supportedLocales])("locales", (locale) => {
     it(`integers localize and delocalize in "${locale}"`, () => {
       const numberString = "555";
       numberStringFormatter.numberFormatOptions = {
@@ -114,7 +114,7 @@ describe("NumberStringFormat", () => {
     });
   });
 
-  describe.each(["bs", "mk"])("separator workaround for %s", (locale) => {
+  describe("Bosnian separator workaround", () => {
     it.each([
       ["latn", "-1.234.567.890,125"],
       ["arab", "-١٬٢٣٤٬٥٦٧٬٨٩٠,١٢٥"],
@@ -122,7 +122,7 @@ describe("NumberStringFormat", () => {
     ] as const)("preserves grouping and decimal separators with %s digits", (numberingSystem, expected) => {
       const numberString = "-1234567890.125";
       numberStringFormatter.numberFormatOptions = {
-        locale,
+        locale: "bs",
         numberingSystem,
         useGrouping: true,
       };
@@ -213,6 +213,16 @@ describe("getDateFormatSupportedLocale", () => {
   describe("locale mappings", () => {
     it("maps `it-CH` to `de-CH`", () => {
       assertLocaleMapping("it-CH", "de-CH");
+    });
+
+    describe("getDateTextSupportedLocale", () => {
+      it("maps `bs` to the Serbian Latin fallback", () => {
+        expect(getDateTextSupportedLocale("bs")).toBe("sr-Latn-CS");
+      });
+
+      it("preserves locales whose textual date formatting is supported", () => {
+        expect(getDateTextSupportedLocale("it-CH")).toBe("it-CH");
+      });
     });
 
     it("maps `bs` to `sr-Latn-CS`", () => {

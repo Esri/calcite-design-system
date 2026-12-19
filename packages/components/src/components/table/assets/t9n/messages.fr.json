@@ -1,5 +1,5 @@
 {
-  "all": "toutes",
+  "all": "tout",
   "clear": "Effacer",
   "hiddenSelected": "Lignes sélectionnées, mais hors de la vue",
   "keyboardDeselect": "Appuyer sur Entrée ou sur Espace pour désélectionner la ligne",
@@ -13,6 +13,6 @@
   "selectedRows": "lignes sélectionnées",
   "selectionColumn": "Colonne de sélection",
   "selectionRow": "ligne",
-  "selectionSelected": "sélectionnée(s)",
-  "unselected": "non sélectionnée(s)"
+  "selectionSelected": "sélectionné",
+  "unselected": "non sélectionné"
 }

@@ -58,8 +58,7 @@
           "calcite.theme": true
         },
         "$type": "color",
-        "$value": "{core.color.high-saturation.blue.h-bb-010}",
-        "$description": "Replaces `--calcite-color-foreground-current`"
+        "$value": "{core.color.high-saturation.blue.h-bb-010}"
       }
     },
     "background": {

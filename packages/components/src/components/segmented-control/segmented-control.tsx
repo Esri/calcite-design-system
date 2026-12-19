@@ -14,7 +14,7 @@ import { useDirection } from "@arcgis/lumina/controllers";
 import { slotChangeGetAssignedElements } from "../../utils/dom";
 import { getLabelText } from "../../utils/label";
 import { type LabelableComponent, useLabel } from "../../controllers/useLabel";
-import type { Appearance, Layout, Scale, Status, Width } from "../types";
+import type { Layout, Scale, SelectionAppearance, Status, Width } from "../types";
 import { InternalLabel } from "../functional/InternalLabel";
 import { Validation } from "../functional/Validation";
 import type { IconName } from "../icon/types";
@@ -38,33 +38,50 @@ declare global {
 declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
-     * Specifies the component's border color.
+     * Specifies the component's background color.
+     *
+     * @public
      */
-    "--calcite-segmented-control-border-color": "*";
+    "--calcite-segmented-control-background-color": "*";
+    /**
+     * Specifies the component's shadow.
+     *
+     * @public
+     */
+    "--calcite-segmented-control-shadow": "*";
     /**
      * Specifies the component's corner radius.
+     *
+     * @public
      */
     "--calcite-segmented-control-corner-radius": "*";
   }
 }
 
+/** @public */
 interface SegmentedControlSlots {
   /**
    * A slot for adding `calcite-segmented-control-item`s.
+   *
+   * @public
    */
   "": Node[];
   /**
    * A slot for rendering content next to the component's `labelText`.
+   *
+   * @public
    */
   "label-content": Node[];
 }
 
 /**
+ * @public
  * @docGroup Segmented Control
  */
 export class SegmentedControl extends LitElement implements LabelableComponent {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: SegmentedControlSlots;
 
   //#endregion
@@ -91,8 +108,6 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>();
 
@@ -107,68 +122,112 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
   /**
    * Specifies the appearance style of the component.
    *
-   * @deprecated in v5.2.0, removal target v6.0.0 - use the `selectionAppearance` property coming in v6.0.0.
+   * @public
    */
-  @property({ reflect: true }) appearance: Extract<
-    "outline" | "outline-fill" | "solid",
-    Appearance
-  > = "solid";
+  @property({ reflect: true, useDefault: true })
+  selectionAppearance: Extract<"brand" | "highlight" | "neutral", SelectionAppearance> = "neutral";
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
-  @property({ reflect: true }) disabled = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) form?: string;
 
-  /** Defines the layout of the component. */
-  @property({ reflect: true }) layout: Extract<"horizontal" | "vertical", Layout> = "horizontal";
+  /**
+   * Defines the layout of the component.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    "horizontal" | "vertical",
+    Layout
+  > = "horizontal";
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() labelText?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) name?: string;
 
   /**
    * When `true` and the component resides in a form,
    * the component must have a value in order for the form to submit.
+   *
+   * @public
    */
-  @property({ reflect: true }) required = false;
-
-  /** Specifies the size of the component. */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
-   * The component's selected item `HTMLElement`, or `undefined` when no item is selected.
-   *
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
+
+  /**
+   * @public
    * @readonly
+   * @copyDoc
    */
   @property() selectedItem?: SegmentedControlItem["el"];
 
-  /** Specifies the status of the validation message. */
-  @property({ reflect: true }) status: Status = "idle";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
-  /** Specifies the validation icon to display under the component. */
+  /**
+   * Specifies the validation icon to display under the component.
+   *
+   * @public
+   */
   @property({ reflect: true, converter: stringOrBoolean }) validationIcon?: IconName | boolean;
 
-  /** Specifies the validation message to display under the component. */
+  /**
+   * Specifies the validation message to display under the component.
+   *
+   * @public
+   */
   @property() validationMessage?: string;
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - ValidityState](https://developer.mozilla.org/en-US/docs/Web/API/ValidityState)
    */
   @property({ readOnly: true }) validity!: ValidityState;
 
-  /** The component's `selectedItem` value, or `undefined` when no item is selected. */
+  /**
+   * The component's `selectedItem` value, or `undefined` when no item is selected.
+   *
+   * @public
+   */
   @property() value: string | undefined;
 
-  /** Specifies the width of the component. */
-  @property({ reflect: true }) width: Extract<"auto" | "full", Width> = "auto";
+  /**
+   * Specifies the width of the component.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) width: Extract<"auto" | "full", Width> = "auto";
 
   //#endregion
 
@@ -177,8 +236,8 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
   /**
    * Sets focus on the component.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -190,7 +249,11 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
 
   //#region Events
 
-  /** Fires when the `calcite-segmented-control-item` selection changes. */
+  /**
+   * Fires when the `calcite-segmented-control-item` selection changes.
+   *
+   * @public
+   */
   calciteSegmentedControlChange = createEvent({ cancelable: false });
 
   //#endregion
@@ -214,7 +277,8 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
     Please refactor your code to reduce the need for this check.
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
     if (
-      (changes.has("appearance") && (this.hasUpdated || this.appearance !== "solid")) ||
+      (changes.has("selectionAppearance") &&
+        (this.hasUpdated || this.selectionAppearance !== "neutral")) ||
       (changes.has("layout") && (this.hasUpdated || this.layout !== "horizontal")) ||
       (changes.has("scale") && (this.hasUpdated || this.scale !== "m"))
     ) {
@@ -337,7 +401,7 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
     const { items } = this;
 
     items.forEach((item) => {
-      item.appearance = this.appearance;
+      item.appearance = this.selectionAppearance;
       item.layout = this.layout;
       item.scale = this.scale;
     });

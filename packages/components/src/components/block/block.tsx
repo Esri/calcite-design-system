@@ -6,14 +6,14 @@ import {
   slotChangeHasTextContent,
 } from "../../utils/dom";
 import { Heading, HeadingLevel } from "../functional/Heading";
-import { FlipContext, Position, Scale, Status } from "../types";
+import { FlipContext, Position, Scale } from "../types";
 import { getIconScale } from "../../utils/component";
 import {
   defaultEndMenuPlacement,
   FlipPlacement,
   LogicalPlacement,
   OverlayPositioning,
-} from "../../utils/floating-ui";
+} from "../../controllers/useFloatingUi";
 import { IconName } from "../icon/types";
 import { useT9n } from "../../controllers/useT9n";
 import { logger } from "../../utils/logger";
@@ -41,114 +41,164 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the component's border color.
+     *
+     * @public
      */
     "--calcite-block-border-color": "*";
     /**
      * Specifies the space of the component's `default` slot.
+     *
+     * @public
      */
     "--calcite-block-content-space": "*";
     /**
      * Specifies the component's background color.
+     *
+     * @public
      */
     "--calcite-block-background-color": "*";
     /**
      * Specifies the component's `heading` background color.
      *
      * @deprecated in v5.2.0, removal target v7.0.0 - Use `--calcite-block-background-color` instead.
+     * @public
      */
     "--calcite-block-header-background-color": "*";
     /**
      * Specifies the component's `heading` background color when hovered.
+     *
+     * @public
      */
     "--calcite-block-header-background-color-hover": "*";
     /**
      * Specifies the component's `heading` background color when pressed.
+     *
+     * @public
      */
     "--calcite-block-header-background-color-press": "*";
     /**
      * Specifies the component's `heading` text color.
+     *
+     * @public
      */
     "--calcite-block-heading-text-color": "*";
     /**
      * Specifies the component's `description` text color.
+     *
+     * @public
      */
     "--calcite-block-description-text-color": "*";
     /**
      * Specifies the component's `expandable` icon, `iconStart` and `iconEnd` color.
      *
      * @deprecated in v5.1.0, removal target v7.0.0 - Use `--calcite-block-expandable-icon-color`, `--calcite-block-icon-start-color` and `--calcite-block-icon-end-color` instead.
+     * @public
      */
     "--calcite-block-icon-color": "*";
     /**
      * Specifies the component's `expandable` icon color when hovered.
      *
      * @deprecated in v5.1.0, removal target v7.0.0 - Use `--calcite-block-expandable-icon-color-hover` instead.
+     * @public
      */
     "--calcite-block-icon-color-hover": "*";
     /**
      * Specifies the component's `iconStart` color.
+     *
+     * @public
      */
     "--calcite-block-icon-start-color": "*";
     /**
      * Specifies the component's `iconEnd` color.
+     *
+     * @public
      */
     "--calcite-block-icon-end-color": "*";
     /**
      * Specifies the component's `expandable` icon color.
+     *
+     * @public
      */
     "--calcite-block-expandable-icon-color": "*";
     /**
      * Specifies the component's `expandable` icon color when hovered.
+     *
+     * @public
      */
     "--calcite-block-expandable-icon-color-hover": "*";
     /**
      * Specifies the component's `expandable` or `collapsible` (deprecated) icon color.
      *
      * @deprecated in v5.2.0, removal target v7.0.0 - Use `--calcite-block-expandable-icon-color` instead.
+     * @public
      */
     "--calcite-block-collapsible-icon-color": "*";
     /**
      * Specifies the component's `expandable` or `collapsible` (deprecated) icon color when hovered.
      *
      * @deprecated in v5.2.0, removal target v7.0.0 - Use `--calcite-block-expandable-icon-color-hover` instead.
+     * @public
      */
     "--calcite-block-collapsible-icon-color-hover": "*";
   }
 }
 
+/** @public */
 interface BlockSlots {
   /**
    * A slot for adding custom content.
+   *
+   * @public
    */
   "": Node[];
   /**
    * A slot for adding actionable `calcite-action` elements after the content of the component. It is recommended to use two or fewer actions.
+   *
+   * @public
    */
   "actions-end": Node[];
   /**
    * A slot for adding non-actionable elements after the component's header text.
+   *
+   * @public
    */
   "content-end": Node[];
   /**
    * A slot for adding non-actionable elements before the component's header text.
+   *
+   * @public
    */
   "content-start": Node[];
   /**
+   * A slot for adding a description element.
+   */
+  description: Node[];
+  /**
    * A slot for adding an overflow menu with `calcite-action`s inside a dropdown menu.
+   *
+   * @public
    */
   "header-menu-actions": Node[];
   /**
+   * A slot for adding a heading element.
+   */
+  heading: Node[];
+  /**
    * A slot for adding `calcite-block` & `calcite-block-group` elements.
+   *
+   * @public
    */
   children: Node[];
 }
 
 /**
+ * @public
  * @docGroup Blocks
  */
 export class Block extends LitElement {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: BlockSlots;
 
   //#endregion
@@ -169,8 +219,6 @@ export class Block extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>();
 
@@ -192,38 +240,56 @@ export class Block extends LitElement {
 
   @state() hasContent = false;
 
+  @state() hasSlottedDescription = false;
+
+  @state() hasSlottedHeading = false;
+
+  @state() slottedHeading: string = "";
+
   //#endregion
 
   //#region Public Properties
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() description?: string;
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
-  @property({ reflect: true }) disabled = false;
-
-  /** When `true`, and a parent `calcite-block-group` is `dragEnabled`, the component is not draggable. */
-  @property({ reflect: true }) dragDisabled = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
-   * When `true`, the component displays a draggable button.
+   * When `true`, and a parent `calcite-block-group` is `dragEnabled`, the component is not draggable.
    *
-   * @deprecated in v3.0.0, removal target v6.0.0 - No longer necessary. Use Block Group for draggable functionality.
+   * @public
    */
-  @property({ reflect: true }) dragHandle = false;
+  @property({ reflect: true, useDefault: true }) dragDisabled = false;
 
-  /** When `true`, expands the component and its contents. */
-  @property({ reflect: true }) expanded = false;
-
-  /** When `true`, the component can be expanded and collapsed. */
-  @property({ reflect: true }) expandable = false;
+  /**
+   * When `true`, expands the component and its contents.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
   /**
    * When `true`, the component can be expanded and collapsed.
    *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) expandable = false;
+
+  /**
+   * When `true`, the component can be expanded and collapsed.
+   *
+   * @public
    * @deprecated in v5.2.0, removal target v7.0.0 - Use the `expandable` property instead.
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get collapsible(): boolean {
     return this.expandable;
   }
@@ -237,105 +303,116 @@ export class Block extends LitElement {
     this.expandable = value;
   }
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() heading?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) iconEnd?: IconName;
 
-  /** Displays the `iconStart` and/or `iconEnd` as flipped when the element direction is right-to-left (`"rtl"`). */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) iconFlipRtl?: FlipContext;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) iconStart?: IconName;
 
-  /** When `true`, a busy indicator is displayed. */
-  @property({ reflect: true }) loading = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) loading = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() label?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() menuFlipPlacements?: FlipPlacement[];
 
-  /** Determines where the action menu will be positioned. */
-  @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) menuPlacement: LogicalPlacement =
+    defaultEndMenuPlacement;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
    * Defines the "Add to" items.
-   *
-   * @private
    */
-  @property() addToItems: SortMenuItem[] = [];
+  @property({ useDefault: true }) addToItems: SortMenuItem[] = [];
+
+  /**
+   * When `true`, the component displays a draggable button.
+   */
+  @property({ useDefault: true }) dragHandle = false;
 
   /**
    * Defines the "Move to" items.
-   *
-   * @private
    */
-  @property() moveToItems: SortMenuItem[] = [];
+  @property({ useDefault: true }) moveToItems: SortMenuItem[] = [];
 
   /**
    * Prevents reordering the component.
-   *
-   * @private
    */
-  @property() sortDisabled = false;
+  @property({ useDefault: true }) sortDisabled = false;
 
   /**
-   * When `true`, expands the component and its contents.
-   *
-   * @deprecated in v3.1.0, removal target v6.0.0 - Use the `expanded` property instead.
+   * @public
+   * @copyDoc
    */
-  @property({ reflect: true })
-  get open(): boolean {
-    return this.expanded;
-  }
-  set open(value: boolean) {
-    logger.deprecated("property", {
-      component: this,
-      name: "open",
-      removalVersion: 5,
-      suggested: "expanded",
-    });
-    this.expanded = value;
-  }
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
-  /** @copyDoc */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
-
-  /** Specifies the size of the component. */
-  @property({ reflect: true }) scale: Scale = "m";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Used to determine what menu options are available in the sort-handle
-   *
-   * @private
    */
   @property() setPosition?: number;
 
   /**
    * Used to determine what menu options are available in the sort-handle
-   *
-   * @private
    */
   @property() setSize?: number;
 
-  /** When `true`, displays and positions the sort handle. */
-  @property({ reflect: true }) sortHandleOpen = false;
-
   /**
-   * Displays a status-related indicator icon.
+   * When `true`, displays and positions the sort handle.
    *
-   * @deprecated in v3.0.0, removal target v6.0.0 - Use the `icon-start` property instead.
+   * @public
    */
-  @property({ reflect: true }) status?: Status;
+  @property({ reflect: true, useDefault: true }) sortHandleOpen = false;
 
   /**
    * Specifies how the component's toggle is displayed, where:
@@ -343,15 +420,17 @@ export class Block extends LitElement {
    * `"button"` sets the toggle to a selectable header, and
    *
    * `"switch"` sets the toggle to a switch.
+   *
+   * @public
    */
-  @property({ reflect: true }) toggleDisplay: BlockToggleDisplay = "button";
+  @property({ reflect: true, useDefault: true }) toggleDisplay: BlockToggleDisplay = "button";
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   //#endregion
 
@@ -360,8 +439,8 @@ export class Block extends LitElement {
   /**
    * Sets focus on the component's first tabbable element.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -373,36 +452,55 @@ export class Block extends LitElement {
 
   //#region Events
 
-  /** Fires when the component's content area is collapsed. */
+  /**
+   * Fires when the component's content area is collapsed.
+   *
+   * @public
+   */
   calciteBlockCollapse = createEvent({ cancelable: false });
 
-  /** Fires when the component's content area is expanded. */
+  /**
+   * Fires when the component's content area is expanded.
+   *
+   * @public
+   */
   calciteBlockExpand = createEvent({ cancelable: false });
 
-  /** Fires when the sort handle is requested to be closed and before the closing transition begins. */
+  /**
+   * Fires when the sort handle is requested to be closed and before the closing transition begins.
+   *
+   * @public
+   */
   calciteBlockSortHandleBeforeClose = createEvent({ cancelable: false });
 
-  /** Fires when the sort handle is added to the DOM but not rendered, and before the opening transition begins. */
+  /**
+   * Fires when the sort handle is added to the DOM but not rendered, and before the opening transition begins.
+   *
+   * @public
+   */
   calciteBlockSortHandleBeforeOpen = createEvent({ cancelable: false });
 
-  /** Fires when the sort handle is closed and animation is complete. */
+  /**
+   * Fires when the sort handle is closed and animation is complete.
+   *
+   * @public
+   */
   calciteBlockSortHandleClose = createEvent({ cancelable: false });
 
-  /** Fires when the sort handle is open and animation is complete. */
+  /**
+   * Fires when the sort handle is open and animation is complete.
+   *
+   * @public
+   */
   calciteBlockSortHandleOpen = createEvent({ cancelable: false });
 
-  /**
-   *
-   * @private
-   */
-  calciteInternalBlockChange = createEvent<{ el: Block["el"]; parentElement?: BlockGroup["el"] }>({
+  calciteInternalBlockChange = createEvent<{
+    el: Block["el"];
+    parentElement?: BlockGroup["el"];
+  }>({
     cancelable: false,
   });
 
-  /**
-   *
-   * @private
-   */
   calciteInternalBlockUpdateSortMenuItems = createEvent({ cancelable: false });
 
   //#endregion
@@ -413,8 +511,8 @@ export class Block extends LitElement {
     this.setParentBlockGroupElement();
   }
 
-  load(): void {
-    if (!this.heading && !this.label) {
+  loaded(): void {
+    if (!this.heading && !this.label && !this.slottedHeading) {
       logger.warn(
         `${this.el.tagName} is missing both heading & label. Please provide a heading or label for the component to be accessible.`,
       );
@@ -430,7 +528,7 @@ export class Block extends LitElement {
       this.sortHandleOpenHandler();
     }
 
-    if (changes.has("expanded") && this.hasUpdated) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded && this.hasUpdated) {
       if (this.expanded) {
         this.calciteBlockExpand.emit();
       } else {
@@ -530,28 +628,29 @@ export class Block extends LitElement {
     this.parentBlockGroupElement = this.el.parentElement?.closest("calcite-block-group");
   }
 
+  private handleDescriptionSlotChange(event: Event): void {
+    this.hasSlottedDescription = slotChangeHasAssignedElement(event);
+  }
+
+  private handleHeadingSlotChange(event: Event): void {
+    this.hasSlottedHeading = slotChangeHasAssignedElement(event);
+    if (this.hasSlottedHeading) {
+      this.slottedHeading = slotChangeGetAssignedElements(event)
+        .map((el) => el.textContent?.trim())
+        .join(" ");
+    }
+  }
+
   //#endregion
 
   //#region Rendering
 
-  private renderLoaderStatusIcon(): JsxNode {
-    const { loading, messages, status } = this;
+  private renderLoader(): JsxNode {
+    const { loading, messages } = this;
 
     return loading ? (
       <div class={CSS.icon} key="loader">
         <calcite-loader inline label={messages.loading} scale={this.scale} />
-      </div>
-    ) : status ? (
-      <div class={CSS.icon} key="status-icon">
-        <calcite-icon
-          class={{
-            [CSS.statusIcon]: true,
-            [CSS.valid]: status == "valid",
-            [CSS.invalid]: status == "invalid",
-          }}
-          icon={ICONS[status]}
-          scale={getIconScale(this.scale)}
-        />
       </div>
     ) : null;
   }
@@ -586,15 +685,23 @@ export class Block extends LitElement {
   }
 
   private renderTitle(): JsxNode {
-    const { heading, headingLevel, description } = this;
-    return heading || description ? (
-      <div class={CSS.title}>
+    const { heading, headingLevel, description, hasSlottedHeading, hasSlottedDescription } = this;
+    const hasHeading = hasSlottedHeading || heading;
+    const hasDescription = hasSlottedDescription || description;
+    return (
+      <div class={CSS.title} hidden={!(hasHeading || hasDescription)}>
         <Heading class={CSS.heading} level={headingLevel}>
-          {heading}
+          <slot name={SLOTS.heading} onSlotChange={this.handleHeadingSlotChange}>
+            {heading}
+          </slot>
         </Heading>
-        {description ? <div class={CSS.description}>{description}</div> : null}
+        <div class={CSS.description} hidden={!hasDescription}>
+          <slot name={SLOTS.description} onSlotChange={this.handleDescriptionSlotChange}>
+            {description}
+          </slot>
+        </div>
       </div>
-    ) : null;
+    );
   }
 
   private renderIcon(position: Extract<"start" | "end", Position>): JsxNode {
@@ -644,7 +751,9 @@ export class Block extends LitElement {
       hasContentEnd,
       hasContentStart,
       iconStart,
-      status,
+      hasSlottedHeading,
+      hasSlottedDescription,
+      slottedHeading,
     } = this;
 
     const toggleLabel = expanded ? messages.collapse : messages.expand;
@@ -655,7 +764,8 @@ export class Block extends LitElement {
       hasContentStart ||
       iconStart ||
       loading ||
-      status
+      hasSlottedHeading ||
+      hasSlottedDescription
     );
 
     const headerContent = (
@@ -669,7 +779,7 @@ export class Block extends LitElement {
       >
         {this.renderIcon("start")}
         {this.renderContentStart()}
-        {this.renderLoaderStatusIcon()}
+        {this.renderLoader()}
         {this.renderTitle()}
       </header>
     );
@@ -682,7 +792,7 @@ export class Block extends LitElement {
           <calcite-sort-handle
             addToItems={addToItems}
             disabled={dragDisabled}
-            label={heading || label}
+            label={label || slottedHeading || heading}
             moveToItems={moveToItems}
             oncalciteSortHandleBeforeClose={this.handleSortHandleBeforeClose}
             oncalciteSortHandleBeforeOpen={this.handleSortHandleBeforeOpen}

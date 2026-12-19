@@ -1,7 +1,7 @@
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
 import { html } from "../../../support/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
-import { defaultEndMenuPlacement } from "../../utils/floating-ui";
+import { defaultEndMenuPlacement } from "../../controllers/useFloatingUi";
 import { Panel } from "./panel";
 import { SLOTS } from "./resources";
 import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
@@ -35,6 +35,23 @@ export const loadingNestedContent = (): string => html`
     <p>Parent content below the loading child</p>
     <calcite-button slot="footer" width="full">Footer action</calcite-button>
   </calcite-panel>
+`;
+
+export const loaderTextAndSize = (): string => html`
+  <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+    <section>
+      <h3>Automatic scale</h3>
+      <calcite-panel loading style="inline-size: 280px; block-size: 280px;"></calcite-panel>
+    </section>
+    <section>
+      <h3>Custom size with text</h3>
+      <calcite-panel
+        loading
+        loader-text="Loading layers"
+        style="inline-size: 280px; block-size: 280px; --calcite-panel-loader-size: 96px;"
+      ></calcite-panel>
+    </section>
+  </div>
 `;
 
 interface PanelStoryArgs extends Pick<
@@ -180,10 +197,19 @@ export const withDescriptionAndIcon = (): string => html`
 `;
 
 export const withRichHeaderSlots = (): string => html`
-  <calcite-panel heading="Plain heading fallback" description="Plain description fallback" style="width: 300px;">
+  <style>
+    .rich-header-panel {
+      width: 300px;
+    }
+  </style>
+  <calcite-panel class="rich-header-panel" heading="Plain heading fallback" description="Plain description fallback">
     <span slot="heading"><strong>Rich heading</strong> with <calcite-link href="#">markup</calcite-link></span>
     <span slot="description">Description with <em>inline emphasis</em> and <code>HTML</code>.</span>
     <p>Slotted content!</p>
+  </calcite-panel>
+  <calcite-panel class="rich-header-panel" heading="Tools">
+    <span slot="heading"></span>
+    <p>Empty heading slot uses the heading property.</p>
   </calcite-panel>
 `;
 
@@ -416,7 +442,7 @@ export const genericContentTopWithoutHeader = (): string => html`
 
 export const footerPadding = (): string =>
   html`<div style="width: 300px;">
-    <calcite-panel height-scale="s" style="--calcite-panel-footer-padding: 20px;">
+    <calcite-panel height-scale="s" style="--calcite-panel-footer-space: 20px;">
       <div slot="header-content">Header!</div>
       <p>Slotted content!</p>
       <calcite-button type="button" slot="footer">1</calcite-button>
@@ -509,7 +535,7 @@ export const footerWithoutContent = (): string =>
   html`<calcite-panel
     height-scale="s"
     heading="Header!"
-    style="width: 300px; height:auto; --calcite-panel-header-border-block-end:none;"
+    style="width: 300px; height:auto; --calcite-panel-border-color:transparent;"
   >
     <p slot="footer">Footer!</p>
   </calcite-panel>`;
@@ -518,7 +544,7 @@ export const actionBarWithoutContent = (): string =>
   html`<calcite-panel
     height-scale="s"
     heading="Header!"
-    style="width: 300px; height:auto; --calcite-panel-header-border-block-end:none;"
+    style="width: 300px; height:auto; --calcite-panel-border-color:transparent;"
   >
     <calcite-action-bar slot="action-bar">
       <calcite-action-group>
@@ -550,7 +576,7 @@ export const footerAndActionBarWithoutContent = (): string =>
   html`<calcite-panel
     height-scale="s"
     heading="Header!"
-    style="width: 300px; height:auto; --calcite-panel-header-border-block-end:none;"
+    style="width: 300px; height:auto; --calcite-panel-border-color:transparent;"
   >
     <calcite-action-bar slot="action-bar">
       <calcite-action-group>
@@ -626,7 +652,7 @@ export const withTextContentOnly = (): string =>
   html`<calcite-panel height-scale="s" heading="My Panel">Slotted content!</calcite-panel>`;
 
 export const withNoHeaderBorderBlockEnd = (): string =>
-  html`<calcite-panel style="--calcite-panel-header-border-block-end:none;" height-scale="s" heading="My Panel"
+  html`<calcite-panel style="--calcite-panel-border-color:transparent;" height-scale="s" heading="My Panel"
     >Slotted content!</calcite-panel
   >`;
 

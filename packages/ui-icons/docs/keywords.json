@@ -21627,6 +21627,107 @@
     ],
     "category": "Objects",
     "release": "4.7.0",
-    "codepoint": null
+    "codepoint": 61964
+  },
+  "toggle-intermediate": {
+    "alias": [
+      "4.7.0",
+      "generic",
+      "data",
+      "setting",
+      "layer",
+      "variable",
+      "analysis",
+      "output",
+      "input",
+      "code"
+    ],
+    "category": "Generic",
+    "release": "4.7.0",
+    "codepoint": 61965
+  },
+  "drawing-tooltip": {
+    "alias": [
+      "4.7.0",
+      "generic",
+      "readout",
+      "area",
+      "features",
+      "float",
+      "edit",
+      "length",
+      "latitude",
+      "longitude",
+      "distance"
+    ],
+    "category": "Generic",
+    "release": "4.7.0",
+    "codepoint": 61967
+  },
+  "geometry-snapping": {
+    "alias": [
+      "4.7.0",
+      "generic",
+      "align",
+      "points",
+      "vertices",
+      "edges",
+      "intersections",
+      "features"
+    ],
+    "category": "Generic",
+    "release": "4.7.0",
+    "codepoint": 61966
+  },
+  "partly-cloudy-night": {
+    "alias": [
+      "4.7.0",
+      "weather",
+      "nighttime",
+      "clouds",
+      "moon",
+      "forecast",
+      "conditions",
+      "climate",
+      "evening"
+    ],
+    "category": "Weather",
+    "release": "4.7.0",
+    "codepoint": 61969
+  },
+  "arcgis-arcade": {
+    "alias": [
+      "4.7.0",
+      "brand",
+      "scripting",
+      "expressions",
+      "coding",
+      "automation",
+      "calculation",
+      "attributes",
+      "customization"
+    ],
+    "category": "Brand",
+    "release": "4.7.0",
+    "codepoint": 61970
+  },
+  "x-shield": {
+    "alias": [
+      "4.7.0",
+      "objects",
+      "bulk",
+      "action",
+      "protection",
+      "shield",
+      "block",
+      "disable",
+      "remove",
+      "close",
+      "cancel",
+      "restricted"
+    ],
+    "category": "Objects",
+    "release": "4.7.0",
+    "codepoint": 61968
   }
 }

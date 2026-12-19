@@ -128,7 +128,10 @@ function validateValue(inputDelegate: HTMLInputElement, valueToValidate: any): b
   return inputDelegate.validity.valid;
 }
 
-function getValidityFlags(validityState: ValidityState): ValidityStateFlags {
+/**
+ * Returns only the active validation failure flags, omitting false flags and the aggregate `valid` property.
+ */
+export function getValidityFlags(validityState: ValidityState | ValidityStateFlags): ValidityStateFlags {
   const validityFlags: ValidityStateFlags = {};
 
   for (const key of validityFlagKeys) {

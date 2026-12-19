@@ -15,17 +15,15 @@ import { escapeRegExp } from "es-toolkit/compat";
 import { createRef, Ref } from "lit/directives/ref.js";
 import { isFocusable } from "tabbable";
 import {
-  FlipPlacement,
+  type FlipPlacement,
+  type FloatingLayout,
+  type FloatingUIComponent,
+  type MenuPlacement,
+  type OverlayPositioning,
   FloatingCSS,
-  FloatingLayout,
-  FloatingUIComponent,
-  MenuPlacement,
-  OverlayPositioning,
-  connectFloatingUI,
   defaultMenuPlacement,
-  disconnectFloatingUI,
-  reposition,
-} from "../../utils/floating-ui";
+  useFloatingUi,
+} from "../../controllers/useFloatingUi";
 import { Alignment, Scale, Status } from "../types";
 import { IconName } from "../icon/types";
 import { getLabelText } from "../../utils/label";
@@ -52,6 +50,7 @@ import { toggleOpenClose } from "../../utils/openCloseComponent";
 import { useTopLayer } from "../../controllers/useTopLayer";
 import { useForm } from "../../controllers/useForm";
 import { type LabelableComponent, useLabel } from "../../controllers/useLabel";
+import type { UseAffixWidth } from "../../controllers/useAffixWidth";
 import { styles } from "./autocomplete.scss";
 import { styles as screenReaderStyles } from "../../styles/component/screen-reader.scss";
 import T9nStrings from "./assets/t9n/messages.en.json";
@@ -71,119 +70,175 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the component's background color.
+     *
+     * @public
      */
     "--calcite-autocomplete-background-color": "*";
     /**
      * Specifies the component's corner radius.
+     *
+     * @public
      */
     "--calcite-autocomplete-corner-radius": "*";
     /**
      * Specifies the component's text color.
+     *
+     * @public
      */
     "--calcite-autocomplete-text-color": "*";
     /**
      * Specifies the maximum height of the component's menu.
+     *
+     * @public
      */
     "--calcite-autocomplete-menu-max-size-y": "*";
     /**
      * Specifies the input's prefix width, when present.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-prefix-size": "*";
     /**
      * Specifies the input's suffix width, when present.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-suffix-size": "*";
     /**
      * Specifies the background color of the component's input.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-background-color": "*";
     /**
      * Specifies the border color of the component's input.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-border-color": "*";
     /**
      * Specifies the corner radius of the component's input.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-corner-radius": "*";
     /**
      * Specifies the shadow of the component's input.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-shadow": "*";
     /**
      * Specifies the icon color of the component's input.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-icon-color": "*";
     /**
      * Specifies the text color of the component's input.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-text-color": "*";
     /**
      * Specifies the placeholder text color of the component's input.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-placeholder-text-color": "*";
     /**
      * Specifies the background color of the input's `clearable` element.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-actions-background-color": "*";
     /**
      * Specifies the background color of the input's `clearable` element when hovered.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-actions-background-color-hover": "*";
     /**
      * Specifies the background color of the input's `clearable` element when pressed.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-actions-background-color-press": "*";
     /**
      * Specifies the icon color of the input's `clearable` element.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-actions-icon-color": "*";
     /**
      * Specifies the icon color of the input's `clearable` element when hovered.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-actions-icon-color-hover": "*";
     /**
      * Specifies the icon color of the input's `clearable` element when pressed.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-actions-icon-color-press": "*";
     /**
      * Specifies the background color of the Input's `loading` element, when present.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-loading-background-color": "*";
     /**
      * Specifies the fill color of the Input's `loading` element, when present.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-loading-fill-color": "*";
     /**
      * Specifies the text color of the Input's prefix, when present.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-prefix-text-color": "*";
     /**
      * Specifies the text color of the Input's suffix, when present.
+     *
+     * @public
      */
     "--calcite-autocomplete-input-suffix-text-color": "*";
   }
 }
 
+/** @public */
 interface AutocompleteSlots {
   /**
    * A slot for adding `calcite-autocomplete-item` elements.
+   *
+   * @public
    */
   "": Node[];
   /**
    * A slot for adding content below `calcite-autocomplete-item` elements.
+   *
+   * @public
    */
   "content-bottom": Node[];
   /**
    * A slot for adding content above `calcite-autocomplete-item` elements.
+   *
+   * @public
    */
   "content-top": Node[];
   /**
    * A slot for rendering content next to the component's `labelText`.
+   *
+   * @public
    */
   "label-content": Node[];
 }
 
 /**
+ * @public
  * @docGroup Autocomplete
  */
 export class Autocomplete
@@ -192,6 +247,7 @@ export class Autocomplete
 {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: AutocompleteSlots;
 
   //#endregion
@@ -215,7 +271,11 @@ export class Autocomplete
 
   defaultValue!: Autocomplete["value"];
 
-  private direction = useDirection();
+  direction = useDirection();
+
+  private floatingUi = useFloatingUi<this>({
+    type: "menu",
+  })(this);
 
   floatingEl?: HTMLDivElement;
 
@@ -231,14 +291,17 @@ export class Autocomplete
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>();
 
   transitionProp = "opacity" as const;
 
   referenceEl?: Input["el"];
+
+  /** @private */
+  @property() get affixWidth(): UseAffixWidth | undefined {
+    return this.referenceEl?.affixWidth;
+  }
 
   transitionRef = createRef<HTMLDivElement>();
 
@@ -290,188 +353,231 @@ export class Autocomplete
 
   //#region Public Properties
 
-  /** Specifies the text alignment of the component's value. */
-  @property({ reflect: true }) alignment: Extract<"start" | "end", Alignment> = "start";
+  /**
+   * Specifies the text alignment of the component's value.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) alignment: Extract<"start" | "end", Alignment> =
+    "start";
 
   /**
-   * Specifies the type of content to autocomplete, for use in forms.
-   * Read the native attribute's documentation on MDN for more info.
-   *
-   * @see [MDN - autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete)
+   * @public
+   * @copyDoc
    */
   @property() autocomplete?: AutoFill;
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
-  @property({ reflect: true }) disabled = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() flipPlacements?: FlipPlacement[];
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) form?: string;
 
   /**
-   * When `true` or not set, shows a default recommended icon. Alternatively, pass a Calcite UI Icon name to display a specific icon.
-   *
-   * To hide the default icon, set the property to `false` using JavaScript.
+   * @public
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
-  /** When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`). */
-  @property({ reflect: true }) iconFlipRtl = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
-  /** Specifies the text typed into the component and is used to filter slotted `autocomplete-item`s. */
+  /**
+   * Specifies the text typed into the component and is used to filter slotted `autocomplete-item`s.
+   *
+   * @public
+   */
   @property() inputValue?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() label?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() labelText?: string;
 
-  /** When `true`, a busy indicator is displayed. */
-  @property({ reflect: true }) loading = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * When the component resides in a form,
    * specifies the maximum length of text for the component's value.
    *
+   * @public
    * @see [MDN - maxlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#maxlength)
    */
   @property({ reflect: true }) maxLength?: number;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * When the component resides in a form,
-   * specifies the minimum length of text for the component's value.
-   *
-   * @see [MDN - minlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#minlength)
+   * @public
+   * @copyDoc
    */
   @property({ reflect: true }) minLength?: number;
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - name](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#name)
    */
   @property({ reflect: true }) name?: string;
 
-  /** When `true`, displays and positions the component. */
-  @property({ reflect: true }) open = false;
-
-  /** @copyDoc */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  /**
+   * When `true`, displays and positions the component.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
-   * When the component resides in a form,
-   * specifies a regular expression (regex) pattern the component's `value` must match for validation.
-   * Read the native attribute's documentation on MDN for more info.
-   *
-   * @see [MDN - step](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/pattern)
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
+
+  /**
+   * @public
+   * @copyDoc
    */
   @property() pattern?: string;
 
   /**
    * Specifies placeholder text for the component.
    *
+   * @public
    * @see [MDN - placeholder](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#placeholder)
    */
   @property() placeholder?: string;
 
   /**
    * Determines where the component will be positioned relative to the container element.
+   *
+   * @public
    */
-  @property({ reflect: true }) placement: MenuPlacement = defaultMenuPlacement;
+  @property({ reflect: true, useDefault: true }) placement: MenuPlacement = defaultMenuPlacement;
 
-  /** Specifies the component's prefix text. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() prefixText?: string;
 
   /**
    * When `true`, the component's value can be read, but cannot be modified.
    *
+   * @public
    * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
    * the component must have a value in order for the form to submit.
+   *
+   * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
-  /** Specifies the size of the component. */
-  @property({ reflect: true }) scale: Scale = "m";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
-  /** Specifies the status of the input field, which determines message and icons. */
-  @property({ reflect: true }) status: Status = "idle";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
-  /** Specifies the component's suffix text. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() suffixText?: string;
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
-  /** Specifies the validation icon to display under the component. */
+  /**
+   * Specifies the validation icon to display under the component.
+   *
+   * @public
+   */
   @property({ reflect: true, converter: stringOrBoolean }) validationIcon?: IconName | boolean;
 
-  /** Specifies the validation message to display under the component. */
+  /**
+   * Specifies the validation message to display under the component.
+   *
+   * @public
+   */
   @property() validationMessage?: string;
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - ValidityState](https://developer.mozilla.org/en-US/docs/Web/API/ValidityState)
    */
   @property({ readOnly: true }) validity!: ValidityState;
 
-  /** Specifies the value of the selected `autocomplete-item`. When the component resides in a form, the `value` is submitted with the form. */
-  @property() value = "";
+  /**
+   * Specifies the value of the selected `autocomplete-item`. When the component resides in a form, the `value` is submitted with the form.
+   *
+   * @public
+   */
+  @property({ useDefault: true }) value = "";
 
   //#endregion
 
   //#region Public Methods
 
   /**
-   * Updates the position of the component.
-   *
-   * @param delayed - `true` if the placement should be updated after the component is finished rendering.
+   * @public
+   * @copyDoc
+   * @param delayed
    */
   @method()
   async reposition(delayed = false): Promise<void> {
-    const { floatingEl, referenceEl, placement, overlayPositioning, flipPlacements } = this;
-
-    return reposition(
-      this,
-      {
-        direction: this.direction,
-        floatingEl,
-        referenceEl,
-        overlayPositioning,
-        placement,
-        flipPlacements,
-        type: "menu",
-      },
-      delayed,
-    );
+    return this.floatingUi.reposition(delayed);
   }
 
   /**
-   * Scrolls the component's content to a specified set of coordinates.
-   *
-   * @example
-   * myAutocomplete.scrollContentTo({
-   *   left: 0, // Specifies the number of pixels along the X axis to scroll the window or element.
-   *   top: 0, // Specifies the number of pixels along the Y axis to scroll the window or element
-   *   behavior: "auto" // Specifies whether the scrolling should animate smoothly (smooth), or happen instantly in a single jump (auto, the default value).
-   * });
-   * @param options - allows specific coordinates to be defined.
-   * @returns promise that resolves once the content is scrolled to.
+   * @public
+   * @copyDoc
+   * @param options
    */
   @method()
   async scrollContentTo(options?: ScrollToOptions): Promise<void> {
@@ -479,7 +585,8 @@ export class Autocomplete
   }
 
   /**
-   * Selects the text of the component's `value`.
+   * @public
+   * @copyDoc
    */
   @method()
   async selectText(): Promise<void> {
@@ -489,8 +596,8 @@ export class Autocomplete
   /**
    * Sets focus on the component's first focusable element.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -502,25 +609,53 @@ export class Autocomplete
 
   //#region Events
 
-  /** Fires when the component is requested to be closed and before the closing transition begins. */
+  /**
+   * Fires when the component is requested to be closed and before the closing transition begins.
+   *
+   * @public
+   */
   calciteAutocompleteBeforeClose = createEvent({ cancelable: false });
 
-  /** Fires when the component is added to the DOM but not rendered, and before the opening transition begins. */
+  /**
+   * Fires when the component is added to the DOM but not rendered, and before the opening transition begins.
+   *
+   * @public
+   */
   calciteAutocompleteBeforeOpen = createEvent({ cancelable: false });
 
-  /** Fires each time a new `value` is typed and committed. */
+  /**
+   * Fires each time a new `value` is typed and committed.
+   *
+   * @public
+   */
   calciteAutocompleteChange = createEvent({ cancelable: false });
 
-  /** Fires when the component is closed and animation is complete. */
+  /**
+   * Fires when the component is closed and animation is complete.
+   *
+   * @public
+   */
   calciteAutocompleteClose = createEvent({ cancelable: false });
 
-  /** Fires when the component is open and animation is complete. */
+  /**
+   * Fires when the component is open and animation is complete.
+   *
+   * @public
+   */
   calciteAutocompleteOpen = createEvent({ cancelable: false });
 
-  /** Fires each time a new `inputValue` is typed and committed. */
+  /**
+   * Fires each time a new `inputValue` is typed and committed.
+   *
+   * @public
+   */
   calciteAutocompleteTextChange = createEvent({ cancelable: false });
 
-  /** Fires each time a new `inputValue` is typed. */
+  /**
+   * Fires each time a new `inputValue` is typed.
+   *
+   * @public
+   */
   calciteAutocompleteTextInput = createEvent({ cancelable: false });
 
   //#endregion
@@ -540,10 +675,6 @@ export class Autocomplete
     );
   }
 
-  override connectedCallback(): void {
-    connectFloatingUI(this);
-  }
-
   load(): void {
     this.listenOn(document, "click", this.documentClickHandler);
   }
@@ -553,7 +684,11 @@ export class Autocomplete
       this.handleDisabledChange(this.disabled);
     }
 
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 
@@ -562,7 +697,6 @@ export class Autocomplete
     }
 
     if (
-      changes.has("flipPlacements") ||
       (changes.has("overlayPositioning") &&
         (this.hasUpdated || this.overlayPositioning !== "absolute")) ||
       (changes.has("placement") && (this.hasUpdated || this.placement !== defaultMenuPlacement))
@@ -602,12 +736,11 @@ export class Autocomplete
 
   loaded(): void {
     this.getAllItems();
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   override disconnectedCallback(): void {
     this.resizeObserver?.disconnect();
-    disconnectFloatingUI(this);
   }
 
   //#endregion
@@ -635,7 +768,12 @@ export class Autocomplete
   }
 
   private selectedItemsHandler(): void {
-    this.items.forEach((item) => (item.selected = item.value === this.value));
+    this.items.forEach((item) => {
+      const selected = item.value === this.value;
+      if (item.selected !== selected) {
+        item.selected = selected;
+      }
+    });
   }
 
   private openHandler(): void {
@@ -844,7 +982,7 @@ export class Autocomplete
   private setReferenceEl(el: Input["el"]): void {
     updateRefObserver(this.resizeObserver, this.referenceEl, el);
     this.referenceEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   private keyDownHandler(event: KeyboardEvent): void {
@@ -942,7 +1080,7 @@ export class Autocomplete
 
   private setFloatingEl(el: HTMLDivElement | undefined): void {
     this.floatingEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   //#endregion

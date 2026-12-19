@@ -16,9 +16,10 @@
 
 :host {
   display: inline-block;
+  max-inline-size: 100%;
 }
 
-:host([width="auto"]) {
+:host(:is([width="auto"], :not([width]))) {
   inline-size: auto;
 }
 
@@ -26,7 +27,7 @@
   inline-size: 100%;
 }
 
-:host([kind="brand"]) {
+:host(:is([kind="brand"], :not([kind]))) {
   --calcite-internal-split-button-divider-border-color: var(--calcite-color-brand);
   --calcite-internal-split-button-divider-color: var(
     --calcite-theme-color-surface-2,
@@ -60,7 +61,7 @@
 
 :host([appearance="transparent"]) {
   --calcite-internal-split-button-divider-border-color: transparent;
-  &:host([kind="brand"]) {
+  &:host(:is([kind="brand"], :not([kind]))) {
     --calcite-internal-split-button-divider-color: var(--calcite-color-brand);
   }
   &:host([kind="danger"]) {
@@ -78,7 +79,7 @@
 }
 
 :host([appearance="outline"]) {
-  &:host([kind="brand"]),
+  &:host(:is([kind="brand"], :not([kind]))),
   &:host([kind="danger"]),
   &:host([kind="neutral"]),
   &:host([kind="inverse"]) {
@@ -87,7 +88,7 @@
 }
 
 :host([appearance="outline-fill"]) {
-  &:host([kind="brand"]),
+  &:host(:is([kind="brand"], :not([kind]))),
   &:host([kind="danger"]),
   &:host([kind="neutral"]),
   &:host([kind="inverse"]) {
@@ -100,7 +101,7 @@
 
 :host([appearance="outline"]),
 :host([appearance="outline-fill"]) {
-  &:host([kind="brand"]) {
+  &:host(:is([kind="brand"], :not([kind]))) {
     --calcite-internal-split-button-divider-color: var(--calcite-color-brand);
   }
   &:host([kind="danger"]) {
@@ -121,6 +122,10 @@
     block-size: 100%;
     vertical-align: top;
   }
+}
+
+.container > calcite-button {
+  min-inline-size: 0;
 }
 
 .divider-container {
@@ -164,7 +169,7 @@
 
 :host([appearance="outline-fill"]:focus-within),
 :host([appearance="outline"]:focus-within) {
-  &:host([kind="brand"]) {
+  &:host(:is([kind="brand"], :not([kind]))) {
     --calcite-internal-split-button-divider-color: var(--calcite-color-brand-press);
   }
   &:host([kind="danger"]) {
@@ -194,13 +199,15 @@ calcite-button[split-child="secondary"] {
   }
 }
 
-calcite-button[split-child="primary"] {
+calcite-button[split-child="primary"]:dir(ltr),
+calcite-button[split-child="secondary"]:dir(rtl) {
   --calcite-button-corner-radius: var(--calcite-split-button-corner-radius, var(--calcite-corner-radius))
     var(--calcite-corner-radius-none) var(--calcite-corner-radius-none)
     var(--calcite-split-button-corner-radius, var(--calcite-corner-radius));
 }
 
-calcite-button[split-child="secondary"] {
+calcite-button[split-child="secondary"]:dir(ltr),
+calcite-button[split-child="primary"]:dir(rtl) {
   --calcite-button-corner-radius: var(--calcite-corner-radius-none)
     var(--calcite-split-button-corner-radius, var(--calcite-corner-radius))
     var(--calcite-split-button-corner-radius, var(--calcite-corner-radius)) var(--calcite-corner-radius-none);

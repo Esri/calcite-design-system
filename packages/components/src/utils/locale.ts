@@ -5,6 +5,8 @@ import { BigDecimal, isValidNumber, sanitizeExponentialNumberString } from "./nu
  * Represents any BCP 47 locale code used for formatting and parsing numbers.
  *
  * For locales that are used for translations, please use the `SupportedLocale` type from `@arcgis/toolkit/intl`.
+ *
+ * @public
  */
 export type Locale = HTMLElement["lang"];
 
@@ -27,7 +29,6 @@ export const localizedTwentyFourHourMeridiems = new Map(
     hu: { am: "de. ", pm: "du." },
     lt: { am: "priešpiet", pm: "popiet" },
     lv: { am: "priekšpusdienā", pm: "pēcpusdienā" },
-    mk: { am: "претпл.", pm: "попл." },
     no: { am: "a.m.", pm: "p.m." },
     nl: { am: "a.m.", pm: "p.m." },
     "pt-pt": { am: "da manhã", pm: "da tarde" },
@@ -42,8 +43,10 @@ export const localizedTwentyFourHourMeridiems = new Map(
   }),
 );
 
+/** @public */
 export const numberingSystems = ["arab", "arabext", "latn"] as const;
 
+/** @public */
 export type NumberingSystem = (typeof numberingSystems)[number];
 
 const isNumberingSystemSupported = (numberingSystem?: string): numberingSystem is NumberingSystem =>
@@ -81,6 +84,17 @@ export function getDateFormatSupportedLocale(locale: string): string {
     default:
       return locale;
   }
+}
+
+/**
+ * Gets the locale that best matches the context for textual date formatting.
+ *
+ * Chromium recognizes Bosnian but returns placeholder month and weekday values, such as `"M05"` and `"Mon"`.
+ *
+ * @see [Related Issue](https://github.com/Esri/calcite-design-system/issues/9387)
+ */
+export function getDateTextSupportedLocale(locale: string): string {
+  return locale === "bs" ? getDateFormatSupportedLocale(locale) : locale;
 }
 
 export interface NumberStringFormatOptions extends Intl.NumberFormatOptions {
@@ -168,8 +182,8 @@ export class NumberStringFormat {
 
     const actualGroup = parts.find((d) => d.type === "group")!.value;
     // @see https://issues.chromium.org/issues/40656070
-    const needsDecimalWorkaround = options.locale === "bs" || options.locale === "mk";
-    // CLDR specifies period grouping and comma decimals for bs/mk Latin digits.
+    const needsDecimalWorkaround = options.locale === "bs";
+    // CLDR specifies period grouping and comma decimals for Bosnian with Latin digits.
     this._group =
       needsDecimalWorkaround && options.numberingSystem === "latn"
         ? "."
@@ -228,22 +242,16 @@ export type LocaleDateTimeOptionKey = string;
 
 /**
  * Exported for testing purposes only.
- *
- * @private
  */
 export let dateTimeFormatCache: Map<LocaleDateTimeOptionKey, Intl.DateTimeFormat>;
 
 /**
  * Used to ensure all cached formats are for the same locale.
- *
- * @private
  */
 let previousLocaleUsedForCaching: string;
 
 /**
  * Generates a cache key for date time format lookups.
- *
- * @private
  */
 function buildDateTimeFormatCacheKey(options: Intl.DateTimeFormatOptions = {}): string {
   return Object.entries(options)
@@ -257,8 +265,6 @@ function buildDateTimeFormatCacheKey(options: Intl.DateTimeFormatOptions = {}): 
  * Returns an instance of Intl.DateTimeFormat and reuses it if requested with the same locale and options.
  *
  * **Note**: the cache will be cleared if a different locale is provided
- *
- * @private
  */
 export function getDateTimeFormat(locale: string, options?: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
   if (!dateTimeFormatCache) {

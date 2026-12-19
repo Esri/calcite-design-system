@@ -22,6 +22,7 @@ import {
 import { mockConsole } from "../../tests/utils/logging";
 import { CSS, SLOTS } from "./resources";
 import { waitForEvent } from "../../tests/common/utils";
+import type { Dialog } from "./dialog";
 import { CSS_UTILITY } from "../../utils/resources";
 
 mockConsole();
@@ -280,6 +281,54 @@ describe("honors hidden attribute", () => {
 
 describe("openClose", () => {
   openClose((mountOptions) => mount("calcite-dialog", mountOptions));
+
+  it("keeps an enclosing Panel open when Escape is disabled and Dialog uses custom content", async () => {
+    const { el } = await mount(
+      <calcite-panel closable focusTrapDisabled heading="Tools">
+        <calcite-dialog escapeDisabled heading="Nested dialog" modal open>
+          <button slot="custom-content" type="button">
+            Dialog content
+          </button>
+        </calcite-dialog>
+      </calcite-panel>,
+    );
+    const content = page.getByRole("button", { name: "Dialog content" });
+
+    await content.click();
+    await expect.element(content).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+
+    expect(el).toHaveProperty("closed", false);
+    await expect.element(content).toBeVisible();
+  });
+
+  it.each([false, true])(
+    "shows and hides content through open/close cycles (initial open: %s)",
+    async (open) => {
+      const { el } = await mount<Dialog>(
+        <calcite-dialog heading="Tools" open={open}>
+          <button type="button">Dialog content</button>
+        </calcite-dialog>,
+      );
+      const dialog = page.getByRole("dialog", { name: "Tools", includeHidden: true });
+      const content = page.getByRole("button", { name: "Dialog content", includeHidden: true });
+
+      el.open = true;
+      await expect.element(content).toBeVisible();
+
+      await page.getByRole("button", { name: "Close", exact: true }).click();
+      await expect.element(el).toHaveProperty("open", false);
+      await expect.element(content).not.toBeVisible();
+      await expect.element(dialog).not.toBeVisible();
+
+      el.open = true;
+      await expect.element(content).toBeVisible();
+
+      el.open = false;
+      await expect.element(content).not.toBeVisible();
+      await expect.element(dialog).not.toBeVisible();
+    },
+  );
 });
 
 describe("renders", () => {
@@ -509,89 +558,86 @@ describe("a11y attributes", () => {
   });
 });
 
-describe("theme sizing", () => {
-  themed(
-    () =>
-      mount(
-        <calcite-dialog fullscreen-disabled icon="banana" modal open width="s">
-          <p>Hello world!</p>
-        </calcite-dialog>,
-      ),
-    {
-      "--calcite-dialog-size-x": {
-        shadowSelector: `.${CSS.dialog}`,
-        targetProp: "inlineSize",
-      },
-      "--calcite-dialog-min-size-x": {
-        shadowSelector: `.${CSS.dialog}`,
-        targetProp: "minInlineSize",
-      },
-      "--calcite-dialog-max-size-x": {
-        shadowSelector: `.${CSS.dialog}`,
-        targetProp: "maxInlineSize",
-      },
-      "--calcite-dialog-size-y": {
-        shadowSelector: `.${CSS.dialog}`,
-        targetProp: "blockSize",
-      },
-      "--calcite-dialog-min-size-y": {
-        shadowSelector: `.${CSS.dialog}`,
-        targetProp: "minBlockSize",
-      },
-      "--calcite-dialog-max-size-y": {
-        shadowSelector: `.${CSS.dialog}`,
-        targetProp: "maxBlockSize",
-      },
-      "--calcite-dialog-offset-x": {
-        shadowSelector: `.${CSS.dialog}`,
-        targetProp: "insetInlineStart",
-      },
-      "--calcite-dialog-offset-y": {
-        shadowSelector: `.${CSS.dialog}`,
-        targetProp: "insetBlockStart",
-      },
-    },
-  );
-});
+describe("themed", () => {
+  const dialogTemplate = async () => {
+    await page.viewport(1440, 1440);
 
-describe("theme appearance", () => {
-  themed(
-    async () => {
-      await page.viewport(1440, 1440);
+    return mount(
+      <calcite-dialog description="Themed" heading="Information" kind="info" modal open scale="s">
+        <calcite-action icon="banana" slot="header-menu-actions" text="banana" text-enabled />
+        <calcite-action icon="measure" slot="header-menu-actions" text="measure" text-enabled />
+        <calcite-action icon="question" slot="header-actions-end" text="Layers" />
+        <div slot="content-top">To continue, you must agree to the terms</div>
+        <calcite-label
+          layout="inline-space-between"
+          slot="content-bottom"
+          style="--calcite-label-margin-bottom: 0"
+        >
+          <calcite-checkbox />I agree to the terms
+        </calcite-label>
+        <p>
+          Curabitur mauris quam, tempor sit amet massa sed, mattis blandit diam. Proin dignissim leo
+          vitae quam fringilla viverra. Ut eget gravida magna, et tincidunt dui. Nullam a finibus
+          ante, eu dignissim eros. Aenean sodales sollicitudin dui in fermentum.
+        </p>
 
-      return mount(
-        <calcite-dialog description="Themed" heading="Information" kind="info" modal open scale="s">
-          <calcite-action icon="banana" slot="header-menu-actions" text="banana" text-enabled />
-          <calcite-action icon="measure" slot="header-menu-actions" text="measure" text-enabled />
-          <calcite-action icon="question" slot="header-actions-end" text="Layers" />
-          <div slot="content-top">To continue, you must agree to the terms</div>
-          <calcite-label
-            layout="inline-space-between"
-            slot="content-bottom"
-            style="--calcite-label-margin-bottom: 0"
-          >
-            <calcite-checkbox />I agree to the terms
-          </calcite-label>
-          <p>
-            Curabitur mauris quam, tempor sit amet massa sed, mattis blandit diam. Proin dignissim
-            leo vitae quam fringilla viverra. Ut eget gravida magna, et tincidunt dui. Nullam a
-            finibus ante, eu dignissim eros. Aenean sodales sollicitudin dui in fermentum.
-          </p>
+        <calcite-button scale="s" slot="footer-end" width="auto">
+          Add members now
+        </calcite-button>
+      </calcite-dialog>,
+    );
+  };
 
-          <calcite-button scale="s" slot="footer-end" width="auto">
-            Add members now
-          </calcite-button>
-        </calcite-dialog>,
-      );
-    },
-    {
+  describe("theme sizing", () => {
+    themed(
+      () =>
+        mount(
+          <calcite-dialog fullscreen-disabled icon="banana" modal open width="s">
+            <p>Hello world!</p>
+          </calcite-dialog>,
+        ),
+      {
+        "--calcite-dialog-size-x": {
+          shadowSelector: `.${CSS.dialog}`,
+          targetProp: "inlineSize",
+        },
+        "--calcite-dialog-min-size-x": {
+          shadowSelector: `.${CSS.dialog}`,
+          targetProp: "minInlineSize",
+        },
+        "--calcite-dialog-max-size-x": {
+          shadowSelector: `.${CSS.dialog}`,
+          targetProp: "maxInlineSize",
+        },
+        "--calcite-dialog-size-y": {
+          shadowSelector: `.${CSS.dialog}`,
+          targetProp: "blockSize",
+        },
+        "--calcite-dialog-min-size-y": {
+          shadowSelector: `.${CSS.dialog}`,
+          targetProp: "minBlockSize",
+        },
+        "--calcite-dialog-max-size-y": {
+          shadowSelector: `.${CSS.dialog}`,
+          targetProp: "maxBlockSize",
+        },
+        "--calcite-dialog-offset-x": {
+          shadowSelector: `.${CSS.dialog}`,
+          targetProp: "insetInlineStart",
+        },
+        "--calcite-dialog-offset-y": {
+          shadowSelector: `.${CSS.dialog}`,
+          targetProp: "insetBlockStart",
+        },
+      },
+    );
+  });
+
+  describe("appearance", async () => {
+    themed(dialogTemplate, {
       "--calcite-dialog-scrim-background-color": {
         shadowSelector: `.${CSS.scrim}`,
         targetProp: "--calcite-scrim-background",
-      },
-      "--calcite-dialog-content-space": {
-        shadowSelector: `.${CSS.panel}`,
-        targetProp: "--calcite-panel-content-space",
       },
       "--calcite-dialog-content-top-space": {
         shadowSelector: `.${CSS.panel}`,
@@ -671,6 +717,29 @@ describe("theme appearance", () => {
         shadowSelector: `.${CSS.panel}`,
         targetProp: "--calcite-panel-corner-radius",
       },
-    },
-  );
+    });
+  });
+
+  describe("fallback space", () => {
+    themed(dialogTemplate, {
+      "--calcite-dialog-content-space": [
+        {
+          shadowSelector: `.${CSS.panel}`,
+          targetProp: "--calcite-panel-space",
+        },
+        {
+          shadowSelector: `.${CSS.panel}`,
+          targetProp: "--calcite-panel-header-content-space",
+        },
+        {
+          shadowSelector: `.${CSS.panel}`,
+          targetProp: "--calcite-panel-content-top-space",
+        },
+        {
+          shadowSelector: `.${CSS.panel}`,
+          targetProp: "--calcite-panel-content-bottom-space",
+        },
+      ],
+    });
+  });
 });

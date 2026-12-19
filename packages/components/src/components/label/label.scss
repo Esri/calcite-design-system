@@ -4,7 +4,7 @@
   display: flex;
 }
 
-:host([alignment="start"]) {
+:host(:is([alignment="start"], :not([alignment]))) {
   text-align: start;
 }
 
@@ -21,15 +21,15 @@
     @include shared.text-n2h();
 
     gap: var(--calcite-space-2xs);
-    margin-block-end: var(--calcite-label-margin-bottom, theme("spacing.2"));
+    margin-block-end: var(--calcite-label-margin-bottom, var(--calcite-space-sm));
   }
 }
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .container {
     @include shared.text-n1h();
 
     gap: var(--calcite-space-sm);
-    margin-block-end: var(--calcite-label-margin-bottom, theme("spacing.3"));
+    margin-block-end: var(--calcite-label-margin-bottom, var(--calcite-space-md));
   }
 }
 :host([scale="l"]) {
@@ -37,7 +37,7 @@
     @include shared.text-0h();
 
     gap: var(--calcite-space-sm);
-    margin-block-end: var(--calcite-label-margin-bottom, theme("spacing.4"));
+    margin-block-end: var(--calcite-label-margin-bottom, var(--calcite-space-lg));
   }
 }
 :host .container {
@@ -48,7 +48,7 @@
   color: var(--calcite-label-text-color, var(--calcite-color-text-1));
 }
 
-:host([layout="block"]) {
+:host(:is([layout="block"], :not([layout]))) {
   .container {
     display: flex;
     flex-direction: column;

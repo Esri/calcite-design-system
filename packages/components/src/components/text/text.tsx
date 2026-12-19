@@ -12,6 +12,7 @@ import { ELLIPSIS_CHAR, CSS } from "./resources";
 import { PropertyValues } from "lit";
 import { CSS_UTILITY } from "../../utils/resources";
 
+/** @public */
 type TruncatePosition = "middle" | "end";
 
 declare global {
@@ -20,16 +21,21 @@ declare global {
   }
 }
 
+/** @public */
 interface TextSlots {
   /**
    * A slot for adding text.
+   *
+   * @public
    */
   "": Node[];
 }
 
+/** @public */
 export class Text extends LitElement {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: TextSlots;
 
   //#endregion
@@ -61,9 +67,15 @@ export class Text extends LitElement {
     }
   });
 
-  private resizeObserver = createObserver("resize", (): void => {
+  private resizeObserver = createObserver("resize", (entries): void => {
+    const textContainerEntry = entries.find(({ target }) => target === this.textContainerEl);
+    if (textContainerEntry) {
+      this.textContainerElWidth = textContainerEntry.contentBoxSize[0].inlineSize;
+    }
     this.handleTruncation();
   });
+
+  private textContainerElWidth = 0;
 
   private textContainerEl?: HTMLDivElement;
 
@@ -76,6 +88,7 @@ export class Text extends LitElement {
   /**
    * Specifies the maximum number of lines to display before truncating the text with an ellipsis.
    *
+   * @public
    * @mdn [maxLines](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/line-clamp)
    */
   @property({ type: Number, reflect: true }) maxLines?: number;
@@ -83,6 +96,8 @@ export class Text extends LitElement {
   /**
    * Specifies the position of truncation ellipsis when text overflows.
    * `truncatePosition` is ignored when `maxLines` is configured, as multi-line truncation always occurs at the end.
+   *
+   * @public
    */
   @property({ reflect: true }) truncatePosition?: TruncatePosition;
 
@@ -113,6 +128,7 @@ export class Text extends LitElement {
   }
 
   override disconnectedCallback(): void {
+    this.textContainerElWidth = 0;
     this.resizeObserver?.disconnect();
     this.mutationObserver?.disconnect();
   }
@@ -165,7 +181,6 @@ export class Text extends LitElement {
 
   private setValue(value: string): void {
     this.value = value;
-    this.renderedText = value;
     this.handleTruncation();
   }
 
@@ -220,26 +235,21 @@ export class Text extends LitElement {
 
   private truncateMiddleText(): void {
     requestAnimationFrame(() => {
-      if (
-        !this.textContainerEl ||
-        !this.textContainerEl.clientWidth ||
-        this.maxLines ||
-        this.truncatePosition !== "middle"
-      ) {
+      const { textContainerElWidth, value } = this;
+      if (!(this.textContainerEl && textContainerElWidth && this.isTruncatePositionMiddle())) {
         return;
       }
-      const clientWidth = this.textContainerEl.clientWidth;
       const computedStyle = getComputedStyle(this.el);
       const font = computedStyle.font || `${computedStyle.fontSize} ${computedStyle.fontFamily}`;
-      const textWidth = getTextWidth(this.value, font, computedStyle.letterSpacing);
+      const textWidth = getTextWidth(value, font, computedStyle.letterSpacing);
 
-      if (textWidth <= clientWidth) {
-        this.setMiddleTruncatedText(this.value);
+      if (textWidth <= textContainerElWidth) {
+        this.setMiddleTruncatedText(value);
         this.clearTooltipTitle();
       } else {
         const middleTruncatedText = this.getTruncatedText(
-          this.renderedText,
-          clientWidth,
+          value || "",
+          textContainerElWidth,
           font,
           computedStyle.letterSpacing,
         );
@@ -257,6 +267,7 @@ export class Text extends LitElement {
   }
 
   private setTextContainerRef(el: HTMLDivElement): void {
+    this.textContainerElWidth = 0;
     updateRefObserver(this.resizeObserver, this.textContainerEl, el);
     this.textContainerEl = el;
     this.updateMaxLinesToken();
@@ -269,8 +280,6 @@ export class Text extends LitElement {
   //#endregion
 
   //#region Rendering
-
-  private renderedText = "";
 
   override render(): JsxNode {
     return (

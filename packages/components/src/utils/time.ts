@@ -11,8 +11,10 @@ import { isValidNumber } from "./number";
 
 export type FractionalSecondDigits = 1 | 2 | 3;
 
+/** @public */
 export type EffectiveHourFormat = "12" | "24";
 
+/** @public */
 export type HourFormat = "user" | EffectiveHourFormat;
 
 export const hourFormats: EffectiveHourFormat[] = ["12", "24"];
@@ -122,11 +124,7 @@ function fractionalSecondPartToMilliseconds(fractionalSecondPart: string): numbe
 
 export function getLocaleHourFormat(locale: Locale): EffectiveHourFormat {
   const options: DateTimeFormatterOptions = { locale };
-  if (locale === "mk") {
-    // Chromium's Intl.DateTimeFormat incorrectly formats mk time to 12-hour cycle so we need to force hour12 to false
-    // @see https://issues.chromium.org/issues/40676973
-    options.hour12 = false;
-  } else if (locale.toLowerCase() === "es-mx") {
+  if (locale.toLowerCase() === "es-mx") {
     // Firefox incorrectly formats es-MX time to 24-hour (should be 12)
     // @see https://bugzilla.mozilla.org/show_bug.cgi?id=1919656
     options.hour12 = true;
@@ -158,10 +156,9 @@ export function getLocalizedMeridiem({
   parts?: Intl.DateTimeFormatPart[];
 }): string | null | undefined {
   // Node v22 doesn't return correct localized meridiem for Hebrew.
-  // Chromium doesn't return correct localized meridiem for Bosnian or Macedonian.
+  // Chromium doesn't return correct localized meridiem for Bosnian.
   // @see https://issues.chromium.org/issues/40172622
-  // @see https://issues.chromium.org/issues/40676973
-  const localesWithBrowserBugs = ["he", "bs", "mk"];
+  const localesWithBrowserBugs = ["he", "bs"];
   let localizedMeridiem;
   if (fromParts) {
     localizedMeridiem = fromParts.find(({ type }) => type === "dayPeriod")?.value || null;
@@ -468,18 +465,16 @@ export function localizeTimeString({
     }
 
     // Node v22 doesn't return correct localized meridiem for Hebrew.
-    // Chromium doesn't return correct localized meridiem for Bosnian or Macedonian.
+    // Chromium doesn't return correct localized meridiem for Bosnian.
     // @see https://issues.chromium.org/issues/40172622
-    // @see https://issues.chromium.org/issues/40676973
-    if (["he", "bs", "mk"].includes(locale)) {
+    if (["he", "bs"].includes(locale)) {
       const localeData = localizedTwentyFourHourMeridiems.get(locale)!;
       if (result!.includes("AM")) {
         result = (result as string).replaceAll("AM", localeData.am);
       } else if ((result as string).includes("PM")) {
         result = (result as string).replaceAll("PM", localeData.pm);
       }
-      // This ensures just the decimal separator is replaced and not the period at the end of Macedonian meridiems.
-      if (locale !== "he" && (result as string).indexOf(".") !== (result as string).length - 1) {
+      if (locale === "bs") {
         result = (result as string).replace(".", ",");
       }
     }

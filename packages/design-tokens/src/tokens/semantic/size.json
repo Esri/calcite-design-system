@@ -157,8 +157,7 @@
         "calcite.theme": true
       },
       "$type": "dimension",
-      "$value": "{core.size.default.64}",
-      "$description": "Replaces `--calcite-size-xxl`"
+      "$value": "{core.size.default.64}"
     },
     "3xl": {
       "attributes": {
@@ -168,8 +167,7 @@
         "calcite.theme": true
       },
       "$type": "dimension",
-      "$value": "{core.size.default.96}",
-      "$description": "Replaces `--calcite-size-xxxl`"
+      "$value": "{core.size.default.96}"
     }
   }
 }

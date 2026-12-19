@@ -9,18 +9,6 @@ import { mockConsole } from "../../tests/utils/logging";
 
 mockConsole();
 
-it("renders default props when none are provided", async () => {
-  const page = await newE2EPage();
-  await page.setContent(`
-      <calcite-split-button>
-      </calcite-split-button>`);
-  const element = await page.find("calcite-split-button");
-  expect(element).toEqualAttribute("scale", "m");
-  expect(element).toEqualAttribute("kind", "brand");
-  expect(element).toEqualAttribute("dropdown-icon-type", "chevron");
-  expect(element).toEqualAttribute("width", "auto");
-});
-
 it(`should set all internal calcite-button types to 'button'`, async () => {
   const page = await newE2EPage({
     html: html`<calcite-split-button primary-text="primary action"></calcite-split-button>`,
@@ -128,7 +116,7 @@ it("changes the size and width of the dropdown + primary button based on scale",
     element.setProperty("scale", elementScale);
     await page.waitForChanges();
     const dropdownScale = elementScaleToDropdownScale[elementScale];
-    expect(dropdown).toEqualAttribute("width-scale", dropdownScale);
+    expect(dropdown).toEqualAttribute("width", dropdownScale);
     expect(dropdown).toEqualAttribute("scale", dropdownScale);
     expect(primaryButton).toEqualAttribute("scale", elementScaleToButtonScale[elementScale]);
   }

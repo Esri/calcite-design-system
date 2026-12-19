@@ -89,7 +89,7 @@
           "calcite.theme": true
         },
         "$type": "fontWeights",
-        "$value": "{core.font.weight.demi}"
+        "$value": "{core.font.weight.bold}"
       }
     },
     "size": {
@@ -147,8 +147,7 @@
           "group": "size"
         },
         "$type": "fontSizes",
-        "$value": "{core.size.default.24}",
-        "$description": "Replaces `--calcite-font-size-xxl`"
+        "$value": "{core.size.default.24}"
       },
       "relative": {
         "xs": {

@@ -12,7 +12,11 @@ import {
 import { createRef } from "lit/directives/ref.js";
 import { getRoundRobinIndex } from "../../utils/array";
 import { getSlotAssignedElements } from "../../utils/dom";
-import { FlipPlacement, LogicalPlacement, OverlayPositioning } from "../../utils/floating-ui";
+import type {
+  FlipPlacement,
+  LogicalPlacement,
+  OverlayPositioning,
+} from "../../controllers/useFloatingUi";
 import { guid } from "../../utils/guid";
 import { Appearance, Scale } from "../types";
 import type { Action } from "../action/action";
@@ -37,22 +41,28 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the space between actions in the menu.
+     *
+     * @internal
      */
     "--calcite-action-menu-items-space": "*";
   }
 }
 
+/** @internal */
 interface ActionMenuSlots {
   /**
    * A slot for adding `calcite-action`s.
+   * @internal
    */
   "": Node[];
   /**
    * A slot for adding a `calcite-action` to trigger opening the menu.
+   * @internal
    */
   trigger: Node[];
   /**
    * A slot for adding a tooltip for the menu.
+   * @internal
    */
   tooltip: Node[];
 }
@@ -64,9 +74,11 @@ const MENU_OPEN_KEYS = [...HORIZONTAL_MENU_OPEN_KEYS, ...VERTICAL_MENU_OPEN_KEYS
 const HORIZONTAL_PLACEMENT_PREFIXES = ["left", "right", "leading", "trailing"];
 const VERTICAL_PLACEMENT_PREFIXES = ["top", "bottom"];
 
+/** @internal */
 export class ActionMenu extends LitElement {
   //#region Type-only metadata members
 
+  /** @internal */
   override ["@slots"]!: ActionMenuSlots;
 
   //#endregion
@@ -269,23 +281,42 @@ export class ActionMenu extends LitElement {
 
   //#region Public Properties
 
-  /** Specifies the appearance of the component. */
-  @property({ reflect: true }) appearance: Extract<"solid" | "transparent", Appearance> = "solid";
+  /**
+   * Specifies the appearance of the component.
+   *
+   * @internal
+   */
+  @property({ reflect: true, useDefault: true }) appearance: Extract<
+    "solid" | "transparent",
+    Appearance
+  > = "solid";
 
-  /** When `true`, expands the component and its contents. */
-  @property({ reflect: true }) expanded = false;
+  /**
+   * When `true`, expands the component and its contents.
+   *
+   * @internal
+   */
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
-  /** @copyDoc */
+  /**
+   * @internal
+   * @copyDoc
+   */
   @property() flipPlacements?: FlipPlacement[];
 
   /**
+   * @internal
    * @copyDoc
    * @required
    */
   @property() label!: string;
 
-  /** When `true`, the component is open. */
-  @property({ reflect: true })
+  /**
+   * When `true`, the component is open.
+   *
+   * @internal
+   */
+  @property({ reflect: true, useDefault: true })
   get open(): boolean {
     return this._open;
   }
@@ -297,28 +328,39 @@ export class ActionMenu extends LitElement {
     }
   }
 
-  /** @copyDoc */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
-
-  /** Determines where the component will be positioned relative to the `referenceElement`. */
-  @property({ reflect: true }) placement: LogicalPlacement = "auto";
+  /**
+   * @internal
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
-   * @copyDoc
+   * Determines where the component will be positioned relative to the `referenceElement`.
    *
+   * @internal
+   */
+  @property({ reflect: true, useDefault: true }) placement: LogicalPlacement = "auto";
+
+  /**
+   * @internal
+   * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
-  /** Specifies the size of the component's trigger `calcite-action`. */
-  @property({ reflect: true }) scale: Scale = "m";
+  /**
+   * @internal
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the `calcite-action`s in the menu.
    *
    * @internal
    */
-  @property() get actions(): Action["el"][] {
+  @property({ useDefault: true }) get actions(): Action["el"][] {
     return this._actions;
   }
 
@@ -329,8 +371,8 @@ export class ActionMenu extends LitElement {
   /**
    * Sets focus on the component.
    *
+   * @internal
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -355,16 +397,32 @@ export class ActionMenu extends LitElement {
 
   //#region Events
 
-  /** Fires when the component's content area is collapsed. */
+  /**
+   * Fires when the component's content area is collapsed.
+   *
+   * @internal
+   */
   calciteActionMenuCollapse = createEvent({ cancelable: false });
 
-  /** Fires when the component's content area is expanded. */
+  /**
+   * Fires when the component's content area is expanded.
+   *
+   * @internal
+   */
   calciteActionMenuExpand = createEvent({ cancelable: false });
 
-  /** Fires when the `open` property is toggled. */
+  /**
+   * Fires when the `open` property is toggled.
+   *
+   * @internal
+   */
   calciteActionMenuOpen = createEvent({ cancelable: false });
 
-  /** Fires after the component's slotted `calcite-action`s change. */
+  /**
+   * Fires after the component's slotted `calcite-action`s change.
+   *
+   * @internal
+   */
   calciteInternalActionMenuActionsChange = createEvent({ cancelable: false });
 
   //#endregion
@@ -391,7 +449,11 @@ export class ActionMenu extends LitElement {
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
     Please refactor your code to reduce the need for this check.
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
-    if (changes.has("expanded") && (this.hasUpdated || this.expanded !== false)) {
+    if (
+      changes.has("expanded") &&
+      changes.get("expanded") !== this.expanded &&
+      (this.hasUpdated || this.expanded !== false)
+    ) {
       this.expandedHandler();
     }
 
@@ -402,7 +464,7 @@ export class ActionMenu extends LitElement {
       this.updateActions(this.navigableActions);
     }
 
-    if (changes.has("expanded") && this.hasUpdated) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded && this.hasUpdated) {
       if (this.expanded) {
         this.calciteActionMenuExpand.emit();
       } else {

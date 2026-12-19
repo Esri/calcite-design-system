@@ -1,6 +1,15 @@
 import { PropertyValues, isServer } from "lit";
 import { createRef } from "lit/directives/ref.js";
-import { LitElement, property, createEvent, h, method, state, JsxNode } from "@arcgis/lumina";
+import {
+  LitElement,
+  property,
+  createEvent,
+  Fragment,
+  h,
+  method,
+  state,
+  JsxNode,
+} from "@arcgis/lumina";
 import { focusElement, slotChangeHasAssignedElement } from "../../utils/dom";
 import { Appearance, Kind, Scale, SelectionMode } from "../types";
 import { isActivationKey } from "../../utils/key";
@@ -25,62 +34,79 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the component's background color.
+     *
+     * @public
      */
     "--calcite-chip-background-color": "*";
     /**
      * Specifies the component's border color.
+     *
+     * @public
      */
     "--calcite-chip-border-color": "*";
     /**
      * Specifies the component's close element icon color.
+     *
+     * @public
      */
     "--calcite-chip-close-icon-color": "*";
     /**
      * Specifies the component's corner radius.
+     *
+     * @public
      */
     "--calcite-chip-corner-radius": "*";
     /**
      * Specifies the component's icon color.
+     *
+     * @public
      */
     "--calcite-chip-icon-color": "*";
     /**
      * Specifies the component's selection element icon color when active.
+     *
+     * @public
      */
     "--calcite-chip-select-icon-color-press": "*";
     /**
-     * Specifies the component's selection element icon color when active.
-     *
-     * @deprecated in v3.1.0, removal target v6.0.0 - Use `--calcite-chip-select-icon-color-press` instead.
-     */
-    "--calcite-chip-select-icon-color-pressed": "*";
-    /**
      * Specifies the component's selection element icon color.
+     *
+     * @public
      */
     "--calcite-chip-select-icon-color": "*";
     /**
      * Specifies the component's text color.
+     *
+     * @public
      */
     "--calcite-chip-text-color": "*";
   }
 }
 
+/** @public */
 interface ChipSlots {
   /**
    * A slot for adding text.
+   *
+   * @public
    */
   "": Node[];
   /**
    * A slot for adding an image.
+   *
+   * @public
    */
   image: Node[];
 }
 
 /**
+ * @public
  * @docGroup Chips
  */
 export class Chip extends LitElement {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: ChipSlots;
 
   //#endregion
@@ -99,8 +125,6 @@ export class Chip extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
@@ -120,75 +144,110 @@ export class Chip extends LitElement {
 
   //#region Public Properties
 
-  /** Specifies the appearance style of the component. */
-  @property({ reflect: true }) appearance: Extract<
+  /**
+   * Specifies the appearance style of the component.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) appearance: Extract<
     "outline" | "outline-fill" | "solid",
     Appearance
   > = "solid";
 
-  /** @copyDoc */
-  @property({ reflect: true }) closable = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) closable = false;
 
-  /** @copyDoc */
-  @property({ reflect: true }) closed = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) closed = false;
 
-  /** When `true`, the component closes when the Delete or Backspace key is pressed while focused. */
-  @property({ reflect: true }) closeOnDelete = false;
+  /**
+   * When `true`, the component closes when the Delete or Backspace key is pressed while focused.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) closeOnDelete = false;
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
-  @property({ reflect: true }) disabled = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
-  /** Specifies an icon to display. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) icon?: IconName;
 
-  /** When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`). */
-  @property({ reflect: true }) iconFlipRtl = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * When true, enables the chip to be focused, and allows the `calciteChipSelect` to emit.
    * This is set to `true` by a parent Chip Group component.
-   *
-   * @private
    */
-  @property() interactive = false;
-
-  /** Specifies the kind of the component, which will apply to border and background if applicable. */
-  @property({ reflect: true }) kind: Extract<"brand" | "inverse" | "neutral", Kind> = "neutral";
+  @property({ useDefault: true }) interactive = false;
 
   /**
+   * Specifies the kind of the component, which will apply to border and background if applicable.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) kind: Extract<
+    "brand" | "inverse" | "neutral",
+    Kind
+  > = "neutral";
+
+  /**
+   * @public
    * @copyDoc
    * @required
    */
   @property() label!: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
-  /** @private */
   @property() parentChipGroup?: ChipGroup["el"];
 
   /**
-   * Specifies the size of the component.
-   *
-   * When contained in a parent `calcite-chip-group`, inherits the parent's `scale` value.
+   * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
-  /** When `true`, the component is selected. */
-  @property({ reflect: true }) selected = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * This internal property, managed by a containing `calcite-chip-group`, is
    * conditionally set based on the `selectionMode` of the parent
-   *
-   * @private
    */
-  @property() selectionMode: Extract<
+  @property({ useDefault: true }) selectionMode: Extract<
     "multiple" | "single" | "single-persist" | "none",
     SelectionMode
   > = "none";
 
-  /** The component's value. */
+  /**
+   * Specifies the component's value.
+   *
+   * @public
+   */
   @property() value: any;
 
   //#endregion
@@ -198,8 +257,8 @@ export class Chip extends LitElement {
   /**
    * Sets focus on the component.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -218,16 +277,22 @@ export class Chip extends LitElement {
 
   //#region Events
 
-  /** Fires when the component's close button is selected. */
+  /**
+   * Fires when the component's close button is selected.
+   *
+   * @public
+   */
   calciteChipClose = createEvent({ cancelable: false });
 
-  /** Fires when the selected state of the component changes. */
+  /**
+   * Fires when the selected state of the component changes.
+   *
+   * @public
+   */
   calciteChipSelect = createEvent({ cancelable: false });
 
-  /** @private */
   calciteInternalChipSelect = createEvent({ cancelable: false });
 
-  /** @private */
   calciteInternalSyncSelectedChips = createEvent({ cancelable: false });
 
   //#endregion
@@ -278,8 +343,10 @@ export class Chip extends LitElement {
       switch (event.key) {
         case " ":
         case "Enter":
-          this.handleEmittingEvent();
-          event.preventDefault();
+          if (!event.defaultPrevented) {
+            this.handleEmittingEvent();
+            event.preventDefault();
+          }
           break;
         case "Backspace":
         case "Delete":
@@ -379,15 +446,16 @@ export class Chip extends LitElement {
 
   private renderCloseButton(): JsxNode {
     return (
-      <calcite-action
-        class={CSS.close}
-        icon={ICONS.close}
-        onClick={this.close}
-        onKeyDown={this.closeButtonKeyDownHandler}
-        ref={this.closeButtonRef}
-        scale={this.scale}
-        text={this.messages.dismissLabel}
-      />
+      <div class={CSS.closeArea} onClick={this.close}>
+        <calcite-action
+          class={CSS.close}
+          icon={ICONS.close}
+          onKeyDown={this.closeButtonKeyDownHandler}
+          ref={this.closeButtonRef}
+          scale={this.scale}
+          text={this.messages.dismissLabel}
+        />
+      </div>
     );
   }
 
@@ -412,16 +480,24 @@ export class Chip extends LitElement {
           ? "radio"
           : this.interactive
             ? "button"
-            : this.closable
-              ? undefined
-              : "img";
+            : "img";
+    const ariaChecked =
+      this.selectionMode !== "none" && this.interactive ? this.selected : undefined;
+    const content = (
+      <>
+        {this.selectionMode !== "none" && this.renderSelectionIcon()}
+        {this.renderChipImage()}
+        {this.icon && this.renderIcon()}
+        <span class={CSS.title}>
+          <slot onSlotChange={this.handleDefaultSlotChange} />
+        </span>
+      </>
+    );
     return (
       <this.interactiveContainer disabled={disabled}>
         <div
-          ariaChecked={
-            this.selectionMode !== "none" && this.interactive ? this.selected : undefined
-          }
-          ariaLabel={this.label}
+          ariaChecked={this.closable ? undefined : ariaChecked}
+          ariaLabel={this.closable ? undefined : this.label}
           class={{
             [CSS.container]: true,
             [CSS.textSlotted]: this.hasText,
@@ -440,17 +516,26 @@ export class Chip extends LitElement {
               (this.selectionMode === "none" ||
                 (!!this.selectionMode && this.selectionMode !== "multiple" && !this.selected)),
           }}
-          onClick={this.handleEmittingEvent}
-          ref={this.containerRef}
-          role={role}
-          tabIndex={disableInteraction ? -1 : 0}
+          onClick={this.closable ? undefined : this.handleEmittingEvent}
+          ref={this.closable ? undefined : this.containerRef}
+          role={this.closable ? undefined : role}
+          tabIndex={this.closable ? undefined : disableInteraction ? -1 : 0}
         >
-          {this.selectionMode !== "none" && this.renderSelectionIcon()}
-          {this.renderChipImage()}
-          {this.icon && this.renderIcon()}
-          <span class={CSS.title}>
-            <slot onSlotChange={this.handleDefaultSlotChange} />
-          </span>
+          {this.closable ? (
+            <div
+              ariaChecked={ariaChecked}
+              ariaLabel={this.label}
+              class={CSS.primary}
+              onClick={this.handleEmittingEvent}
+              ref={this.containerRef}
+              role={role}
+              tabIndex={disableInteraction ? -1 : 0}
+            >
+              {content}
+            </div>
+          ) : (
+            content
+          )}
           {this.closable && this.renderCloseButton()}
         </div>
       </this.interactiveContainer>

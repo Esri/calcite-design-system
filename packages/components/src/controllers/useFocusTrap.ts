@@ -18,9 +18,24 @@ export interface UseFocusTrap {
   readonly _instance?: FocusTrap;
 
   /**
+   * Whether the focus trap is active, including when paused.
+   */
+  readonly active: boolean;
+
+  /**
+   * Whether the active focus trap is paused.
+   */
+  readonly paused: boolean;
+
+  /**
    * Activates the focus trap.
    */
   activate: () => void;
+
+  /**
+   * Deactivates the focus trap without changing its requested activation state.
+   */
+  deactivateTrap: (options?: { returnFocus?: boolean }) => void;
 
   /**
    * Deactivates the focus trap.
@@ -71,7 +86,7 @@ export interface FocusTrapComponent extends LitElement {
   focusTrapDisabledOverride?: () => boolean;
 
   /**
-   * Additional options to configure the focus trap.
+   * @copyDoc
    */
   focusTrapOptions?: Partial<FocusTrapOptions>;
 }
@@ -84,6 +99,8 @@ export type FocusTrapOptions =
   Pick<Options, "allowOutsideClick" | "initialFocus" | "returnFocusOnDeactivate"> & {
     /**
      * Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus-trap element.
+     *
+     * @public
      */
     extraContainers: Parameters<FocusTrap["updateContainerElements"]>[0];
 
@@ -91,6 +108,8 @@ export type FocusTrapOptions =
      * By default, when the focus trap is deactivated, focus will return to the element that was focused before the trap was activated. This option allows customizing that behavior.
      *
      * Returning undefined will use the default behavior of returning focus to the element focused before activation.
+     *
+     * @public
      */
     setReturnFocus?:
       | Options["setReturnFocus"]
@@ -251,8 +270,8 @@ export const useFocusTrap = <T extends FocusTrapComponent>(
       }
     };
 
-    const deactivateTrap = (): void => {
-      focusTrap?.deactivate();
+    const deactivateTrap = (deactivateOptions?: { returnFocus?: boolean }): void => {
+      focusTrap?.deactivate(deactivateOptions ? { returnFocus: deactivateOptions.returnFocus } : undefined);
     };
 
     controller.onConnected(() => {
@@ -287,10 +306,18 @@ export const useFocusTrap = <T extends FocusTrapComponent>(
         return undefined;
       },
 
+      get active() {
+        return focusTrap?.active ?? false;
+      },
+      get paused() {
+        return focusTrap?.paused ?? false;
+      },
+
       activate: () => {
         requestedActive = true;
         activateTrap();
       },
+      deactivateTrap,
       deactivate: () => {
         requestedActive = false;
         deactivateTrap();

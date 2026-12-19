@@ -1,4 +1,7 @@
 {
+  "close": "Zavřít",
+  "collapse": "Sbalit",
+  "expand": "Rozbalit",
   "filterEnabled": "Filtr povolen.",
   "total": "Celkový počet položek: {count}."
 }

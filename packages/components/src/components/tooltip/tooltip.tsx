@@ -3,18 +3,15 @@ import { LitElement, property, createEvent, h, method, state, JsxNode } from "@a
 import { createRef } from "lit/directives/ref.js";
 import { useDirection } from "@arcgis/lumina/controllers";
 import {
-  connectFloatingUI,
   defaultOffsetDistance,
-  disconnectFloatingUI,
   FloatingCSS,
-  FloatingLayout,
-  FloatingUIComponent,
-  hideFloatingUI,
-  LogicalPlacement,
-  OverlayPositioning,
-  ReferenceElement,
-  reposition,
-} from "../../utils/floating-ui";
+  type FloatingLayout,
+  type FloatingUIComponent,
+  type LogicalPlacement,
+  type OverlayPositioning,
+  type ReferenceElement,
+  useFloatingUi,
+} from "../../controllers/useFloatingUi";
 import { toggleOpenClose } from "../../utils/openCloseComponent";
 import { FloatingArrow } from "../functional/FloatingArrow";
 import { Scale } from "../types";
@@ -38,39 +35,54 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the component's background color.
+     *
+     * @public
      */
     "--calcite-tooltip-background-color": "*";
     /**
      * Specifies the component's border color.
+     *
+     * @public
      */
     "--calcite-tooltip-border-color": "*";
     /**
      * Specifies the component's corner radius.
+     *
+     * @public
      */
     "--calcite-tooltip-corner-radius": "*";
     /**
      * Specifies the component's maximum width.
+     *
+     * @public
      */
     "--calcite-tooltip-max-size-x": "*";
     /**
      * Specifies the component's text color.
+     *
+     * @public
      */
     "--calcite-tooltip-text-color": "*";
   }
 }
 
+/** @public */
 interface TooltipSlots {
   /**
    * A slot for adding text.
+   *
+   * @public
    */
   "": Node[];
 }
 
 const manager = referenceElementManager({ hover: true });
 
+/** @public */
 export class Tooltip extends LitElement implements FloatingUIComponent, ReferenceElementComponent {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: TooltipSlots;
 
   //#endregion
@@ -83,11 +95,16 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
 
   //#region Private Properties
 
-  private arrowEl?: SVGSVGElement;
+  private arrowRef = createRef<SVGSVGElement>();
 
-  private direction = useDirection();
+  direction = useDirection();
 
   floatingEl?: HTMLDivElement;
+
+  private floatingUi = useFloatingUi<this>({
+    arrowEl: this.arrowRef,
+    type: "tooltip",
+  })(this);
 
   referenceElementType: ReferenceElementType = "hover";
 
@@ -114,100 +131,117 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
 
   //#region Public Properties
 
-  /** Closes the component when the `referenceElement` is clicked. */
-  @property({ reflect: true }) closeOnClick = false;
+  /**
+   * Closes the component when the `referenceElement` is clicked.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) closeOnClick = false;
 
   /**
+   * @public
    * @copyDoc
-   * @deprecated in v1.5.0, removal target v6.0.0 - No longer necessary. Overrides the context of the component's text description, which could confuse assistive technology users.
    */
-  @property() label?: string;
+  @property({ reflect: true, type: Number, useDefault: true }) offsetDistance =
+    defaultOffsetDistance;
 
   /**
-   * Specifies the distance to position the component away from the `referenceElement`.
+   * @public
+   * @copyDoc
    */
-  @property({ type: Number, reflect: true }) offsetDistance = defaultOffsetDistance;
+  @property({ reflect: true, useDefault: true }) offsetSkidding = 0;
 
-  /** Specifies the distance to position the component along the `referenceElement`. */
-  @property({ reflect: true }) offsetSkidding = 0;
+  /**
+   * When `true`, the component is open.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) open = false;
 
-  /** When `true`, the component is open. */
-  @property({ reflect: true }) open = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
-  /** @copyDoc */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  /**
+   * Determines where the component will be positioned relative to the `referenceElement`.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) placement: LogicalPlacement = "auto";
 
-  /** Determines where the component will be positioned relative to the `referenceElement`. */
-  @property({ reflect: true }) placement: LogicalPlacement = "auto";
+  /**
+   * When `true`, removes the caret pointer.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) pointerDisabled = false;
 
-  /** When `true`, removes the caret pointer. */
-  @property({ reflect: true }) pointerDisabled = false;
-
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() referenceElement: ReferenceElement | string | undefined;
 
-  /** Specifies the size of the component. */
-  @property({ reflect: true }) scale: Scale = "m";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   //#endregion
 
   //#region Public Methods
 
   /**
-   * Updates the position of the component.
-   *
+   * @public
+   * @copyDoc
    * @param delayed
    */
   @method()
   async reposition(delayed = false): Promise<void> {
-    const {
-      referenceEl,
-      placement,
-      overlayPositioning,
-      offsetDistance,
-      offsetSkidding,
-      arrowEl,
-      floatingEl,
-    } = this;
-
-    return reposition(
-      this,
-      {
-        direction: this.direction,
-        floatingEl,
-        referenceEl: referenceEl,
-        overlayPositioning,
-        placement,
-        offsetDistance,
-        offsetSkidding,
-        arrowEl,
-        type: "tooltip",
-      },
-      delayed,
-    );
+    return this.floatingUi.reposition(delayed);
   }
 
   //#endregion
 
   //#region Events
 
-  /** Fires when the component is requested to be closed and before the closing transition begins. */
+  /**
+   * Fires when the component is requested to be closed and before the closing transition begins.
+   *
+   * @public
+   */
   calciteTooltipBeforeClose = createEvent({ cancelable: false });
 
-  /** Fires when the component is added to the DOM but not rendered, and before the opening transition begins. */
+  /**
+   * Fires when the component is added to the DOM but not rendered, and before the opening transition begins.
+   *
+   * @public
+   */
   calciteTooltipBeforeOpen = createEvent({ cancelable: false });
 
-  /** Fires when the component is closed and animation is complete. */
+  /**
+   * Fires when the component is closed and animation is complete.
+   *
+   * @public
+   */
   calciteTooltipClose = createEvent({ cancelable: false });
 
-  /** Fires when the component is open and animation is complete. */
+  /**
+   * Fires when the component is open and animation is complete.
+   *
+   * @public
+   */
   calciteTooltipOpen = createEvent({ cancelable: false });
 
   //#endregion
@@ -230,7 +264,11 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
       this.reposition(true);
     }
 
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 
@@ -241,12 +279,8 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
 
   override updated(changes: PropertyValues<this>): void {
     if (changes.has("referenceEl")) {
-      connectFloatingUI(this);
+      this.floatingUi.connect();
     }
-  }
-
-  override disconnectedCallback(): void {
-    disconnectFloatingUI(this);
   }
 
   //#endregion
@@ -273,7 +307,7 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
 
   onClose(): void {
     this.calciteTooltipClose.emit();
-    hideFloatingUI(this);
+    this.floatingUi.hide();
     this.topLayer.hide();
   }
 
@@ -281,26 +315,19 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
     this.floatingEl = el;
   }
 
-  private setArrowEl(el: SVGSVGElement | undefined): void {
-    this.arrowEl = el;
-    this.reposition(true);
-  }
-
   //#endregion
 
   //#region Rendering
 
   override render(): JsxNode {
-    const { referenceEl, label, open, pointerDisabled, floatingLayout } = this;
+    const { referenceEl, open, pointerDisabled, floatingLayout } = this;
     const displayed = referenceEl && open;
     const hidden = !displayed;
     const arrowNode = !pointerDisabled ? (
-      <FloatingArrow floatingLayout={floatingLayout} key="floating-arrow" ref={this.setArrowEl} />
+      <FloatingArrow floatingLayout={floatingLayout} key="floating-arrow" ref={this.arrowRef} />
     ) : null;
     /* TODO: [MIGRATION] This used <Host> before. In Stencil, <Host> props overwrite user-provided props. If you don't wish to overwrite user-values, replace "=" here with "??=" */
     this.el.inert = hidden;
-    /* TODO: [MIGRATION] This used <Host> before. In Stencil, <Host> props overwrite user-provided props. If you don't wish to overwrite user-values, replace "=" here with "??=" */
-    this.el.ariaLabel = label ?? null;
     /* TODO: [MIGRATION] This used <Host> before. In Stencil, <Host> props overwrite user-provided props. If you don't wish to overwrite user-values, replace "=" here with "??=" */
     this.el.role = "tooltip";
 

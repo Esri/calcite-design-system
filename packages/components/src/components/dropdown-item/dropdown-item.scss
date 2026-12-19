@@ -29,6 +29,7 @@
 .container {
   @include item-styling;
   text-align: start;
+  min-inline-size: 0;
 
   & a {
     outline: none;
@@ -38,6 +39,11 @@
 
 .content {
   flex: 1 1 auto;
+}
+
+.content,
+.link {
+  min-inline-size: 0;
 }
 
 // item icon
@@ -71,7 +77,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .container {
     @include shared.text-n1h();
 
@@ -169,12 +175,29 @@
   }
 }
 
-:host(:hover:not([disabled])) .icon {
-  --calcite-icon-color: var(--calcite-dropdown-item-icon-color-hover);
-}
-
 :host([selected]) .icon {
   opacity: var(--calcite-opacity-full);
+}
+
+@media (forced-colors: active) {
+  :host {
+    outline-width: 0;
+  }
+
+  :host(:focus),
+  :host(:hover:not([disabled])),
+  :host(:active:not([disabled])) {
+    .container {
+      outline-offset: -1px;
+      outline: var(--calcite-border-width-sm) solid CanvasText;
+    }
+  }
+
+  :host(:focus) {
+    .container {
+      outline-color: Highlight;
+    }
+  }
 }
 
 @include shared.base-component();

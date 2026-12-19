@@ -11,7 +11,7 @@ import {
 } from "@arcgis/lumina";
 import { createRef } from "lit/directives/ref.js";
 import { setRequestedIcon, slotChangeHasAssignedElement } from "../../utils/dom";
-import { MenuPlacement } from "../../utils/floating-ui";
+import { MenuPlacement } from "../../controllers/useFloatingUi";
 import { getIconScale } from "../../utils/component";
 import { NumberingSystem, NumberStringFormat } from "../../utils/locale";
 import { toggleOpenClose } from "../../utils/openCloseComponent";
@@ -37,42 +37,61 @@ declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
      * Specifies the component's width.
+     *
+     * @public
      */
     "--calcite-alert-width": "*";
     /**
      * Specifies the component's background color.
+     *
+     * @public
      */
     "--calcite-alert-background-color": "*";
     /**
      * Specifies the component's corner radius.
+     *
+     * @public
      */
     "--calcite-alert-corner-radius": "*";
     /**
      * Specifies the component's shadow.
+     *
+     * @public
      */
     "--calcite-alert-shadow": "*";
     /**
      * Specifies the component's `placement` offset.
+     *
+     * @public
      */
     "--calcite-alert-offset-size": "*";
   }
 }
 
+/** @public */
 interface AlertSlots {
   /**
    * A slot for adding a title to the component.
+   *
+   * @public
    */
   title: Node[];
   /**
    * A slot for adding main text to the component.
+   *
+   * @public
    */
   message: Node[];
   /**
    * A slot for adding a `calcite-action` to take from the component such as: "undo", "try again", "link to page", etc.
+   *
+   * @public
    */
   link: Node[];
   /**
    * A slot for adding `calcite-action`s to the end of the component. It is recommended to use two or fewer actions.
+   *
+   * @public
    */
   "actions-end": Node[];
 }
@@ -80,6 +99,7 @@ interface AlertSlots {
 const manager = new AlertManager();
 
 /**
+ * @public
  * @privateRemarks
  *
  * Alerts are meant to provide a way to communicate urgent or important information to users,
@@ -90,6 +110,7 @@ const manager = new AlertManager();
 export class Alert extends LitElement {
   //#region Type-only metadata members
 
+  /** @public */
   override ["@slots"]!: AlertSlots;
 
   //#endregion
@@ -120,8 +141,6 @@ export class Alert extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>();
 
@@ -149,78 +168,109 @@ export class Alert extends LitElement {
   /**
    * This internal property, managed by the AlertManager, is used
    * to inform the component if it is the active open Alert.
-   *
-   * @private
    */
-  @property() active = false;
+  @property({ useDefault: true }) active = false;
 
-  /** When `true`, the component closes automatically. Recommended for passive, non-blocking alerts. */
-  @property({ reflect: true }) autoClose = false;
+  /**
+   * When `true`, the component closes automatically. Recommended for passive, non-blocking alerts.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) autoClose = false;
 
-  /** Specifies the duration before the component automatically closes - only use with `autoClose`. */
-  @property({ reflect: true }) autoCloseDuration: AlertDuration = "medium";
+  /**
+   * Specifies the duration before the component automatically closes - only use with `autoClose`.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) autoCloseDuration: AlertDuration = "medium";
 
   /**
    * This internal property, managed by a containing calcite-shell, is used
    * to inform the component if special configuration or styles are needed
-   *
-   * @private
    */
-  @property({ reflect: true }) embedded = false;
+  @property({ reflect: true, useDefault: true }) embedded = false;
 
   /**
-   * When `true`, shows a default recommended icon. Alternatively,
-   * pass a Calcite UI Icon name to display a specific icon.
+   * @public
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
-  /** When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`). */
-  @property({ reflect: true }) iconFlipRtl = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
-  /** Specifies the kind of the component, which will apply to top border and icon. */
-  @property({ reflect: true }) kind: Extract<
+  /**
+   * Specifies the kind of the component, which will apply to top border and icon.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) kind: Extract<
     "brand" | "danger" | "info" | "success" | "warning",
     Kind
   > = "brand";
 
   /**
+   * @public
    * @copyDoc
    * @required
    */
   @property() label!: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
-  /** Specifies the Unicode numeral system used by the component for localization. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 
-  /** When `true`, displays and positions the component. */
-  @property({ reflect: true }) open = false;
+  /**
+   * When `true`, displays and positions the component.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * This internal property, managed by the AlertManager, is used
    * to inform the component of how many alerts are currently open.
-   *
-   * @private
    */
-  @property() openAlertCount = 0;
-
-  /** Specifies the placement of the component. */
-  @property({ reflect: true }) placement: MenuPlacement = "bottom";
-
-  /** Specifies the ordering priority of the component when opened. */
-  @property({ reflect: true }) queue: AlertQueue = "last";
-
-  /** Specifies the size of the component. */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ useDefault: true }) openAlertCount = 0;
 
   /**
-   * @copyDoc
+   * Specifies the placement of the component.
    *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) placement: MenuPlacement = "bottom";
+
+  /**
+   * Specifies the ordering priority of the component when opened.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) queue: AlertQueue = "last";
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
+
+  /**
+   * @public
+   * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   //#endregion
 
@@ -229,8 +279,8 @@ export class Alert extends LitElement {
   /**
    * Sets focus on the component's "close" button, the first focusable item.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -242,16 +292,32 @@ export class Alert extends LitElement {
 
   //#region Events
 
-  /** Fires when the component is requested to be closed and before the closing transition begins. */
+  /**
+   * Fires when the component is requested to be closed and before the closing transition begins.
+   *
+   * @public
+   */
   calciteAlertBeforeClose = createEvent({ cancelable: false });
 
-  /** Fires when the component is added to the DOM but not rendered, and before the opening transition begins. */
+  /**
+   * Fires when the component is added to the DOM but not rendered, and before the opening transition begins.
+   *
+   * @public
+   */
   calciteAlertBeforeOpen = createEvent({ cancelable: false });
 
-  /** Fires when the component is closed and animation is complete. */
+  /**
+   * Fires when the component is closed and animation is complete.
+   *
+   * @public
+   */
   calciteAlertClose = createEvent({ cancelable: false });
 
-  /** Fires when the component is open and animation is complete. */
+  /**
+   * Fires when the component is open and animation is complete.
+   *
+   * @public
+   */
   calciteAlertOpen = createEvent({ cancelable: false });
 
   //#endregion
@@ -277,7 +343,11 @@ export class Alert extends LitElement {
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
     Please refactor your code to reduce the need for this check.
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 
@@ -292,7 +362,11 @@ export class Alert extends LitElement {
       this.updateDuration();
     }
 
-    if (changes.has("queue") && (this.hasUpdated || this.queue !== "last")) {
+    if (
+      changes.has("queue") &&
+      changes.get("queue") !== this.queue &&
+      (this.hasUpdated || this.queue !== "last")
+    ) {
       this.handleQueueChange();
     }
 
