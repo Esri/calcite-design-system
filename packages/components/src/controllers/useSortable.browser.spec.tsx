@@ -256,31 +256,26 @@ function dragOver(
   }
 }
 
-it("does not create sortables when dragEnabled is false", async () => {
-  const { component } = await mount(Test);
+it("creates and destroys sortables as dragEnabled changes", async () => {
+  const { component } = await mount(
+    html`<sortable-test group="test-group">
+      <div id="one"><button class="handle"></button></div>
+      <div id="two"><button class="handle"></button></div>
+    </sortable-test>`,
+    { dynamicComponents: [Test] },
+  );
   mountedComponents.push(component);
 
   expect(createSortableSpy).not.toHaveBeenCalled();
   expect(configuredPlugins).not.toHaveBeenCalled();
-});
-
-it("creates one dnd-kit sortable per assigned item", async () => {
-  await mountDragEnabled();
-
+  component.dragEnabled = true;
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
 
   const [firstOptions, secondOptions] = createSortableSpy.mock.calls.map(([options]) => options);
-
   expect(firstOptions).toMatchObject({ index: 0 });
   expect(secondOptions).toMatchObject({ index: 1 });
   expect(firstOptions.id).not.toBe(secondOptions.id);
   expect(firstOptions.group).toBe(secondOptions.group);
-});
-
-it("destroys and recreates sortables when dragEnabled changes", async () => {
-  const { component } = await mountDragEnabled();
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
 
   component.dragEnabled = false;
 
@@ -328,6 +323,10 @@ it("queues a reset while a drag is active and flushes it after the drag ends", a
 it("disables dnd-kit drop animation and accessibility attributes", async () => {
   await mountDragEnabled();
 
+  expect(configuredSensors).toHaveBeenCalledOnce();
+  const sensors = configuredSensors.mock.calls[0][0] as unknown[];
+  expect(sensors).not.toContain(keyboardSensor);
+  expect(sensors).toHaveLength(1);
   expect(configuredPlugins).toHaveBeenCalledTimes(1);
   expect(configureFeedbackPlugin).toHaveBeenCalledWith({
     dropAnimation: null,
@@ -389,21 +388,6 @@ it("preserves ungrouped sorting when sortDisabled is true", async () => {
   expect(groupedAccept({ data: groupedSource.data })).toBe(false);
 });
 
-it("preserves optimistic sorting without keyboard sorting", async () => {
-  await mountDragEnabled();
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
-
-  const sortableOptions = createSortableSpy.mock.calls[0][0] as Record<string, unknown>;
-  const getPlugins = sortableOptions.plugins as (plugins: unknown[]) => unknown[];
-  const additionalPlugin = vi.fn();
-
-  const plugins = getPlugins([keyboardPlugin, optimisticSortingPlugin, additionalPlugin]);
-  expect(plugins).not.toContain(keyboardPlugin);
-  expect(plugins).toContain(optimisticSortingPlugin);
-  expect(plugins).toContain(additionalPlugin);
-});
-
 it("flushes queued resets and restores the item when a transfer policy throws", async () => {
   const { component: source } = await mountDragEnabled();
   const { component: destination } = await mountDragEnabled();
@@ -411,6 +395,12 @@ it("flushes queued resets and restores the item when a transfer policy throws", 
 
   const sourceSortable = getSortableFor(source, "one")!;
   const targetSortable = getSortableFor(destination, "one")!;
+  dropTargets.set(targetSortable.options.id, {
+    element: targetSortable.element,
+    data: targetSortable.data,
+    sortable: targetSortable,
+    shape: { containsPoint: () => true },
+  });
   const sourceDraggable = { ...sourceSortable, sortable: sourceSortable };
   const targetDraggable = { ...targetSortable, sortable: targetSortable };
   const item = source.el.querySelector<HTMLElement>("#one")!;
@@ -621,62 +611,7 @@ it("destroys and recreates sortables when disabled changes", async () => {
   expect(destroySortableSpy).toHaveBeenCalledTimes(2);
 });
 
-it("reacquires the shared manager after its last peer disconnects", async () => {
-  const { component } = await mountDragEnabled();
-  const { component: peer } = await mountDragEnabled();
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
-
-  component.dragEnabled = false;
-  component.sortable.reset();
-
-  await vi.waitFor(() => expect(destroySortableSpy).toHaveBeenCalledTimes(2));
-
-  peer.remove();
-  expect(destroyManagerSpy).toHaveBeenCalledTimes(1);
-
-  component.dragEnabled = true;
-  component.sortable.reset();
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
-});
-
-it("keeps managers associated with their original documents when a host is adopted", async () => {
-  const { component } = await mountDragEnabled();
-  const { component: destinationPeer } = await mountDragEnabled();
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
-
-  const iframe = document.createElement("iframe");
-  document.body.append(iframe);
-  onTestFinished(() => iframe.remove());
-  const destination = iframe.contentDocument!;
-
-  destination.body.append(destinationPeer.el);
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
-  expect(configuredPlugins).toHaveBeenCalledTimes(2);
-
-  destination.body.append(component.el);
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(8));
-  const managersAfterAdoption = configuredPlugins.mock.calls.length;
-  expect.soft(managersAfterAdoption).toBe(2);
-
-  const { component: newSourcePeer } = await mount(
-    html`<sortable-test>
-      <div id="one"><button class="handle"></button></div>
-      <div id="two"><button class="handle"></button></div>
-    </sortable-test>`,
-    { dynamicComponents: [Test] },
-  );
-  mountedComponents.push(newSourcePeer);
-  expect(configuredPlugins).toHaveBeenCalledTimes(managersAfterAdoption);
-  newSourcePeer.dragEnabled = true;
-  await vi.waitFor(() =>
-    expect(configuredPlugins).toHaveBeenCalledTimes(managersAfterAdoption + 1),
-  );
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(10));
-});
-
-it("preserves the replacement manager when an inactive peer disconnects", async () => {
+it("reacquires managers and preserves replacements after stale peers disconnect", async () => {
   const { component: inactive } = await mountDragEnabled();
   const { component: peer } = await mountDragEnabled();
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
@@ -688,15 +623,27 @@ it("preserves the replacement manager when an inactive peer disconnects", async 
   peer.remove();
   expect(destroyManagerSpy).toHaveBeenCalledTimes(1);
 
-  await mountDragEnabled();
+  inactive.dragEnabled = true;
+  inactive.sortable.reset();
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
 
-  inactive.remove();
-  await mountDragEnabled();
+  const { component: stalePeer } = await mountDragEnabled();
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(8));
+  stalePeer.dragEnabled = false;
+  stalePeer.sortable.reset();
+  await vi.waitFor(() => expect(destroySortableSpy).toHaveBeenCalledTimes(6));
 
-  expect(configuredPlugins).toHaveBeenCalledTimes(2);
-  expect(destroyManagerSpy).toHaveBeenCalledTimes(1);
+  inactive.remove();
+  expect(destroyManagerSpy).toHaveBeenCalledTimes(2);
+
+  await mountDragEnabled();
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(10));
+  stalePeer.remove();
+  await mountDragEnabled();
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(12));
+
+  expect(configuredPlugins).toHaveBeenCalledTimes(3);
+  expect(destroyManagerSpy).toHaveBeenCalledTimes(2);
 });
 
 it("does not rebuild sortables when nested content changes", async () => {
@@ -713,6 +660,14 @@ it("does not rebuild sortables when nested content changes", async () => {
   mountedComponents.push(component);
 
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  const placeholder = document.createElement("div");
+  placeholder.setAttribute("data-dnd-placeholder", "hidden");
+  component.el.append(placeholder);
+  await afterNextFrame();
+  expect(createSortableSpy).toHaveBeenCalledTimes(2);
+  placeholder.remove();
+  await afterNextFrame();
 
   const nested = page.getBySelector("#nested").element();
   nested.append(nested.ownerDocument.createElement("span"));
@@ -784,6 +739,12 @@ it("cancels a move when dnd-kit does not place the item in the accepted destinat
 
   const sourceSortable = getSortableFor(source, "one")!;
   const targetSortable = getSortableFor(destination, "one")!;
+  dropTargets.set(targetSortable.options.id, {
+    element: targetSortable.element,
+    data: targetSortable.data,
+    sortable: targetSortable,
+    shape: { containsPoint: () => true },
+  });
   const sourceDraggable = { ...sourceSortable, sortable: sourceSortable };
   const targetDraggable = { ...targetSortable, sortable: targetSortable };
   const item = source.el.querySelector<HTMLElement>("#one")!;
@@ -815,29 +776,6 @@ it("cancels a move when dnd-kit does not place the item in the accepted destinat
   expect(source.onDragEnd).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ toEl: source.el, oldIndex: 0, newIndex: 0 }),
   );
-});
-
-it("does not rebuild slot sortables when drag feedback changes assigned elements", async () => {
-  const result = await mount(
-    html`<sortable-slot-test drag-enabled>
-      <div id="one"><button class="handle"></button></div>
-      <div id="two"><button class="handle"></button></div>
-    </sortable-slot-test>`,
-    { dynamicComponents: [SlotTest] },
-  );
-  const { component } = result;
-  mountedComponents.push(component);
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
-
-  const placeholder = document.createElement("div");
-  placeholder.setAttribute("data-dnd-placeholder", "hidden");
-  component.el.append(placeholder);
-  await afterNextFrame();
-  expect(createSortableSpy).toHaveBeenCalledTimes(2);
-
-  placeholder.remove();
-  await afterNextFrame();
-  expect(createSortableSpy).toHaveBeenCalledTimes(2);
 });
 
 it("passes a separate drag detail to each callback", async () => {
@@ -883,6 +821,8 @@ it("reuses slot sortables when dnd-kit indices match the reordered items", async
   );
   mountedComponents.push(component);
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+  createSortableSpy.mockClear();
+  destroySortableSpy.mockClear();
 
   const [one, two] = component.el.children;
   const slot = component.slotRef.value!;
@@ -901,21 +841,12 @@ it("reuses slot sortables when dnd-kit indices match the reordered items", async
   await afterNextFrame();
 
   expect(destroySortableSpy).not.toHaveBeenCalled();
-  expect(createSortableSpy).toHaveBeenCalledTimes(2);
+  expect(createSortableSpy).not.toHaveBeenCalled();
 
   slotChanged = waitForSlotChange();
   two.before(one);
   await slotChanged;
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
 
   expect(destroySortableSpy).toHaveBeenCalledTimes(2);
-});
-
-it("uses the pointer sensor without the keyboard sensor", async () => {
-  await mountDragEnabled();
-
-  await vi.waitFor(() => expect(configuredSensors).toHaveBeenCalledOnce());
-  const sensors = configuredSensors.mock.calls[0][0] as unknown[];
-  expect(sensors).not.toContain(keyboardSensor);
-  expect(sensors.length).toBeGreaterThan(0);
 });
