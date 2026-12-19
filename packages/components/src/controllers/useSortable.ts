@@ -43,6 +43,7 @@ interface DropPosition {
 
 interface SortableRegistration {
   container: Droppable<SortableItemData>;
+  ownerContainer: Element;
   sortables: Map<HTMLElement, Sortable>;
   removeSlotListener?: () => void;
 }
@@ -51,6 +52,7 @@ interface SortableManagerRecord {
   document: Document;
   manager: DragDropManager;
   registrations: Map<SortableComponent, SortableRegistration>;
+  componentsByContainer: Map<Element, SortableComponent>;
   activeDrag?: ActiveDrag;
   dropPosition?: DropPosition;
   acceptedTransfer?: DropPosition;
@@ -205,27 +207,11 @@ function isSortableItem(item: HTMLElement, dragSelector?: string): boolean {
   return !item.hasAttribute("data-dnd-placeholder") && (!dragSelector || item.matches(dragSelector));
 }
 
-function getSortableComponent(
-  record: SortableManagerRecord,
-  item: HTMLElement,
-  sortable?: Sortable,
-): SortableComponent | undefined {
-  const group = sortable?.group;
-  if (group !== undefined) {
-    // eslint-disable-next-line @cspell/spellchecker
-    const container = record.manager.registry.droppables.get(group);
-    const component = container && getSortableItemData(container)?.component;
-    if (component && ownsSortableItem(component, item)) {
-      return component;
-    }
-  }
-
-  for (const component of record.registrations.keys()) {
-    if (ownsSortableItem(component, item)) {
-      return component;
-    }
-  }
-  return undefined;
+function getSortableComponent(record: SortableManagerRecord, item: HTMLElement): SortableComponent | undefined {
+  const component =
+    (item.parentElement && record.componentsByContainer.get(item.parentElement)) ??
+    (item.assignedSlot && record.componentsByContainer.get(item.assignedSlot));
+  return component && ownsSortableItem(component, item) ? component : undefined;
 }
 
 function ownsSortableItem(component: SortableComponent, item: HTMLElement): boolean {
@@ -490,6 +476,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     document,
     manager,
     registrations: new Map(),
+    componentsByContainer: new Map(),
     pendingReset: new Map(),
     removeListeners: [],
   };
@@ -569,7 +556,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     const activeDrag = record.activeDrag;
     const manualMove = !relatedEl;
     if (activeDrag) {
-      const previousComponent = manualMove ? getSortableComponent(record, dragEl, source.sortable) : undefined;
+      const previousComponent = manualMove ? getSortableComponent(record, dragEl) : undefined;
       if (operation === "clone") {
         startCopyPreview(activeDrag);
       } else {
@@ -594,13 +581,12 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     activeDrag: ActiveDrag,
     dropPosition: DropPosition | undefined,
     canceled: boolean,
-    sortable?: Sortable,
     dndKitCanceled = false,
   ): void => {
     const { component: fromComponent, item: dragEl, oldIndex } = activeDrag;
     let policyError: unknown;
     let policyFailed = false;
-    let currentComponent = getSortableComponent(record, dragEl, sortable);
+    let currentComponent = getSortableComponent(record, dragEl);
     let toComponent = canceled ? (currentComponent ?? fromComponent) : (dropPosition?.component ?? fromComponent);
     let movedByPolicy = activeDrag.itemMovedByPolicy ?? false;
     let dropCanceled =
@@ -656,7 +642,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
           }
         }
 
-        currentComponent = getSortableComponent(record, dragEl, sortable);
+        currentComponent = getSortableComponent(record, dragEl);
         dropCanceled ||=
           currentComponent !== toComponent ||
           !isDropInteractive(fromComponent, toComponent, dragEl) ||
@@ -812,7 +798,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         return;
       }
 
-      const copy = component.group ? createSourceCopy(item) : undefined;
+      const copy = component.group && component.canPull ? createSourceCopy(item) : undefined;
       const { width, height } = item.getBoundingClientRect();
       const blockSize = getComputedStyle(item).writingMode === "horizontal-tb" ? height : width;
       item.style.setProperty(placeholderBlockSizeProperty, `${blockSize}px`);
@@ -856,7 +842,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
 
       const source = record.manager.dragOperation.source;
       if (source && isSortable(source)) {
-        const currentComponent = getSortableComponent(record, activeDrag.item, source.sortable);
+        const currentComponent = getSortableComponent(record, activeDrag.item);
         if (currentComponent && currentComponent !== sourceComponent) {
           stopCopyPreview(activeDrag);
           restoreActiveDrag(activeDrag, source.sortable);
@@ -886,7 +872,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       const targetIsDraggedItem = !!activeDrag && targetData?.item === activeDrag.item;
       const currentDragComponent =
         !resolvedDropPosition && activeDrag && targetIsDraggedItem && source && isSortable(source)
-          ? getSortableComponent(record, activeDrag.item, source.sortable)
+          ? getSortableComponent(record, activeDrag.item)
           : undefined;
       const targetComponent =
         resolvedDropPosition?.component ?? (targetIsDraggedItem ? currentDragComponent : targetData?.component);
@@ -903,13 +889,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
 
         activeDrag.item.style.removeProperty(placeholderBlockSizeProperty);
         try {
-          finishDrop(
-            activeDrag,
-            resolvedDropPosition,
-            canceled,
-            source && isSortable(source) ? source.sortable : undefined,
-            event.canceled,
-          );
+          finishDrop(activeDrag, resolvedDropPosition, canceled, event.canceled);
         } finally {
           endGlobalDrag();
         }
@@ -929,6 +909,9 @@ function tearDownSortable(component: SortableComponent, record: SortableManagerR
   registration.removeSlotListener?.();
   registration.sortables.forEach((sortable) => sortable.destroy());
   registration.container.destroy();
+  if (record.componentsByContainer.get(registration.ownerContainer) === component) {
+    record.componentsByContainer.delete(registration.ownerContainer);
+  }
   record.registrations.delete(component);
 }
 
@@ -950,8 +933,10 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
     record.manager,
   );
 
-  const registration = { container: containerDroppable, sortables };
+  const ownerContainer = getSortableOptions(component).slotRef?.value ?? component.el;
+  const registration = { container: containerDroppable, ownerContainer, sortables };
   record.registrations.set(component, registration);
+  record.componentsByContainer.set(ownerContainer, component);
 
   getSortableItems(component).forEach((item, index) => {
     const sortable = new Sortable(

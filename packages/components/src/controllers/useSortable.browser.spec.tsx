@@ -887,3 +887,17 @@ it("blocks pointer activation until the previous drop has committed", async () =
   await vi.waitFor(() => expect(component.onDragEnd).toHaveBeenCalledOnce());
   expect(preventActivation(pointerEvent, source)).toBe(false);
 });
+
+it("does not clone grouped items when clone transfers are disabled", async () => {
+  const { component } = await mountDragEnabled();
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+
+  const item = component.el.querySelector<HTMLElement>("#one")!;
+  const cloneNode = vi.spyOn(item, "cloneNode");
+  const sortable = getSortableFor(component, "one")!;
+  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
+
+  dragStartListener({ operation: { source: { ...sortable, sortable } } });
+
+  expect(cloneNode).not.toHaveBeenCalled();
+});
