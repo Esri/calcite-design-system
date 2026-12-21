@@ -3,6 +3,214 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.89](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.88...@esri/calcite-components@6.0.0-next.89) (2026-12-21)
+
+**Note:** Version bump only for package @esri/calcite-components
+
+## [6.0.0-next.88](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.87...@esri/calcite-components@6.0.0-next.88) (2026-12-21)
+
+### Bug Fixes
+
+- **field-set:** update legend font-weight to semibold ([#15902](https://github.com/Esri/calcite-design-system/issues/15902)), closes [#15901](https://github.com/Esri/calcite-design-system/issues/15901)
+- **shell-panel:** prevent focus errors when removed on collapse ([#15935](https://github.com/Esri/calcite-design-system/issues/15935)), closes [#15912](https://github.com/Esri/calcite-design-system/issues/15912)
+
+## [6.0.0-next.87](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.86...@esri/calcite-components@6.0.0-next.87) (2026-12-18)
+
+### Bug Fixes
+
+- **block:** use color-text-2 on description when collapsed ([#15913](https://github.com/Esri/calcite-design-system/issues/15913)), closes [#15888](https://github.com/Esri/calcite-design-system/issues/15888)
+
+## [6.0.0-next.86](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.85...@esri/calcite-components@6.0.0-next.86) (2026-12-18)
+
+**Note:** Version bump only for package @esri/calcite-components
+
+## [6.0.0-next.85](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.84...@esri/calcite-components@6.0.0-next.85) (2026-12-16)
+
+### Features
+
+- **block:** remove expanded state margins ([#15092](https://github.com/Esri/calcite-design-system/issues/15092)), closes [#12340](https://github.com/Esri/calcite-design-system/issues/12340)
+
+### Bug Fixes
+
+- **block:** use medium-weight heading when collapsed ([#15889](https://github.com/Esri/calcite-design-system/issues/15889)), closes [#15888](https://github.com/Esri/calcite-design-system/issues/15888)
+
+## [6.0.0-next.84](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.83...@esri/calcite-components@6.0.0-next.84) (2026-12-15)
+
+### ⚠ BREAKING CHANGES
+
+- Calcite no longer supports locale-specific formatting
+  for Macedonian (`mk`) and Hindi (`hi`), aligning with supported ArcGIS
+  locales.
+- enable `useDefault` on component props (#15759)
+
+### Code Refactoring
+
+- drop unsupported `hi` and `mk` locale handling ([#15883](https://github.com/Esri/calcite-design-system/issues/15883)), closes [#15234](https://github.com/Esri/calcite-design-system/issues/15234)
+- enable `useDefault` on component props ([#15759](https://github.com/Esri/calcite-design-system/issues/15759)), closes [#14827](https://github.com/Esri/calcite-design-system/issues/14827)
+
+## [6.0.0-next.83](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.82...@esri/calcite-components@6.0.0-next.83) (2026-12-14)
+
+### Bug Fixes
+
+- **chip:** separate close control from primary control ([#15878](https://github.com/Esri/calcite-design-system/issues/15878)), closes [#14127](https://github.com/Esri/calcite-design-system/issues/14127)
+
+## [6.0.0-next.82](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.81...@esri/calcite-components@6.0.0-next.82) (2026-12-11)
+
+**Note:** Version bump only for package @esri/calcite-components
+
+## [6.0.0-next.81](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.80...@esri/calcite-components@6.0.0-next.81) (2026-12-11)
+
+**Note:** Version bump only for package @esri/calcite-components
+
+## [6.0.0-next.80](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.79...@esri/calcite-components@6.0.0-next.80) (2026-12-10)
+
+**Note:** Version bump only for package @esri/calcite-components
+
+## [6.0.0-next.79](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.78...@esri/calcite-components@6.0.0-next.79) (2026-12-09)
+
+### Bug Fixes
+
+- **input:** overwrite valid number selections with localized decimal ([#15844](https://github.com/Esri/calcite-design-system/issues/15844)), closes [#15841](https://github.com/Esri/calcite-design-system/issues/15841)
+
+## [6.0.0-next.78](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.77...@esri/calcite-components@6.0.0-next.78) (2026-12-09)
+
+**Note:** Version bump only for package @esri/calcite-components
+
+## [6.0.0-next.77](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.76...@esri/calcite-components@6.0.0-next.77) (2026-12-09)
+
+### Bug Fixes
+
+- **dialog:** respect escape-disabled with custom content ([#15835](https://github.com/Esri/calcite-design-system/issues/15835)), closes [#15834](https://github.com/Esri/calcite-design-system/issues/15834) [#13151](https://github.com/Esri/calcite-design-system/issues/13151)
+
+## [6.0.0-next.76](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.75...@esri/calcite-components@6.0.0-next.76) (2026-12-09)
+
+### Bug Fixes
+
+- **input-number, input:** reset validity when input event is prevented ([#15845](https://github.com/Esri/calcite-design-system/issues/15845)), closes [#15777](https://github.com/Esri/calcite-design-system/issues/15777)
+
+## [6.0.0-next.75](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.74...@esri/calcite-components@6.0.0-next.75) (2026-12-09)
+
+### Features
+
+- **block:** add heading and description slots ([#15760](https://github.com/Esri/calcite-design-system/issues/15760)), closes [#12769](https://github.com/Esri/calcite-design-system/issues/12769)
+
+## [6.0.0-next.74](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.73...@esri/calcite-components@6.0.0-next.74) (2026-12-09)
+
+### ⚠ BREAKING CHANGES
+
+- **segmented-control, segmented-control-item:** Segmented Control's
+  `--calcite-segmented-control-border-color` token is removed, as it no
+  longer has any effect. Existing customizations of Segmented Control's
+  `--calcite-segmented-control-background-color` will now target the
+  Segmented Control itself, not the Segmented Control Item, resulting in
+  some visual differences. A new
+  `--calcite-segmented-control-item-background-color` is provided for the
+  prior customization capabilities.
+
+Migration:
+
+Use `--calcite-segmented-control-item-background-color` in place of
+`--calcite-segmented-control-background-color` to retain customization
+of the Segmented Control Item background directly in varying states. Use
+`--calcite-segmented-control-background-color` to adjust the Segmented
+Control background and utilize the Segmented Control Item's new
+transparent design.
+
+### Features
+
+- **segmented-control, segmented-control-item:** restructure tokens to support new appearance design ([#15819](https://github.com/Esri/calcite-design-system/issues/15819)), closes [#10774](https://github.com/Esri/calcite-design-system/issues/10774)
+
+## [6.0.0-next.73](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.72...@esri/calcite-components@6.0.0-next.73) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **sheet, shell-panel:** Sheet and Shell Panel now wrap default content in a
+  built-in Panel to align their composition with Dialog. Existing nested
+  Panels may produce an extra wrapper; remove them and move supported
+  properties and slots to the host, or use `custom-content` to retain
+  custom composition. Shell Panel’s `header` slot is removed. Expanded
+  Shell Panels also trap focus and collapse on Escape by default.
+
+Migration:
+
+- To retain a custom Panel or Flow, add `slot="custom-content"` to it as
+  a direct child. Forwarded Panel slots apply only to the built-in Panel.
+- Replace Shell Panel’s `header` slot with `header-top` or
+  `header-content` for the built-in Panel, or move the header inside
+  custom content.
+- Set `focus-trap-disabled` to disable Shell Panel’s focus trap. Shell
+  Panel’s built-in Panel Close action sets `collapsed`; set
+  `collapse-disabled` to disable that action, Escape collapse, and focus
+  trapping. Shell Panel does not add independent `closed` or `beforeClose`
+  APIs.
+- Set Sheet’s `close-disabled` to hide its new close button; this
+  attribute does not apply to Shell Panel.
+- Move applicable `--calcite-panel-*` styles to `--calcite-sheet-*` or
+  `--calcite-shell-panel-*` when using the built-in Panel. Replace Panel
+  scroll listeners with `calciteSheetScroll` or `calciteShellPanelScroll`,
+  and use host close/collapse events.
+
+For example:
+
+```html
+<!-- Before -->
+<calcite-sheet label="Layers" open>
+  <calcite-panel heading="Layers">
+    <p>Layer list</p>
+  </calcite-panel>
+</calcite-sheet>
+
+<!-- After: use the built-in Panel without adding a close button -->
+<calcite-sheet label="Layers" heading="Layers" close-disabled open>
+  <p>Layer list</p>
+</calcite-sheet>
+```
+
+### Features
+
+- **sheet, shell-panel:** render built-in panels ([#13151](https://github.com/Esri/calcite-design-system/issues/13151)), closes [#9828](https://github.com/Esri/calcite-design-system/issues/9828)
+
+## [6.0.0-next.72](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.71...@esri/calcite-components@6.0.0-next.72) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **shell:** This PR includes removing the Shell's default
+  `position`-related styling, which makes the component return to the
+  normal document flow. This is preferred for certain use cases (e.g.,
+  nesting Shells within Shells).
+
+The Shell is used in various layout contexts. For example, the Shell is
+often used to fill the browser viewport or to fill its parent element,
+which might be smaller than the viewport. The Shell is often used within
+other Shells, and should use a confined space. Customers often apply
+position-related CSS to the component, so this change should ease the
+burden of overriding the component's default styling.
+
+Migration: Customers that rely on the absolute positioning need to add
+support via a a class or inline `style` attribute (e.g.,
+`style='position: absolute; inset: 0;`).
+
+### Features
+
+- **dropdown-item:** support truncating slotted text ([#15763](https://github.com/Esri/calcite-design-system/issues/15763)), closes [#10591](https://github.com/Esri/calcite-design-system/issues/10591)
+- **shell:** change the Shell's default `position` ([#15584](https://github.com/Esri/calcite-design-system/issues/15584)), closes [#11788](https://github.com/Esri/calcite-design-system/issues/11788)
+
+## [6.0.0-next.71](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.70...@esri/calcite-components@6.0.0-next.71) (2026-12-08)
+
+**Note:** Version bump only for package @esri/calcite-components
+
+## [6.0.0-next.70](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.69...@esri/calcite-components@6.0.0-next.70) (2026-12-07)
+
+### Features
+
+- **panel, scrim:** add loader-text and loader-scale properties ([#15810](https://github.com/Esri/calcite-design-system/issues/15810)), closes [#9972](https://github.com/Esri/calcite-design-system/issues/9972)
+
+## [6.0.0-next.69](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.68...@esri/calcite-components@6.0.0-next.69) (2026-12-05)
+
+### Bug Fixes
+
+- **input, input-number:** ensure component-owned validation flags to indicate invalid numerical input ([#15779](https://github.com/Esri/calcite-design-system/issues/15779)), closes [#13214](https://github.com/Esri/calcite-design-system/issues/13214)
+
 ## [6.0.0-next.68](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.67...@esri/calcite-components@6.0.0-next.68) (2026-12-04)
 
 ### ⚠ BREAKING CHANGES

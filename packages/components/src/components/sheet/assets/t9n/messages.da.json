@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Tilpasning af størrelse aktiveret. Brug skift- og pileknapperne til at tilpasse størrelsen på dialogboksen."
+  "close": "Luk",
+  "resizeEnabled": "Tilpasning af størrelse aktiveret. Brug piletasterne til at ændre størrelsen på arket. Hold Skift nede for større stigninger."
 }

@@ -5,6 +5,19 @@
       "dependsOn": ["^build"],
       "outputs": ["**/dist/**", "docs/**"]
     },
+    "@esri/calcite-ui-icons#build": {
+      "dependsOn": ["^build"],
+      "outputs": [
+        "docs/*.json.d.ts",
+        "docs/icons.json",
+        "fonts/*.ttf",
+        "index.d.ts",
+        "index.js",
+        "js/**",
+        "lib/spriter/**",
+        "sprite-*.svg"
+      ]
+    },
     "start": {
       "dependsOn": ["^build"],
       "cache": false,

@@ -1,7 +1,10 @@
 /*output/
 /docs/icons.json
-/docs/resources/
+/docs/*.json.d.ts
 /fonts/
 /index.*
 /js/
+/lib/spriter/
+/dist/
 /sprite-*.svg
+!/types.d.ts

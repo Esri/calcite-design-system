@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Endring av størrelse aktivert. Bruk skift- og piltastene til å endre størrelsen på dialogen."
+  "close": "Lukk",
+  "resizeEnabled": "Endring av størrelse aktivert. Bruk piltastene til å endre størrelsen på arket. Hold ned Skift-tasten for større intervaller."
 }

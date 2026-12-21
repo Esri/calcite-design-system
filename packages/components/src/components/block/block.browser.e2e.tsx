@@ -20,10 +20,10 @@ import {
   topLayer,
   themed,
 } from "../../tests/common";
-import { defaultEndMenuPlacement } from "../../utils/floating-ui";
+import { defaultEndMenuPlacement } from "../../controllers/useFloatingUi";
 import { mockConsole } from "../../tests/utils/logging";
 import { CSS as DropdownCSS } from "../dropdown/resources";
-import { CSS, SLOTS } from "./resources";
+import { CSS, IDS, SLOTS } from "./resources";
 
 mockConsole();
 
@@ -182,6 +182,23 @@ describe("renders", () => {
   renders(() => mount("calcite-block"), { display: "flex" });
 });
 
+it("shows and hides content as expanded changes", async () => {
+  const { el } = await mount<Block>(
+    <calcite-block heading="heading">
+      <div>content</div>
+    </calcite-block>,
+  );
+  const content = page.getBySelector(`#${IDS.content}`);
+
+  await expect.element(content).not.toBeVisible();
+
+  el.expanded = true;
+  await expect.element(content).toBeVisible();
+
+  el.expanded = false;
+  await expect.element(content).not.toBeVisible();
+});
+
 describe("propagates", () => {
   scalePropagates(
     (mountOptions) =>
@@ -270,6 +287,34 @@ describe("a11y attributes", () => {
 
     await expect.element(container).toHaveAttribute("aria-busy", "true");
   });
+});
+
+it("slotted heading precedes heading property", async () => {
+  await mount(
+    <calcite-block heading="heading">
+      <div slot="heading">slotted heading</div>
+    </calcite-block>,
+  );
+
+  const heading = page.getByText("heading", { exact: true });
+  const slottedHeading = page.getByText("slotted heading", { exact: true });
+  await expect.element(slottedHeading).toBeVisible();
+  await expect.element(slottedHeading).toHaveTextContent("slotted heading");
+  await expect.element(heading).not.toBeVisible();
+});
+
+it("slotted description precedes description property", async () => {
+  await mount(
+    <calcite-block description="description">
+      <div slot="description">slotted description</div>
+    </calcite-block>,
+  );
+
+  const description = page.getByText("description", { exact: true });
+  const slottedDescription = page.getByText("slotted description", { exact: true });
+  await expect.element(slottedDescription).toBeVisible();
+  await expect.element(slottedDescription).toHaveTextContent("slotted description");
+  await expect.element(description).not.toBeVisible();
 });
 
 describe("theme", () => {
@@ -363,10 +408,10 @@ describe("theme", () => {
           <div>content</div>
         </calcite-block>,
       );
-      expect(el).toHaveProperty("expanded", false);
+      await expect.element(el).toHaveProperty("expanded", false);
 
       await userEvent.click(el);
-      expect(el).toHaveProperty("expanded", true);
+      await expect.element(el).toHaveProperty("expanded", true);
       const slottedEl = page.getByText("content");
       await expect.element(slottedEl).toBeVisible();
     });

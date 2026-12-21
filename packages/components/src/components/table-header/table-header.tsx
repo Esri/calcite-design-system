@@ -81,7 +81,7 @@ export class TableHeader extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) alignment: Alignment = "start";
+  @property({ reflect: true, useDefault: true }) alignment: Alignment = "start";
 
   @property() bodyRowCount!: number;
 
@@ -104,17 +104,17 @@ export class TableHeader extends LitElement {
    */
   @property({ reflect: true }) heading?: string;
 
-  @property() interactionMode: TableInteractionMode = "interactive";
+  @property({ useDefault: true }) interactionMode: TableInteractionMode = "interactive";
 
-  @property() lastCell = false;
+  @property({ useDefault: true }) lastCell = false;
 
   @property() messages!: Table["messages"]["_overrides"];
 
-  @property() numberCell = false;
+  @property({ useDefault: true }) numberCell = false;
 
-  @property() parentRowAlignment: Alignment = "start";
+  @property({ useDefault: true }) parentRowAlignment: Alignment = "start";
 
-  @property() parentRowIsSelected = false;
+  @property({ useDefault: true }) parentRowIsSelected = false;
 
   @property() parentRowType!: RowType;
 
@@ -133,7 +133,7 @@ export class TableHeader extends LitElement {
 
   @property() selectedRowCountLocalized!: string;
 
-  @property() selectionCell = false;
+  @property({ useDefault: true }) selectionCell = false;
 
   @property() selectionMode!: SelectionMode;
 

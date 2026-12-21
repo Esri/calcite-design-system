@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Koon muuttaminen on käytössä. Muuta valintaikkunan kokoa vaihto- ja nuolinäppäimillä."
+  "close": "Sulje",
+  "resizeEnabled": "Koon muuttaminen on käytössä. Muuta taulukon kokoa nuolinäppäimillä. Pidä vaihtonäppäintä painettuna, jos haluat tehdä suurempia lisäyksiä."
 }

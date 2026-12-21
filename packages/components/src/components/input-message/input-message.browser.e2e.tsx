@@ -8,7 +8,7 @@ import { StatusIconDefaults } from "./resources";
 import type { InputMessage } from "./input-message";
 
 describe("defaults", () => {
-  defaults(() => mount("calcite-input-message"), [{ propertyName: "scale", defaultValue: "m" }]);
+  defaults(() => mount("calcite-input-message"), { scale: "m", status: "idle" });
 });
 
 describe("accessible", () => {

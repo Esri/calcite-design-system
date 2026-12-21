@@ -1,7 +1,7 @@
 {
-  "close": "Close",
-  "collapse": "Collapse",
-  "expand": "Expand",
+  "close": "Schließen",
+  "collapse": "Ausblenden",
+  "expand": "Einblenden",
   "filterEnabled": "Filter aktiviert.",
   "total": "Elemente insgesamt: {count}."
 }

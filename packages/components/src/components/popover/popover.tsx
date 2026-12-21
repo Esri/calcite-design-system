@@ -4,19 +4,15 @@ import { createRef } from "lit/directives/ref.js";
 import { useDirection } from "@arcgis/lumina/controllers";
 import {
   defaultOffsetDistance,
-  connectFloatingUI,
-  disconnectFloatingUI,
-  filterValidFlipPlacements,
   FlipPlacement,
   FloatingCSS,
   FloatingLayout,
   FloatingUIComponent,
-  hideFloatingUI,
   LogicalPlacement,
   OverlayPositioning,
   ReferenceElement,
-  reposition,
-} from "../../utils/floating-ui";
+  useFloatingUi,
+} from "../../controllers/useFloatingUi";
 import { toggleOpenClose } from "../../utils/openCloseComponent";
 import { Heading, HeadingLevel } from "../functional/Heading";
 import { Scale } from "../types";
@@ -110,13 +106,16 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
 
   referenceElementController = useReferenceElement({ manager })(this);
 
-  private arrowEl?: SVGSVGElement;
+  private arrowRef = createRef<SVGSVGElement>();
 
-  private direction = useDirection();
-
-  private filteredFlipPlacements?: FlipPlacement[];
+  direction = useDirection();
 
   floatingEl?: HTMLDivElement;
+
+  private floatingUi = useFloatingUi<this>({
+    arrowEl: this.arrowRef,
+    type: "popover",
+  })(this);
 
   focusTrap = useFocusTrap<this>({
     triggerProp: "open",
@@ -170,20 +169,20 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
    *
    * @public
    */
-  @property({ reflect: true }) autoClose = false;
+  @property({ reflect: true, useDefault: true }) autoClose = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property({ reflect: true, useDefault: true }) closable = false;
 
   /**
    * When `true`, prevents flipping the component's placement when overlapping its `referenceElement`.
    *
    * @public
    */
-  @property({ reflect: true }) flipDisabled = false;
+  @property({ reflect: true, useDefault: true }) flipDisabled = false;
 
   /**
    * @public
@@ -196,7 +195,7 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
    *
    * @public
    */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
   /**
    * @public
@@ -230,45 +229,46 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * Specifies the distance to position the component away from the `referenceElement`.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ type: Number, reflect: true }) offsetDistance = defaultOffsetDistance;
+  @property({ reflect: true, type: Number, useDefault: true }) offsetDistance =
+    defaultOffsetDistance;
 
   /**
-   * Specifies the distance to position the component along the `referenceElement`.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) offsetSkidding = 0;
+  @property({ reflect: true, useDefault: true }) offsetSkidding = 0;
 
   /**
    * When `true`, displays and positions the component.
    *
    * @public
    */
-  @property({ reflect: true }) open = false;
+  @property({ reflect: true, useDefault: true }) open = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Determines where the component will be positioned relative to the `referenceElement`.
    *
    * @public
    */
-  @property({ reflect: true }) placement: LogicalPlacement = defaultPopoverPlacement;
+  @property({ reflect: true, useDefault: true }) placement: LogicalPlacement =
+    defaultPopoverPlacement;
 
   /**
    * When `true`, removes the caret pointer.
    *
    * @public
    */
-  @property({ reflect: true }) pointerDisabled = false;
+  @property({ reflect: true, useDefault: true }) pointerDisabled = false;
 
   /**
    * @public
@@ -281,14 +281,14 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * When `true`, disables automatically toggling the component when its `referenceElement` has been triggered.
@@ -297,48 +297,20 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
    *
    * @public
    */
-  @property({ reflect: true }) triggerDisabled = false;
+  @property({ reflect: true, useDefault: true }) triggerDisabled = false;
 
   //#endregion
 
   //#region Public Methods
 
   /**
-   * Updates the position of the component.
-   *
    * @public
+   * @copyDoc
    * @param delayed
    */
   @method()
   async reposition(delayed = false): Promise<void> {
-    const {
-      referenceEl,
-      placement,
-      overlayPositioning,
-      flipDisabled,
-      filteredFlipPlacements,
-      offsetDistance,
-      offsetSkidding,
-      arrowEl,
-      floatingEl,
-    } = this;
-    return reposition(
-      this,
-      {
-        direction: this.direction,
-        floatingEl,
-        referenceEl,
-        overlayPositioning,
-        placement,
-        flipDisabled,
-        flipPlacements: filteredFlipPlacements,
-        offsetDistance,
-        offsetSkidding,
-        arrowEl,
-        type: "popover",
-      },
-      delayed,
-    );
+    return this.floatingUi.reposition(delayed);
   }
 
   /**
@@ -354,10 +326,9 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
   }
 
   /**
-   * Updates the element(s) that are included in the component's focus-trap.
-   *
    * @public
-   * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
+   * @copyDoc
+   * @param extraContainers
    */
   @method()
   async updateFocusTrapElements(
@@ -405,7 +376,6 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
 
   override connectedCallback(): void {
     this.mutationObserver?.observe(this.el, { childList: true, subtree: true });
-    this.setFilteredPlacements();
   }
 
   override willUpdate(changes: PropertyValues<this>): void {
@@ -413,11 +383,11 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
     Please refactor your code to reduce the need for this check.
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
-    if (changes.has("flipPlacements")) {
-      this.flipPlacementsHandler();
-    }
-
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 
@@ -439,23 +409,17 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
 
   override updated(changes: PropertyValues<this>): void {
     if (changes.has("referenceEl")) {
-      connectFloatingUI(this);
+      this.floatingUi.connect();
     }
   }
 
   override disconnectedCallback(): void {
     this.mutationObserver?.disconnect();
-    disconnectFloatingUI(this);
   }
 
   //#endregion
 
   //#region Private Methods
-
-  private flipPlacementsHandler(): void {
-    this.setFilteredPlacements();
-    this.reposition(true);
-  }
 
   private openHandler(): void {
     toggleOpenClose(this);
@@ -464,14 +428,6 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
 
   private setFloatingEl(el: HTMLDivElement): void {
     this.floatingEl = el;
-  }
-
-  private setFilteredPlacements(): void {
-    const { el, flipPlacements } = this;
-
-    this.filteredFlipPlacements = flipPlacements
-      ? filterValidFlipPlacements(flipPlacements, el)
-      : undefined;
   }
 
   private hide(): void {
@@ -494,14 +450,9 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
 
   onClose(): void {
     this.calcitePopoverClose.emit();
-    hideFloatingUI(this);
+    this.floatingUi.hide();
     this.focusTrap.deactivate();
     this.topLayer.hide();
-  }
-
-  private setArrowEl(el: SVGSVGElement): void {
-    this.arrowEl = el;
-    this.reposition(true);
   }
 
   //#endregion
@@ -544,7 +495,7 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
     const displayed = referenceEl && open;
     const hidden = !displayed;
     const arrowNode = !pointerDisabled ? (
-      <FloatingArrow floatingLayout={floatingLayout} key="floating-arrow" ref={this.setArrowEl} />
+      <FloatingArrow floatingLayout={floatingLayout} key="floating-arrow" ref={this.arrowRef} />
     ) : null;
     /* TODO: [MIGRATION] This used <Host> before. In Stencil, <Host> props overwrite user-provided props. If you don't wish to overwrite user-values, replace "=" here with "??=" */
     this.el.inert = hidden;

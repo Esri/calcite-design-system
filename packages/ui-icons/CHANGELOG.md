@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.7.0-next.10](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.9...@esri/calcite-ui-icons@4.7.0-next.10) (2026-12-21)
+
+### Features
+
+- add graph box mean lines ([#15934](https://github.com/Esri/calcite-design-system/issues/15934))
+
+## [4.7.0-next.9](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.8...@esri/calcite-ui-icons@4.7.0-next.9) (2026-12-18)
+
+### Features
+
+- add x-shield, partly cloudy night, and arcgis arcade ([#15908](https://github.com/Esri/calcite-design-system/issues/15908))
+
+## [4.7.0-next.8](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.7...@esri/calcite-ui-icons@4.7.0-next.8) (2026-12-11)
+
+### Bug Fixes
+
+- correct missing font glyph mappings ([#15869](https://github.com/Esri/calcite-design-system/issues/15869)), closes [#15669](https://github.com/Esri/calcite-design-system/issues/15669)
+
+## [4.7.0-next.7](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.6...@esri/calcite-ui-icons@4.7.0-next.7) (2026-12-10)
+
+### Features
+
+- add drawing tooltip and geometry snapping ([#15865](https://github.com/Esri/calcite-design-system/issues/15865))
+
+## [4.7.0-next.6](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.5...@esri/calcite-ui-icons@4.7.0-next.6) (2026-12-09)
+
+### Features
+
+- add toggle-intermediate ([#15857](https://github.com/Esri/calcite-design-system/issues/15857))
+
 ## [4.7.0-next.5](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.4...@esri/calcite-ui-icons@4.7.0-next.5) (2026-11-23)
 
 **Note:** Version bump only for package @esri/calcite-ui-icons
