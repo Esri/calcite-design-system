@@ -1,12 +1,18 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  type Codepoints,
+  fontConfig,
+  formatCodepoints,
+  getFontIcons,
+  matchesFontIcons,
+  packageRoot,
+  parseCodepoints,
+  readOptionalFile,
+  refreshCodepoints,
+} from "./build-fonts.ts";
 
 type Codepoint = number | null;
-
-interface FantasticonConfig {
-  codepoints?: Record<string, Codepoint>;
-}
 
 interface KeywordEntry {
   [key: string]: unknown;
@@ -20,24 +26,28 @@ type KeywordIssue = {
   type: "malformed" | "missing-codepoint" | "mismatched-codepoint";
 };
 
-const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const fix = process.argv.includes("--fix");
-const fantasticonrcPath = resolve(packageRoot, "fantasticonrc.json");
-const keywordsPath = resolve(packageRoot, "docs/keywords.json");
+export const keywordsFile = "docs/keywords.json";
 
-function readJson<T>(filePath: string): T {
+function readKeywords(contents: string | undefined): Keywords {
   try {
-    return JSON.parse(readFileSync(filePath, "utf8")) as T;
+    if (contents === undefined) {
+      throw new Error("file is missing");
+    }
+    const keywords: unknown = JSON.parse(contents);
+    if (!keywords || typeof keywords !== "object" || Array.isArray(keywords)) {
+      throw new Error("expected an object");
+    }
+    return keywords as Keywords;
   } catch (error) {
-    throw new Error(`Failed to read or parse ${filePath}: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Failed to read ${keywordsFile}: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
-function validateKeywords(codepoints: Record<string, Codepoint>, keywords: Keywords): KeywordIssue[] {
+function validateKeywords(codepoints: Codepoints, keywords: Keywords): KeywordIssue[] {
   const issues: KeywordIssue[] = [];
 
   for (const [iconName, entry] of Object.entries(keywords)) {
-    if (entry === null || typeof entry !== "object") {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
       issues.push({ message: `${iconName}: keyword entry must be an object`, type: "malformed" });
       continue;
     }
@@ -59,39 +69,56 @@ function validateKeywords(codepoints: Record<string, Codepoint>, keywords: Keywo
   return issues;
 }
 
-const config = readJson<FantasticonConfig>(fantasticonrcPath);
-const keywords = readJson<Keywords>(keywordsPath);
-const issues = validateKeywords(config.codepoints ?? {}, keywords);
-const criticalIssues = issues.filter(
-  ({ type }) => type === "malformed" || (!fix && type === "mismatched-codepoint"),
-);
+export async function getKeywordUpdates(root: string, fix: boolean): Promise<Map<string, string>> {
+  const config = readOptionalFile(join(root, fontConfig));
+  const keywords = readKeywords(readOptionalFile(join(root, keywordsFile)));
+  let codepoints = parseCodepoints(config);
+  if (!fix && !codepoints) {
+    throw new Error(`${fontConfig} is ${config === undefined ? "missing" : "invalid"}.`);
+  }
 
-if (criticalIssues.length > 0) {
-  throw new Error(
-    [
-      `Keyword validation failed with ${criticalIssues.length} critical issue${criticalIssues.length === 1 ? "" : "s"}:`,
-      ...criticalIssues.map(({ message }) => `- ${message}`),
-    ].join("\n"),
-  );
-}
-
-if (fix) {
-  const codepoints = config.codepoints ?? {};
-  for (const [iconName, entry] of Object.entries(keywords)) {
-    if (entry !== null && typeof entry === "object") {
-      entry.codepoint = codepoints[iconName] ?? null;
+  const icons = getFontIcons(root, 16);
+  const updates = new Map<string, string>();
+  if (!codepoints || !matchesFontIcons(codepoints, icons)) {
+    if (!fix) {
+      throw new Error(`${fontConfig} is out of date.`);
     }
+    codepoints = await refreshCodepoints(icons, codepoints);
+    updates.set(fontConfig, formatCodepoints(codepoints));
   }
 
-  writeFileSync(keywordsPath, `${JSON.stringify(keywords, null, 2)}\n`, "utf8");
-  console.log(`Updated ${keywordsPath}.`);
-} else if (issues.length > 0) {
-  const missingIssues = issues.filter(({ type }) => type === "missing-codepoint");
-  if (missingIssues.length > 0) {
-    console.warn(missingIssues.map(({ message }) => message).join("\n"));
+  const issues = validateKeywords(codepoints, keywords);
+  const criticalIssues = issues.filter(({ type }) => type === "malformed" || (!fix && type === "mismatched-codepoint"));
+
+  if (criticalIssues.length > 0) {
+    throw new Error([`${keywordsFile}:`, ...criticalIssues.map(({ message }) => `- ${message}`)].join("\n"));
   }
+
+  if (fix) {
+    if (issues.length > 0) {
+      for (const [iconName, entry] of Object.entries(keywords)) {
+        entry.codepoint = codepoints[iconName] ?? null;
+      }
+      updates.set(keywordsFile, `${JSON.stringify(keywords, null, 2)}\n`);
+    }
+  } else {
+    if (issues.length > 0) {
+      console.warn([`${keywordsFile}:`, ...issues.map(({ message }) => `- ${message}`)].join("\n"));
+    }
+    console.log(`Checked ${Object.keys(keywords).length} keyword entries.`);
+  }
+
+  return updates;
 }
 
-if (!fix) {
-  console.log(`Checked ${Object.keys(keywords).length} keyword entries.`);
+if (import.meta.main) {
+  try {
+    for (const [file, contents] of await getKeywordUpdates(packageRoot, process.argv.includes("--fix"))) {
+      writeFileSync(join(packageRoot, file), contents);
+      console.log(`Updated ${file}.`);
+    }
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  }
 }
