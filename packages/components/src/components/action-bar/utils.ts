@@ -65,53 +65,66 @@ export const overflowActions = ({
   actionSizes: Map<Action["el"], number>;
   actionGroupGaps: Map<ActionGroup["el"], number>;
   menuSizes: Map<ActionGroup["el"], number>;
-  authoredMenuActions: Action["el"][];
+  authoredMenuActions: ReadonlySet<Action["el"]>;
 }): void => {
   [...actionGroups].reverse().forEach((group) => {
-    let slottedWithinGroupCount = 0;
-
     const assignedActions = new Set(group.actions);
-    const directGroupActions = filterDirectChildren<Action["el"]>(group, "calcite-action")
-      .filter((action) => assignedActions.has(action) && !authoredMenuActions.includes(action))
+    const directGroupActions = filterDirectChildren<Action["el"]>(group, "calcite-action").filter((action) =>
+      assignedActions.has(action),
+    );
+    const hasAuthoredMenuActions = directGroupActions.some((action) => authoredMenuActions.has(action));
+    const candidates = directGroupActions
+      .filter(
+        (action) =>
+          !authoredMenuActions.has(action) && (!action.slot || action.slot === ACTION_GROUP_SLOTS.menuActions),
+      )
       .reverse();
-    const hasAuthoredMenuActions = authoredMenuActions.some((action) => action.parentElement === group);
+    const toOverflow = new Set<Action["el"]>();
+    let spaceSaved = 0;
 
-    directGroupActions.forEach((groupAction) => {
-      if (groupAction.slot === ACTION_GROUP_SLOTS.menuActions) {
-        groupAction.removeAttribute("slot");
-        groupAction.textEnabled = expanded;
-      }
-    });
-
-    if (overflowSize > 0 && !group.overflowActionsDisabled) {
-      let unslottedActionCount = directGroupActions.filter((action) => !action.slot).length;
-
-      directGroupActions.some((groupAction) => {
-        if (
-          unslottedActionCount > 1 &&
-          directGroupActions.length > (hasAuthoredMenuActions ? 1 : 2) &&
-          !groupAction.closest("calcite-action-menu") &&
-          !groupAction.overflowDisabled
-        ) {
-          groupAction.textEnabled = true;
-          if (!groupAction.slot) {
-            unslottedActionCount--;
-          }
-          groupAction.setAttribute("slot", ACTION_GROUP_SLOTS.menuActions);
-          const actionSize = actionSizes.get(groupAction)!;
-          // A new trigger replaces the first action; otherwise each slotted action also removes a gap.
-          const spaceSaved =
-            slottedWithinGroupCount === 0 && !hasAuthoredMenuActions
-              ? actionSize - menuSizes.get(group)!
-              : actionSize + actionGroupGaps.get(group)!;
-          overflowSize -= spaceSaved;
-          slottedWithinGroupCount++;
+    if (overflowSize > 0 && !group.overflowActionsDisabled && directGroupActions.length > 2) {
+      for (const action of candidates) {
+        if (candidates.length - toOverflow.size <= 1) {
+          break;
+        }
+        if (action.closest("calcite-action-menu") || action.overflowDisabled) {
+          continue;
         }
 
-        return overflowSize <= 0;
-      });
+        const actionSpaceSaved =
+          actionSizes.get(action)! +
+          (toOverflow.size === 0 && !hasAuthoredMenuActions ? -menuSizes.get(group)! : actionGroupGaps.get(group)!);
+        spaceSaved += actionSpaceSaved;
+        toOverflow.add(action);
+        if (spaceSaved >= overflowSize) {
+          break;
+        }
+      }
+
+      if (spaceSaved > 0) {
+        overflowSize -= spaceSaved;
+      } else {
+        toOverflow.clear();
+      }
     }
 
-    group.manager.component.requestUpdate();
+    candidates.forEach((action) => {
+      const shouldOverflow = toOverflow.has(action);
+      const isOverflowed = action.slot === ACTION_GROUP_SLOTS.menuActions;
+
+      if (shouldOverflow) {
+        if (!isOverflowed) {
+          action.setAttribute("slot", ACTION_GROUP_SLOTS.menuActions);
+        }
+        if (!action.textEnabled) {
+          action.textEnabled = true;
+        }
+      } else if (isOverflowed) {
+        action.removeAttribute("slot");
+        if (action.textEnabled !== expanded) {
+          action.textEnabled = expanded;
+        }
+      }
+    });
   });
 };

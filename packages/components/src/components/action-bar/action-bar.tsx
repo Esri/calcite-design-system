@@ -41,7 +41,13 @@ import { ActionBarItem, getWrapItemCrossOffset, overflowActions, queryActions } 
 import { styles } from "./action-bar.scss";
 
 type ActionSizeCacheKey = `${Layout}-${boolean}-${Scale}`;
-type ActionSizeCache = Partial<Record<ActionSizeCacheKey, number>>;
+type ActionSizeCacheEntry = { inlineStyle: string | null; size: number };
+type ActionSizeCache = Partial<Record<ActionSizeCacheKey, ActionSizeCacheEntry>>;
+type ActionRemeasureCandidate = {
+  action: Action["el"];
+  group: ActionGroup["el"];
+  textEnabled: boolean;
+};
 
 declare global {
   interface DeclareElements {
@@ -220,26 +226,20 @@ export class ActionBar extends LitElement {
       ...actionsEndGroups,
     ];
     this.automaticallyOverflowedActions = this.automaticallyOverflowedActions.filter((action) =>
-      slottedActionGroups.some(
-        (group) => action.parentElement === group && this.el.contains(group),
-      ),
+      slottedActionGroups.some((group) => action.parentElement === group && group.isConnected),
     );
 
     const clientSize = layout === "horizontal" ? "clientWidth" : "clientHeight";
     const cacheKey = this.getActionSizeCacheKey();
-    if (
-      this.automaticallyOverflowedActions.some(
-        (action) =>
-          action.slot === ACTION_GROUP_SLOTS.menuActions &&
-          (action[clientSize] > 0 || this.actionSizeCache.get(action)?.[cacheKey] === undefined),
-      )
-    ) {
+    const actionsToRemeasure = this.getActionsToRemeasure(cacheKey);
+    if (actionsToRemeasure.length > 0) {
       // Measure rendered menu actions and actions with invalidated sizes in the bar.
-      void this.remeasureActions();
+      void this.remeasureActions(actionsToRemeasure);
       return;
     }
 
     const authoredMenuActions = this.getAuthoredMenuActions(slottedActionGroups);
+    const authoredMenuActionSet = new Set(authoredMenuActions);
     const itemSizes = this.getItemSizes();
 
     const actionsEndCount =
@@ -273,7 +273,10 @@ export class ActionBar extends LitElement {
         const actionGroupStyle = getComputedStyle(actionGroup);
         const actionGroupGap = getStylePixelValue(actionGroupStyle.gap);
         actionGroupGaps.set(actionGroup, actionGroupGap);
-        const actionGroupItemCount = this.getActionGroupItemCount(actionGroup, authoredMenuActions);
+        const actionGroupItemCount = this.getActionGroupItemCount(
+          actionGroup,
+          authoredMenuActionSet,
+        );
         const actionGroupGapQuantity = Math.max(actionGroupItemCount - 1, 0);
         bufferSize += actionGroupGap * actionGroupGapQuantity;
 
@@ -319,10 +322,10 @@ export class ActionBar extends LitElement {
     }
 
     const actionSizes = new Map(this.actions.map((action, index) => [action, itemSizes[index]]));
-    const authoredMenuActionSize = authoredMenuActions.reduce(
-      (total, action) => total + actionSizes.get(action)!,
-      0,
-    );
+    let authoredMenuActionSize = 0;
+    authoredMenuActions.forEach((action) => {
+      authoredMenuActionSize += actionSizes.get(action)!;
+    });
     const overflowSize =
       bufferSize +
       itemSizes.reduce((total, size) => total + size, 0) -
@@ -354,7 +357,7 @@ export class ActionBar extends LitElement {
       actionSizes,
       actionGroupGaps,
       menuSizes,
-      authoredMenuActions,
+      authoredMenuActions: authoredMenuActionSet,
     });
   }, DEBOUNCE.resize);
 
@@ -747,25 +750,22 @@ export class ActionBar extends LitElement {
       const cachedSize = cachedSizes?.[cacheKey];
       const isAutomaticallyOverflowed = automaticallyOverflowedActions.has(action);
 
-      const size = action[clientSize];
       if (isAutomaticallyOverflowed && action.slot === ACTION_GROUP_SLOTS.menuActions) {
-        if (size === 0) {
-          const computedSize = getStylePixelValue(
-            getComputedStyle(action)[layout === "horizontal" ? "width" : "height"],
-          );
-          if (computedSize > 0) {
-            if (cachedSize !== computedSize) {
-              this.actionSizeCache.set(action, { ...cachedSizes, [cacheKey]: computedSize });
-            }
-            return computedSize;
-          }
-        }
-        return cachedSize ?? 0;
+        return cachedSize?.size ?? 0;
       }
 
+      const size = action[clientSize];
+      const inlineStyle = action.getAttribute("style");
       // Cache only the text state used when an overflowed action returns to the bar.
-      if (size > 0 && action.textEnabled === this.expanded && cachedSize !== size) {
-        this.actionSizeCache.set(action, { ...cachedSizes, [cacheKey]: size });
+      if (
+        size > 0 &&
+        action.textEnabled === this.expanded &&
+        (cachedSize?.size !== size || cachedSize.inlineStyle !== inlineStyle)
+      ) {
+        this.actionSizeCache.set(action, {
+          ...cachedSizes,
+          [cacheKey]: { inlineStyle, size },
+        });
       }
       return size;
     });
@@ -794,6 +794,18 @@ export class ActionBar extends LitElement {
     return `${this.layout}-${this.expanded}-${this.scale}`;
   }
 
+  private getActionsToRemeasure(cacheKey: ActionSizeCacheKey): ActionRemeasureCandidate[] {
+    return this.automaticallyOverflowedActions.flatMap((action) => {
+      const group = action.parentElement;
+      const cachedSize = this.actionSizeCache.get(action)?.[cacheKey];
+      return isActionGroup(group) &&
+        action.slot === ACTION_GROUP_SLOTS.menuActions &&
+        (cachedSize === undefined || cachedSize.inlineStyle !== action.getAttribute("style"))
+        ? [{ action, group, textEnabled: action.textEnabled }]
+        : [];
+    });
+  }
+
   private getAuthoredMenuActions(actionGroups: ActionGroup["el"][]): Action["el"][] {
     const automaticallyOverflowedActions = new Set(this.automaticallyOverflowedActions);
     return actionGroups.flatMap((group) =>
@@ -808,21 +820,24 @@ export class ActionBar extends LitElement {
 
   private getActionGroupItemCount(
     actionGroup: ActionGroup["el"],
-    authoredMenuActions: Action["el"][],
+    authoredMenuActions: ReadonlySet<Action["el"]>,
   ): number {
     const directActionGroupActions = actionGroup.actions.filter(
-      (action) => action.parentElement === actionGroup && !authoredMenuActions.includes(action),
+      (action) => action.parentElement === actionGroup,
     );
+    const authoredMenuActionCount = directActionGroupActions.filter((action) =>
+      authoredMenuActions.has(action),
+    ).length;
     const directActionMenusCount = filterDirectChildren<ActionMenu["el"]>(
       actionGroup,
       "calcite-action-menu",
     ).length;
-    const hasAuthoredMenuActions = authoredMenuActions.some(
-      (action) => action.parentElement === actionGroup,
-    );
 
     return (
-      directActionGroupActions.length + directActionMenusCount + Number(hasAuthoredMenuActions)
+      directActionGroupActions.length -
+      authoredMenuActionCount +
+      directActionMenusCount +
+      Number(authoredMenuActionCount > 0)
     );
   }
 
@@ -886,49 +901,33 @@ export class ActionBar extends LitElement {
   // Overflow is a two-step pass: capture each group's current direct-action slot state,
   // run the overflow mutation, then suppress any transient actions-change event emitted
   // by groups whose direct children were just moved.
-  private runOverflowActions({
-    actionGroups,
-    expanded,
-    overflowSize,
-    actionSizes,
-    actionGroupGaps,
-    menuSizes,
-    authoredMenuActions,
-  }: Parameters<typeof overflowActions>[0]): void {
+  private runOverflowActions(options: Parameters<typeof overflowActions>[0]): void {
+    const { actionGroups, authoredMenuActions } = options;
     const overflowPassId = ++this.overflowPassId;
-    const directActions = actionGroups.flatMap((group) =>
-      group.actions.filter((action) => action.parentElement === group),
-    );
-
-    const slotStateByGroup = new Map<ActionGroup["el"], string>();
-    actionGroups.forEach((group) => {
-      const directActions = group.actions.filter((action) => action.parentElement === group);
-      slotStateByGroup.set(group, directActions.map((action) => action.slot ?? "").join("|"));
+    const directActionsByGroup = actionGroups.map((group) => {
+      const actions = group.actions.filter((action) => action.parentElement === group);
+      return {
+        group,
+        actions,
+        slotState: actions.map((action) => action.slot ?? "").join("|"),
+      };
     });
+    const directActions = directActionsByGroup.flatMap(({ actions }) => actions);
 
-    overflowActions({
-      actionGroups,
-      expanded,
-      overflowSize,
-      actionSizes,
-      actionGroupGaps,
-      menuSizes,
-      authoredMenuActions,
-    });
+    overflowActions(options);
 
     authoredMenuActions.forEach((action) => {
       action.textEnabled = true;
     });
     this.automaticallyOverflowedActions = directActions.filter(
       (action) =>
-        action.slot === ACTION_GROUP_SLOTS.menuActions && !authoredMenuActions.includes(action),
+        action.slot === ACTION_GROUP_SLOTS.menuActions && !authoredMenuActions.has(action),
     );
 
-    actionGroups.forEach((group) => {
-      const directActions = group.actions.filter((action) => action.parentElement === group);
-      const nextSlotState = directActions.map((action) => action.slot ?? "").join("|");
+    directActionsByGroup.forEach(({ group, actions, slotState }) => {
+      const nextSlotState = actions.map((action) => action.slot ?? "").join("|");
 
-      if (slotStateByGroup.get(group) !== nextSlotState) {
+      if (slotState !== nextSlotState) {
         this.suppressedActionGroupActionsChange.set(group, overflowPassId);
         this.queueSuppressedActionGroupActionsChangeCleanup(group, overflowPassId);
       }
@@ -1309,31 +1308,19 @@ export class ActionBar extends LitElement {
     this.overflowActions();
   }
 
-  private async remeasureActions(): Promise<void> {
-    const clientSize = this.layout === "horizontal" ? "clientWidth" : "clientHeight";
-    const cacheKey = this.getActionSizeCacheKey();
+  private async remeasureActions(candidates: ActionRemeasureCandidate[]): Promise<void> {
     const textEnabledForMeasurement = this.expanded;
-    const candidates = this.automaticallyOverflowedActions.flatMap((action) => {
-      const group = action.parentElement;
-      return isActionGroup(group) &&
-        action.slot === ACTION_GROUP_SLOTS.menuActions &&
-        (action[clientSize] > 0 || this.actionSizeCache.get(action)?.[cacheKey] === undefined)
-        ? [{ action, group, textEnabled: action.textEnabled }]
-        : [];
-    });
 
     // Prepare text sizing before moving slots so menus never observe a temporary empty state.
     candidates.forEach(({ action }) => {
       action.textEnabled = textEnabledForMeasurement;
     });
     if (this.layout === "horizontal") {
-      await Promise.all(
-        candidates.map(({ action }) => (action as Action["el"] & LitElement).updateComplete),
-      );
+      await Promise.all(candidates.map(({ action }) => action.manager.component.updateComplete));
     }
 
     const isInOriginalGroup = (action: Action["el"], group: ActionGroup["el"]): boolean =>
-      this.el.isConnected && this.el.contains(group) && action.parentElement === group;
+      this.el.isConnected && group.isConnected && action.parentElement === group;
     const trackedGroups = new Set(this.getTrackedActionGroups());
     const restoreTextEnabled = (candidate: (typeof candidates)[number]): void => {
       if (candidate.action.textEnabled === textEnabledForMeasurement) {
@@ -1389,9 +1376,7 @@ export class ActionBar extends LitElement {
     );
 
     if (focused) {
-      await Promise.all(
-        actions.map(({ action }) => (action as Action["el"] & LitElement).updateComplete),
-      );
+      await Promise.all(actions.map(({ action }) => action.manager.component.updateComplete));
       const activeElement = this.focusable.getDeepActiveElement();
       const ownerDocument = focused.action.ownerDocument;
       if (
