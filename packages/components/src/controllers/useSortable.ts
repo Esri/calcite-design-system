@@ -717,9 +717,12 @@ function getManagerRecord(document: Document): SortableManagerRecord {
             if (!to.item && target?.shape?.containsPoint(pointer)) {
               const sortables = getSortableRegistration(record, to.component)?.sortables;
               if (sortables?.size) {
-                const rows = [...sortables]
-                  .filter(([item, { droppable }]) => ownsSortableItem(to.component, item) && !!droppable.shape?.area)
-                  .map(([, { droppable }]) => droppable);
+                const rows: Droppable[] = [];
+                sortables.forEach(({ droppable }, item) => {
+                  if (droppable.shape?.area && ownsSortableItem(to.component, item)) {
+                    rows.push(droppable);
+                  }
+                });
                 if (!sortables.has(dragEl) && ownsSortableItem(to.component, dragEl)) {
                   rows.push(source.sortable.droppable);
                 }
@@ -868,20 +871,17 @@ function updateSortableItems(
   registration: SortableRegistration,
 ): void {
   const items = getSortableItems(component);
-  const currentItems = new Set(items);
-
-  registration.sortables.forEach((sortable, item) => {
-    if (!currentItems.has(item)) {
-      sortable.destroy();
-      registration.sortables.delete(item);
-    }
-  });
+  const { sortables, group } = registration;
 
   items.forEach((item, index) => {
-    const existingSortable = registration.sortables.get(item);
+    const existingSortable = sortables.get(item);
     if (existingSortable) {
-      existingSortable.index = index;
-      existingSortable.group = registration.group;
+      if (existingSortable.index !== index) {
+        existingSortable.index = index;
+      }
+      if (existingSortable.group !== group) {
+        existingSortable.group = group;
+      }
       return;
     }
 
@@ -889,7 +889,7 @@ function updateSortableItems(
       {
         id: generateUniqueId("calcite-sortable-item"),
         index,
-        group: registration.group,
+        group,
         element: item,
         handle: item,
         data: { component, item },
@@ -899,8 +899,19 @@ function updateSortableItems(
       record.manager,
     );
 
-    registration.sortables.set(item, sortable);
+    sortables.set(item, sortable);
   });
+
+  // After registering every current item, only removed items can account for extra entries.
+  if (sortables.size > items.length) {
+    const currentItems = new Set(items);
+    for (const [item, sortable] of sortables) {
+      if (!currentItems.has(item)) {
+        sortable.destroy();
+        sortables.delete(item);
+      }
+    }
+  }
 }
 
 function createSortable(component: SortableComponent, record: SortableManagerRecord): SortableRegistration {
@@ -990,20 +1001,8 @@ export const useSortable = <T extends SortableComponent>(
       updateSortableItems(sortableComponent, record, registration);
       const slot = options.slotRef?.value;
       if (slot && !registration.removeSlotListener) {
-        const resetIfItemsChanged = (): void => {
-          const currentItems = getSortableItems(sortableComponent);
-          if (
-            registration.sortables.size !== currentItems.length ||
-            currentItems.some((item, index) => {
-              const sortable = registration.sortables.get(item);
-              return !sortable || sortable.index !== index;
-            })
-          ) {
-            reset();
-          }
-        };
-        slot.addEventListener("slotchange", resetIfItemsChanged);
-        registration.removeSlotListener = () => slot.removeEventListener("slotchange", resetIfItemsChanged);
+        slot.addEventListener("slotchange", reset);
+        registration.removeSlotListener = () => slot.removeEventListener("slotchange", reset);
       }
     }
 
@@ -1053,16 +1052,17 @@ export const useSortable = <T extends SortableComponent>(
       }
 
       if (
-        record &&
+        record?.activeDrag &&
         (changes.has("group") || changes.has("canPut") || changes.has("sortDisabled") || changes.has("canPull"))
       ) {
         const registration = getSortableRegistration(record, sortableComponent);
         if (registration) {
-          // Lit properties do not invalidate dnd-kit's target measurement on their own.
+          // dnd-kit reads current policies at drag start, but needs invalidation for mid-drag changes.
           registration.container.accept = createDropAcceptance(sortableComponent, record);
+          const { item: dragEl } = record.activeDrag;
           const sourcePolicyChanged = changes.has("group") || changes.has("canPull");
           for (const [item, sortable] of registration.sortables) {
-            if (sourcePolicyChanged) {
+            if (sourcePolicyChanged && item === dragEl) {
               sortable.data = { component: sortableComponent, item };
             }
             sortable.accept = createDropAcceptance(sortableComponent, record, item);

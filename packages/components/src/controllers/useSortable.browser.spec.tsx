@@ -581,6 +581,12 @@ it("reuses sortables when assigned items change", async () => {
   expect(firstSortable.index).toBe(1);
   expect(thirdSortable.index).toBe(0);
   expect(createSortableSpy).toHaveBeenCalledTimes(3);
+
+  firstItem.replaceWith(secondItem);
+  await vi.waitFor(() => expect(destroySortableSpy).toHaveBeenCalledTimes(2));
+  expect(createSortableSpy).toHaveBeenCalledTimes(4);
+  expect(sortableInstances.at(-1)!.element).toBe(secondItem);
+  expect(sortableInstances.at(-1)!.index).toBe(1);
 });
 
 it("does not notify components whose dragging is disabled", async () => {
