@@ -1239,6 +1239,8 @@ describe("drag and drop", () => {
     const { item, empty } = await dragThroughPopulatedDestinationToEmptyList();
     await vi.waitFor(() => expect(item.parentElement).toBe(empty));
     await expect.element(page.getBySelector('#empty [slot="empty-content"]')).not.toBeVisible();
+    const preview = page.getBySelector("#empty [data-dnd-placeholder]").element();
+    expect(preview.getBoundingClientRect().top).toBe(empty.getBoundingClientRect().top);
     await commands.mouseUp();
     expect(item.parentElement).toBe(empty);
   });
@@ -1747,6 +1749,8 @@ describe("drag and drop", () => {
         detail: expect.objectContaining(expectedDetail),
       }),
     );
+    expect(onDestinationOrderChange).toHaveBeenCalledBefore(onSourceOrderChange);
+    expect(onSourceOrderChange).toHaveBeenCalledBefore(onSourceDragEnd);
     expect(onSourceDragEnd).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         target: sourceList,
@@ -1795,7 +1799,7 @@ describe("drag and drop", () => {
     );
   });
 
-  it("cancels a transfer when the destination group changes during the drag", async () => {
+  it("keeps an accepted transfer when the destination group changes during the drag", async () => {
     const { el: source } = await mount<List>(
       <div>
         <calcite-list drag-enabled group="letters" id="source" label="Source">
@@ -1817,13 +1821,14 @@ describe("drag and drop", () => {
 
     await dragAndDrop(handle.element(), target, "bottom", {
       moveSteps: 1,
-      afterFirstMove: () => {
+      afterFirstMove: async () => {
+        await vi.waitFor(() => expect(sourceItem.parentElement).toBe(destination));
         destination.group = "numbers";
       },
     });
     await ended;
 
-    expect(sourceItem.parentElement).toBe(source);
+    expect(sourceItem.parentElement).toBe(destination);
   });
 
   it("allows canPut to override a group mismatch without canPull", async () => {

@@ -13,7 +13,7 @@ import {
   type DragOverEvent,
 } from "@dnd-kit/dom";
 import { Sortable, SortableKeyboardPlugin, isSortable } from "@dnd-kit/dom/sortable";
-import { DOMRectangle, generateUniqueId } from "@dnd-kit/dom/utilities";
+import { DOMRectangle, generateUniqueId, getFinalKeyframe } from "@dnd-kit/dom/utilities";
 import type { BivariantHandler } from "../components/types";
 import type { InteractiveComponent } from "./useInteractive";
 
@@ -234,10 +234,6 @@ function restoreActiveDrag(activeDrag: ActiveDrag, sortable: Sortable): void {
   restoreSortableItem(activeDrag);
   activeDrag.provisionalParent = activeDrag.oldParent;
   sortable.group = sortable.initialGroup;
-}
-
-function canTransferBetweenComponents(fromComponent: SortableComponent, toComponent: SortableComponent): boolean {
-  return !!toComponent.group && (fromComponent.group === toComponent.group || !!toComponent.canPut);
 }
 
 function getAcceptedPullOperation(
@@ -497,14 +493,10 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       return;
     }
 
-    const { component: fromComponent, item: dragEl } = activeDrag;
+    const { item: dragEl } = activeDrag;
     const { component: toComponent, item: relatedEl } = targetData;
     const pending = record.pendingPullOperation;
-    if (
-      !pending ||
-      pending.id !== target.id ||
-      (fromComponent !== toComponent && !canTransferBetweenComponents(fromComponent, toComponent))
-    ) {
+    if (!pending || pending.id !== target.id) {
       event.preventDefault();
       return;
     }
@@ -527,8 +519,15 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       const previousComponent = getSortableComponent(record, dragEl);
       event.preventDefault();
       toComponent.el.append(dragEl);
-      source.sortable.group = target.id;
-      updateSortableIndices(record, [previousComponent, toComponent], dragEl, source.sortable);
+      // Finish any ongoing move and discard the old position before dnd-kit animates the group change.
+      const { sortable } = source;
+      const placeholder = sortable.element;
+      if (placeholder) {
+        getFinalKeyframe(placeholder, (keyframe) => "translate" in keyframe)?.[1].finish();
+      }
+      sortable.droppable.shape = undefined;
+      sortable.group = target.id;
+      updateSortableIndices(record, [previousComponent, toComponent], dragEl, sortable);
     }
   };
 
@@ -546,8 +545,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       movedByPolicy ||
       canceled ||
       currentComponent !== toComponent ||
-      !isDropInteractive(fromComponent, toComponent, dragEl) ||
-      (fromComponent !== toComponent && !canTransferBetweenComponents(fromComponent, toComponent));
+      !isDropInteractive(fromComponent, toComponent, dragEl);
     const newIndex = dropCanceled ? oldIndex : getSortableItems(toComponent).indexOf(dragEl);
 
     activeDrag.copyObserver?.disconnect();
@@ -576,10 +574,10 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     const orderChanged = !dropCanceled && (fromComponent !== toComponent || oldIndex !== newIndex);
     endGlobalDrag();
     if (orderChanged) {
-      fromComponent.onDragSort(makeDetail());
       if (fromComponent !== toComponent) {
         toComponent.onDragSort(makeDetail());
       }
+      fromComponent.onDragSort(makeDetail());
     }
     fromComponent.onDragEnd(makeDetail());
   };
