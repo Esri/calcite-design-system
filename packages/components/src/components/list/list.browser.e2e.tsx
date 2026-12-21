@@ -1526,13 +1526,12 @@ describe("drag and drop", () => {
 
     await dragAndDrop(handle.element(), target.element(), "center", { moveSteps: 20 });
 
-    await vi.waitFor(() => {
-      expect(Array.from(list.children, (item) => item.id)).toEqual([
-        "grandchild-two",
-        "grandchild-three",
-        "grandchild-one",
-      ]);
-    });
+    await vi.waitFor(() => expect(onDragEnd).toHaveBeenCalledOnce());
+    expect(Array.from(list.children, (item) => item.id)).toEqual([
+      "grandchild-two",
+      "grandchild-three",
+      "grandchild-one",
+    ]);
     const expectedDetail = {
       dragEl: firstItem.element(),
       fromEl: list,
@@ -1742,7 +1741,7 @@ describe("drag and drop", () => {
   );
 
   it("moves items between lists with the same group", async () => {
-    const { el: firstList } = await mount(
+    await mount(
       <div>
         <calcite-list drag-enabled group="letters" id="first" label="First">
           <calcite-list-item id="a" label="A" value="a" />
@@ -1761,10 +1760,8 @@ describe("drag and drop", () => {
     const targetItemLocator = page.getBySelector("#b");
     const handle = page.getBySelector("#d calcite-sort-handle");
     await expect.element(targetItemLocator).toBeVisible();
-    await expect.element(handle).toBeInTheDocument();
+    await expect.element(handle).toBeVisible();
     const targetItem = targetItemLocator.element();
-    const firstItems = page.elementLocator(firstList).getBySelector("calcite-list-item");
-    const secondItems = page.getBySelector("#second > calcite-list-item");
     const onSourceDragStart = vi.fn();
     const onSourceOrderChange = vi.fn();
     const onSourceDragEnd = vi.fn();
@@ -1779,17 +1776,10 @@ describe("drag and drop", () => {
     destinationList.addEventListener("calciteListDragEnd", onDestinationDragEnd);
 
     await dragAndDrop(handle.element(), targetItem, "bottom");
-    await vi.waitFor(() =>
-      expect(
-        [
-          (firstItems.nth(0).element() as ListItem["el"]).value,
-          (firstItems.nth(1).element() as ListItem["el"]).value,
-          (firstItems.nth(2).element() as ListItem["el"]).value,
-        ].sort(),
-      ).toEqual(["a", "b", "d"]),
-    );
+    await vi.waitFor(() => expect(onSourceDragEnd).toHaveBeenCalledOnce());
 
-    expect((secondItems.nth(0).element() as ListItem["el"]).value).toBe("c");
+    expect(Array.from(destinationList.children, (item) => item.id)).toEqual(["a", "b", "d"]);
+    expect(Array.from(sourceList.children, (item) => item.id)).toEqual(["c"]);
     const expectedDetail = {
       dragEl: draggedItem,
       fromEl: sourceList,
@@ -3163,13 +3153,16 @@ describe("drag and drop", () => {
       const firstItem = first.element() as ListItem["el"];
       const secondItem = items.nth(1).element();
       if (scenario === "disabled after setup") {
+        await afterNextFrame();
         firstItem.dragDisabled = true;
       }
       await expect.element(handle).toHaveProperty("disabled", scenario !== "outside the handle");
       const started = vi.fn();
       const sorted = vi.fn();
+      const ended = vi.fn();
       el.addEventListener("calciteListDragStart", started);
       el.addEventListener("calciteListOrderChange", sorted);
+      el.addEventListener("calciteListDragEnd", ended);
       onTestFinished(() => commands.mouseUp());
 
       const activator =
@@ -3180,6 +3173,15 @@ describe("drag and drop", () => {
       expect(started).not.toHaveBeenCalled();
       expect(sorted).not.toHaveBeenCalled();
       expect(items.elements()).toEqual([firstItem, secondItem]);
+
+      firstItem.dragDisabled = false;
+      await expect.element(handle).toHaveProperty("disabled", false);
+      await dragAndDrop(handle.element(), secondItem, "bottom");
+
+      await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
+      expect(started).toHaveBeenCalledOnce();
+      expect(sorted).toHaveBeenCalledOnce();
+      expect(items.elements()).toEqual([secondItem, firstItem]);
     },
   );
 });
