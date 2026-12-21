@@ -88,6 +88,11 @@
       background-color: var(--calcite-color-status-danger);
     }
 
+    .height-overlay-label--inside {
+      inset-inline: auto var(--calcite-space-xs);
+      margin-inline-start: 0;
+    }
+
     .height-overlay-label,
     .text-inspector-label {
       padding: var(--calcite-space-px) var(--calcite-space-xs);
@@ -166,7 +171,6 @@
                   clearable
                 >
                 </calcite-input-number>
-                <calcite-input-date-picker label-text="Select a date" placeholder=""></calcite-input-date-picker>
               </div>
             </calcite-block>
             <calcite-block
@@ -263,6 +267,14 @@
             checked
             label-text="I agree to the terms and conditions."
           ></calcite-checkbox>
+          <calcite-label class="content-spacing">
+            Plant types
+            <calcite-combobox label="Plant types" placeholder="Select plant types" selection-mode="multiple">
+              <calcite-combobox-item value="trees" heading="Trees" selected></calcite-combobox-item>
+              <calcite-combobox-item value="shrubs" heading="Shrubs" selected></calcite-combobox-item>
+              <calcite-combobox-item value="flowers" heading="Flowers"></calcite-combobox-item>
+            </calcite-combobox>
+          </calcite-label>
           <calcite-loader
             class="loader-alignment"
             active
@@ -324,6 +336,7 @@
         (root) => [...root.querySelectorAll("calcite-chip")].at(-1)?.shadowRoot?.querySelector(".container"),
         (root) => root.querySelector("calcite-radio-button")?.shadowRoot?.querySelector(".radio"),
         (root) => root.querySelectorAll("calcite-checkbox")[1]?.shadowRoot?.querySelector(".toggle"),
+        (root) => root.querySelector("calcite-combobox")?.shadowRoot?.querySelector(".wrapper"),
         (root) => root.querySelector('calcite-button[icon-start="basemap"]')?.shadowRoot?.querySelector("button"),
       ];
 
@@ -412,6 +425,11 @@
             height: `${rect.height}px`,
           });
           box.firstChild.textContent = `${Number(rect.height.toFixed(2))}px`;
+          // full-width controls would push the label off-screen, so keep it inside the box
+          box.firstChild.classList.toggle(
+            "height-overlay-label--inside",
+            rect.right + box.firstChild.offsetWidth > document.documentElement.clientWidth,
+          );
         });
         heightOverlayFrame = requestAnimationFrame(renderHeightOverlay);
       }

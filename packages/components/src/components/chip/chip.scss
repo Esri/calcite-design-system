@@ -185,7 +185,8 @@
   --calcite-internal-chip-close-padding: var(--calcite-theme-space-none, var(--calcite-spacing-none));
 
   .container {
-    --calcite-internal-chip-block-size: var(--calcite-size-sm, 1.5rem) /* 24px */;
+    // matches action/button so controls align at any density
+    --calcite-internal-chip-block-size: calc(1rem + 2 * var(--calcite-space-2xs));
     --calcite-internal-chip-container-space-x-end: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs, 0.25rem))
       /* 4px */;
     --calcite-internal-chip-container-space-x-start: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs, 0.25rem))
@@ -193,7 +194,8 @@
     --calcite-internal-chip-font-size: var(--calcite-font-size-relative-sm);
     --calcite-internal-chip-icon-size: var(--calcite-size-xs, 1rem) /* 16px */;
     --calcite-internal-chip-icon-space: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs, 0.25rem)) /* 4px */;
-    --calcite-internal-chip-image-size: var(--calcite-theme-space-xl, var(--calcite-spacing-xl, 1.25rem)) /* 20px */;
+    // the image fills the chip minus an inset, so it follows density with the height
+    --calcite-internal-chip-image-size: calc(var(--calcite-internal-chip-block-size) - 2 * var(--calcite-space-base));
     --calcite-internal-chip-title-space: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs, 0.25rem)) /* 4px */;
     --calcite-internal-close-size: var(--calcite-size-xs, 1rem) /* 16px */;
 
@@ -227,8 +229,8 @@
         --calcite-internal-chip-select-space-x-start: var(--calcite-theme-space-none, var(--calcite-spacing-none, 0));
 
         &.image--slotted {
-          --calcite-internal-chip-select-space-x-end: 0.5rem /* 8px */;
-          --calcite-internal-chip-select-space-x-start: 0.125rem /* 2px */;
+          --calcite-internal-chip-select-space-x-end: var(--calcite-space-sm);
+          --calcite-internal-chip-select-space-x-start: var(--calcite-space-base);
         }
       }
     }
@@ -245,7 +247,7 @@
         /* 4px */;
 
       &.image--slotted {
-        --calcite-internal-chip-select-space-x-end: 0.5rem /* 8px */;
+        --calcite-internal-chip-select-space-x-end: var(--calcite-space-sm);
         --calcite-internal-chip-select-space-x-start: var(--calcite-theme-space-xs, var(--calcite-spacing-xs, 0.375rem))
           /* 6px */;
         --calcite-internal-chip-container-space-x-start: var(--calcite-theme-space-px, var(--calcite-spacing-px));
@@ -266,7 +268,7 @@
   --calcite-internal-chip-close-padding: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
 
   .container {
-    --calcite-internal-chip-block-size: var(--calcite-size-md, 2rem) /* 32px */;
+    --calcite-internal-chip-block-size: calc(1rem + 2 * var(--calcite-space-sm));
     --calcite-internal-chip-container-space-x-end: var(--calcite-theme-space-xs, var(--calcite-spacing-xs, 0.375rem))
       /* 6px */;
     --calcite-internal-chip-container-space-x-start: var(--calcite-theme-space-xs, var(--calcite-spacing-xs, 0.375rem))
@@ -274,7 +276,7 @@
     --calcite-internal-chip-font-size: var(--calcite-font-size-relative-base);
     --calcite-internal-chip-icon-size: var(--calcite-size-sm, 1.5rem) /* 24px */;
     --calcite-internal-chip-icon-space: var(--calcite-theme-space-xs, var(--calcite-spacing-xs, 0.375rem)) /* 6px */;
-    --calcite-internal-chip-image-size: var(--calcite-size-sm, 1.5rem) /* 24px */;
+    --calcite-internal-chip-image-size: calc(var(--calcite-internal-chip-block-size) - 2 * var(--calcite-space-2xs));
     --calcite-internal-chip-title-space: var(--calcite-theme-space-xs, var(--calcite-spacing-xs, 0.375rem)) /* 6px */;
     --calcite-internal-close-size: var(--calcite-size-sm, 1.5rem) /* 24px */;
 
@@ -330,11 +332,11 @@
     }
 
     &.multiple:not(.is-circle) {
-      --calcite-internal-chip-select-space-x-end: 0.125rem /* 2px */;
-      --calcite-internal-chip-select-space-x-start: 0.125rem /* 2px */;
+      --calcite-internal-chip-select-space-x-end: var(--calcite-space-base);
+      --calcite-internal-chip-select-space-x-start: var(--calcite-space-base);
 
       &.image--slotted {
-        --calcite-internal-chip-select-space-x-end: 0.5rem /* 8px */;
+        --calcite-internal-chip-select-space-x-end: var(--calcite-space-sm);
         --calcite-internal-chip-select-space-x-start: var(
             --calcite-theme-space-2xs,
             var(--calcite-spacing-xxs, 0.25rem)
@@ -354,14 +356,14 @@
   --calcite-internal-chip-close-padding: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
 
   .container {
-    --calcite-internal-chip-block-size: 2.75rem /* 44px */;
-    --calcite-internal-chip-container-space-x-end: 0.5rem /* 8px */;
-    --calcite-internal-chip-container-space-x-start: 0.5rem /* 8px */;
+    --calcite-internal-chip-block-size: calc(1.5rem + 2 * var(--calcite-space-sm-plus));
+    --calcite-internal-chip-container-space-x-end: var(--calcite-space-sm);
+    --calcite-internal-chip-container-space-x-start: var(--calcite-space-sm);
     --calcite-internal-chip-font-size: var(--calcite-font-size-relative-md);
     --calcite-internal-chip-icon-size: var(--calcite-size-md, 2rem) /* 32px */;
-    --calcite-internal-chip-icon-space: 0.5rem /* 8px */;
-    --calcite-internal-chip-image-size: var(--calcite-size-md, 2rem) /* 32px */;
-    --calcite-internal-chip-title-space: 0.5rem /* 8px */;
+    --calcite-internal-chip-icon-space: var(--calcite-space-sm);
+    --calcite-internal-chip-image-size: calc(var(--calcite-internal-chip-block-size) - 2 * var(--calcite-space-xs));
+    --calcite-internal-chip-title-space: var(--calcite-space-sm);
     --calcite-internal-close-size: var(--calcite-size-md, 2rem) /* 32px */;
 
     &:not(.closable) {
@@ -391,7 +393,7 @@
       &:has(.chip-icon),
       &.text--slotted,
       &.closable {
-        --calcite-internal-chip-image-space-x-end: 0.5rem /* 8px */;
+        --calcite-internal-chip-image-space-x-end: var(--calcite-space-sm);
       }
     }
 
@@ -411,13 +413,13 @@
         &.image--slotted {
           --calcite-internal-chip-select-space-x-end: var(--calcite-theme-space-xs, var(--calcite-spacing-xs, 0.375rem))
             /* 6px */;
-          --calcite-internal-chip-select-space-x-start: 0.5rem /* 8px */;
+          --calcite-internal-chip-select-space-x-start: var(--calcite-space-sm);
         }
       }
     }
 
     &.multiple:not(.is-circle) {
-      --calcite-internal-chip-container-space-x-start: 0.5rem /* 8px */;
+      --calcite-internal-chip-container-space-x-start: var(--calcite-space-sm);
 
       --calcite-internal-chip-select-space-x-end: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs, 0.25rem))
         /* 4px */;
@@ -425,7 +427,7 @@
         /* 4px */;
 
       &.image--slotted {
-        --calcite-internal-chip-select-space-x-end: 0.75rem /* 12px */;
+        --calcite-internal-chip-select-space-x-end: var(--calcite-space-md);
       }
     }
 
