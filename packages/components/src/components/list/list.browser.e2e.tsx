@@ -1573,6 +1573,48 @@ describe("drag and drop", () => {
       .toHaveProperty("label", "Root sibling");
   });
 
+  it.each(["clone", "move"] as const)(
+    "cancels a %s to an ancestor when returning to the sort-disabled source",
+    async (operation) => {
+      const { el: ancestor } = await renderNestedList();
+      const source = page.getBySelector("#grandchildren").element() as List["el"];
+      source.sortDisabled = true;
+      source.canPull = () => (operation === "clone" ? "clone" : true);
+      const item = page.getBySelector("#grandchild-one").element();
+      item.setAttribute("label", "Grandchild one");
+      const returnTarget = page.getBySelector("#grandchildren > calcite-list-item").first();
+      const handle = page.getBySelector("#grandchild-one calcite-sort-handle");
+      const changed = vi.fn();
+      ancestor.addEventListener("calciteListOrderChange", changed);
+      const started = waitForEvent(source, "calciteListDragStart");
+      const ended = waitForEvent(source, "calciteListDragEnd");
+      await expect.element(handle).toBeVisible();
+
+      await dragAndDrop(handle.element(), page.getBySelector("#root-sibling").element(), "bottom", {
+        afterFirstMove: () => started,
+        moveSteps: 10,
+        skipPointerUp: true,
+      });
+      await expect.poll(() => item.parentElement).toBe(ancestor);
+      await expect
+        .element(returnTarget)
+        .toHaveProperty("label", operation === "clone" ? "Grandchild one" : "Grandchild two");
+      const { left, top, width, height } = returnTarget.element().getBoundingClientRect();
+      await commands.mouseMove(left + width / 2, top + height / 2);
+      await expect.poll(() => item.parentElement).toBe(source);
+      await commands.mouseUp();
+      await ended;
+
+      expect(Array.from(source.children, ({ id }) => id)).toEqual([
+        "grandchild-one",
+        "grandchild-two",
+        "grandchild-three",
+      ]);
+      expect(Array.from(ancestor.children, ({ id }) => id)).toEqual(["parent", "root-sibling"]);
+      expect(changed).not.toHaveBeenCalled();
+    },
+  );
+
   it("allows moving a grandchild into an ancestor list", async () => {
     const { el } = await renderNestedList();
     const source = page.getBySelector("#grandchildren").element() as List["el"];
@@ -2408,12 +2450,28 @@ describe("drag and drop", () => {
     source.canPull = canPull;
     await afterNextTask();
     canPull.mockClear();
+    const started = vi.fn();
+    const changed = vi.fn();
     const ended = vi.fn();
+    source.addEventListener("calciteListDragStart", started);
+    source.addEventListener("calciteListOrderChange", changed);
     source.addEventListener("calciteListDragEnd", ended);
 
+    const detail = {
+      dragEl: page.getBySelector("#first").element(),
+      fromEl: source,
+      toEl: source,
+      oldIndex: 0,
+      newIndex: 1,
+    };
     await dragAndDrop(handle.element(), page.getBySelector("#second").element(), "bottom");
     await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
     expect(Array.from(source.children, (item) => item.id)).toEqual(["second", "first"]);
+    expect(started).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ detail: { ...detail, newIndex: null } }),
+    );
+    expect(changed).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail }));
+    expect(ended).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail }));
   });
 
   it("accepts a pointer drop after the list's final item is transferred out", async () => {
