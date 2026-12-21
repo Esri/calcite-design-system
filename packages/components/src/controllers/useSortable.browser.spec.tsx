@@ -112,10 +112,11 @@ vi.mock("@dnd-kit/dom", () => {
 
 vi.mock("@dnd-kit/dom/sortable", () => {
   class Sortable {
-    readonly index: number;
+    index: number;
     readonly initialIndex: number;
-    readonly group: unknown;
-    readonly data: unknown;
+    initialGroup: unknown;
+    group: unknown;
+    data: unknown;
     readonly element: HTMLElement;
 
     constructor(
@@ -125,6 +126,7 @@ vi.mock("@dnd-kit/dom/sortable", () => {
       void manager;
       this.index = options.index as number;
       this.initialIndex = this.index;
+      this.initialGroup = options.group;
       this.group = options.group;
       this.data = options.data;
       this.element = options.element as HTMLElement;
@@ -163,6 +165,10 @@ class Test extends LitElement {
   @property({ type: Boolean }) disabled = false;
   @property({ type: Boolean }) sortDisabled = false;
   @property() group?: string;
+
+  render() {
+    return html`<slot></slot>`;
+  }
 }
 
 class SlotTest extends LitElement {
@@ -174,6 +180,7 @@ class SlotTest extends LitElement {
   onDragEnd = vi.fn();
   onDragStart = vi.fn();
   onDragSort = vi.fn();
+  onGlobalDragEnd = vi.fn();
   @property({ type: Boolean }) dragEnabled = false;
   @property({ type: Boolean }) disabled = false;
 
@@ -291,7 +298,7 @@ it("creates and destroys sortables as dragEnabled changes", async () => {
   expect(destroySortableSpy).toHaveBeenCalledTimes(2);
 });
 
-it("queues a reset while a drag is active and flushes it after the drag ends", async () => {
+it("syncs a queued reset after the active drag ends", async () => {
   const { component } = await mountDragEnabled();
 
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
@@ -319,8 +326,9 @@ it("queues a reset while a drag is active and flushes it after the drag ends", a
     },
   });
 
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
-  expect(destroySortableSpy.mock.calls.length).toBeGreaterThan(0);
+  await vi.waitFor(() => expect(component.onGlobalDragEnd).toHaveBeenCalledOnce());
+  expect(createSortableSpy).toHaveBeenCalledTimes(2);
+  expect(destroySortableSpy).not.toHaveBeenCalled();
 });
 
 it("reuses an accepted move policy as the pointer crosses rows", async () => {
@@ -353,7 +361,7 @@ it("reuses an accepted move policy as the pointer crosses rows", async () => {
   await afterNextFrame();
 });
 
-it("does not rebuild untouched slot sortables after a drag", async () => {
+it("reuses slot sortables after a drag", async () => {
   const mountSlot = () =>
     mount(
       html`<sortable-slot-test drag-enabled>
@@ -386,11 +394,9 @@ it("does not rebuild untouched slot sortables after a drag", async () => {
     },
   });
 
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
-  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
-  expect(createSortableSpy.mock.calls.slice(-2).map(([options]) => options.data.component)).toEqual(
-    [component, component],
-  );
+  await vi.waitFor(() => expect(component.onGlobalDragEnd).toHaveBeenCalledOnce());
+  expect(createSortableSpy).toHaveBeenCalledTimes(4);
+  expect(destroySortableSpy).not.toHaveBeenCalled();
 });
 
 it("keeps the existing registration when a peer starts dragging during a reset", async () => {
@@ -423,8 +429,9 @@ it("keeps the existing registration when a peer starts dragging during a reset",
   updateComplete.mockRestore();
   dragEndListener({ canceled: false, operation: { target: getSortableFor(peer, "one") } });
 
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
-  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
+  await vi.waitFor(() => expect(component.onGlobalDragEnd).toHaveBeenCalledOnce());
+  expect(createSortableSpy).toHaveBeenCalledTimes(4);
+  expect(destroySortableSpy).not.toHaveBeenCalled();
 });
 
 it("uses a new manager if the last peer disconnects before initial setup completes", async () => {
@@ -511,7 +518,7 @@ it("reacquires managers and preserves replacements after stale peers disconnect"
   expect(destroyManagerSpy).toHaveBeenCalledTimes(2);
 });
 
-it("does not rebuild sortables when nested content changes", async () => {
+it("reuses sortables when assigned items change", async () => {
   const { component } = await mount(
     html`<sortable-slot-test drag-enabled>
       <div id="one">
@@ -546,29 +553,28 @@ it("does not rebuild sortables when nested content changes", async () => {
   thirdItem.id = "three";
   component.el.append(thirdItem);
 
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(5));
-  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
-});
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(3));
+  const firstItem = component.el.querySelector<HTMLElement>("#one")!;
+  const secondItem = component.el.querySelector<HTMLElement>("#two")!;
+  const firstSortable = sortableInstances.find(({ element }) => element === firstItem)!;
+  const secondSortable = sortableInstances.find(({ element }) => element === secondItem)!;
+  const thirdSortable = sortableInstances.find(({ element }) => element === thirdItem)!;
+  expect(firstSortable.index).toBe(0);
+  expect(secondSortable.index).toBe(1);
+  expect(thirdSortable.index).toBe(2);
+  expect(destroySortableSpy).not.toHaveBeenCalled();
 
-it("keeps sortable IDs unique when item IDs are reused", async () => {
-  const { component } = await mount(
-    html`<sortable-slot-test drag-enabled>
-      <div id="one"><button class="handle"></button></div>
-      <div id="two"><button class="handle"></button></div>
-    </sortable-slot-test>`,
-    { dynamicComponents: [SlotTest] },
-  );
-  mountedComponents.push(component);
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+  component.el.insertBefore(thirdItem, component.el.firstElementChild);
+  await vi.waitFor(() => expect(thirdSortable.index).toBe(0));
+  expect(firstSortable.index).toBe(1);
+  expect(secondSortable.index).toBe(2);
+  expect(createSortableSpy).toHaveBeenCalledTimes(3);
 
-  page.getBySelector("#one").element().id = "renamed";
-  const thirdItem = component.el.ownerDocument.createElement("div");
-  thirdItem.id = "one";
-  component.el.append(thirdItem);
-
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(5));
-  const itemIds = createSortableSpy.mock.calls.slice(-3).map(([options]) => options.id);
-  expect(new Set(itemIds).size).toBe(3);
+  component.el.removeChild(secondSortable.element);
+  await vi.waitFor(() => expect(destroySortableSpy).toHaveBeenCalledOnce());
+  expect(firstSortable.index).toBe(1);
+  expect(thirdSortable.index).toBe(0);
+  expect(createSortableSpy).toHaveBeenCalledTimes(3);
 });
 
 it("does not notify components whose dragging is disabled", async () => {
@@ -630,7 +636,7 @@ it("passes a separate drag detail to each callback", async () => {
   expect(dragEndDetail).not.toBe(sourceSortDetail);
 });
 
-it("reuses slot sortables when dnd-kit indices match the reordered items", async () => {
+it("updates slot sortable indices without recreating instances", async () => {
   const { component } = await mount(
     html`<sortable-slot-test drag-enabled>
       <div id="one"><button class="handle"></button></div>
@@ -665,9 +671,11 @@ it("reuses slot sortables when dnd-kit indices match the reordered items", async
   slotChanged = waitForSlotChange();
   two.before(one);
   await slotChanged;
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
+  await vi.waitFor(() => expect(sortableFor(two).index).toBe(1));
 
-  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
+  expect(sortableFor(one).index).toBe(0);
+  expect(createSortableSpy).not.toHaveBeenCalled();
+  expect(destroySortableSpy).not.toHaveBeenCalled();
 });
 
 it("blocks pointer activation until the previous drop has committed", async () => {

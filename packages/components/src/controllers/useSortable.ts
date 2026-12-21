@@ -42,8 +42,9 @@ interface AcceptedDrop {
 }
 
 interface SortableRegistration {
+  component: SortableComponent;
   container: Droppable<SortableItemData>;
-  ownerContainer: Element;
+  group: string;
   sortables: Map<HTMLElement, Sortable>;
   removeSlotListener?: () => void;
 }
@@ -51,8 +52,7 @@ interface SortableRegistration {
 interface SortableManagerRecord {
   document: Document;
   manager: DragDropManager;
-  registrations: Map<SortableComponent, SortableRegistration>;
-  componentsByContainer: Map<Element, SortableComponent>;
+  registrations: Map<Element, SortableRegistration>;
   activeDrag?: ActiveDrag;
   acceptedDrop?: AcceptedDrop;
   pendingReset: Map<SortableComponent, () => void>;
@@ -187,9 +187,13 @@ function getSortableOptions(component: SortableComponent): SortableOptions {
   return sortableOptionsByComponent.get(component) ?? {};
 }
 
+function getSortableContainer(component: SortableComponent): Element {
+  return getSortableOptions(component).slotRef?.value ?? component.el;
+}
+
 interface UseSortable {
   /**
-   * Manually resets the Sortable instance. Changes to `dragEnabled` and `disabled` reset automatically.
+   * Manually syncs sortable items. Changes to `dragEnabled` and `disabled` reset automatically.
    */
   reset: () => void;
 }
@@ -201,6 +205,13 @@ function getSortableItems(component: SortableComponent): SortableItem[] {
   return items.filter(
     (item): item is SortableItem => item instanceof HTMLElement && isSortableItem(item, options.dragSelector),
   );
+}
+
+function getSortableRegistration(
+  record: SortableManagerRecord,
+  component: SortableComponent,
+): SortableRegistration | undefined {
+  return record.registrations.get(getSortableContainer(component));
 }
 
 function isNearEmptyContainer(
@@ -228,8 +239,8 @@ function isSortableItem(item: HTMLElement, dragSelector?: string): boolean {
 
 function getSortableComponent(record: SortableManagerRecord, item: HTMLElement): SortableComponent | undefined {
   const component =
-    (item.parentElement && record.componentsByContainer.get(item.parentElement)) ??
-    (item.assignedSlot && record.componentsByContainer.get(item.assignedSlot));
+    (item.parentElement && record.registrations.get(item.parentElement)?.component) ??
+    (item.assignedSlot && record.registrations.get(item.assignedSlot)?.component);
   return component && ownsSortableItem(component, item) ? component : undefined;
 }
 
@@ -408,7 +419,7 @@ function updateSortableIndices(
     if (!component) {
       return;
     }
-    const sortables = record.registrations.get(component)?.sortables;
+    const sortables = getSortableRegistration(record, component)?.sortables;
     getSortableItems(component).forEach((item, index) => {
       const sortable = item === dragEl ? source : sortables?.get(item);
       if (sortable) {
@@ -493,13 +504,12 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     document,
     manager,
     registrations: new Map(),
-    componentsByContainer: new Map(),
     pendingReset: new Map(),
     removeListeners: [],
   };
 
   const getContainerShape = (component: SortableComponent) =>
-    record.registrations.get(component)?.container.shape ?? new DOMRectangle(component.el);
+    getSortableRegistration(record, component)?.container.shape ?? new DOMRectangle(component.el);
 
   const flushPendingReset = (): void => {
     if (!record.pendingReset.size) {
@@ -512,7 +522,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
   };
 
   const startGlobalDrag = (): void => {
-    record.registrations.forEach((_registration, component) => component.onGlobalDragStart?.());
+    record.registrations.forEach(({ component }) => component.onGlobalDragStart?.());
   };
 
   const endGlobalDrag = (): void => {
@@ -522,7 +532,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
 
     record.activeDrag = undefined;
     record.pendingPullOperation = undefined;
-    record.registrations.forEach((_registration, component) => component.onGlobalDragEnd?.());
+    record.registrations.forEach(({ component }) => component.onGlobalDragEnd?.());
     flushPendingReset();
   };
 
@@ -716,7 +726,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
           }
           if (operation) {
             if (!to.item && target?.shape?.containsPoint(pointer)) {
-              const sortables = record.registrations.get(to.component)?.sortables;
+              const sortables = getSortableRegistration(record, to.component)?.sortables;
               if (sortables?.size) {
                 const rows = [...sortables]
                   .filter(([item, { droppable }]) => ownsSortableItem(to.component, item) && !!droppable.shape?.area)
@@ -856,21 +866,58 @@ function getManagerRecord(document: Document): SortableManagerRecord {
 }
 
 function tearDownSortable(component: SortableComponent, record: SortableManagerRecord): void {
-  const registration = record.registrations.get(component);
+  const registration = getSortableRegistration(record, component);
   if (!registration) {
     return;
   }
   registration.removeSlotListener?.();
   registration.sortables.forEach((sortable) => sortable.destroy());
   registration.container.destroy();
-  if (record.componentsByContainer.get(registration.ownerContainer) === component) {
-    record.componentsByContainer.delete(registration.ownerContainer);
-  }
-  record.registrations.delete(component);
+  record.registrations.delete(getSortableContainer(component));
+}
+
+function updateSortableItems(
+  component: SortableComponent,
+  record: SortableManagerRecord,
+  registration: SortableRegistration,
+): void {
+  const items = getSortableItems(component);
+  const currentItems = new Set(items);
+
+  registration.sortables.forEach((sortable, item) => {
+    if (!currentItems.has(item)) {
+      sortable.destroy();
+      registration.sortables.delete(item);
+    }
+  });
+
+  items.forEach((item, index) => {
+    const existingSortable = registration.sortables.get(item);
+    if (existingSortable) {
+      existingSortable.index = index;
+      existingSortable.group = registration.group;
+      return;
+    }
+
+    const sortable = new Sortable(
+      {
+        id: generateUniqueId("calcite-sortable-item"),
+        index,
+        group: registration.group,
+        element: item,
+        handle: item,
+        data: { component, item },
+        plugins: (plugins) => plugins.filter((plugin) => plugin !== SortableKeyboardPlugin),
+        accept: createDropAcceptance(component, record, item),
+      },
+      record.manager,
+    );
+
+    registration.sortables.set(item, sortable);
+  });
 }
 
 function createSortable(component: SortableComponent, record: SortableManagerRecord): SortableRegistration {
-  const sortables = new Map<HTMLElement, Sortable>();
   const group = generateUniqueId("calcite-sortable-group");
   const containerDroppable = new Droppable<SortableItemData>(
     {
@@ -888,28 +935,9 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
     record.manager,
   );
 
-  const ownerContainer = getSortableOptions(component).slotRef?.value ?? component.el;
-  const registration = { container: containerDroppable, ownerContainer, sortables };
-  record.registrations.set(component, registration);
-  record.componentsByContainer.set(ownerContainer, component);
-
-  getSortableItems(component).forEach((item, index) => {
-    const sortable = new Sortable(
-      {
-        id: generateUniqueId("calcite-sortable-item"),
-        index,
-        group,
-        element: item,
-        handle: item,
-        data: { component, item },
-        plugins: (plugins) => plugins.filter((plugin) => plugin !== SortableKeyboardPlugin),
-        accept: createDropAcceptance(component, record, item),
-      },
-      record.manager,
-    );
-
-    sortables.set(item, sortable);
-  });
+  const ownerContainer = getSortableContainer(component);
+  const registration = { component, container: containerDroppable, group, sortables: new Map<HTMLElement, Sortable>() };
+  record.registrations.set(ownerContainer, registration);
 
   return registration;
 }
@@ -920,7 +948,7 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
  * One dnd-kit manager is shared per document. When `dragEnabled` is true and the component is not disabled, each
  * eligible direct child gets a dnd-kit Sortable and the component host gets a Droppable. `dragSelector` filters
  * eligible children, `handleSelector` selects the pointer handle (defaulting to `calcite-sort-handle`), and
- * `slotRef` switches item discovery to the slot's assigned elements and resets when those items change.
+ * `slotRef` switches item discovery to the slot's assigned elements and syncs when those items change.
  *
  * dnd-kit handles pointer sensing, collisions, and optimistic placement, including when a pointer over a
  * container hits no row but there is a sortable row nearby. Calcite keeps the legacy 5 px hit tolerance for
@@ -933,7 +961,7 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
  * Components apply their own order/data updates in `onDragSort`.
  *
  * Changes to `dragEnabled` and `disabled` reset sortable setup automatically. Use the returned `reset` method when
- * another relevant change is not observed by the controller.
+ * item membership or order changes without a `slotchange` event.
  */
 export const useSortable = <T extends SortableComponent>(
   options: SortableOptions = {},
@@ -970,11 +998,12 @@ export const useSortable = <T extends SortableComponent>(
         return;
       }
 
-      tearDownSortable(sortableComponent, record);
       record.pendingReset.delete(sortableComponent);
-      const registration = createSortable(sortableComponent, record);
+      const registration =
+        getSortableRegistration(record, sortableComponent) ?? createSortable(sortableComponent, record);
+      updateSortableItems(sortableComponent, record, registration);
       const slot = options.slotRef?.value;
-      if (slot) {
+      if (slot && !registration.removeSlotListener) {
         const resetIfItemsChanged = (): void => {
           const currentItems = getSortableItems(sortableComponent);
           if (
@@ -1041,7 +1070,7 @@ export const useSortable = <T extends SortableComponent>(
         record &&
         (changes.has("group") || changes.has("canPut") || changes.has("sortDisabled") || changes.has("canPull"))
       ) {
-        const registration = record.registrations.get(sortableComponent);
+        const registration = getSortableRegistration(record, sortableComponent);
         if (registration) {
           // Lit properties do not invalidate dnd-kit's target measurement on their own.
           registration.container.accept = createDropAcceptance(sortableComponent, record);
