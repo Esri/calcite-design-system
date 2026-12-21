@@ -1560,10 +1560,9 @@ describe("drag and drop", () => {
     const { el } = await renderNestedList();
     el.canPull = () => "clone";
     const item = page.getBySelector("#root-sibling");
-    const handle = item.getBySelector("calcite-sort-handle");
+    const handle = item.getBySelector("calcite-sort-handle").getByRole("button");
     const destination = page.getBySelector("#grandchildren");
     const target = page.getBySelector("#grandchild-two");
-    await expect.element(handle).toBeVisible();
     const original = item.element();
     original.setAttribute("label", "Root sibling");
     const started = vi.fn();
@@ -1572,8 +1571,14 @@ describe("drag and drop", () => {
     el.addEventListener("calciteListDragEnd", ended);
     onTestFinished(() => commands.mouseUp());
 
-    // Activate within the source row before moving directly to the nested destination.
-    await dragAndDrop(handle.element(), original, "center", { skipPointerUp: true });
+    // Start on the actionable button and cross the activation threshold without leaving the source row.
+    await userEvent.hover(handle);
+    await commands.mouseDown();
+    const sourceBounds = original.getBoundingClientRect();
+    await commands.mouseMove(
+      sourceBounds.left + sourceBounds.width / 2,
+      sourceBounds.top + sourceBounds.height / 2,
+    );
     await vi.waitFor(() => expect(started).toHaveBeenCalledOnce());
     const { left, width, bottom } = target.element().getBoundingClientRect();
     await commands.mouseMove(left + width / 2, bottom - 1);
