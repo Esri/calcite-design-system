@@ -366,19 +366,26 @@ describe("drag and drop", () => {
     const blocks = groupLocator.getBySelector("calcite-block:not([data-dnd-placeholder])");
     const firstBlock = groupLocator.getBySelector("#one").element() as Block["el"];
     const secondBlock = groupLocator.getBySelector("#two").element() as Block["el"];
-    const handle = groupLocator.getBySelector("#one calcite-sort-handle");
+    const handle = groupLocator.getBySelector("#one calcite-sort-handle").getByRole("button");
     const onDragStart = vi.fn();
     const onOrderChange = vi.fn();
     const onDragEnd = vi.fn();
     el.addEventListener("calciteBlockGroupDragStart", onDragStart);
     el.addEventListener("calciteBlockGroupOrderChange", onOrderChange);
     el.addEventListener("calciteBlockGroupDragEnd", onDragEnd);
-    await expect.element(handle).toBeVisible();
     onTestFinished(() => commands.mouseUp());
 
-    await dragAndDrop(handle.element(), secondBlock, "bottom", {
-      skipPointerUp: true,
-    });
+    // Activate within the first block before moving over the second block.
+    await userEvent.hover(handle);
+    await commands.mouseDown();
+    const sourceBounds = firstBlock.getBoundingClientRect();
+    await commands.mouseMove(
+      sourceBounds.left + sourceBounds.width / 2,
+      sourceBounds.top + sourceBounds.height / 2,
+    );
+    await vi.waitFor(() => expect(onDragStart).toHaveBeenCalledOnce());
+    const { left, width, bottom } = secondBlock.getBoundingClientRect();
+    await commands.mouseMove(left + width / 2, bottom - 1);
     await expect.poll(() => el.firstElementChild).toBe(secondBlock);
     await commands.mouseUp();
     await vi.waitFor(() => expect(onDragEnd).toHaveBeenCalledOnce());
