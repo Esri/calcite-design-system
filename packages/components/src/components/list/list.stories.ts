@@ -6690,9 +6690,6 @@ export const nestedSelectionModes = (): string =>
 
 export const slottedGroupHeading = (): string => html`
   <calcite-list style="width: 250px;">
-    <calcite-list-item-group heading="This is a long heading that should wrap correctly">
-      <calcite-list-item label="Item 1"></calcite-list-item>
-    </calcite-list-item-group>
     <calcite-list-item-group>
       <calcite-text slot="heading">This is a long heading that should wrap correctly</calcite-text>
       <calcite-list-item label="Item 2"></calcite-list-item>
@@ -6711,7 +6708,7 @@ export const slottedGroupHeading = (): string => html`
     </calcite-list-item-group>
     <calcite-list-item-group>
       <calcite-text slot="heading" max-lines="2"
-        >This is a long heading that should wrap into multiple lines</calcite-text
+        >This is a long heading that should wrap into multiple lines if space is available</calcite-text
       >
       <calcite-list-item label="Item 5"></calcite-list-item>
     </calcite-list-item-group>

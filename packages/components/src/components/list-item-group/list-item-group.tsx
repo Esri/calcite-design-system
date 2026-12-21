@@ -5,6 +5,8 @@ import { Scale } from "../types";
 import { useInteractive } from "../../controllers/useInteractive";
 import { CSS, SLOTS } from "./resources";
 import { styles } from "./list-item-group.scss";
+import { slotChangeGetAssignedElements } from "../../utils/dom";
+import { createObserver } from "../../utils/observers";
 
 declare global {
   interface DeclareElements {
@@ -67,6 +69,12 @@ export class ListItemGroup extends LitElement {
 
   private interactiveContainer = useInteractive(this);
 
+  private headingSlotElements: Element[] = [];
+
+  private headingSlotObserver = createObserver("mutation", () =>
+    this.updateHeading(this.headingSlotElements),
+  );
+
   //#endregion
 
   //#region Public Properties
@@ -94,6 +102,11 @@ export class ListItemGroup extends LitElement {
    */
   @property({ reflect: true }) scale: Scale = "m";
 
+  /**
+   * @internal
+   */
+  @property() slottedHeading?: string;
+
   //#endregion
 
   //#region Events
@@ -114,10 +127,21 @@ export class ListItemGroup extends LitElement {
 
   //#region Lifecycle
 
+  connectedCallback(): void {
+    if (this.headingSlotElements.length > 0) {
+      this.updateHeading(this.headingSlotElements);
+      this.observeHeadingSlot(this.headingSlotElements);
+    }
+  }
+
   override willUpdate(changes: PropertyValues<this>): void {
-    if (changes.has("heading")) {
+    if (changes.has("heading") || changes.has("slottedHeading")) {
       this.calciteInternalListItemGroupChange.emit();
     }
+  }
+
+  disconnectedCallback() {
+    this.headingSlotObserver?.disconnect();
   }
 
   //#endregion
@@ -126,6 +150,29 @@ export class ListItemGroup extends LitElement {
 
   private handleDefaultSlotChange(): void {
     this.calciteInternalListItemGroupDefaultSlotChange.emit();
+  }
+
+  private handleHeadingSlotChange(event: Event): void {
+    this.headingSlotElements = slotChangeGetAssignedElements(event);
+    this.updateHeading(this.headingSlotElements);
+    this.headingSlotObserver?.disconnect();
+    if (this.headingSlotElements.length > 0) {
+      this.observeHeadingSlot(this.headingSlotElements);
+    }
+  }
+
+  private observeHeadingSlot(assignedElements: Element[]): void {
+    assignedElements.forEach((element) =>
+      this.headingSlotObserver?.observe(element, {
+        characterData: true,
+        childList: true,
+        subtree: true,
+      }),
+    );
+  }
+
+  private updateHeading(elements: Element[]): void {
+    this.slottedHeading = elements?.map((el) => el.textContent?.trim()).join(" ");
   }
 
   //#endregion
@@ -138,7 +185,9 @@ export class ListItemGroup extends LitElement {
       <this.interactiveContainer disabled={disabled}>
         <div class={CSS.container} role="row">
           <div ariaColSpan={MAX_COLUMNS} class={CSS.heading} role="cell">
-            <slot name={SLOTS.heading}>{heading}</slot>
+            <slot name={SLOTS.heading} onSlotChange={this.handleHeadingSlotChange}>
+              {heading}
+            </slot>
           </div>
         </div>
         <slot onSlotChange={this.handleDefaultSlotChange} />

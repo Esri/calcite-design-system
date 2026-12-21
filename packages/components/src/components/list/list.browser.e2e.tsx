@@ -742,6 +742,53 @@ describe("filter item data updates", () => {
       (item) => item.el === listItem && !!item.heading?.includes(headingToken),
     );
   });
+
+  it("updates filtered items when slotted group heading text changes", async () => {
+    const headingToken = "updated-heading-token";
+    const { el } = await mount<List>(
+      <calcite-list filter-enabled>
+        <calcite-list-item-group>
+          <calcite-text slot="heading" truncate-position="end">
+            Old heading
+          </calcite-text>
+          <calcite-list-item label="Label" value="Label" />
+        </calcite-list-item-group>
+      </calcite-list>,
+    );
+    const groupHeading = page.getBySelector("calcite-text").element();
+
+    el.filterProps = ["heading"];
+    el.filterText = headingToken;
+    await waitForFilteredLength(el, 0);
+
+    groupHeading.textContent = headingToken;
+    await waitForFilteredLength(el, 1);
+  });
+
+  it("updates filtered items when slotted group heading text changes after reconnecting", async () => {
+    const headingToken = "updated-heading-token";
+    const { el } = await mount<List>(
+      <calcite-list filter-enabled>
+        <calcite-list-item-group>
+          <calcite-text slot="heading" truncate-position="end">
+            Old heading
+          </calcite-text>
+          <calcite-list-item label="Label" value="slotted-heading-reconnected" />
+        </calcite-list-item-group>
+      </calcite-list>,
+    );
+    const groupElement = page.getBySelector("calcite-list-item-group").element();
+    const heading = page.getBySelector("calcite-text").element();
+
+    el.filterProps = ["heading"];
+    el.filterText = headingToken;
+    await waitForFilteredLength(el, 0);
+
+    el.removeChild(groupElement);
+    el.append(groupElement);
+    heading.textContent = headingToken;
+    await waitForFilteredLength(el, 1);
+  });
 });
 
 describe("nested selection modes", () => {
