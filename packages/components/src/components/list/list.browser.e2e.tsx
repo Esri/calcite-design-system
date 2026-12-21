@@ -1567,20 +1567,21 @@ describe("drag and drop", () => {
     await expect.element(handle).toBeVisible();
     const original = item.element();
     original.setAttribute("label", "Root sibling");
-    const started = waitForEvent(el, "calciteListDragStart");
-    const ended = waitForEvent(el, "calciteListDragEnd");
+    const started = vi.fn();
+    const ended = vi.fn();
+    el.addEventListener("calciteListDragStart", started);
+    el.addEventListener("calciteListDragEnd", ended);
     onTestFinished(() => commands.mouseUp());
 
-    await dragAndDrop(handle.element(), target.element(), "bottom", {
-      afterFirstMove: () => started,
-      // Avoid reordering the source list on the way to its nested destination.
-      moveSteps: 1,
-      skipPointerUp: true,
-    });
+    // Activate within the source row before moving directly to the nested destination.
+    await dragAndDrop(handle.element(), original, "center", { skipPointerUp: true });
+    await vi.waitFor(() => expect(started).toHaveBeenCalledOnce());
+    const { left, width, bottom } = target.element().getBoundingClientRect();
+    await commands.mouseMove(left + width / 2, bottom - 1);
     await expect.poll(() => original.parentElement).toBe(destination.element());
     await commands.mouseUp();
 
-    await ended;
+    await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
     expect(original.parentElement).toBe(destination.element());
     await expect
       .element(page.getBySelector("#root > calcite-list-item").last())

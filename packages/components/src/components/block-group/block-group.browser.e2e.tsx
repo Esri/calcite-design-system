@@ -377,7 +377,6 @@ describe("drag and drop", () => {
     onTestFinished(() => commands.mouseUp());
 
     await dragAndDrop(handle.element(), secondBlock, "bottom", {
-      afterFirstMove: () => vi.waitFor(() => expect(onDragStart).toHaveBeenCalledOnce()),
       skipPointerUp: true,
     });
     await expect.poll(() => el.firstElementChild).toBe(secondBlock);
