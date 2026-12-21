@@ -983,9 +983,10 @@ describe("drag and drop", () => {
     "does not %s when returning over another item in a sort-disabled source",
     async (operation) => {
       const changed = vi.fn();
-      const { el: source, component: sourceComponent } = await mount<List>(
+      const { el: source } = await mount<List>(
         <div style="display: flex; gap: 40px">
           <calcite-list
+            canPull={() => (operation === "clone" ? "clone" : true)}
             drag-enabled
             group="copies"
             id="source"
@@ -1008,22 +1009,25 @@ describe("drag and drop", () => {
           </calcite-list>
         </div>,
       );
-      source.canPull = () => (operation === "clone" ? "clone" : true);
       const handle = page.getBySelector("#source-item calcite-sort-handle");
       await expect.element(handle).toBeVisible();
       const item = page.getBySelector("#source-item").element();
       const sibling = page.getBySelector("#source-sibling").element();
       const destination = page.getBySelector("#destination");
       const target = page.getBySelector("#destination-item");
-      const ended = vi.spyOn(sourceComponent, "onDragEnd");
+      const started = waitForEvent(source, "calciteListDragStart");
+      const ended = waitForEvent(source, "calciteListDragEnd");
 
-      await dragAndDrop(handle.element(), target.element(), "center", { skipPointerUp: true });
+      await dragAndDrop(handle.element(), target.element(), "center", {
+        afterFirstMove: () => started,
+        skipPointerUp: true,
+      });
       await expect.poll(() => item.parentElement).toBe(destination.element());
       const bounds = sibling.getBoundingClientRect();
       await commands.mouseMove(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
-      await afterNextFrame();
+      await expect.poll(() => item.parentElement).toBe(source);
       await commands.mouseUp();
-      await vi.waitFor(() => expect(ended).toHaveBeenCalledTimes(1));
+      await ended;
 
       expect(Array.from(source.children)).toEqual([item, sibling]);
       expect(destination.getBySelector("calcite-list-item").elements()).toEqual([target.element()]);
