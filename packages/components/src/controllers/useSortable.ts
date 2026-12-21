@@ -626,6 +626,10 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       while (collisions.length) {
         const target = dropTargets.get(collisions[0].id);
         const to = target && getSortableItemData(target);
+        if (to?.item && to.item !== dragEl && !ownsSortableItem(to.component, to.item)) {
+          collisions.shift();
+          continue;
+        }
         const destination = record.acceptedDrop?.component;
         if (
           to?.item === dragEl &&
@@ -740,17 +744,20 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       }
 
       const sourceComponent = activeDrag.component;
+      if (
+        acceptedDrop &&
+        acceptedDrop.component !== sourceComponent &&
+        getContainerShape(acceptedDrop.component).containsPoint(position)
+      ) {
+        return;
+      }
+
       const overReturnTarget =
         (activeDrag.copy?.isConnected && new DOMRectangle(activeDrag.copy).containsPoint(position)) ||
         (sourceComponent.group &&
           sourceComponent.sortDisabled &&
           getContainerShape(sourceComponent).containsPoint(position));
-      if (
-        !overReturnTarget ||
-        (acceptedDrop &&
-          acceptedDrop.component !== sourceComponent &&
-          getContainerShape(acceptedDrop.component).containsPoint(position))
-      ) {
+      if (!overReturnTarget) {
         return;
       }
 
@@ -922,10 +929,7 @@ export const useSortable = <T extends SortableComponent>(
         return;
       }
 
-      const items = getSortableItems(sortableComponent);
-      await Promise.all(items.map((item) => item.updateComplete));
-
-      if (generation !== setupGeneration || !sortableComponent.isConnected || record !== currentRecord) {
+      if (!sortableComponent.isConnected || record !== currentRecord) {
         return;
       }
 

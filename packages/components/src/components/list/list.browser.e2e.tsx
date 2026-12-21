@@ -24,6 +24,7 @@ import { mockConsole } from "../../tests/utils/logging";
 import { waitForEvent } from "../../tests/common/utils";
 import { DEBOUNCE } from "../../utils/resources";
 import type { List } from "./list";
+import type { ListDragDetail } from "./types";
 import { CSS } from "./resources";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
 
@@ -2873,5 +2874,47 @@ describe("drag and drop", () => {
       "catalog-map",
       "collection-compass",
     ]);
+  });
+
+  it("keeps an item in its accepted list when the hovered row moves outside sorting", async () => {
+    const { el: source } = await mount<List>(
+      <div style="display: flex; gap: 40px">
+        <calcite-list drag-enabled group="stale-target" id="source" label="Source">
+          <calcite-list-item id="dragged" label="Dragged item" />
+        </calcite-list>
+        <calcite-list drag-enabled group="stale-target" id="destination" label="Destination">
+          <calcite-list-item id="target" label="Target row" />
+        </calcite-list>
+        <div id="unregistered" style="width: 240px" />
+      </div>,
+    );
+    const dragged = page.getBySelector("#dragged").element();
+    const target = page.getBySelector("#target").element();
+    const destination = page.getBySelector("#destination").element();
+    const unregistered = page.getBySelector("#unregistered").element();
+    const handle = page.getBySelector("#dragged calcite-sort-handle");
+    const ended = new Promise<ListDragDetail>((resolve) =>
+      source.addEventListener(
+        "calciteListDragEnd",
+        (event) => resolve((event as CustomEvent<ListDragDetail>).detail),
+        { once: true },
+      ),
+    );
+    onTestFinished(() => commands.mouseUp());
+
+    await expect.element(handle).toBeVisible();
+    await dragAndDrop(handle.element(), target, "bottom", { skipPointerUp: true });
+    await expect.poll(() => dragged.parentElement).toBe(destination);
+
+    unregistered.append(target);
+    const { left, top, width, height } = target.getBoundingClientRect();
+    await commands.mouseMove(left + width / 2, top + height / 2);
+    await afterNextFrame();
+    await afterNextFrame();
+
+    expect(dragged.parentElement).toBe(destination);
+    await commands.mouseUp();
+    expect((await ended).toEl).toBe(destination);
+    expect(dragged.parentElement).toBe(destination);
   });
 });
