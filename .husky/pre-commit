@@ -56,10 +56,7 @@ check_ui_icon_keywords() {
   )"
 
   if [ -n "$staged_files" ]; then
-    node packages/ui-icons/bin/update-keywords.ts --staged || {
-      echo "Couldn't update UI icon codepoints automatically. Your changes are still available. Share the details above with a maintainer if you need help."
-      exit 1
-    }
+    node packages/ui-icons/bin/update-staged-keywords.ts || exit 1
   fi
 
   unset staged_files

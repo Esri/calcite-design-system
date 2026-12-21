@@ -63,13 +63,17 @@ export default defineConfig({
                 server.ws.send({ type: "full-reload" });
               })
               .catch((error) => {
-                server.config.logger.error(String(error));
+                const detail =
+                  error instanceof Error && "stderr" in error && typeof error.stderr === "string" && error.stderr.trim()
+                    ? error.stderr.trim()
+                    : error instanceof Error
+                      ? error.message
+                      : String(error);
+                const message = `Could not refresh the icon gallery: ${detail}`;
+                server.config.logger.error(message);
                 server.ws.send({
                   type: "error",
-                  err: {
-                    message: "Couldn't refresh the icon gallery. Share these details with a maintainer.",
-                    stack: String(error),
-                  },
+                  err: { message, stack: "" },
                 });
               });
           }, 300);

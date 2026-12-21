@@ -94,7 +94,7 @@ function readCodepointSeed(codepoints: Codepoints | undefined): Codepoints {
   });
   const committedCodepoints = parseCodepoints(committedConfig);
   if (!committedCodepoints) {
-    throw new Error("The committed font mapping is invalid; existing codepoint assignments cannot be recovered.");
+    throw new Error(`The committed ${fontConfig} is invalid.`);
   }
   return committedCodepoints;
 }
@@ -104,6 +104,10 @@ export function formatCodepoints(codepoints: Codepoints): string {
 }
 
 async function buildFont(temp: string, size: Size, icons: FontIcons, seed: Codepoints): Promise<Codepoints> {
+  if (icons.size === 0) {
+    throw new Error(`No font-eligible ${size}px SVGs found in icons/.`);
+  }
+
   const inputDir = join(temp, String(size));
   mkdirSync(inputDir);
   for (const [name, path] of icons) {
@@ -172,5 +176,10 @@ async function buildLocalFonts(updateConfig: boolean): Promise<void> {
 }
 
 if (import.meta.main) {
-  await buildLocalFonts(!process.argv.includes("--local"));
+  try {
+    await buildLocalFonts(!process.argv.includes("--local"));
+  } catch (error) {
+    console.error("Could not build icon fonts:", error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  }
 }
