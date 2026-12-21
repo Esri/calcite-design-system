@@ -31,7 +31,7 @@ interface ActiveDrag {
   oldParent: HTMLElement;
   nextSibling: ChildNode | null;
   placeholderBlockSize: string;
-  itemMovedByPolicy?: boolean;
+  policyDestination?: SortableComponent;
   copy?: HTMLElement;
   copyObserver?: MutationObserver;
 }
@@ -435,10 +435,6 @@ function getSortableItemData(draggable: { data: unknown }): SortableItemData | u
 
 function preventInvalidDrag(record: SortableManagerRecord, event: { preventDefault: () => void }): boolean {
   const { activeDrag } = record;
-  if (activeDrag?.itemMovedByPolicy) {
-    event.preventDefault();
-    return true;
-  }
   if (activeDrag && !activeDrag.item.isConnected) {
     event.preventDefault();
     record.manager.actions.stop({ canceled: true });
@@ -562,7 +558,13 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     }
 
     const { operation } = pending;
+    if (activeDrag.policyDestination && toComponent === activeDrag.component) {
+      event.preventDefault();
+      return;
+    }
+
     record.acceptedDrop = { component: toComponent, operation };
+    activeDrag.policyDestination = undefined;
 
     if (operation === "clone") {
       activeDrag.item.style.removeProperty(placeholderBlockSizeProperty);
@@ -597,18 +599,15 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     canceled: boolean,
     dndKitCanceled: boolean,
   ): void => {
-    const { component: fromComponent, item: dragEl, oldIndex, itemMovedByPolicy: movedByPolicy } = activeDrag;
+    const { component: fromComponent, item: dragEl, oldIndex } = activeDrag;
     const currentComponent = getSortableComponent(record, dragEl);
     const toComponent = acceptedDrop?.component ?? fromComponent;
     const dropCanceled =
-      movedByPolicy ||
-      canceled ||
-      currentComponent !== toComponent ||
-      !isDropInteractive(fromComponent, toComponent, dragEl);
+      canceled || currentComponent !== toComponent || !isDropInteractive(fromComponent, toComponent, dragEl);
     const newIndex = dropCanceled ? oldIndex : getSortableItems(toComponent).indexOf(dragEl);
 
     activeDrag.copyObserver?.disconnect();
-    if (dropCanceled && !movedByPolicy) {
+    if (dropCanceled) {
       const removedDestination =
         !currentComponent &&
         activeDrag.oldParent.isConnected &&
@@ -717,12 +716,18 @@ function getManagerRecord(document: Document): SortableManagerRecord {
           const parentBeforePolicy = dragEl.parentElement;
           const operation = cachedOperation ?? getPullOperation(from.component, to.component, dragEl);
           if (record.activeDrag && dragEl.parentElement !== parentBeforePolicy) {
-            record.activeDrag.itemMovedByPolicy = true;
             source.sortable.index = source.initialIndex;
             source.sortable.group = source.initialGroup;
-            record.acceptedDrop = undefined;
-            event.preventDefault();
-            return;
+            if (!operation) {
+              const policyDestination = getSortableComponent(record, dragEl);
+              if (policyDestination && isDropInteractive(from.component, policyDestination, dragEl)) {
+                record.acceptedDrop = { component: policyDestination, operation: "move" };
+                record.activeDrag.policyDestination = policyDestination;
+                updateSortableIndices(record, [from.component, policyDestination], dragEl, source.sortable);
+              }
+              event.preventDefault();
+              return;
+            }
           }
           if (operation) {
             if (!to.item && target?.shape?.containsPoint(pointer)) {
@@ -829,6 +834,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
           restoreActiveDrag(activeDrag, source.sortable);
           updateSortableIndices(record, [currentComponent, sourceComponent], activeDrag.item, source.sortable);
           record.acceptedDrop = { component: sourceComponent, operation: "move" };
+          activeDrag.policyDestination = undefined;
         }
       }
     }),
@@ -849,6 +855,22 @@ function getManagerRecord(document: Document): SortableManagerRecord {
 
       requestAnimationFrame(async () => {
         await record.manager.renderer.rendering;
+
+        const policyDestination = activeDrag.policyDestination;
+        const currentComponent = getSortableComponent(record, activeDrag.item);
+        if (
+          !event.canceled &&
+          record.acceptedDrop?.component === policyDestination &&
+          policyDestination &&
+          currentComponent &&
+          currentComponent !== policyDestination &&
+          isDropInteractive(activeDrag.component, policyDestination, activeDrag.item)
+        ) {
+          policyDestination.el.append(activeDrag.item);
+          if (source && isSortable(source)) {
+            updateSortableIndices(record, [activeDrag.component, policyDestination], activeDrag.item, source.sortable);
+          }
+        }
 
         record.acceptedDrop = undefined;
         activeDrag.item.style.removeProperty(placeholderBlockSizeProperty);

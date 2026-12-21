@@ -161,78 +161,93 @@ it.each(["move", "clone"] as const)(
   },
 );
 
-it.each([true, false])(
-  "preserves a policy move made during hover when canPut returns %s",
-  async (accepted) => {
-    let moved = false;
-    const canPut = vi.fn(({ dragEl }: DragDetail) => {
-      if (!moved) {
-        moved = true;
-        page.getBySelector("#alternate").element().append(dragEl);
-      }
+it.each([true, false])("reports a policy DOM move when canPut returns %s", async (accepted) => {
+  let moved = false;
+  const canPut = vi.fn(({ dragEl }: DragDetail) => {
+    if (!moved) {
+      moved = true;
+      page.getBySelector("#alternate").element().append(dragEl);
+    }
 
-      return accepted;
-    });
-    await mount(
-      html`<div>
-        <sortable-test
-          id="source"
-          drag-enabled
-          group="test-group"
-          style="display: block; width: 200px"
-        >
-          <div id="one" style="width: 200px; height: 48px">
-            <button class="handle" style="display: block; width: 100%; height: 100%">One</button>
-          </div>
-        </sortable-test>
-        <sortable-test
-          id="destination"
-          drag-enabled
-          group="test-group"
-          .canPut=${canPut}
-          style="display: block; width: 200px"
-        >
-          <div id="two" style="width: 200px; height: 48px">
-            <button class="handle" style="display: block; width: 100%; height: 100%">Two</button>
-          </div>
-        </sortable-test>
-        <sortable-test
-          id="alternate"
-          drag-enabled
-          group="alternate-group"
-          style="display: block; width: 200px"
-        >
-          <div id="three" style="width: 200px; height: 48px">
-            <button class="handle" style="display: block; width: 100%; height: 100%">Three</button>
-          </div>
-        </sortable-test>
-      </div>`,
-      { dynamicComponents: [SortableTest] },
-    );
-    const source = page.getBySelector("#source").element();
-    const alternate = page.getBySelector("#alternate").element();
-    const item = page.getBySelector("#one").element();
-    const sorted = vi.fn();
-    const ended = vi.fn();
-    source.addEventListener("test-drag-sort", sorted);
-    source.addEventListener("test-drag-end", ended);
-    onTestFinished(() => commands.mouseUp());
+    return accepted;
+  });
+  await mount(
+    html`<div>
+      <sortable-test
+        id="source"
+        drag-enabled
+        group="test-group"
+        style="display: block; width: 200px"
+      >
+        <div id="one" style="width: 200px; height: 48px">
+          <button class="handle" style="display: block; width: 100%; height: 100%">One</button>
+        </div>
+      </sortable-test>
+      <sortable-test
+        id="destination"
+        drag-enabled
+        group="test-group"
+        .canPut=${canPut}
+        style="display: block; width: 200px"
+      >
+        <div id="two" style="width: 200px; height: 48px">
+          <button class="handle" style="display: block; width: 100%; height: 100%">Two</button>
+        </div>
+      </sortable-test>
+      <sortable-test
+        id="alternate"
+        drag-enabled
+        group="alternate-group"
+        style="display: block; width: 200px"
+      >
+        <div id="three" style="width: 200px; height: 48px">
+          <button class="handle" style="display: block; width: 100%; height: 100%">Three</button>
+        </div>
+      </sortable-test>
+    </div>`,
+    { dynamicComponents: [SortableTest] },
+  );
+  const source = page.getBySelector("#source").element();
+  const destination = page.getBySelector("#destination").element();
+  const alternate = page.getBySelector("#alternate").element();
+  const item = page.getBySelector("#one").element();
+  const sourceSorted = vi.fn();
+  const destinationSorted = vi.fn();
+  const alternateSorted = vi.fn();
+  const ended = vi.fn();
+  source.addEventListener("test-drag-sort", sourceSorted);
+  destination.addEventListener("test-drag-sort", destinationSorted);
+  alternate.addEventListener("test-drag-sort", alternateSorted);
+  source.addEventListener("test-drag-end", ended);
+  onTestFinished(() => commands.mouseUp());
 
-    await dragAndDrop(
-      page.getBySelector("#one .handle").element(),
-      page.getBySelector("#two").element(),
-      "bottom",
-      { skipPointerUp: true },
-    );
-    expect(moved).toBe(true);
-    expect(item.parentElement).toBe(alternate);
-    await commands.mouseUp();
-    await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
+  await dragAndDrop(
+    page.getBySelector("#one .handle").element(),
+    page.getBySelector("#two").element(),
+    "bottom",
+    { skipPointerUp: true },
+  );
+  expect(moved).toBe(true);
+  await commands.mouseUp();
+  await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
 
-    expect(sorted).not.toHaveBeenCalled();
-    expect(item.parentElement).toBe(alternate);
-  },
-);
+  const expectedDestination = accepted ? destination : alternate;
+  expect(item.parentElement).toBe(expectedDestination);
+  expect(sourceSorted).toHaveBeenCalledOnce();
+  expect(destinationSorted).toHaveBeenCalledTimes(accepted ? 1 : 0);
+  expect(alternateSorted).toHaveBeenCalledTimes(accepted ? 0 : 1);
+  expect(ended).toHaveBeenCalledWith(
+    expect.objectContaining({
+      detail: expect.objectContaining({
+        fromEl: source,
+        toEl: expectedDestination,
+        dragEl: item,
+        oldIndex: 0,
+        newIndex: 1,
+      }),
+    }),
+  );
+});
 
 it("does not commit a drop when the source is removed during drag", async () => {
   await mount(
