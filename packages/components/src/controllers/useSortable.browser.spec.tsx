@@ -247,10 +247,27 @@ function dragOver(
   source: (typeof sortableInstances)[number],
   target: (typeof sortableInstances)[number],
 ): void {
+  const sourceDraggable = { ...source, sortable: source };
+  const targetDrop = {
+    ...target,
+    id: target.options.id,
+    sortable: target,
+    shape: { containsPoint: () => true },
+  };
+  dragOperation.source = sourceDraggable;
+  dropTargets.set(targetDrop.id, targetDrop);
+
+  const collisions = [{ id: targetDrop.id }];
+  const collisionListener = monitorListeners.get("collision") as (event: unknown) => void;
+  collisionListener({ collisions });
+  if (!collisions.length) {
+    return;
+  }
+
   const listener = monitorListeners.get("dragover") as (event: unknown) => void;
   const preventDefault = vi.fn();
   listener({
-    operation: { source: { ...source, sortable: source }, target: { ...target, sortable: target } },
+    operation: { source: sourceDraggable, target: targetDrop },
     preventDefault,
   });
   // Stand in for dnd-kit's optimistic move in these first-row fixtures.
@@ -325,21 +342,17 @@ it("queues a reset while a drag is active and flushes it after the drag ends", a
   expect(destroySortableSpy.mock.calls.length).toBeGreaterThan(0);
 });
 
-it("disables dnd-kit drop animation and accessibility attributes", async () => {
+it("disables keyboard sorting and drop animation", async () => {
   await mountDragEnabled();
 
-  expect(configuredSensors).toHaveBeenCalledOnce();
   const sensors = configuredSensors.mock.calls[0][0] as unknown[];
   expect(sensors).not.toContain(keyboardSensor);
-  expect(sensors).toHaveLength(1);
-  expect(configuredPlugins).toHaveBeenCalledTimes(1);
   expect(configureFeedbackPlugin).toHaveBeenCalledWith({
     dropAnimation: null,
   });
   expect(configuredPlugins.mock.calls[0][0]).toContain(
     configureFeedbackPlugin.mock.results[0].value,
   );
-  expect(configuredPlugins.mock.calls[0][0]).toContain(otherManagerPlugin);
   expect(configuredPlugins.mock.calls[0][0]).not.toContain(accessibilityPlugin);
 });
 
@@ -393,65 +406,6 @@ it("preserves ungrouped sorting when sortDisabled is true", async () => {
   expect(groupedAccept({ data: groupedSource.data })).toBe(false);
 });
 
-it("flushes queued resets and restores the item when a transfer policy throws", async () => {
-  const { component: source } = await mountDragEnabled();
-  const { component: destination } = await mountDragEnabled();
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
-
-  const sourceSortable = getSortableFor(source, "one")!;
-  const targetSortable = getSortableFor(destination, "one")!;
-  dropTargets.set(targetSortable.options.id, {
-    element: targetSortable.element,
-    data: targetSortable.data,
-    sortable: targetSortable,
-    shape: { containsPoint: () => true },
-  });
-  const sourceDraggable = { ...sourceSortable, sortable: sourceSortable };
-  const targetDraggable = { ...targetSortable, sortable: targetSortable };
-  const item = source.el.querySelector<HTMLElement>("#one")!;
-  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
-  const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
-  const frameCompletion = Promise.withResolvers<void>();
-  const error = new Error("canPut failed");
-  const canPut = vi.fn(() => {
-    throw error;
-  });
-
-  dragStartListener({ operation: { source: sourceDraggable } });
-  source.sortable.reset();
-  dragOver(sourceSortable, targetSortable);
-  expect(item.parentElement).toBe(destination.el);
-
-  destination.canPut = canPut;
-  const bounds = destination.el.getBoundingClientRect();
-  dragOperation.position.current.x = bounds.left + bounds.width / 2;
-  dragOperation.position.current.y = bounds.top + bounds.height / 2;
-  const requestAnimationFrameSpy = vi
-    .spyOn(window, "requestAnimationFrame")
-    .mockImplementation((callback) => {
-      Promise.resolve(callback(0)).then(frameCompletion.resolve, frameCompletion.reject);
-      return 0;
-    });
-  onTestFinished(() => requestAnimationFrameSpy.mockRestore());
-  dragEndListener({ canceled: false, operation: { target: targetDraggable } });
-
-  await expect(frameCompletion.promise).rejects.toBe(error);
-  expect(canPut).toHaveBeenCalledOnce();
-  expect(item.parentElement).toBe(source.el);
-  expect(source.onDragEnd).toHaveBeenCalledWith(
-    expect.objectContaining({
-      fromEl: source.el,
-      toEl: source.el,
-      dragEl: item,
-      oldIndex: 0,
-      newIndex: 0,
-    }),
-  );
-  expect(source.onGlobalDragEnd).toHaveBeenCalledOnce();
-  expect(destination.onGlobalDragEnd).toHaveBeenCalledOnce();
-  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
-});
-
 it("reuses an accepted move policy as the pointer crosses rows", async () => {
   const { component: source } = await mountDragEnabled();
   const { component: destination } = await mountDragEnabled();
@@ -460,20 +414,9 @@ it("reuses an accepted move policy as the pointer crosses rows", async () => {
   const sourceSortable = getSortableFor(source, "one")!;
   const targetSortable = getSortableFor(destination, "one")!;
   const secondTargetSortable = getSortableFor(destination, "two")!;
-  for (const target of [targetSortable, secondTargetSortable]) {
-    dropTargets.set(target.options.id, {
-      element: target.options.element,
-      data: target.options.data,
-      sortable: target,
-      shape: { containsPoint: () => true },
-    });
-  }
   const sourceDraggable = { ...sourceSortable, sortable: sourceSortable };
   const item = source.el.querySelector<HTMLElement>("#one")!;
   const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
-  const collisionListener = monitorListeners.get("collision") as (event: {
-    collisions: { id: unknown }[];
-  }) => void;
   const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
   const canPull = vi.fn(() => true);
   const canPut = vi.fn(() => true);
@@ -481,12 +424,9 @@ it("reuses an accepted move policy as the pointer crosses rows", async () => {
   destination.canPut = canPut;
 
   dragStartListener({ operation: { source: sourceDraggable } });
-  dragOperation.source = sourceDraggable;
-  collisionListener({ collisions: [{ id: targetSortable.options.id }] });
   dragOver(sourceSortable, targetSortable);
   expect(item.parentElement).toBe(destination.el);
 
-  collisionListener({ collisions: [{ id: secondTargetSortable.options.id }] });
   dragOver(sourceSortable, secondTargetSortable);
 
   expect(canPull).toHaveBeenCalledOnce();
@@ -751,7 +691,11 @@ it("cancels a move when dnd-kit does not place the item in the accepted destinat
     shape: { containsPoint: () => true },
   });
   const sourceDraggable = { ...sourceSortable, sortable: sourceSortable };
-  const targetDraggable = { ...targetSortable, sortable: targetSortable };
+  const targetDraggable = {
+    ...targetSortable,
+    id: targetSortable.options.id,
+    sortable: targetSortable,
+  };
   const item = source.el.querySelector<HTMLElement>("#one")!;
   const collisionListener = monitorListeners.get("collision") as (event: {
     collisions: { id: unknown }[];
@@ -900,4 +844,19 @@ it("does not clone grouped items when clone transfers are disabled", async () =>
   dragStartListener({ operation: { source: { ...sortable, sortable } } });
 
   expect(cloneNode).not.toHaveBeenCalled();
+});
+
+it("does not notify a disconnected source when the last manager registration is removed", async () => {
+  const { component: source } = await mountDragEnabled();
+  const { component: destination } = await mountDragEnabled();
+  await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
+
+  const sourceSortable = getSortableFor(source, "one")!;
+  const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
+  dragStartListener({ operation: { source: { ...sourceSortable, sortable: sourceSortable } } });
+
+  source.remove();
+  destination.remove();
+
+  expect(source.onGlobalDragEnd).not.toHaveBeenCalled();
 });

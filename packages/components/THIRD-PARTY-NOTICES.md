@@ -244,6 +244,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ---
 
+@dnd-kit/collision
 @dnd-kit/dom
 
 MIT License

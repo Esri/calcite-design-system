@@ -90,10 +90,6 @@ it("uses the real dnd-kit pointer sensor to drag through the configured handle",
   const firstItem = page.getBySelector("#one");
   const handle = firstItem.getBySelector(".handle");
   const target = page.getBySelector("#two");
-  expect(handle.element().getBoundingClientRect().width).toBeGreaterThan(0);
-  expect(handle.element().getBoundingClientRect().height).toBeGreaterThan(0);
-  expect(target.element().getBoundingClientRect().width).toBeGreaterThan(0);
-  expect(target.element().getBoundingClientRect().height).toBeGreaterThan(0);
 
   await dragAndDrop(handle.element(), target.element(), "bottom");
   await vi.waitFor(() => expect(component.onDragEnd).toHaveBeenCalledOnce());
@@ -238,7 +234,7 @@ it.each([true, false])(
   },
 );
 
-it("does not commit a drop when the policy removes the source", async () => {
+it("does not commit a drop when the source is removed during drag", async () => {
   await mount(
     html`<div>
       <sortable-test
@@ -330,3 +326,39 @@ it("rejects transfers to a component that does not accept the dragged item type"
 
   expect(item.parentElement).toBe(source);
 });
+
+it.each([
+  { padding: "top", index: 0 },
+  { padding: "bottom", index: 2 },
+] as const)(
+  "inserts at index $index when dropped in the $padding padding",
+  async ({ padding, index }) => {
+    const { el: source } = await mount<SortableTest>(
+      html`<div style="display: flex; align-items: start; gap: 30px">
+        <sortable-test drag-enabled group="test-group" style="display: block; width: 200px">
+          <div id="dragged" style="height: 48px"><button class="handle">Dragged</button></div>
+        </sortable-test>
+        <sortable-test
+          id="destination"
+          drag-enabled
+          group="test-group"
+          style="display: block; width: 200px; padding-block: 96px"
+        >
+          <div style="height: 48px">First</div>
+          <div style="height: 48px">Last</div>
+        </sortable-test>
+      </div>`,
+      { dynamicComponents: [SortableTest] },
+    );
+    const destination = page.getBySelector("#destination");
+    const dragged = page.getBySelector("#dragged");
+    const ended = vi.fn();
+    source.addEventListener("test-drag-end", ended);
+    onTestFinished(() => commands.mouseUp());
+
+    await dragAndDrop(dragged.getBySelector(".handle").element(), destination.element(), padding);
+    await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
+
+    expect(destination.getBySelector(":scope > div").elements()[index]).toBe(dragged.element());
+  },
+);

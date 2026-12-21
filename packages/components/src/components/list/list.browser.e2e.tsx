@@ -2536,62 +2536,69 @@ describe("drag and drop", () => {
     expect(click).toHaveBeenCalledOnce();
   });
 
-  it("keeps a move in the last accepted list when another list rejects it", async () => {
-    await mount(
-      <div>
-        <calcite-list drag-enabled group="reject-after-move" id="source" label="Source">
-          <calcite-list-item id="reject-after-move-source" label="A" />
-        </calcite-list>
-        <calcite-list drag-enabled group="reject-after-move" id="accepted" label="Accepted">
-          <calcite-list-item id="reject-after-move-accepted" label="B" />
-        </calcite-list>
-        <calcite-list drag-enabled group="reject-after-move" id="rejected" label="Rejected">
-          <calcite-list-item id="reject-after-move-rejected" label="C" />
-        </calcite-list>
-      </div>,
-    );
-    const source = page.getBySelector("#source").element();
-    const accepted = page.getBySelector("#accepted").element() as List["el"];
-    const rejected = page.getBySelector("#rejected").element() as List["el"];
-    const sourceItem = page.getBySelector("#reject-after-move-source").element();
-    const acceptedTarget = page.getBySelector("#reject-after-move-accepted").element();
-    const rejectedTarget = page.getBySelector("#reject-after-move-rejected").element();
-    const handle = page.getBySelector("#reject-after-move-source calcite-sort-handle");
-    const canPut = vi.fn(() => false);
-    accepted.canPut = () => true;
-    rejected.canPut = canPut;
-    await afterNextTask();
-    const ended = new Promise<void>((resolve) =>
-      source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
-    );
-    await expect.element(handle).toBeVisible();
+  it.each(["stays connected", "disconnects"])(
+    "keeps a move in the last accepted list when the rejecting list %s",
+    async (rejectedState) => {
+      await mount(
+        <div>
+          <calcite-list drag-enabled group="reject-after-move" id="source" label="Source">
+            <calcite-list-item id="reject-after-move-source" label="A" />
+          </calcite-list>
+          <calcite-list drag-enabled group="reject-after-move" id="accepted" label="Accepted">
+            <calcite-list-item id="reject-after-move-accepted" label="B" />
+          </calcite-list>
+          <calcite-list drag-enabled group="reject-after-move" id="rejected" label="Rejected">
+            <calcite-list-item id="reject-after-move-rejected" label="C" />
+          </calcite-list>
+        </div>,
+      );
+      const source = page.getBySelector("#source").element();
+      const accepted = page.getBySelector("#accepted").element() as List["el"];
+      const rejected = page.getBySelector("#rejected").element() as List["el"];
+      const sourceItem = page.getBySelector("#reject-after-move-source").element();
+      const acceptedTarget = page.getBySelector("#reject-after-move-accepted").element();
+      const rejectedTarget = page.getBySelector("#reject-after-move-rejected").element();
+      const handle = page.getBySelector("#reject-after-move-source calcite-sort-handle");
+      const canPut = vi.fn(() => false);
+      accepted.canPut = () => true;
+      rejected.canPut = canPut;
+      await afterNextTask();
+      const ended = new Promise<void>((resolve) =>
+        source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
+      );
+      await expect.element(handle).toBeVisible();
 
-    await dragAndDrop(handle.element(), acceptedTarget, "bottom", { skipPointerUp: true });
-    expect(sourceItem.parentElement).toBe(accepted);
-    const acceptedOrder = Array.from(accepted.children).filter(
-      (item) => !item.hasAttribute("data-dnd-placeholder"),
-    );
+      await dragAndDrop(handle.element(), acceptedTarget, "bottom", { skipPointerUp: true });
+      expect(sourceItem.parentElement).toBe(accepted);
+      const acceptedOrder = Array.from(accepted.children).filter(
+        (item) => !item.hasAttribute("data-dnd-placeholder"),
+      );
 
-    await commands.mouseMove(
-      rejectedTarget.getBoundingClientRect().left +
-        rejectedTarget.getBoundingClientRect().width / 2,
-      rejectedTarget.getBoundingClientRect().top +
-        rejectedTarget.getBoundingClientRect().height / 2,
-    );
-    await vi.waitFor(() => expect(canPut).toHaveBeenCalled());
-    expect(sourceItem.parentElement).toBe(accepted);
-    expect(
-      Array.from(accepted.children).filter((item) => !item.hasAttribute("data-dnd-placeholder")),
-    ).toEqual(acceptedOrder);
+      await commands.mouseMove(
+        rejectedTarget.getBoundingClientRect().left +
+          rejectedTarget.getBoundingClientRect().width / 2,
+        rejectedTarget.getBoundingClientRect().top +
+          rejectedTarget.getBoundingClientRect().height / 2,
+      );
+      await vi.waitFor(() => expect(canPut).toHaveBeenCalled());
+      expect(sourceItem.parentElement).toBe(accepted);
+      expect(
+        Array.from(accepted.children).filter((item) => !item.hasAttribute("data-dnd-placeholder")),
+      ).toEqual(acceptedOrder);
 
-    await commands.mouseUp();
-    await ended;
+      if (rejectedState === "disconnects") {
+        rejected.remove();
+      }
 
-    expect(sourceItem.parentElement).toBe(accepted);
-    expect(
-      Array.from(accepted.children).filter((item) => !item.hasAttribute("data-dnd-placeholder")),
-    ).toEqual(acceptedOrder);
-  });
+      await commands.mouseUp();
+      await ended;
+
+      expect(sourceItem.parentElement).toBe(accepted);
+      expect(
+        Array.from(accepted.children).filter((item) => !item.hasAttribute("data-dnd-placeholder")),
+      ).toEqual(acceptedOrder);
+    },
+  );
 
   it.each([
     ["group mismatch", false, false],
@@ -2753,6 +2760,113 @@ describe("drag and drop", () => {
       "policy-target-item",
       "policy-source-item",
       "policy-sibling",
+    ]);
+  });
+
+  it("uses the destination row height when placing a copied item", async () => {
+    const { el: source } = await mount<List>(
+      <div style="display: flex; align-items: start; gap: 20px">
+        <calcite-list
+          drag-enabled
+          group="copy-sizing"
+          id="copy-sizing-source"
+          label="Source"
+          style="flex: none; width: 120px"
+        >
+          <calcite-list-item
+            description="Some text that wraps quite differently in a narrow source than in the wider destination."
+            id="copy-sizing-item"
+            label="Copied"
+          />
+        </calcite-list>
+        <calcite-list
+          drag-enabled
+          group="copy-sizing"
+          id="copy-sizing-destination"
+          label="Destination"
+          style="flex: none; width: 240px"
+        >
+          <calcite-list-item id="copy-sizing-first" label="First" />
+          <calcite-list-item id="copy-sizing-target" label="Middle" />
+          <calcite-list-item id="copy-sizing-last" label="Last" />
+        </calcite-list>
+      </div>,
+    );
+    source.canPull = () => "clone";
+    await afterNextTask();
+
+    const sourceItem = page.getBySelector("#copy-sizing-item").element();
+    const sourceHeight = sourceItem.getBoundingClientRect().height;
+    const handle = page.getBySelector("#copy-sizing-item calcite-sort-handle");
+    const first = page.getBySelector("#copy-sizing-first").element();
+    const target = page.getBySelector("#copy-sizing-target").element();
+    const last = page.getBySelector("#copy-sizing-last").element();
+    const destination = page.getBySelector("#copy-sizing-destination").element();
+    const ended = new Promise<void>((resolve) =>
+      source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
+    );
+    await expect.element(handle).toBeVisible();
+    onTestFinished(() => commands.mouseUp());
+
+    await dragAndDrop(handle.element(), target, "top", { skipPointerUp: true });
+
+    const placeholder = page.getBySelector(
+      '#copy-sizing-destination [data-dnd-placeholder="hidden"]',
+    );
+    expect(placeholder.element().getBoundingClientRect().height).toBeLessThan(sourceHeight);
+
+    await commands.mouseUp();
+    await ended;
+
+    expect(Array.from(destination.children)).toEqual([first, sourceItem, target, last]);
+    expect(source.children).toHaveLength(1);
+    expect(source.children[0]).not.toBe(sourceItem);
+  });
+
+  it("holds the insertion point between rows when copying from a sort-disabled catalog", async () => {
+    const { el: source } = await mount<List>(
+      <div style="display: flex; align-items: start; gap: 20px">
+        <calcite-list
+          drag-enabled
+          group="catalog"
+          label="Catalog"
+          sort-disabled
+          style="width: 160px"
+        >
+          <calcite-list-item id="catalog-map" label="Map" />
+        </calcite-list>
+        <calcite-list
+          drag-enabled
+          group="catalog"
+          id="collection"
+          label="Collection"
+          style="width: 160px"
+        >
+          <calcite-list-item id="collection-camera" label="Camera" />
+          <calcite-list-item id="collection-compass" label="Compass" />
+        </calcite-list>
+      </div>,
+    );
+    source.canPull = () => "clone";
+    const handle = page.getBySelector("#catalog-map calcite-sort-handle");
+    const compass = page.getBySelector("#collection-compass").element();
+    const collection = page.getBySelector("#collection").element();
+    const ended = waitForEvent(source, "calciteListDragEnd");
+    await expect.element(handle).toBeVisible();
+    const { left, top, width, height } = compass.getBoundingClientRect();
+
+    await dragAndDrop(handle.element(), compass, "top", { skipPointerUp: true });
+    await commands.mouseMove(left + width / 2, top + height * 0.75);
+    await afterNextFrame();
+    await commands.mouseMove(left + width / 2, top + height * 0.25);
+    await afterNextFrame();
+    await commands.mouseUp();
+    await ended;
+
+    expect(Array.from(collection.children, (row) => row.id)).toEqual([
+      "collection-camera",
+      "catalog-map",
+      "collection-compass",
     ]);
   });
 });

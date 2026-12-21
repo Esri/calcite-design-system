@@ -1,5 +1,6 @@
 import { makeGenericController } from "@arcgis/lumina/controllers";
 import type { Ref } from "lit/directives/ref.js";
+import { pointerDistance } from "@dnd-kit/collision";
 import {
   Accessibility,
   DragDropManager,
@@ -29,16 +30,16 @@ interface ActiveDrag {
   oldIndex: number;
   oldParent: HTMLElement;
   nextSibling: ChildNode | null;
+  placeholderBlockSize: string;
   provisionalParent?: Element;
   itemMovedByPolicy?: boolean;
   copy?: HTMLElement;
   copyObserver?: MutationObserver;
 }
 
-interface DropPosition {
+interface AcceptedDrop {
   component: SortableComponent;
-  operation?: PullOperation;
-  rejected?: boolean;
+  operation: PullOperation;
 }
 
 interface SortableRegistration {
@@ -54,10 +55,9 @@ interface SortableManagerRecord {
   registrations: Map<SortableComponent, SortableRegistration>;
   componentsByContainer: Map<Element, SortableComponent>;
   activeDrag?: ActiveDrag;
-  dropPosition?: DropPosition;
-  acceptedTransfer?: DropPosition;
+  acceptedDrop?: AcceptedDrop;
   pendingReset: Map<SortableComponent, () => void>;
-  pendingPullOperation?: { element: HTMLElement; operation: PullOperation };
+  pendingPullOperation?: { id: Droppable["id"]; operation: PullOperation };
   removeListeners: (() => void)[];
 }
 
@@ -240,49 +240,20 @@ function canTransferBetweenComponents(fromComponent: SortableComponent, toCompon
   return !!toComponent.group && (fromComponent.group === toComponent.group || !!toComponent.canPut);
 }
 
-function getOtherItems(component: SortableComponent, dragEl: HTMLElement): SortableItem[] {
-  return getSortableItems(component).filter((item) => item !== dragEl);
-}
-
 function getAcceptedPullOperation(
   record: SortableManagerRecord,
   component: SortableComponent,
 ): PullOperation | undefined {
-  const { activeDrag, acceptedTransfer } = record;
+  const { activeDrag, acceptedDrop } = record;
   return activeDrag &&
     activeDrag.component !== component &&
-    acceptedTransfer?.component === component &&
+    acceptedDrop?.component === component &&
     ownsSortableItem(component, activeDrag.item)
-    ? acceptedTransfer.operation
+    ? acceptedDrop.operation
     : undefined;
 }
 
-function clearDropPosition(record: SortableManagerRecord): void {
-  record.dropPosition = undefined;
-  record.acceptedTransfer = undefined;
-}
-
-function rejectDragOver(
-  record: SortableManagerRecord,
-  fromComponent: SortableComponent,
-  toComponent: SortableComponent,
-): void {
-  if (fromComponent !== toComponent && !canTransferBetweenComponents(fromComponent, toComponent)) {
-    if (record.acceptedTransfer) {
-      record.dropPosition = { component: record.acceptedTransfer.component, rejected: true };
-    } else {
-      clearDropPosition(record);
-    }
-    return;
-  }
-
-  record.dropPosition = { component: toComponent, rejected: fromComponent !== toComponent };
-}
-
 function stopCopyPreview(activeDrag: ActiveDrag): void {
-  if (!activeDrag.copyObserver && !activeDrag.copy?.isConnected) {
-    return;
-  }
   activeDrag.copyObserver?.disconnect();
   activeDrag.copyObserver = undefined;
   activeDrag.copy?.remove();
@@ -516,149 +487,82 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     }
 
     const { source, target } = event.operation;
-    const sourceData = source ? getSortableItemData(source) : undefined;
-    const targetData = target && "data" in target ? getSortableItemData(target) : undefined;
-    if (!source || !isSortable(source) || !target) {
-      return;
-    }
-
-    if (
-      !sourceData?.item ||
-      !targetData ||
-      (targetData.item && sourceData.item === targetData.item) ||
-      (targetData.item && !isSortable(target))
-    ) {
-      return;
-    }
-
-    const { component: fromComponent, item: dragEl } = sourceData;
-    const { component: toComponent } = targetData;
-    const relatedEl = targetData.item;
-
-    if (fromComponent !== toComponent && !canTransferBetweenComponents(fromComponent, toComponent)) {
-      event.preventDefault();
-      rejectDragOver(record, fromComponent, toComponent);
-      return;
-    }
-
-    const previousAcceptedTransfer = record.acceptedTransfer;
-    const pendingPullOperation = record.pendingPullOperation;
-    const operation =
-      pendingPullOperation?.element === (relatedEl ?? toComponent.el)
-        ? pendingPullOperation.operation
-        : previousAcceptedTransfer?.component === toComponent
-          ? previousAcceptedTransfer.operation
-          : undefined;
-    const position = { component: toComponent, operation };
-    record.dropPosition = position;
-    record.acceptedTransfer = position;
-
     const activeDrag = record.activeDrag;
-    const manualMove = !relatedEl;
-    if (activeDrag) {
-      const previousComponent = manualMove ? getSortableComponent(record, dragEl) : undefined;
-      if (operation === "clone") {
-        startCopyPreview(activeDrag);
-      } else {
-        stopCopyPreview(activeDrag);
+    if (!activeDrag || !source || !isSortable(source) || !target) {
+      return;
+    }
+
+    const targetData = getSortableItemData(target);
+    if (!targetData || targetData.item === activeDrag.item || (targetData.item && !isSortable(target))) {
+      return;
+    }
+
+    const { component: fromComponent, item: dragEl } = activeDrag;
+    const { component: toComponent, item: relatedEl } = targetData;
+    const pending = record.pendingPullOperation;
+    if (
+      !pending ||
+      pending.id !== target.id ||
+      (fromComponent !== toComponent && !canTransferBetweenComponents(fromComponent, toComponent))
+    ) {
+      event.preventDefault();
+      return;
+    }
+
+    const { operation } = pending;
+    record.acceptedDrop = { component: toComponent, operation };
+
+    if (operation === "clone") {
+      activeDrag.item.style.removeProperty(placeholderBlockSizeProperty);
+      startCopyPreview(activeDrag);
+    } else {
+      if (activeDrag.item.style.getPropertyValue(placeholderBlockSizeProperty) !== activeDrag.placeholderBlockSize) {
+        activeDrag.item.style.setProperty(placeholderBlockSizeProperty, activeDrag.placeholderBlockSize);
       }
-      const parent =
-        relatedEl?.parentElement ??
-        getOtherItems(toComponent, dragEl).findLast((item) => item.slot === dragEl.slot)?.parentElement ??
-        toComponent.el;
-      activeDrag.provisionalParent = parent;
-      if (manualMove) {
-        event.preventDefault();
-        parent.append(dragEl);
-        source.sortable.group = target.id;
-        updateSortableIndices(record, [previousComponent, toComponent], dragEl, source.sortable);
-      }
+      stopCopyPreview(activeDrag);
+    }
+
+    activeDrag.provisionalParent = relatedEl?.parentElement ?? toComponent.el;
+    if (!relatedEl) {
+      const previousComponent = getSortableComponent(record, dragEl);
+      event.preventDefault();
+      toComponent.el.append(dragEl);
+      source.sortable.group = target.id;
+      updateSortableIndices(record, [previousComponent, toComponent], dragEl, source.sortable);
     }
   };
 
   /** Applies Calcite's final move or clone semantics and invokes the affected component callbacks. */
   const finishDrop = (
     activeDrag: ActiveDrag,
-    dropPosition: DropPosition | undefined,
+    acceptedDrop: AcceptedDrop | undefined,
     canceled: boolean,
-    dndKitCanceled = false,
+    dndKitCanceled: boolean,
   ): void => {
-    const { component: fromComponent, item: dragEl, oldIndex } = activeDrag;
-    let policyError: unknown;
-    let policyFailed = false;
-    let currentComponent = getSortableComponent(record, dragEl);
-    let toComponent = canceled ? (currentComponent ?? fromComponent) : (dropPosition?.component ?? fromComponent);
-    let movedByPolicy = activeDrag.itemMovedByPolicy ?? false;
-    let dropCanceled =
+    const { component: fromComponent, item: dragEl, oldIndex, itemMovedByPolicy: movedByPolicy } = activeDrag;
+    const currentComponent = getSortableComponent(record, dragEl);
+    const toComponent = acceptedDrop?.component ?? fromComponent;
+    const dropCanceled =
       movedByPolicy ||
       canceled ||
       currentComponent !== toComponent ||
       !isDropInteractive(fromComponent, toComponent, dragEl) ||
       (fromComponent !== toComponent && !canTransferBetweenComponents(fromComponent, toComponent));
-    const removedDestination =
-      !currentComponent &&
-      activeDrag.oldParent.isConnected &&
-      ((!!dropPosition &&
-        !dropPosition.component.el.isConnected &&
-        (dropPosition.component.el.contains(dragEl) || getSortableItems(dropPosition.component).includes(dragEl))) ||
-        (!!activeDrag.provisionalParent &&
-          dragEl.parentElement === activeDrag.provisionalParent &&
-          !activeDrag.provisionalParent.isConnected));
-
-    let cloning = false;
-    const destinationItems = dropCanceled ? [] : getSortableItems(toComponent);
-    let newIndex = dropCanceled ? oldIndex : destinationItems.indexOf(dragEl);
-
-    if (!dropCanceled && fromComponent !== toComponent) {
-      if (dropPosition?.rejected) {
-        dropCanceled = true;
-      } else if (dropPosition?.operation) {
-        cloning = dropPosition.operation === "clone";
-      } else {
-        const previousItems =
-          fromComponent.canPull || toComponent.canPut ? destinationItems.filter((item) => item !== dragEl) : undefined;
-        const referenceItem = previousItems?.[newIndex] ?? null;
-        const referenceParent = referenceItem?.parentElement ?? previousItems?.at(-1)?.parentElement ?? toComponent.el;
-        const parentBeforePolicy = dragEl.parentElement;
-        let operation: PullOperation | false;
-        try {
-          operation = getPullOperation(fromComponent, toComponent, dragEl);
-        } catch (error) {
-          operation = false;
-          policyError = error;
-          policyFailed = true;
-        }
-        movedByPolicy = dragEl.parentElement !== parentBeforePolicy;
-        dropCanceled = !operation || movedByPolicy;
-        cloning = operation === "clone";
-        if (!dropCanceled && !cloning && previousItems) {
-          const currentItems = getOtherItems(toComponent, dragEl);
-          if (
-            referenceItem
-              ? referenceItem.parentElement !== referenceParent || currentItems[newIndex] !== referenceItem
-              : currentItems.length !== newIndex
-          ) {
-            dropCanceled = true;
-          }
-        }
-
-        currentComponent = getSortableComponent(record, dragEl);
-        dropCanceled ||=
-          currentComponent !== toComponent ||
-          !isDropInteractive(fromComponent, toComponent, dragEl) ||
-          !canTransferBetweenComponents(fromComponent, toComponent);
-      }
-    }
+    const newIndex = dropCanceled ? oldIndex : getSortableItems(toComponent).indexOf(dragEl);
 
     activeDrag.copyObserver?.disconnect();
-    if (dropCanceled) {
-      if (!movedByPolicy && (removedDestination || currentComponent || (dndKitCanceled && dragEl.isConnected))) {
+    if (dropCanceled && !movedByPolicy) {
+      const { oldParent, provisionalParent } = activeDrag;
+      const removedDestination =
+        !currentComponent &&
+        oldParent.isConnected &&
+        ((!!acceptedDrop && !toComponent.el.isConnected && toComponent.el.contains(dragEl)) ||
+          (!!provisionalParent && dragEl.parentElement === provisionalParent && !provisionalParent.isConnected));
+      if (removedDestination || currentComponent || (dndKitCanceled && dragEl.isConnected)) {
         restoreSortableItem(activeDrag);
       }
-      toComponent = fromComponent;
-      newIndex = oldIndex;
     }
-    if (!dropCanceled && cloning) {
+    if (!dropCanceled && acceptedDrop?.operation === "clone") {
       const copy = getSourceCopy(activeDrag);
       insertSourceCopy(copy, activeDrag);
       copy.removeAttribute("data-dnd-placeholder");
@@ -667,7 +571,8 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       activeDrag.copy?.remove();
     }
 
-    const makeDetail = (): DragDetail => makeDragDetail(fromComponent.el, toComponent.el, dragEl, oldIndex, newIndex);
+    const makeDetail = (): DragDetail =>
+      makeDragDetail(fromComponent.el, dropCanceled ? fromComponent.el : toComponent.el, dragEl, oldIndex, newIndex);
     const orderChanged = !dropCanceled && (fromComponent !== toComponent || oldIndex !== newIndex);
     endGlobalDrag();
     if (orderChanged) {
@@ -677,9 +582,6 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       }
     }
     fromComponent.onDragEnd(makeDetail());
-    if (policyFailed) {
-      throw policyError;
-    }
   };
 
   record.removeListeners.push(
@@ -726,16 +628,27 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       while (collisions.length) {
         const target = dropTargets.get(collisions[0].id);
         const to = target && getSortableItemData(target);
+        const destination = record.acceptedDrop?.component;
+        if (
+          to?.item === dragEl &&
+          destination &&
+          getAcceptedPullOperation(record, destination) === "clone" &&
+          target?.shape?.containsPoint(pointer)
+        ) {
+          break;
+        }
         if (to && !to.item && rejectedRowComponents?.has(to.component)) {
           collisions.shift();
           continue;
         }
         if (to) {
           const cachedOperation = getAcceptedPullOperation(record, to.component);
-          const checkPointerBeforePolicy =
-            record.activeDrag && to.component !== from.component && to.component !== record.dropPosition?.component;
-          let containsPointer = checkPointerBeforePolicy ? (target?.shape?.containsPoint(pointer) ?? false) : undefined;
-          if (containsPointer === false) {
+          if (
+            record.activeDrag &&
+            to.component !== from.component &&
+            to.component !== record.acceptedDrop?.component &&
+            !target?.shape?.containsPoint(pointer)
+          ) {
             collisions.shift();
             continue;
           }
@@ -745,30 +658,32 @@ function getManagerRecord(document: Document): SortableManagerRecord {
             record.activeDrag.itemMovedByPolicy = true;
             source.sortable.index = source.initialIndex;
             source.sortable.group = source.initialGroup;
-            clearDropPosition(record);
+            record.acceptedDrop = undefined;
             event.preventDefault();
             return;
           }
-          const updateRejectedPosition = !!operation && to.item !== dragEl && !!record.dropPosition;
-          const skipRejectedRow = !operation && !!to.item;
-          if (updateRejectedPosition || skipRejectedRow) {
-            const policyCanChangeGeometry =
-              !cachedOperation && from.component !== to.component && (from.component.canPull || to.component.canPut);
-            if (policyCanChangeGeometry || containsPointer === undefined) {
-              containsPointer = target?.shape?.containsPoint(pointer) ?? false;
-            }
-          }
-          if (updateRejectedPosition && containsPointer && record.dropPosition) {
-            record.dropPosition.rejected = false;
-          }
           if (operation) {
-            record.pendingPullOperation = { element: to.item ?? to.component.el, operation };
+            if (!to.item && target?.shape?.containsPoint(pointer)) {
+              const sortables = record.registrations.get(to.component)?.sortables;
+              if (sortables?.size) {
+                const rows = [...sortables]
+                  .filter(([item, { droppable }]) => ownsSortableItem(to.component, item) && !!droppable.shape?.area)
+                  .map(([, { droppable }]) => droppable);
+                if (!sortables.has(dragEl) && ownsSortableItem(to.component, dragEl)) {
+                  rows.push(source.sortable.droppable);
+                }
+                const [closestRow] = manager.collisionObserver.computeCollisions(rows, pointerDistance);
+                if (closestRow) {
+                  collisions[0] = closestRow;
+                }
+              }
+            }
+            record.pendingPullOperation = { id: collisions[0].id, operation };
             break;
           }
-          if (skipRejectedRow && containsPointer) {
+          if (to.item && target?.shape?.containsPoint(pointer)) {
             (rejectedRowComponents ??= new Set()).add(to.component);
           }
-          rejectDragOver(record, from.component, to.component);
         }
         collisions.shift();
       }
@@ -800,17 +715,18 @@ function getManagerRecord(document: Document): SortableManagerRecord {
 
       const copy = component.group && component.canPull ? createSourceCopy(item) : undefined;
       const { width, height } = item.getBoundingClientRect();
-      const blockSize = getComputedStyle(item).writingMode === "horizontal-tb" ? height : width;
-      item.style.setProperty(placeholderBlockSizeProperty, `${blockSize}px`);
+      const placeholderBlockSize = `${getComputedStyle(item).writingMode === "horizontal-tb" ? height : width}px`;
+      item.style.setProperty(placeholderBlockSizeProperty, placeholderBlockSize);
       record.activeDrag = {
         component,
         item,
         oldIndex: source.initialIndex,
         oldParent,
         nextSibling: item.nextSibling,
+        placeholderBlockSize,
         copy,
       };
-      clearDropPosition(record);
+      record.acceptedDrop = undefined;
       startGlobalDrag();
       component.onDragStart(makeDragDetail(component.el, component.el, item, source.initialIndex, null));
     }),
@@ -818,10 +734,10 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     manager.monitor.addEventListener("dragover", handleDragOver),
     // Neither a copy preview nor a sort-disabled source offers an item target to move back to.
     manager.monitor.addEventListener("dragmove", (event) => {
-      const dropPosition = record.dropPosition;
+      const acceptedDrop = record.acceptedDrop;
       const position = event.to;
       const activeDrag = record.activeDrag;
-      if (!position || !activeDrag) {
+      if (!position || !activeDrag || activeDrag.item.parentElement === activeDrag.oldParent) {
         return;
       }
 
@@ -833,9 +749,9 @@ function getManagerRecord(document: Document): SortableManagerRecord {
           getContainerShape(sourceComponent).containsPoint(position));
       if (
         !overReturnTarget ||
-        (dropPosition &&
-          dropPosition.component !== sourceComponent &&
-          getContainerShape(dropPosition.component).containsPoint(position))
+        (acceptedDrop &&
+          acceptedDrop.component !== sourceComponent &&
+          getContainerShape(acceptedDrop.component).containsPoint(position))
       ) {
         return;
       }
@@ -847,49 +763,32 @@ function getManagerRecord(document: Document): SortableManagerRecord {
           stopCopyPreview(activeDrag);
           restoreActiveDrag(activeDrag, source.sortable);
           updateSortableIndices(record, [currentComponent, sourceComponent], activeDrag.item, source.sortable);
-          clearDropPosition(record);
-          record.dropPosition = { component: sourceComponent };
+          record.acceptedDrop = { component: sourceComponent, operation: "move" };
         }
       }
     }),
     // Wait for dnd-kit's final render before committing the move/clone or restoring a canceled drag.
     manager.monitor.addEventListener("dragend", (event) => {
       const activeDrag = record.activeDrag;
-      const dropPosition = record.dropPosition;
+      if (!activeDrag) {
+        return;
+      }
+
+      const acceptedDrop = record.acceptedDrop;
       const source = event.operation.source;
-      if (activeDrag && !activeDrag.item.isConnected && source && isSortable(source)) {
+      if (!activeDrag.item.isConnected && source && isSortable(source)) {
         source.sortable.index = source.sortable.initialIndex;
         source.sortable.group = source.sortable.initialGroup;
       }
-      const target = event.operation.target;
-      const targetData = target ? getSortableItemData(target) : undefined;
-      const acceptedTransfer =
-        record.acceptedTransfer &&
-        (dropPosition?.rejected || record.acceptedTransfer.component === dropPosition?.component)
-          ? record.acceptedTransfer
-          : undefined;
-      const resolvedDropPosition = acceptedTransfer ?? dropPosition;
-      const targetIsDraggedItem = !!activeDrag && targetData?.item === activeDrag.item;
-      const currentDragComponent =
-        !resolvedDropPosition && activeDrag && targetIsDraggedItem && source && isSortable(source)
-          ? getSortableComponent(record, activeDrag.item)
-          : undefined;
-      const targetComponent =
-        resolvedDropPosition?.component ?? (targetIsDraggedItem ? currentDragComponent : targetData?.component);
-      const canceled = event.canceled || !targetComponent;
+      const canceled = event.canceled || (!acceptedDrop && !event.operation.target);
 
       requestAnimationFrame(async () => {
         await record.manager.renderer.rendering;
 
-        clearDropPosition(record);
-
-        if (!activeDrag) {
-          return;
-        }
-
+        record.acceptedDrop = undefined;
         activeDrag.item.style.removeProperty(placeholderBlockSizeProperty);
         try {
-          finishDrop(activeDrag, resolvedDropPosition, canceled, event.canceled);
+          finishDrop(activeDrag, acceptedDrop, canceled, event.canceled);
         } finally {
           endGlobalDrag();
         }
@@ -948,7 +847,10 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
         handle: item,
         data: { component, item },
         plugins: (plugins) => plugins.filter((plugin) => plugin !== SortableKeyboardPlugin),
-        accept,
+        // dnd-kit must measure the placeholder even when the copy source does not accept reordering.
+        accept: (draggable) =>
+          (component.sortDisabled && !!component.canPull && getSortableItemData(draggable)?.item === item) ||
+          accept(draggable),
       },
       record.manager,
     );
@@ -967,13 +869,14 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
  * eligible children, `handleSelector` selects the pointer handle (defaulting to `calcite-sort-handle`), and
  * `slotRef` switches item discovery to the slot's assigned elements and resets when those items change.
  *
- * dnd-kit handles pointer sensing, collisions, and optimistic placement for item-to-item moves and copies.
- * Calcite handles container drops and retains a copy at the source for clone transfers.
+ * dnd-kit handles pointer sensing, collisions, and optimistic placement, including when a pointer over a
+ * container hits no row but there is a sortable row nearby. Calcite handles empty container drops and
+ * retains a copy at the source for clone transfers.
  * Calcite's transfer policy requires a destination group. Groups must match unless the destination's `canPut` allows
  * the transfer; the source's `canPull` can reject or clone it. This controller restores canceled transfers
  * and commits the source copy (`cloneNode(true)`) before invoking component callbacks.
  * If the original next sibling was removed, restoration appends to the original parent.
- * Without `canPull`, an accepted `canPut` move over the same target is reused even if other rows change.
+ * An accepted transfer is reused while the dragged item remains in the accepted destination.
  * Components apply their own order/data updates in `onDragSort`.
  *
  * Changes to `dragEnabled` and `disabled` reset sortable setup automatically. Use the returned `reset` method when
@@ -1016,8 +919,11 @@ export const useSortable = <T extends SortableComponent>(
       tearDownSortable(sortableComponent, currentRecord);
       currentRecord.pendingReset.delete(sortableComponent);
 
-      // Await rendered items; generation checks below discard setup made stale by a reset or disconnect.
       await sortableComponent.updateComplete;
+      if (generation !== setupGeneration) {
+        return;
+      }
+
       const items = getSortableItems(sortableComponent);
       await Promise.all(items.map((item) => item.updateComplete));
 
@@ -1067,7 +973,7 @@ export const useSortable = <T extends SortableComponent>(
         return;
       }
 
-      if (record.activeDrag?.component === sortableComponent || record.dropPosition?.component === sortableComponent) {
+      if (record.activeDrag?.component === sortableComponent || record.acceptedDrop?.component === sortableComponent) {
         record.manager.actions.stop({ canceled: true });
       }
 
@@ -1077,7 +983,6 @@ export const useSortable = <T extends SortableComponent>(
       if (!record.registrations.size) {
         if (record.activeDrag) {
           stopCopyPreview(record.activeDrag);
-          record.activeDrag.component.onGlobalDragEnd?.();
         }
 
         record.removeListeners.forEach((removeListener) => removeListener());
