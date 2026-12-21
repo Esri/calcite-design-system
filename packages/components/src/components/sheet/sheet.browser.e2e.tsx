@@ -1012,11 +1012,7 @@ describe("modal", () => {
   });
 
   it("keeps the non-modal embedded container interactive", async () => {
-    await mount<Sheet>(
-      <calcite-sheet embedded label="Embedded sheet" open>
-        <button type="button">inside</button>
-      </calcite-sheet>,
-    );
+    await mount(<calcite-sheet embedded label="Embedded sheet" open />);
 
     await expect
       .element(page.getBySelector(`.${CSS.containerEmbedded}`))

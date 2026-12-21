@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.87](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.86...@esri/calcite-components@6.0.0-next.87) (2026-12-18)
+
+### Bug Fixes
+
+- **block:** use color-text-2 on description when collapsed ([#15913](https://github.com/Esri/calcite-design-system/issues/15913)), closes [#15888](https://github.com/Esri/calcite-design-system/issues/15888)
+
 ## [6.0.0-next.86](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.85...@esri/calcite-components@6.0.0-next.86) (2026-12-18)
 
 **Note:** Version bump only for package @esri/calcite-components

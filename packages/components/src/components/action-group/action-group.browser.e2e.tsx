@@ -306,7 +306,7 @@ it("preserves explicitly slotted menu actions when selection mode is enabled", a
   await expect.element(menuAction).toHaveProperty("active", true);
 });
 
-it("should emit expanded/collapsed events when toggled", async () => {
+it("emits expansion events and closes the menu only when expansion changes", async () => {
   const collapseEventHandler = vi.fn();
   const expandEventHandler = vi.fn();
   const { el, reRender } = await mount<ActionGroup>(
@@ -314,26 +314,7 @@ it("should emit expanded/collapsed events when toggled", async () => {
       label="Test"
       oncalciteActionGroupCollapse={collapseEventHandler}
       oncalciteActionGroupExpand={expandEventHandler}
-    />,
-  );
-
-  el.expanded = true;
-  await reRender();
-
-  expect(expandEventHandler).toHaveBeenCalledTimes(1);
-  expect(collapseEventHandler).toHaveBeenCalledTimes(0);
-
-  el.expanded = false;
-  await reRender();
-
-  expect(expandEventHandler).toHaveBeenCalledTimes(1);
-  expect(collapseEventHandler).toHaveBeenCalledTimes(1);
-});
-
-it("keeps the menu open when reassigning the unchanged collapsed state", async () => {
-  const collapseHandler = vi.fn();
-  const { el, reRender } = await mount<ActionGroup>(
-    <calcite-action-group oncalciteActionGroupCollapse={collapseHandler}>
+    >
       <calcite-action slot="menu-actions" text="Add" />
     </calcite-action-group>,
   );
@@ -347,7 +328,20 @@ it("keeps the menu open when reassigning the unchanged collapsed state", async (
 
   await expect.element(el).toHaveProperty("menuOpen", true);
   await expect.element(menu).toHaveAttribute("aria-expanded", "true");
-  expect(collapseHandler).not.toHaveBeenCalled();
+  expect(collapseEventHandler).not.toHaveBeenCalled();
+
+  el.expanded = true;
+  await reRender();
+
+  await expect.element(menu).toHaveAttribute("aria-expanded", "false");
+  expect(expandEventHandler).toHaveBeenCalledTimes(1);
+  expect(collapseEventHandler).toHaveBeenCalledTimes(0);
+
+  el.expanded = false;
+  await reRender();
+
+  expect(expandEventHandler).toHaveBeenCalledTimes(1);
+  expect(collapseEventHandler).toHaveBeenCalledTimes(1);
 });
 
 it("stores slotted actions and emits an actions change event without detail", async () => {
