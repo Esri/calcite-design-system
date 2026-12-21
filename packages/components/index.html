@@ -267,14 +267,6 @@
             checked
             label-text="I agree to the terms and conditions."
           ></calcite-checkbox>
-          <calcite-label class="content-spacing">
-            Plant types
-            <calcite-combobox label="Plant types" placeholder="Select plant types" selection-mode="multiple">
-              <calcite-combobox-item value="trees" heading="Trees" selected></calcite-combobox-item>
-              <calcite-combobox-item value="shrubs" heading="Shrubs" selected></calcite-combobox-item>
-              <calcite-combobox-item value="flowers" heading="Flowers"></calcite-combobox-item>
-            </calcite-combobox>
-          </calcite-label>
           <calcite-loader
             class="loader-alignment"
             active
@@ -336,7 +328,6 @@
         (root) => [...root.querySelectorAll("calcite-chip")].at(-1)?.shadowRoot?.querySelector(".container"),
         (root) => root.querySelector("calcite-radio-button")?.shadowRoot?.querySelector(".radio"),
         (root) => root.querySelectorAll("calcite-checkbox")[1]?.shadowRoot?.querySelector(".toggle"),
-        (root) => root.querySelector("calcite-combobox")?.shadowRoot?.querySelector(".wrapper"),
         (root) => root.querySelector('calcite-button[icon-start="basemap"]')?.shadowRoot?.querySelector("button"),
       ];
 
