@@ -1,6 +1,6 @@
 import { makeGenericController } from "@arcgis/lumina/controllers";
 import type { Ref } from "lit/directives/ref.js";
-import { pointerDistance } from "@dnd-kit/collision";
+import { defaultCollisionDetection, pointerDistance } from "@dnd-kit/collision";
 import {
   Accessibility,
   DragDropManager,
@@ -31,7 +31,6 @@ interface ActiveDrag {
   oldParent: HTMLElement;
   nextSibling: ChildNode | null;
   placeholderBlockSize: string;
-  provisionalParent?: Element;
   itemMovedByPolicy?: boolean;
   copy?: HTMLElement;
   copyObserver?: MutationObserver;
@@ -65,6 +64,7 @@ const managerRecords = new WeakMap<Document, SortableManagerRecord>();
 const sortableOptionsByComponent = new WeakMap<SortableComponent, SortableOptions>();
 const defaultHandleSelector = "calcite-sort-handle";
 const placeholderBlockSizeProperty = "--calcite-internal-sortable-placeholder-block-size";
+const emptyContainerHitTolerance = 5;
 
 function isHandleDisabled(handle?: HTMLElement): boolean {
   return (
@@ -203,6 +203,25 @@ function getSortableItems(component: SortableComponent): SortableItem[] {
   );
 }
 
+function isNearEmptyContainer(
+  component: SortableComponent,
+  shape: Droppable["shape"],
+  { x, y }: { x: number; y: number },
+): boolean {
+  if (!shape) {
+    return false;
+  }
+
+  const { top, right, bottom, left } = shape.boundingRectangle;
+  return (
+    x >= left - emptyContainerHitTolerance &&
+    x <= right + emptyContainerHitTolerance &&
+    y >= top - emptyContainerHitTolerance &&
+    y <= bottom + emptyContainerHitTolerance &&
+    getSortableItems(component).length === 0
+  );
+}
+
 function isSortableItem(item: HTMLElement, dragSelector?: string): boolean {
   return !item.hasAttribute("data-dnd-placeholder") && (!dragSelector || item.matches(dragSelector));
 }
@@ -232,7 +251,6 @@ function restoreSortableItem({ item, oldParent, nextSibling }: ActiveDrag): void
 
 function restoreActiveDrag(activeDrag: ActiveDrag, sortable: Sortable): void {
   restoreSortableItem(activeDrag);
-  activeDrag.provisionalParent = activeDrag.oldParent;
   sortable.group = sortable.initialGroup;
 }
 
@@ -312,6 +330,42 @@ function isDropInteractive(
   return fromComponent !== toComponent || !toComponent.group || !toComponent.sortDisabled;
 }
 
+function createDropAcceptance(
+  component: SortableComponent,
+  record: SortableManagerRecord,
+  targetItem?: HTMLElement,
+): (draggable: { data: unknown }) => boolean {
+  const { dragSelector } = getSortableOptions(component);
+  return (draggable) => {
+    const source = getSortableItemData(draggable);
+    if (!source?.item) {
+      return false;
+    }
+
+    const { component: fromComponent, item } = source;
+    // dnd-kit still needs the source placeholder's shape for copies from a sort-disabled group.
+    if (item === targetItem && component.sortDisabled && component.canPull) {
+      return true;
+    }
+
+    if (!isDropInteractive(fromComponent, component, item)) {
+      return false;
+    }
+
+    if (fromComponent === component) {
+      return true;
+    }
+
+    // Keep measuring the host, not its rows, when canPull must run for an incompatible group.
+    return (
+      (!dragSelector || item.matches(dragSelector)) &&
+      ((!!component.group && (fromComponent.group === component.group || !!component.canPut)) ||
+        (!targetItem && !!fromComponent.group && !!fromComponent.canPull) ||
+        !!getAcceptedPullOperation(record, component))
+    );
+  };
+}
+
 function getPullOperation(
   fromComponent: SortableComponent,
   toComponent: SortableComponent,
@@ -321,10 +375,6 @@ function getPullOperation(
     return false;
   }
 
-  const { dragSelector } = getSortableOptions(toComponent);
-  if (fromComponent !== toComponent && dragSelector && !dragEl.matches(dragSelector)) {
-    return false;
-  }
   if (fromComponent === toComponent) {
     return "move";
   }
@@ -514,7 +564,6 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       stopCopyPreview(activeDrag);
     }
 
-    activeDrag.provisionalParent = relatedEl?.parentElement ?? toComponent.el;
     if (!relatedEl) {
       const previousComponent = getSortableComponent(record, dragEl);
       event.preventDefault();
@@ -550,12 +599,12 @@ function getManagerRecord(document: Document): SortableManagerRecord {
 
     activeDrag.copyObserver?.disconnect();
     if (dropCanceled && !movedByPolicy) {
-      const { oldParent, provisionalParent } = activeDrag;
       const removedDestination =
         !currentComponent &&
-        oldParent.isConnected &&
-        ((!!acceptedDrop && !toComponent.el.isConnected && toComponent.el.contains(dragEl)) ||
-          (!!provisionalParent && dragEl.parentElement === provisionalParent && !provisionalParent.isConnected));
+        activeDrag.oldParent.isConnected &&
+        !!acceptedDrop &&
+        !toComponent.el.isConnected &&
+        toComponent.el.contains(dragEl);
       if (removedDestination || currentComponent || (dndKitCanceled && dragEl.isConnected)) {
         restoreSortableItem(activeDrag);
       }
@@ -649,7 +698,8 @@ function getManagerRecord(document: Document): SortableManagerRecord {
             record.activeDrag &&
             to.component !== from.component &&
             to.component !== record.acceptedDrop?.component &&
-            !target?.shape?.containsPoint(pointer)
+            !target?.shape?.containsPoint(pointer) &&
+            (to.item || !isNearEmptyContainer(to.component, target?.shape, pointer))
           ) {
             collisions.shift();
             continue;
@@ -822,17 +872,18 @@ function tearDownSortable(component: SortableComponent, record: SortableManagerR
 function createSortable(component: SortableComponent, record: SortableManagerRecord): SortableRegistration {
   const sortables = new Map<HTMLElement, Sortable>();
   const group = generateUniqueId("calcite-sortable-group");
-  const accept = (draggable: { data: unknown }): boolean => {
-    const source = getSortableItemData(draggable);
-    return !!source?.item && isDropInteractive(source.component, component, source.item);
-  };
   const containerDroppable = new Droppable<SortableItemData>(
     {
       id: group,
       element: component.el,
       data: { component },
       collisionPriority: -1,
-      accept,
+      collisionDetector: (input) =>
+        defaultCollisionDetection(input) ??
+        (isNearEmptyContainer(component, input.droppable.shape, input.dragOperation.position.current)
+          ? pointerDistance(input)
+          : null),
+      accept: createDropAcceptance(component, record),
     },
     record.manager,
   );
@@ -852,10 +903,7 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
         handle: item,
         data: { component, item },
         plugins: (plugins) => plugins.filter((plugin) => plugin !== SortableKeyboardPlugin),
-        // dnd-kit must measure the placeholder even when the copy source does not accept reordering.
-        accept: (draggable) =>
-          (component.sortDisabled && !!component.canPull && getSortableItemData(draggable)?.item === item) ||
-          accept(draggable),
+        accept: createDropAcceptance(component, record, item),
       },
       record.manager,
     );
@@ -875,8 +923,8 @@ function createSortable(component: SortableComponent, record: SortableManagerRec
  * `slotRef` switches item discovery to the slot's assigned elements and resets when those items change.
  *
  * dnd-kit handles pointer sensing, collisions, and optimistic placement, including when a pointer over a
- * container hits no row but there is a sortable row nearby. Calcite handles empty container drops and
- * retains a copy at the source for clone transfers.
+ * container hits no row but there is a sortable row nearby. Calcite keeps the legacy 5 px hit tolerance for
+ * empty container drops and retains a copy at the source for clone transfers.
  * Calcite's transfer policy requires a destination group. Groups must match unless the destination's `canPut` allows
  * the transfer; the source's `canPull` can reject or clone it. This controller restores canceled transfers
  * and commits the source copy (`cloneNode(true)`) before invoking component callbacks.
@@ -910,40 +958,21 @@ export const useSortable = <T extends SortableComponent>(
         return;
       }
 
-      if (!isCurrentRecord(record)) {
-        record = getManagerRecord(sortableComponent.el.ownerDocument);
+      const generation = ++setupGeneration;
+      await sortableComponent.updateComplete;
+      if (generation !== setupGeneration || !sortableComponent.isConnected) {
+        return;
       }
 
+      record = getManagerRecord(sortableComponent.el.ownerDocument);
       if (record.activeDrag) {
         record.pendingReset.set(sortableComponent, reset);
         return;
       }
 
-      const generation = ++setupGeneration;
-      const currentRecord = record;
-      tearDownSortable(sortableComponent, currentRecord);
-      currentRecord.pendingReset.delete(sortableComponent);
-
-      await sortableComponent.updateComplete;
-      if (generation !== setupGeneration) {
-        return;
-      }
-
-      if (!sortableComponent.isConnected || record !== currentRecord) {
-        return;
-      }
-
-      if (!isCurrentRecord(currentRecord)) {
-        await setUpSortable();
-        return;
-      }
-
-      if (currentRecord.activeDrag) {
-        currentRecord.pendingReset.set(sortableComponent, reset);
-        return;
-      }
-
-      const registration = createSortable(sortableComponent, currentRecord);
+      tearDownSortable(sortableComponent, record);
+      record.pendingReset.delete(sortableComponent);
+      const registration = createSortable(sortableComponent, record);
       const slot = options.slotRef?.value;
       if (slot) {
         const resetIfItemsChanged = (): void => {
@@ -1006,6 +1035,24 @@ export const useSortable = <T extends SortableComponent>(
     controller.onUpdate((changes) => {
       if (changes.has("disabled") || changes.has("dragEnabled")) {
         reset();
+      }
+
+      if (
+        record &&
+        (changes.has("group") || changes.has("canPut") || changes.has("sortDisabled") || changes.has("canPull"))
+      ) {
+        const registration = record.registrations.get(sortableComponent);
+        if (registration) {
+          // Lit properties do not invalidate dnd-kit's target measurement on their own.
+          registration.container.accept = createDropAcceptance(sortableComponent, record);
+          const sourcePolicyChanged = changes.has("group") || changes.has("canPull");
+          for (const [item, sortable] of registration.sortables) {
+            if (sourcePolicyChanged) {
+              sortable.data = { component: sortableComponent, item };
+            }
+            sortable.accept = createDropAcceptance(sortableComponent, record, item);
+          }
+        }
       }
     });
 

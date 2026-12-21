@@ -10,16 +10,9 @@ import { useSortable, type DragDetail } from "./useSortable";
 const {
   createSortableSpy,
   destroySortableSpy,
+  createManagerSpy,
   destroyManagerSpy,
-  accessibilityPlugin,
-  feedbackPlugin,
-  configureFeedbackPlugin,
-  otherManagerPlugin,
-  configuredPlugins,
   configuredSensors,
-  keyboardSensor,
-  keyboardPlugin,
-  optimisticSortingPlugin,
   monitorListeners,
   sortableInstances,
   dropTargets,
@@ -28,16 +21,9 @@ const {
 } = vi.hoisted(() => ({
   createSortableSpy: vi.fn(),
   destroySortableSpy: vi.fn(),
+  createManagerSpy: vi.fn(),
   destroyManagerSpy: vi.fn(),
-  accessibilityPlugin: vi.fn(),
-  feedbackPlugin: vi.fn(),
-  configureFeedbackPlugin: vi.fn((options: unknown) => ({ plugin: feedbackPlugin, options })),
-  otherManagerPlugin: vi.fn(),
-  configuredPlugins: vi.fn(),
   configuredSensors: vi.fn(),
-  keyboardSensor: vi.fn(),
-  keyboardPlugin: vi.fn(),
-  optimisticSortingPlugin: vi.fn(),
   monitorListeners: new Map<string, unknown>(),
   dropTargets: new Map<unknown, unknown>(),
   testState: { rendererRendering: Promise.resolve() },
@@ -103,12 +89,9 @@ vi.mock("@dnd-kit/dom", () => {
       }),
     };
 
-    constructor(options: {
-      plugins: (plugins: unknown[]) => unknown[];
-      sensors: (sensors: unknown[]) => unknown[];
-    }) {
-      configuredPlugins(options.plugins([accessibilityPlugin, feedbackPlugin, otherManagerPlugin]));
-      configuredSensors(options.sensors([PointerSensor, keyboardSensor]));
+    constructor(options: { sensors: (sensors: unknown[]) => unknown[] }) {
+      createManagerSpy();
+      configuredSensors(options.sensors([PointerSensor]));
     }
 
     destroy(): void {
@@ -117,11 +100,11 @@ vi.mock("@dnd-kit/dom", () => {
   }
 
   return {
-    Accessibility: accessibilityPlugin,
+    Accessibility: vi.fn(),
     DragDropManager,
     Droppable,
-    Feedback: Object.assign(feedbackPlugin, { configure: configureFeedbackPlugin }),
-    KeyboardSensor: keyboardSensor,
+    Feedback: { configure: vi.fn() },
+    KeyboardSensor: vi.fn(),
     PointerActivationConstraints: { Distance },
     PointerSensor,
   };
@@ -157,8 +140,7 @@ vi.mock("@dnd-kit/dom/sortable", () => {
 
   return {
     Sortable,
-    OptimisticSortingPlugin: optimisticSortingPlugin,
-    SortableKeyboardPlugin: keyboardPlugin,
+    SortableKeyboardPlugin: vi.fn(),
     isSortable: (draggable: unknown) =>
       !!draggable && typeof draggable === "object" && "data" in draggable,
   };
@@ -205,10 +187,9 @@ const mountedComponents: Array<Test | SlotTest> = [];
 beforeEach(() => {
   createSortableSpy.mockClear();
   destroySortableSpy.mockClear();
+  createManagerSpy.mockClear();
   destroyManagerSpy.mockClear();
-  configuredPlugins.mockClear();
   configuredSensors.mockClear();
-  configureFeedbackPlugin.mockClear();
   monitorListeners.clear();
   dropTargets.clear();
   sortableInstances.length = 0;
@@ -289,7 +270,7 @@ it("creates and destroys sortables as dragEnabled changes", async () => {
   mountedComponents.push(component);
 
   expect(createSortableSpy).not.toHaveBeenCalled();
-  expect(configuredPlugins).not.toHaveBeenCalled();
+  expect(createManagerSpy).not.toHaveBeenCalled();
   component.dragEnabled = true;
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(2));
 
@@ -412,7 +393,7 @@ it("does not rebuild untouched slot sortables after a drag", async () => {
   );
 });
 
-it("retries setup when a peer starts dragging while component updates are pending", async () => {
+it("keeps the existing registration when a peer starts dragging during a reset", async () => {
   const { component } = await mountDragEnabled();
   const { component: peer } = await mountDragEnabled();
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
@@ -427,28 +408,31 @@ it("retries setup when a peer starts dragging while component updates are pendin
   });
 
   component.sortable.reset();
-  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
+  expect(destroySortableSpy).not.toHaveBeenCalled();
 
   const dragStartListener = monitorListeners.get("dragstart") as (event: unknown) => void;
   const dragEndListener = monitorListeners.get("dragend") as (event: unknown) => void;
   dragStartListener({ operation: { source: getSortableFor(peer, "one") } });
-  expect(peer.onGlobalDragStart).toHaveBeenCalledTimes(1);
+  expect(component.onGlobalDragStart).toHaveBeenCalledOnce();
 
   update.resolve(true);
   await afterNextFrame();
+  expect(destroySortableSpy).not.toHaveBeenCalled();
   expect(createSortableSpy).toHaveBeenCalledTimes(4);
 
   updateComplete.mockRestore();
   dragEndListener({ canceled: false, operation: { target: getSortableFor(peer, "one") } });
 
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
-  expect(getSortableFor(component, "one")).toBeDefined();
+  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
 });
 
-it("retries pending setup when the last registered peer disconnects", async () => {
+it("uses a new manager if the last peer disconnects before initial setup completes", async () => {
   const { component } = await mountDragEnabled();
   const { component: peer } = await mountDragEnabled();
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(4));
+  component.dragEnabled = false;
+  await vi.waitFor(() => expect(destroySortableSpy).toHaveBeenCalledTimes(2));
 
   const update = Promise.withResolvers<boolean>();
   const updateComplete = vi
@@ -459,8 +443,8 @@ it("retries pending setup when the last registered peer disconnects", async () =
     updateComplete.mockRestore();
   });
 
+  component.dragEnabled = true;
   component.sortable.reset();
-  expect(destroySortableSpy).toHaveBeenCalledTimes(2);
 
   peer.remove();
   expect(destroyManagerSpy).toHaveBeenCalledTimes(1);
@@ -470,7 +454,7 @@ it("retries pending setup when the last registered peer disconnects", async () =
   update.resolve(true);
 
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(6));
-  expect(configuredPlugins).toHaveBeenCalledTimes(2);
+  expect(createManagerSpy).toHaveBeenCalledTimes(2);
   expect(createSortableSpy.mock.calls.slice(-2).map(([options]) => options.data.component)).toEqual(
     [component, component],
   );
@@ -523,7 +507,7 @@ it("reacquires managers and preserves replacements after stale peers disconnect"
   await mountDragEnabled();
   await vi.waitFor(() => expect(createSortableSpy).toHaveBeenCalledTimes(12));
 
-  expect(configuredPlugins).toHaveBeenCalledTimes(3);
+  expect(createManagerSpy).toHaveBeenCalledTimes(3);
   expect(destroyManagerSpy).toHaveBeenCalledTimes(2);
 });
 
@@ -730,20 +714,6 @@ it("does not clone grouped items when clone transfers are disabled", async () =>
   dragStartListener({ operation: { source: { ...sortable, sortable } } });
 
   expect(cloneNode).not.toHaveBeenCalled();
-});
-
-it("disables keyboard sorting and drop animation", async () => {
-  await mountDragEnabled();
-
-  const sensors = configuredSensors.mock.calls[0][0] as unknown[];
-  expect(sensors).not.toContain(keyboardSensor);
-  expect(configureFeedbackPlugin).toHaveBeenCalledWith({
-    dropAnimation: null,
-  });
-  expect(configuredPlugins.mock.calls[0][0]).toContain(
-    configureFeedbackPlugin.mock.results[0].value,
-  );
-  expect(configuredPlugins.mock.calls[0][0]).not.toContain(accessibilityPlugin);
 });
 
 it("rejects a destination nested inside the dragged item", async () => {

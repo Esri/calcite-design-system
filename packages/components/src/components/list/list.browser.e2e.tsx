@@ -1552,10 +1552,18 @@ describe("drag and drop", () => {
     await expect.element(handle).toBeVisible();
     const original = item.element();
     original.setAttribute("label", "Root sibling");
+    const ended = waitForEvent(el, "calciteListDragEnd");
+    onTestFinished(() => commands.mouseUp());
 
-    await dragAndDrop(handle.element(), target.element(), "bottom", { moveSteps: 20 });
+    await dragAndDrop(handle.element(), target.element(), "bottom", {
+      moveSteps: 20,
+      skipPointerUp: true,
+    });
+    await expect.poll(() => original.parentElement).toBe(destination.element());
+    await commands.mouseUp();
 
-    await vi.waitFor(() => expect(original.parentElement).toBe(destination.element()));
+    await ended;
+    expect(original.parentElement).toBe(destination.element());
     await expect
       .element(page.getBySelector("#root > calcite-list-item").last())
       .toHaveProperty("label", "Root sibling");
@@ -2917,4 +2925,105 @@ describe("drag and drop", () => {
     expect((await ended).toEl).toBe(destination);
     expect(dragged.parentElement).toBe(destination);
   });
+
+  // Vitest's iframe scaling can shift a pointer placed exactly on the 5 px boundary.
+  it.each([
+    { offset: 4.99, accepts: true },
+    { offset: 5.01, accepts: false },
+  ])("handles a drop $offset px below a zero-height list", async ({ offset, accepts }) => {
+    const { el: source } = await mount<List>(
+      <div style="display: flex; align-items: flex-start; gap: 40px; padding: 20px">
+        <calcite-list drag-enabled group="letters" id="source" label="Source" style="width: 240px">
+          <calcite-list-item id="dragged" label="A" />
+        </calcite-list>
+        <calcite-list
+          drag-enabled
+          group="letters"
+          id="destination"
+          label="Destination"
+          style="width: 240px"
+        />
+      </div>,
+    );
+    const destination = page.getBySelector("#destination").element();
+    const dragged = page.getBySelector("#dragged").element();
+    const handle = page.getBySelector("#dragged calcite-sort-handle");
+    const ended = vi.fn();
+    source.addEventListener("calciteListDragEnd", ended);
+    onTestFinished(() => commands.mouseUp());
+
+    await expect.element(handle).toBeVisible();
+    await dragAndDrop(handle.element(), dragged, "center", { skipPointerUp: true });
+
+    const { left, top, width, height } = destination.getBoundingClientRect();
+    expect(height).toBe(0);
+    await commands.mouseMove(left + width / 2, top + offset);
+    await afterNextFrame();
+    const expectedParent = accepts ? destination : source;
+    await expect.poll(() => dragged.parentElement).toBe(expectedParent);
+    await commands.mouseUp();
+
+    await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
+    expect(dragged.parentElement).toBe(expectedParent);
+  });
+
+  it.each(["source group", "destination group", "canPut", "canPull"] as const)(
+    "honors %s changes before the pointer enters the destination",
+    async (change) => {
+      const { el: source } = await mount<List>(
+        <div style="display: flex; gap: 40px">
+          <calcite-list
+            drag-enabled
+            group="letters"
+            id="source"
+            label="Source"
+            style="width: 240px"
+          >
+            <calcite-list-item id="dragged" label="A" />
+          </calcite-list>
+          <calcite-list
+            drag-enabled
+            group="numbers"
+            id="destination"
+            label="Destination"
+            style="width: 240px"
+          >
+            <calcite-list-item id="target" label="1" />
+          </calcite-list>
+        </div>,
+      );
+      const destination = page.getBySelector("#destination").element() as List["el"];
+      const dragged = page.getBySelector("#dragged").element();
+      const handle = page.getBySelector("#dragged calcite-sort-handle");
+      const target = page.getBySelector("#target").element();
+      const canPull = vi.fn(() => true);
+      const ended = vi.fn();
+      source.addEventListener("calciteListDragEnd", ended);
+      onTestFinished(() => commands.mouseUp());
+
+      await expect.element(handle).toBeVisible();
+      await dragAndDrop(handle.element(), dragged, "center", { skipPointerUp: true });
+      if (change === "source group") {
+        source.group = "numbers";
+      } else if (change === "destination group") {
+        destination.group = "letters";
+      } else if (change === "canPut") {
+        destination.canPut = () => true;
+      } else {
+        source.canPull = canPull;
+      }
+      await afterNextFrame();
+
+      const { left, top, width, height } = target.getBoundingClientRect();
+      await commands.mouseMove(left + width / 2, top + height / 2);
+      const pullOnly = change === "canPull";
+      await vi.waitUntil(() =>
+        pullOnly ? canPull.mock.calls.length > 0 : dragged.parentElement === destination,
+      );
+      await commands.mouseUp();
+
+      await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
+      expect(dragged.parentElement).toBe(pullOnly ? source : destination);
+    },
+  );
 });
