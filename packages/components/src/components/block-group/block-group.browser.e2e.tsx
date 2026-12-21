@@ -373,14 +373,17 @@ describe("drag and drop", () => {
     el.addEventListener("calciteBlockGroupDragStart", onDragStart);
     el.addEventListener("calciteBlockGroupOrderChange", onOrderChange);
     el.addEventListener("calciteBlockGroupDragEnd", onDragEnd);
-    await expect.element(handle).toBeInTheDocument();
+    await expect.element(handle).toBeVisible();
+    onTestFinished(() => commands.mouseUp());
 
-    await dragAndDrop(handle.element(), secondBlock);
-    await vi.waitFor(() => {
-      expect((blocks.nth(0).element() as Block["el"]).heading).toBe("two");
-      expect((blocks.nth(1).element() as Block["el"]).heading).toBe("one");
-      expect(firstBlock.parentElement).toBe(el);
+    await dragAndDrop(handle.element(), secondBlock, "bottom", {
+      afterFirstMove: () => vi.waitFor(() => expect(onDragStart).toHaveBeenCalledOnce()),
+      skipPointerUp: true,
     });
+    await expect.poll(() => el.firstElementChild).toBe(secondBlock);
+    await commands.mouseUp();
+    await vi.waitFor(() => expect(onDragEnd).toHaveBeenCalledOnce());
+    expect(blocks.elements()).toEqual([secondBlock, firstBlock]);
     const expectedDetail = {
       dragEl: firstBlock,
       fromEl: el,

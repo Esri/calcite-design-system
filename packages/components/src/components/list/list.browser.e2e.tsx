@@ -1101,9 +1101,9 @@ describe("drag and drop", () => {
       const lastItem = page.getBySelector("#source-last").element();
       const handle = page.getBySelector("#source-item calcite-sort-handle");
       const target = page.getBySelector("#destination-item").element();
-      const ended = new Promise<void>((resolve) =>
-        source.addEventListener("calciteListDragEnd", () => resolve(), { once: true }),
-      );
+      const ended = vi.fn();
+      source.addEventListener("calciteListDragEnd", ended);
+      onTestFinished(() => commands.mouseUp());
       await expect.element(handle).toBeVisible();
 
       await dragAndDrop(handle.element(), target, "bottom", { skipPointerUp: true });
@@ -1113,12 +1113,23 @@ describe("drag and drop", () => {
       }
       destination.remove();
       await commands.mouseUp();
-      await ended;
+      await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
 
       expect(page.getBySelector("#source > calcite-list-item").elements()).toEqual(
         siblingState === "retained"
           ? [sourceItem, originalSibling, lastItem]
           : [lastItem, sourceItem],
+      );
+      expect(ended).toHaveBeenCalledWith(
+        expect.objectContaining({
+          detail: expect.objectContaining({
+            fromEl: source,
+            toEl: source,
+            dragEl: sourceItem,
+            oldIndex: 0,
+            newIndex: siblingState === "retained" ? 0 : 1,
+          }),
+        }),
       );
     },
   );
@@ -1556,11 +1567,14 @@ describe("drag and drop", () => {
     await expect.element(handle).toBeVisible();
     const original = item.element();
     original.setAttribute("label", "Root sibling");
+    const started = waitForEvent(el, "calciteListDragStart");
     const ended = waitForEvent(el, "calciteListDragEnd");
     onTestFinished(() => commands.mouseUp());
 
     await dragAndDrop(handle.element(), target.element(), "bottom", {
-      moveSteps: 20,
+      afterFirstMove: () => started,
+      // Avoid reordering the source list on the way to its nested destination.
+      moveSteps: 1,
       skipPointerUp: true,
     });
     await expect.poll(() => original.parentElement).toBe(destination.element());
@@ -3086,6 +3100,85 @@ describe("drag and drop", () => {
 
       await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
       expect(dragged.parentElement).toBe(pullOnly ? source : destination);
+    },
+  );
+
+  it("copies the original content when cloning is enabled by a drag-start listener", async () => {
+    const { el: source } = await mount<List>(
+      <div>
+        <calcite-list drag-enabled group="snapshot" id="source" label="Source">
+          <calcite-list-item id="dragged" label="Dragged item">
+            <span slot="content-bottom">Before drag</span>
+          </calcite-list-item>
+        </calcite-list>
+        <calcite-list drag-enabled group="snapshot" id="destination" label="Destination">
+          <calcite-list-item id="target" label="Target" />
+        </calcite-list>
+      </div>,
+    );
+    const handle = page.getBySelector("#dragged calcite-sort-handle");
+    const dragged = page.getBySelector("#dragged").element();
+    const target = page.getBySelector("#target").element();
+    const ended = vi.fn();
+    const started = vi.fn(() => {
+      source.canPull = () => "clone";
+      dragged.setAttribute("data-snapshot", "during");
+      dragged.querySelector("span")!.textContent = "During drag";
+    });
+    dragged.setAttribute("data-snapshot", "before");
+    source.addEventListener("calciteListDragStart", started);
+    source.addEventListener("calciteListDragEnd", ended);
+    onTestFinished(() => commands.mouseUp());
+
+    await expect.element(handle).toBeVisible();
+    await dragAndDrop(handle.element(), target, "bottom", {
+      afterFirstMove: () => vi.waitFor(() => expect(started).toHaveBeenCalledOnce()),
+    });
+    await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce());
+
+    const copy = page.getBySelector("#source > calcite-list-item");
+    await expect.element(copy).toHaveAttribute("data-snapshot", "before");
+    await expect.element(copy.getByText("Before drag")).toBeVisible();
+    await expect
+      .element(page.getBySelector("#destination > #dragged"))
+      .toHaveAttribute("data-snapshot", "during");
+  });
+
+  it.each(["outside the handle", "initially disabled", "disabled after setup"] as const)(
+    "does not start a pointer drag when %s",
+    async (scenario) => {
+      const { el } = await mount<List>(
+        <calcite-list drag-enabled>
+          <calcite-list-item dragDisabled={scenario === "initially disabled"} label="First">
+            <span slot="content-bottom">Outside the handle</span>
+          </calcite-list-item>
+          <calcite-list-item label="Second" />
+        </calcite-list>,
+      );
+      const items = page.getBySelector("calcite-list > calcite-list-item");
+      const first = items.nth(0);
+      const handle = first.getBySelector("calcite-sort-handle");
+      await expect.element(handle).toBeVisible();
+      const firstItem = first.element() as ListItem["el"];
+      const secondItem = items.nth(1).element();
+      if (scenario === "disabled after setup") {
+        firstItem.dragDisabled = true;
+      }
+      await expect.element(handle).toHaveProperty("disabled", scenario !== "outside the handle");
+      const started = vi.fn();
+      const sorted = vi.fn();
+      el.addEventListener("calciteListDragStart", started);
+      el.addEventListener("calciteListOrderChange", sorted);
+      onTestFinished(() => commands.mouseUp());
+
+      const activator =
+        scenario === "outside the handle" ? first.getByText("Outside the handle") : handle;
+      await dragAndDrop(activator.element(), secondItem, "bottom");
+      await afterNextFrame();
+
+      expect(started).not.toHaveBeenCalled();
+      expect(sorted).not.toHaveBeenCalled();
+      expect(items.elements()).toEqual([firstItem, secondItem]);
     },
   );
 });

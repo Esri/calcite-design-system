@@ -31,7 +31,7 @@ interface ActiveDrag {
   oldParent: HTMLElement;
   nextSibling: ChildNode | null;
   placeholderBlockSize: string;
-  copy?: HTMLElement;
+  copy: HTMLElement;
   copyObserver?: MutationObserver;
 }
 
@@ -280,7 +280,7 @@ function getAcceptedPullOperation(
 function stopCopyPreview(activeDrag: ActiveDrag): void {
   activeDrag.copyObserver?.disconnect();
   activeDrag.copyObserver = undefined;
-  activeDrag.copy?.remove();
+  activeDrag.copy.remove();
 }
 
 function createSourceCopy(item: HTMLElement): HTMLElement {
@@ -291,10 +291,6 @@ function createSourceCopy(item: HTMLElement): HTMLElement {
   return copy;
 }
 
-function getSourceCopy(activeDrag: ActiveDrag): HTMLElement {
-  return (activeDrag.copy ??= createSourceCopy(activeDrag.item));
-}
-
 function insertSourceCopy(copy: HTMLElement, { oldParent, nextSibling }: ActiveDrag): void {
   if (copy.parentNode !== oldParent) {
     oldParent.insertBefore(copy, nextSibling?.parentNode === oldParent ? nextSibling : null);
@@ -302,11 +298,10 @@ function insertSourceCopy(copy: HTMLElement, { oldParent, nextSibling }: ActiveD
 }
 
 function startCopyPreview(activeDrag: ActiveDrag): void {
-  const copy = getSourceCopy(activeDrag);
   if (activeDrag.copyObserver) {
     return;
   }
-  const { item, oldParent } = activeDrag;
+  const { copy, item, oldParent } = activeDrag;
   const syncCopy = (): void => {
     if (item.parentElement === oldParent) {
       copy.remove();
@@ -507,7 +502,7 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     getSortableRegistration(record, component)?.container.shape ?? new DOMRectangle(component.el);
 
   const isOverSourceReturnTarget = ({ component, copy }: ActiveDrag, position: { x: number; y: number }) =>
-    (copy?.isConnected && new DOMRectangle(copy).containsPoint(position)) ||
+    (copy.isConnected && new DOMRectangle(copy).containsPoint(position)) ||
     (component.group && component.sortDisabled && getContainerShape(component).containsPoint(position));
 
   const flushPendingReset = (): void => {
@@ -596,13 +591,11 @@ function getManagerRecord(document: Document): SortableManagerRecord {
     canceled: boolean,
     dndKitCanceled: boolean,
   ): void => {
-    const { component: fromComponent, item: dragEl, oldIndex } = activeDrag;
+    const { component: fromComponent, copy, item: dragEl, oldIndex } = activeDrag;
     const currentComponent = getSortableComponent(record, dragEl);
     const toComponent = acceptedDrop?.component ?? fromComponent;
     const dropCanceled =
       canceled || currentComponent !== toComponent || !isDropInteractive(fromComponent, toComponent, dragEl);
-    const newIndex = dropCanceled ? oldIndex : getSortableItems(toComponent).indexOf(dragEl);
-
     activeDrag.copyObserver?.disconnect();
     if (dropCanceled) {
       const removedDestination =
@@ -616,16 +609,18 @@ function getManagerRecord(document: Document): SortableManagerRecord {
       }
     }
     if (!dropCanceled && acceptedDrop?.operation === "clone") {
-      const copy = getSourceCopy(activeDrag);
       insertSourceCopy(copy, activeDrag);
       copy.removeAttribute("data-dnd-placeholder");
       copy.inert = dragEl.inert;
     } else {
-      activeDrag.copy?.remove();
+      copy.remove();
     }
 
+    const finalComponent = dropCanceled ? fromComponent : toComponent;
+    const finalIndex = getSortableItems(finalComponent).indexOf(dragEl);
+    const newIndex = dropCanceled && finalIndex === -1 ? oldIndex : finalIndex;
     const makeDetail = (): DragDetail =>
-      makeDragDetail(fromComponent.el, dropCanceled ? fromComponent.el : toComponent.el, dragEl, oldIndex, newIndex);
+      makeDragDetail(fromComponent.el, finalComponent.el, dragEl, oldIndex, newIndex);
     const orderChanged = !dropCanceled && (fromComponent !== toComponent || oldIndex !== newIndex);
     endGlobalDrag();
     if (orderChanged) {
@@ -769,7 +764,8 @@ function getManagerRecord(document: Document): SortableManagerRecord {
         return;
       }
 
-      const copy = component.group && component.canPull ? createSourceCopy(item) : undefined;
+      // Capture the source before drag-start listeners can enable cloning or mutate the item.
+      const copy = createSourceCopy(item);
       const { width, height } = item.getBoundingClientRect();
       const placeholderBlockSize = `${getComputedStyle(item).writingMode === "horizontal-tb" ? height : width}px`;
       item.style.setProperty(placeholderBlockSizeProperty, placeholderBlockSize);
