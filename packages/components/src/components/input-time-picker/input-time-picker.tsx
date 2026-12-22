@@ -384,7 +384,7 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
   @property() placeholder?: string;
 
   /**
-   * Specifies the `calcite-time-picker`'s placement.
+   * Specifies the `calcite-time-picker`'s placement relative to the input.
    *
    * @public
    */

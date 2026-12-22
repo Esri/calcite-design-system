@@ -562,7 +562,7 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   @property({ reflect: true, useDefault: true }) placeholderIconFlipRtl = false;
 
   /**
-   * Specifies the component's placement.
+   * Specifies the component's placement relative to the `referenceElement`.
    *
    * @public
    */

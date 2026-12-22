@@ -166,7 +166,7 @@ export class Tooltip extends LitElement implements FloatingUIComponent, Referenc
     "absolute";
 
   /**
-   * Specifies the component's placement.
+   * Specifies the component's placement relative to the `referenceElement`.
    *
    * @public
    */

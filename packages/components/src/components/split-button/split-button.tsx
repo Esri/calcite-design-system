@@ -256,7 +256,7 @@ export class SplitButton extends LitElement {
   @property({ reflect: true }) rel?: string;
 
   /**
-   * Specifies the component's placement.
+   * Specifies the component's placement relative to the container element.
    *
    * @public
    */
