@@ -18,7 +18,7 @@ import {
   topLayer,
   themed,
 } from "../../tests/common";
-import { defaultEndMenuPlacement } from "../../utils/floating-ui";
+import { defaultEndMenuPlacement } from "../../controllers/useFloatingUi";
 import { mockConsole } from "../../tests/utils/logging";
 import { scrolling } from "../../tests/utils/content";
 import type { Panel } from "./panel";
@@ -305,27 +305,32 @@ describe("slots", () => {
   );
 });
 
-it("updates the nested loader scale and visible text while loading", async () => {
+it("updates the nested loader size and visible text while loading", async () => {
   const { el } = await mount("calcite-panel");
   el.style.width = "240px";
   el.style.height = "240px";
   el.loading = true;
-  el.loaderScale = "l";
   el.loaderText = "Loading layers";
 
   const loader = page.getBySelector("calcite-panel calcite-loader");
-  await expect.element(loader).toHaveProperty("scale", "l");
+  await expect.element(loader).toHaveProperty("scale", "m");
+  const rings = loader.getBySelector(".rings");
+  await expect.element(rings).toBeVisible();
+  const automaticSize = rings.element().getBoundingClientRect().width;
+  el.style.setProperty("--calcite-panel-loader-size", "72px");
+  await expect.element(rings).toHaveStyle({ width: "72px", height: "72px" });
   await expect.element(loader.getByText("Loading layers")).toBeVisible();
 
-  el.loaderScale = "s";
+  el.style.setProperty("--calcite-panel-loader-size", "40px");
   el.loaderText = "Loading features";
-  await expect.element(loader).toHaveProperty("scale", "s");
+  await expect.element(rings).toHaveStyle({ width: "40px", height: "40px" });
   await expect.element(loader.getByText("Loading features")).toBeVisible();
   await expect.element(loader.getByText("Loading layers")).not.toBeInTheDocument();
 
-  el.loaderScale = undefined;
+  el.style.removeProperty("--calcite-panel-loader-size");
   el.loaderText = undefined;
   await expect.element(loader).toHaveProperty("scale", "m");
+  await expect.poll(() => rings.element().getBoundingClientRect().width).toBe(automaticSize);
   await expect.element(loader.getByText("Loading features")).not.toBeInTheDocument();
 });
 

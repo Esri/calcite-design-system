@@ -66,7 +66,14 @@ describe("accessible", () => {
 });
 
 describe("defaults", () => {
-  defaults(() => mount("calcite-notice"), [{ propertyName: "scale", defaultValue: "m" }]);
+  defaults(
+    () => mount("calcite-notice"),
+    [
+      { propertyName: "kind", defaultValue: "brand" },
+      { propertyName: "open", defaultValue: false },
+      { propertyName: "scale", defaultValue: "m" },
+    ],
+  );
 });
 
 describe("is focusable", () => {

@@ -83,13 +83,13 @@ export class Switch extends LitElement implements LabelableComponent {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) checked = false;
+  @property({ reflect: true, useDefault: true }) checked = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -129,13 +129,13 @@ export class Switch extends LitElement implements LabelableComponent {
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public

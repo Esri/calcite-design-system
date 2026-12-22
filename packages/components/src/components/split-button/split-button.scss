@@ -19,7 +19,7 @@
   max-inline-size: 100%;
 }
 
-:host([width="auto"]) {
+:host(:is([width="auto"], :not([width]))) {
   inline-size: auto;
 }
 
@@ -27,7 +27,7 @@
   inline-size: 100%;
 }
 
-:host([kind="brand"]) {
+:host(:is([kind="brand"], :not([kind]))) {
   --calcite-internal-split-button-divider-border-color: var(--calcite-color-brand);
   --calcite-internal-split-button-divider-color: var(
     --calcite-theme-color-surface-2,
@@ -61,7 +61,7 @@
 
 :host([appearance="transparent"]) {
   --calcite-internal-split-button-divider-border-color: transparent;
-  &:host([kind="brand"]) {
+  &:host(:is([kind="brand"], :not([kind]))) {
     --calcite-internal-split-button-divider-color: var(--calcite-color-brand);
   }
   &:host([kind="danger"]) {
@@ -79,7 +79,7 @@
 }
 
 :host([appearance="outline"]) {
-  &:host([kind="brand"]),
+  &:host(:is([kind="brand"], :not([kind]))),
   &:host([kind="danger"]),
   &:host([kind="neutral"]),
   &:host([kind="inverse"]) {
@@ -88,7 +88,7 @@
 }
 
 :host([appearance="outline-fill"]) {
-  &:host([kind="brand"]),
+  &:host(:is([kind="brand"], :not([kind]))),
   &:host([kind="danger"]),
   &:host([kind="neutral"]),
   &:host([kind="inverse"]) {
@@ -101,7 +101,7 @@
 
 :host([appearance="outline"]),
 :host([appearance="outline-fill"]) {
-  &:host([kind="brand"]) {
+  &:host(:is([kind="brand"], :not([kind]))) {
     --calcite-internal-split-button-divider-color: var(--calcite-color-brand);
   }
   &:host([kind="danger"]) {
@@ -169,7 +169,7 @@
 
 :host([appearance="outline-fill"]:focus-within),
 :host([appearance="outline"]:focus-within) {
-  &:host([kind="brand"]) {
+  &:host(:is([kind="brand"], :not([kind]))) {
     --calcite-internal-split-button-divider-color: var(--calcite-color-brand-press);
   }
   &:host([kind="danger"]) {

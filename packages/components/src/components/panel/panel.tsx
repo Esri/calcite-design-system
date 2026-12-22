@@ -25,7 +25,7 @@ import {
   FlipPlacement,
   LogicalPlacement,
   OverlayPositioning,
-} from "../../utils/floating-ui";
+} from "../../controllers/useFloatingUi";
 import { CollapseDirection, Scale } from "../types";
 import { useT9n } from "../../controllers/useT9n";
 import type { Alert } from "../alert/alert";
@@ -84,6 +84,12 @@ declare module "@arcgis/lumina" {
      * @public
      */
     "--calcite-panel-background-color": "*";
+    /**
+     * Specifies the size of the loading indicator. When omitted, the size adapts to the component's dimensions.
+     *
+     * @public
+     */
+    "--calcite-panel-loader-size": "*";
     /**
      * Specifies the padding of the component's `content-top` slot.
      *
@@ -386,13 +392,13 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) closable = false;
+  @property({ reflect: true, useDefault: true }) closable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get closed(): boolean {
     return this._closed;
   }
@@ -408,19 +414,19 @@ export class Panel extends LitElement {
    *
    * @public
    */
-  @property() collapseDirection: CollapseDirection = "down";
+  @property({ useDefault: true }) collapseDirection: CollapseDirection = "down";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) collapsed = false;
+  @property({ reflect: true, useDefault: true }) collapsed = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) collapsible = false;
+  @property({ reflect: true, useDefault: true }) collapsible = false;
 
   /**
    * @public
@@ -432,7 +438,7 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -448,9 +454,8 @@ export class Panel extends LitElement {
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) icon?: IconName;
 
@@ -458,21 +463,13 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
-
-  /**
-   * Specifies the size of the loader. When omitted, the size adapts to the component's dimensions.
-   *
-   * @public
-   */
-  @property() loaderScale?: Scale;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * Specifies the text displayed by the loader.
@@ -486,7 +483,7 @@ export class Panel extends LitElement {
    *
    * @internal
    */
-  @property() focusTrapEnabledByParent = false;
+  @property({ useDefault: true }) focusTrapEnabledByParent = false;
 
   /**
    * When `true`, disables focus trapping and dialog semantics.
@@ -494,7 +491,7 @@ export class Panel extends LitElement {
    * @public
    * @since 6.0
    */
-  @property() focusTrapDisabled = false;
+  @property({ useDefault: true }) focusTrapDisabled = false;
 
   /**
    * @copyDoc
@@ -511,14 +508,14 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) menuOpen = false;
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
   /**
-   * Determines where the action menu will be positioned.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
+  @property({ reflect: true, useDefault: true }) menuPlacement: LogicalPlacement =
+    defaultEndMenuPlacement;
 
   /**
    * @public
@@ -530,20 +527,21 @@ export class Panel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   //#endregion
 
@@ -572,9 +570,8 @@ export class Panel extends LitElement {
   }
 
   /**
-   * Updates the element(s) that are included in the focus-trap of the component.
-   *
-   * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
+   * @copyDoc
+   * @param extraContainers
    */
   @method()
   async updateFocusTrapElements(
@@ -634,7 +631,11 @@ export class Panel extends LitElement {
   }
 
   override willUpdate(changes: PropertyValues<this>): void {
-    if (changes.has("collapsed") && this.hasUpdated) {
+    if (
+      changes.has("collapsed") &&
+      changes.get("collapsed") !== this.collapsed &&
+      this.hasUpdated
+    ) {
       if (this.collapsed) {
         this.calcitePanelCollapse.emit();
       } else {
@@ -1193,13 +1194,7 @@ export class Panel extends LitElement {
     return (
       <this.interactiveContainer disabled={disabled}>
         {panelNode}
-        {loading ? (
-          <calcite-scrim
-            loaderScale={this.loaderScale}
-            loaderText={this.loaderText}
-            loading={loading}
-          />
-        ) : null}
+        {loading ? <calcite-scrim loaderText={this.loaderText} loading={loading} /> : null}
       </this.interactiveContainer>
     );
   }

@@ -45,10 +45,6 @@ describe("defaults", () => {
         defaultValue: false,
       },
       {
-        propertyName: "depth",
-        defaultValue: 0,
-      },
-      {
         propertyName: "hasChildren",
         defaultValue: false,
       },

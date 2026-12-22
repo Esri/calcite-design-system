@@ -59,22 +59,22 @@ export class Tree extends LitElement {
 
   //#region Public Properties
 
-  @property({ reflect: true }) child = false;
+  @property({ reflect: true, useDefault: true }) child = false;
 
   /**
    * When `true`, displays indentation guide lines.
    *
    * @public
    */
-  @property({ reflect: true }) lines = false;
+  @property({ reflect: true, useDefault: true }) lines = false;
 
-  @property() parentExpanded = false;
+  @property({ useDefault: true }) parentExpanded = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the component's selected items.
@@ -82,7 +82,7 @@ export class Tree extends LitElement {
    * @public
    * @readonly
    */
-  @property() selectedItems: TreeItem["el"][] = [];
+  @property({ useDefault: true }) selectedItems: TreeItem["el"][] = [];
 
   /**
    * Specifies the selection mode of the component.
@@ -97,7 +97,7 @@ export class Tree extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: SelectionMode = "single";
+  @property({ reflect: true, useDefault: true }) selectionMode: SelectionMode = "single";
 
   //#endregion
 
@@ -126,6 +126,13 @@ export class Tree extends LitElement {
     this.listen("keydown", this.keyDownHandler);
   }
 
+  override connectedCallback(): void {
+    if (this.hasUpdated) {
+      // Reconnecting can change the parent without changing a reactive property.
+      this.requestUpdate();
+    }
+  }
+
   override willUpdate(changes: PropertyValues<this>): void {
     /* TODO: [MIGRATION] First time Lit calls willUpdate(), changes will include not just properties provided by the user, but also any default values your component set.
     To account for this semantics change, the checks for (this.hasUpdated || value != defaultValue) was added in this method
@@ -137,9 +144,17 @@ export class Tree extends LitElement {
 
     const parent: Tree["el"] | undefined =
       this.el.parentElement?.closest("calcite-tree") ?? undefined;
-    this.lines = parent ? parent.lines : this.lines;
-    this.scale = parent ? parent.scale : this.scale;
-    this.selectionMode = parent ? parent.selectionMode : this.selectionMode;
+    if (parent) {
+      if (this.lines !== parent.lines) {
+        this.lines = parent.lines;
+      }
+      if (this.scale !== parent.scale) {
+        this.scale = parent.scale;
+      }
+      if (this.selectionMode !== parent.selectionMode) {
+        this.selectionMode = parent.selectionMode;
+      }
+    }
     this.child = !!parent;
   }
 
@@ -401,15 +416,20 @@ export class Tree extends LitElement {
     }
 
     childItemsWithNoChildren.forEach((el) => {
-      el.selected = futureSelected;
+      if (el.selected !== futureSelected) {
+        el.selected = futureSelected;
+      }
       el.indeterminate = false;
     });
 
     function updateItemState(childItems: TreeItem["el"][], item: TreeItem["el"]): void {
       const selected = childItems.filter((child) => child.selected);
       const unselected = childItems.filter((child) => !child.selected);
+      const allSelected = selected.length === childItems.length;
 
-      item.selected = selected.length === childItems.length;
+      if (item.selected !== allSelected) {
+        item.selected = allSelected;
+      }
       item.indeterminate = selected.length > 0 && unselected.length > 0;
     }
 
@@ -425,7 +445,9 @@ export class Tree extends LitElement {
       if (item.hasChildren) {
         updateItemState(childItems, item);
       } else {
-        item.selected = futureSelected;
+        if (item.selected !== futureSelected) {
+          item.selected = futureSelected;
+        }
         item.indeterminate = false;
       }
     }
@@ -434,14 +456,17 @@ export class Tree extends LitElement {
       const descendants = nodeListToArray(ancestor.querySelectorAll("calcite-tree-item"));
       const activeDescendants = descendants.filter((el) => el.selected);
       if (activeDescendants.length === 0) {
-        ancestor.selected = false;
+        ancestor.selected &&= false;
         ancestor.indeterminate = false;
         return;
       }
 
       const indeterminate = activeDescendants.length < descendants.length;
       ancestor.indeterminate = indeterminate;
-      ancestor.selected = !indeterminate;
+      const selected = !indeterminate;
+      if (ancestor.selected !== selected) {
+        ancestor.selected = selected;
+      }
     });
 
     this.selectedItems = this.getSelectedItems();

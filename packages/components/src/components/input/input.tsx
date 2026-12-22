@@ -307,7 +307,7 @@ export class Input
   private numberButtonWrapperRef = createRef<HTMLDivElement>();
 
   /** @private */
-  @property({ attribute: false }) get affixWidth(): UseAffixWidth {
+  @property({ attribute: false, useDefault: true }) get affixWidth(): UseAffixWidth {
     return this._affixWidth;
   }
 
@@ -444,7 +444,8 @@ export class Input
    *
    * @public
    */
-  @property({ reflect: true }) alignment: Extract<"start" | "end", Alignment> = "start";
+  @property({ reflect: true, useDefault: true }) alignment: Extract<"start" | "end", Alignment> =
+    "start";
 
   /**
    * Specifies ARIA properties for the component's native input.
@@ -477,25 +478,25 @@ export class Input
    *
    * @public
    */
-  @property({ reflect: true }) clearable = false;
+  @property({ reflect: true, useDefault: true }) clearable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) inlineEditing = false;
+  @property({ reflect: true, useDefault: true }) inlineEditing = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true, converter: inlineEditConverter }) inlineEdit:
+  @property({ reflect: true, converter: inlineEditConverter, useDefault: true }) inlineEdit:
     | boolean
     | "controls-disabled" = false;
 
@@ -524,12 +525,11 @@ export class Input
    *
    * @public
    */
-  @property({ reflect: true }) groupSeparator = false;
+  @property({ reflect: true, useDefault: true }) groupSeparator = false;
 
   /**
-   * When `true`, displays a default recommended icon. Alternatively, pass a Calcite UI Icon name to display a specific icon.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) icon?: IconName | boolean;
 
@@ -537,7 +537,7 @@ export class Input
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * @public
@@ -552,16 +552,15 @@ export class Input
   @property() labelText?: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * When `true`, uses locale formatting for numbers.
    */
-  @property() localeFormat = false;
+  @property({ useDefault: true }) localeFormat = false;
 
   /**
    * When the component resides in a form,
@@ -609,7 +608,7 @@ export class Input
    * @public
    * @see [MDN - step](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/multiple)
    */
-  @property() multiple = false;
+  @property({ useDefault: true }) multiple = false;
 
   /**
    * @public
@@ -623,22 +622,17 @@ export class Input
    *
    * @public
    */
-  @property({ reflect: true }) numberButtonType: InputPlacement = "vertical";
+  @property({ reflect: true, useDefault: true }) numberButtonType: InputPlacement = "vertical";
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 
   /**
-   * When the component resides in a form,
-   * specifies a regular expression (regex) pattern the component's `value` must match for validation.
-   * Read the native attribute's documentation on MDN for more info.
-   *
    * @public
-   * @see [MDN - step](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/pattern)
+   * @copyDoc
    */
   @property() pattern?: string;
 
@@ -662,7 +656,7 @@ export class Input
    * @public
    * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
@@ -670,20 +664,19 @@ export class Input
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * Specifies the input field's status, which determines message and icons.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * Specifies the granularity the component's `value` must adhere to.
@@ -706,7 +699,7 @@ export class Input
    *
    * @public
    */
-  @property({ reflect: true }) type:
+  @property({ reflect: true, useDefault: true }) type:
     | "color"
     | "date"
     | "datetime-local"
@@ -749,7 +742,7 @@ export class Input
    *
    * @public
    */
-  @property()
+  @property({ useDefault: true })
   get value(): string {
     return this._value;
   }
@@ -772,9 +765,8 @@ export class Input
   //#region Public Methods
 
   /**
-   * Selects the text of the component's `value`.
-   *
    * @public
+   * @copyDoc
    */
   @method()
   async selectText(): Promise<void> {
@@ -1248,6 +1240,7 @@ export class Input
       return;
     }
 
+    const inputElement = event.currentTarget as HTMLInputElement;
     const value = this.valueForEditing;
 
     if (value === "Infinity" || value === "-Infinity") {
@@ -1286,14 +1279,13 @@ export class Input
       if (event.key === "Enter") {
         if (this.isStagingInlineEditingValue) {
           event.preventDefault();
-          const input = event.currentTarget as HTMLInputElement;
           if (!this.inlineEditControlsDisabled) {
             await this.inlineEditManager.confirm(this.inlineEditingBeforeConfirm, (loading) => {
               this.inlineEditingLoading = loading;
             });
             this.focusEnableInlineEditingButton();
           } else {
-            input.blur();
+            inputElement.blur();
           }
           return;
         }
@@ -1307,26 +1299,31 @@ export class Input
       useGrouping: this.groupSeparator,
     };
     if (event.key === numberStringFormatter.decimal) {
-      if (!value && !this.childNumberRef.value?.value) {
+      const decimalIndex = inputElement.value.indexOf(numberStringFormatter.decimal);
+      if (!value && !inputElement.value) {
         return;
       }
-      if (value && this.childNumberRef.value?.value.indexOf(numberStringFormatter.decimal) === -1) {
+      if (value && decimalIndex === -1) {
+        return;
+      }
+      if (
+        value &&
+        Number(decimalIndex) >= Number(inputElement.selectionStart) &&
+        Number(decimalIndex) < Number(inputElement.selectionEnd)
+      ) {
         return;
       }
     }
     if (/[eE]/.test(event.key)) {
-      if (!value && !this.childNumberRef.value?.value) {
+      if (!value && !inputElement.value) {
         return;
       }
-      if (value && this.childNumberRef.value && !/[eE]/.test(this.childNumberRef.value.value)) {
+      if (value && !/[eE]/.test(inputElement.value)) {
         return;
       }
     }
-
-    if (event.key === "-") {
-      if (this.childNumberRef.value && this.childNumberRef.value.value.split("-").length <= 2) {
-        return;
-      }
+    if (event.key === "-" && inputElement.value.split("-").length <= 2) {
+      return;
     }
     event.preventDefault();
   }
@@ -1440,7 +1437,8 @@ export class Input
             ? sanitizedValue
             : "";
 
-      let newLocalizedValue = numberStringFormatter.localize(value);
+      let newLocalizedValue =
+        value === "." ? numberStringFormatter.decimal : numberStringFormatter.localize(value);
 
       if (origin !== "connected" && !hasTrailingDecimalSeparator) {
         newLocalizedValue = addLocalizedTrailingDecimalZeros(

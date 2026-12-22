@@ -1,7 +1,7 @@
 {
-  "close": "Close",
-  "collapse": "Collapse",
-  "expand": "Expand",
+  "close": "Đóng",
+  "collapse": "Thu gọn",
+  "expand": "Mở rộng",
   "filterEnabled": "Bộ lọc đã được bật.",
   "total": "Tổng số mục: {count}."
 }

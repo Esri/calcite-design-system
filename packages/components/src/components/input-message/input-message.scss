@@ -34,7 +34,7 @@
   color: var(--calcite-input-message-icon-color, var(--calcite-icon-color, var(--calcite-color-status-success)));
 }
 
-:host([status="idle"]) .calcite-input-message-icon {
+:host(:is([status="idle"], :not([status]))) .calcite-input-message-icon {
   color: var(--calcite-input-message-icon-color, var(--calcite-icon-color, var(--calcite-color-brand)));
 }
 
@@ -42,7 +42,7 @@
   @include shared.text-n3h();
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   @include shared.text-n2h();
 }
 

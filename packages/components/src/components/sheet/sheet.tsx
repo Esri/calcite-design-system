@@ -31,10 +31,10 @@ import { Panel } from "../panel/panel";
 import { HeadingLevel } from "../functional/Heading";
 import {
   defaultEndMenuPlacement,
-  FlipPlacement,
-  LogicalPlacement,
-  OverlayPositioning,
-} from "../../utils/floating-ui";
+  type FlipPlacement,
+  type LogicalPlacement,
+  type OverlayPositioning,
+} from "../../controllers/useFloatingUi";
 import { useTopLayer } from "../../controllers/useTopLayer";
 import { CSS, ICONS, IDS, SLOTS } from "./resources";
 import { DisplayMode } from "./types";
@@ -470,7 +470,7 @@ export class Sheet extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) closeDisabled = false;
+  @property({ reflect: true, useDefault: true }) closeDisabled = false;
 
   /**
    * @public
@@ -482,7 +482,7 @@ export class Sheet extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -507,14 +507,14 @@ export class Sheet extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * When `true`, a busy indicator is displayed.
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -526,26 +526,28 @@ export class Sheet extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) menuOpen = false;
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
   /**
    * Determines where the action menu will be positioned.
    *
    * @public
    */
-  @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
+  @property({ reflect: true, useDefault: true }) menuPlacement: LogicalPlacement =
+    defaultEndMenuPlacement;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the component's display mode.
@@ -555,13 +557,13 @@ export class Sheet extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) displayMode: DisplayMode = "overlay";
+  @property({ reflect: true, useDefault: true }) displayMode: DisplayMode = "overlay";
 
   /**
    * This internal property, managed by a containing calcite-shell, is used
    * to inform the component if special configuration or styles are needed
    */
-  @property({ reflect: true }) embedded = false;
+  @property({ reflect: true, useDefault: true }) embedded = false;
 
   /**
    * When `true`, disables the default close on escape behavior.
@@ -570,7 +572,7 @@ export class Sheet extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) escapeDisabled = false;
+  @property({ reflect: true, useDefault: true }) escapeDisabled = false;
 
   /**
    * When `true` and `modal` is `false`, prevents focus trapping.
@@ -579,7 +581,7 @@ export class Sheet extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
   /**
    * @public
@@ -591,7 +593,7 @@ export class Sheet extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) height: Height = "m";
+  @property({ reflect: true, useDefault: true }) height: Height = "m";
 
   /**
    * @public
@@ -611,14 +613,14 @@ export class Sheet extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) modal = false;
+  @property({ reflect: true, useDefault: true }) modal = false;
 
   /**
    * When `true`, displays and positions the component.
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get open(): boolean {
     return this._open;
   }
@@ -632,42 +634,42 @@ export class Sheet extends LitElement {
   /**
    * Tracks the component's rendered open state and preserves its styles while `beforeClose` is pending.
    */
-  @property({ reflect: true }) opened = false;
+  @property({ reflect: true, useDefault: true }) opened = false;
 
   /**
    * When `true` and `modal` is `true`, disables the closing of the component when clicked outside.
    *
    * @public
    */
-  @property({ reflect: true }) outsideCloseDisabled = false;
+  @property({ reflect: true, useDefault: true }) outsideCloseDisabled = false;
 
   /**
    * Determines where the component will be positioned.
    *
    * @public
    */
-  @property({ reflect: true }) position: LogicalFlowPosition = "inline-start";
+  @property({ reflect: true, useDefault: true }) position: LogicalFlowPosition = "inline-start";
 
   /**
    * When `true`, the component is resizable.
    *
    * @public
    */
-  @property({ reflect: true }) resizable = false;
+  @property({ reflect: true, useDefault: true }) resizable = false;
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the component's width.
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<Width, Scale> = "m";
+  @property({ reflect: true, useDefault: true }) width: Extract<Width, Scale> = "m";
 
   //#endregion
 
@@ -696,10 +698,9 @@ export class Sheet extends LitElement {
   }
 
   /**
-   * Updates the element(s) that are included in the component's focus-trap.
-   *
    * @public
-   * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
+   * @copyDoc
+   * @param extraContainers
    */
   @method()
   async updateFocusTrapElements(
@@ -710,12 +711,8 @@ export class Sheet extends LitElement {
   }
 
   /**
-   * Updates the component's size by setting its inline and/or block dimensions.
-   *
-   * Use this method to programmatically override the component's width (inline) and/or height (block).
-   * Pass `null` to clear the override and revert to the default or CSS variable size.
-   *
    * @public
+   * @copyDoc
    * @param size
    */
   @method()
@@ -786,6 +783,7 @@ export class Sheet extends LitElement {
     Docs: https://webgis.esri.com/arcgis-components/?path=/docs/lumina-transition-from-stencil--docs#watching-for-property-changes */
     if (
       changes.has("opened") &&
+      changes.get("opened") !== this.opened &&
       (this.hasUpdated || this.opened !== false) &&
       this.transitionRef.value
     ) {
@@ -800,7 +798,7 @@ export class Sheet extends LitElement {
       (changes.has("open") && (this.hasUpdated || this.open !== false)) ||
       (changes.has("position") && (this.hasUpdated || this.position !== "inline-start")) ||
       (changes.has("resizable") && (this.hasUpdated || this.resizable !== false)) ||
-      changes.has("disabled") ||
+      (changes.has("disabled") && changes.get("disabled") !== this.disabled) ||
       changes.has("direction")
     ) {
       this.refreshResize();
@@ -808,7 +806,9 @@ export class Sheet extends LitElement {
   }
 
   override updated(changes: PropertyValues<this>): void {
-    if (changes.has("disabled") && this.modal && this.open) {
+    const disabledChanged = changes.has("disabled") && changes.get("disabled") !== this.disabled;
+
+    if (disabledChanged && this.modal && this.open) {
       this.focusTrap.updateContainerElements();
 
       if (this.disabled) {
@@ -820,7 +820,7 @@ export class Sheet extends LitElement {
       !changes.has("open") &&
       (changes.has("focusTrapDisabled") ||
         changes.has("modal") ||
-        (changes.has("disabled") && !this.modal)) &&
+        (disabledChanged && !this.modal)) &&
       this.open
     ) {
       if (this.focusTrapDisabledOverride()) {

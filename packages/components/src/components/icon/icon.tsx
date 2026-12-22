@@ -58,15 +58,12 @@ export class Icon extends LitElement {
    *
    * @public
    */
-  @property({
-    reflect: true,
-  })
+  @property({ reflect: true, useDefault: true })
   flipRtl = false;
 
   /**
-   * Specifies an icon to display.
-   *
    * @public
+   * @copyDoc
    * @see [Calcite UI Icons](https://developers.arcgis.com/calcite-design-system/icons).
    */
   @property({ reflect: true }) icon?: IconName;
@@ -76,7 +73,7 @@ export class Icon extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) preload = false;
+  @property({ reflect: true, useDefault: true }) preload = false;
 
   /**
    * @public
@@ -84,6 +81,7 @@ export class Icon extends LitElement {
    */
   @property({
     reflect: true,
+    useDefault: true,
   })
   scale: Scale = "m";
 
