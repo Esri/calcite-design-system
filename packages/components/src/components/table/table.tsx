@@ -411,9 +411,8 @@ export class Table extends LitElement {
     "interactive";
 
   /**
-   * Specifies the layout of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) layout: TableLayout = "auto";
 

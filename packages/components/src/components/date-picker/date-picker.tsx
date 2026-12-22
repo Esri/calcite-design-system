@@ -272,9 +272,8 @@ export class DatePicker extends LitElement {
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
   /**
-   * Defines the component's layout.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) layout: "horizontal" | "vertical" = "horizontal";
 

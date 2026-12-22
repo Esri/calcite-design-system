@@ -57,9 +57,8 @@ export class Menu extends LitElement {
   @property() label!: string;
 
   /**
-   * Specifies the layout of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) layout: Layout = "horizontal";
 

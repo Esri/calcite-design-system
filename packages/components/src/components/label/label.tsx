@@ -74,9 +74,8 @@ export class Label extends LitElement {
   @property({ reflect: true }) for?: string;
 
   /**
-   * Defines the component's layout in relation to the slotted component. Use `"inline"` positions to wrap the label and slotted component on the same line.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) layout:
     | "block"

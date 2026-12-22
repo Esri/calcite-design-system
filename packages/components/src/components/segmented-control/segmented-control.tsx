@@ -140,9 +140,8 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
   @property({ reflect: true }) form?: string;
 
   /**
-   * Defines the layout of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) layout: Extract<
     "horizontal" | "vertical",

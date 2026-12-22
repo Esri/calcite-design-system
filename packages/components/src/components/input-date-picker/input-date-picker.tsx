@@ -517,9 +517,8 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   @property() labelText?: string;
 
   /**
-   * Defines the component's layout.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) layout: "horizontal" | "vertical" = "horizontal";
 

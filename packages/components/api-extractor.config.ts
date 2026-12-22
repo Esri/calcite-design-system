@@ -226,6 +226,19 @@ When \`"controls-disabled"\` is specified, edits are saved on blur.`,
         labelText: {
           description: "Specifies the component's label text.",
         },
+        layout(_apiProperty, apiClass) {
+          const baseDescription = "Specifies the component's layout.";
+          const descriptionOverrides: Record<string, string> = {
+            ActionBar: "Specifies the layout direction of the actions.",
+            Label: `${baseDescription} The layout is in relation to the slotted component. Use \`"inline"\` positions to wrap the label and slotted component on the same line.`,
+            Tabs: `${baseDescription} The layout controls the \`calcite-tab-nav\`, justifying the \`calcite-tab-title\`s to the start (\`"inline"\`), or across and centered (\`"center"\`).`,
+            TileGroup: `${baseDescription}\n\nUse \`"horizontal"\` for rows, and \`"vertical"\` for a single column.`,
+          };
+
+          return {
+            description: descriptionOverrides[apiClass.name] ?? baseDescription,
+          };
+        },
         loading(_apiProperty, apiClass) {
           const descriptionOverrides: Record<string, string> = {
             SplitButton: "When `true`, a busy indicator is displayed on the primary button.",
@@ -394,8 +407,7 @@ The component should not be placed within its own \`referenceElement\` to avoid 
           const descriptionOverrides: Record<string, string> = {
             AutocompleteItem:
               "When `true`, the component is selected. The parent `calcite-autocomplete` synchronizes this property with its non-empty `value`; declarative selection is preserved when no initial value is provided, but is cleared when a controlled value is explicitly reset.",
-            Card:
-              "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
+            Card: "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
             FlowItem: "When `true`, the component is displayed within a parent `calcite-flow`.",
             ListItem:
               'When `true` and the parent `calcite-list`\'s `selectionMode` is `"single"`, `"single-persist"`, or `"multiple"`, the component is selected.',
