@@ -392,9 +392,6 @@ export class ShellPanel extends LitElement {
   private focusTrap = useFocusTrap<this>({
     focusTrapOptions: {
       fallbackFocus: () => this.containerRef.value!,
-      checkCanFocusTrap: async () => {
-        await this.updateComplete;
-      },
       clickOutsideDeactivates: (event) => {
         const path = event.composedPath();
         const target = path[0] ?? event.target;
@@ -838,13 +835,7 @@ export class ShellPanel extends LitElement {
         this.calciteShellPanelExpand.emit();
       }
     }
-  }
 
-  override firstUpdated(): void {
-    this.observeFocusTrapVisibility();
-  }
-
-  override updated(changes: PropertyValues<this>): void {
     if (
       (changes.has("collapsed") && changes.get("collapsed") !== this.collapsed) ||
       (changes.has("collapseDisabled") &&
@@ -853,6 +844,10 @@ export class ShellPanel extends LitElement {
     ) {
       this.updateFocusTrap();
     }
+  }
+
+  override firstUpdated(): void {
+    this.observeFocusTrapVisibility();
   }
 
   override disconnectedCallback(): void {

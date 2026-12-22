@@ -95,6 +95,14 @@ export function getRootNode(el: Element): Document | ShadowRoot {
   return el.getRootNode() as Document | ShadowRoot;
 }
 
+export function getDeepActiveElement(root: Document | ShadowRoot): Element | null {
+  let activeElement = root.activeElement;
+  while (activeElement?.shadowRoot?.activeElement) {
+    activeElement = activeElement.shadowRoot.activeElement;
+  }
+  return activeElement;
+}
+
 /**
  * This helper returns the node's shadowRoot root node if it exists.
  *
