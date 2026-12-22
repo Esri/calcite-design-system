@@ -73,9 +73,11 @@ type ShellSlottedElementsStoryArgs = {
 
 type ShellPanelSlot = "panel-start" | "panel-end" | "panel-top" | "panel-bottom";
 
+type ActionBarSlot = "action-bar-start" | "action-bar-end" | "action-bar-top" | "action-bar-bottom";
+
 type PanelWithActionBarPositionStoryArgs = {
   shellPanelSlot: ShellPanelSlot;
-  actionBarPosition: Position;
+  actionBarSlot: ActionBarSlot;
   contentBehind: Shell["contentBehind"];
   displayMode: ShellPanel["displayMode"];
   panelContent: "text" | "image";
@@ -393,8 +395,8 @@ const shellSampleContentStyles = `
   </style>
 `;
 
-const renderActionBarHTML = (layout?: ActionBar["layout"]): string => html`
-  <calcite-action-bar ${layout ? `layout="${layout}"` : ""} slot="action-bar">
+const renderActionBarHTML = (layout?: ActionBar["layout"], slot = "action-bar"): string => html`
+  <calcite-action-bar ${layout ? `layout="${layout}"` : ""} slot="${slot}">
     <calcite-action-group>
       <calcite-action text="Save" icon="save" indicator> </calcite-action>
       <calcite-action text="New" icon="map"> </calcite-action>
@@ -416,8 +418,6 @@ const renderActionBarHTML = (layout?: ActionBar["layout"]): string => html`
     </calcite-action-group>
   </calcite-action-bar>
 `;
-
-const actionBarHTML = renderActionBarHTML();
 
 const panelHTML = html`
   <calcite-panel heading="Panel heading" slot="custom-content">
@@ -3819,14 +3819,13 @@ export const shellPanelWithActionBarPositionProp = (args: PanelWithActionBarPosi
       <calcite-shell-panel
         id="shellPanel"
         slot="${args.shellPanelSlot}"
-        action-bar-position="${args.actionBarPosition}"
         display-mode="${args.displayMode}"
         layout="${isHorizontal ? "horizontal" : "vertical"}"
         position="${panelPosition}"
         width="l"
         ${boolean("resizable", args.isResizable)}
       >
-        ${args.includeActionBar ? actionBarHTML : ""} ${panelHTML}
+        ${args.includeActionBar ? renderActionBarHTML(undefined, args.actionBarSlot) : ""} ${panelHTML}
       </calcite-shell-panel>
       <calcite-panel
         >${panelContent}
@@ -3838,7 +3837,7 @@ export const shellPanelWithActionBarPositionProp = (args: PanelWithActionBarPosi
 
 shellPanelWithActionBarPositionProp.args = {
   shellPanelSlot: "panel-start",
-  actionBarPosition: "start",
+  actionBarSlot: "action-bar-start",
   contentBehind: false,
   displayMode: "dock",
   panelContent: "text",
@@ -3852,8 +3851,10 @@ shellPanelWithActionBarPositionProp.argTypes = {
     options: ["panel-start", "panel-end", "panel-top", "panel-bottom"],
     control: { type: "inline-radio" },
   },
-  actionBarPosition: {
-    options: ["start", "end", "top", "bottom"],
+  actionBarSlot: {
+    name: "action bar slot",
+    description: "Places the action bar in the slot.",
+    options: ["action-bar-start", "action-bar-end", "action-bar-top", "action-bar-bottom"],
     control: { type: "inline-radio" },
   },
   contentBehind: {
@@ -3900,7 +3901,7 @@ shellPanelWithActionBarPositionProp.parameters = {
   controls: {
     include: [
       "shellPanelSlot",
-      "actionBarPosition",
+      "action bar slot",
       "contentBehind",
       "displayMode",
       "panelContent",
@@ -3929,14 +3930,13 @@ function renderActionBarPositionPanelSlotItem(config: ActionBarPositionPanelSlot
       <calcite-shell-panel
         id="${config.id}"
         slot="${config.slot}"
-        action-bar-position="${config.actionBarPosition}"
         display-mode="${config.displayMode}"
         layout="${config.layout}"
         position="${config.position}"
         ${config.sizeAttribute}
         ${boolean("resizable", config.resizable)}
       >
-        ${actionBarHTML} ${panelHTML}
+        ${renderActionBarHTML(undefined, `action-bar-${config.actionBarPosition}`)} ${panelHTML}
       </calcite-shell-panel>
       ${actionBarPositionPanelHTML}
     </calcite-shell>
@@ -4102,13 +4102,12 @@ export const shellPanelWithActionBarPositionOverflow = ({
             <calcite-shell-panel
               id="shellPanel-${itemId}"
               slot="${slot}"
-              action-bar-position="${actionBarPosition}"
               layout="vertical"
               position="${position}"
               width="l"
               ${boolean("resizable", resizable)}
             >
-              ${actionBarHTML} ${panelHTML}
+              ${renderActionBarHTML(undefined, `action-bar-${actionBarPosition}`)} ${panelHTML}
             </calcite-shell-panel>
             ${actionBarPositionPanelHTML}
           </calcite-shell>
@@ -4155,17 +4154,16 @@ export const shellPanelWithActionBarPositionPreservesActionBarLayout = (): strin
         style="--calcite-shell-panel-width: 300px; --calcite-shell-panel-max-height: 900px;"
         ><div style="padding: 1rem;">
           A <code>layout</code> set on the Action Bar takes precedence over the <code>layout</code> the
-          <code>action-bar-position</code> prop would otherwise pick.
+          <code>action-bar-${actionBarPosition}</code> slot would otherwise pick.
         </div>
         <calcite-shell-panel
           id="shellPanel-${itemId}"
           slot="${slot}"
-          action-bar-position="${actionBarPosition}"
           layout="${layout}"
           position="${position}"
           resizable
         >
-          ${renderActionBarHTML(actionBarLayout)} ${panelHTML}
+          ${renderActionBarHTML(actionBarLayout, `action-bar-${actionBarPosition}`)} ${panelHTML}
         </calcite-shell-panel>
         ${actionBarPositionPanelHTML}
       </calcite-shell>

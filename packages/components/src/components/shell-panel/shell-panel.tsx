@@ -23,13 +23,7 @@ import {
   type OverlayPositioning,
 } from "../../controllers/useFloatingUi";
 import { SLOTS as PANEL_SLOTS } from "../panel/resources";
-import {
-  getHost,
-  getRootNode,
-  getSlotAssignedElements,
-  getStylePixelValue,
-  slotChangeGetAssignedElements,
-} from "../../utils/dom";
+import { getHost, getRootNode, getSlotAssignedElements, getStylePixelValue } from "../../utils/dom";
 import { createObserver } from "../../utils/observers";
 import { getDimensionClass } from "../../utils/dynamicClasses";
 import { useInteractive } from "../../controllers/useInteractive";
@@ -239,6 +233,24 @@ declare module "@arcgis/lumina" {
   }
 }
 
+const ACTION_BAR_SLOT_POSITIONS: Partial<Record<string, Position>> = {
+  [SLOTS.actionBarStart]: "start",
+  [SLOTS.actionBarEnd]: "end",
+  [SLOTS.actionBarTop]: "top",
+  [SLOTS.actionBarBottom]: "bottom",
+};
+
+/** Returns the placement of a `calcite-action-bar` from the position-specific slot it's assigned to. */
+function getActionBarPosition(actionBar: ActionBar["el"]): Position | undefined {
+  return ACTION_BAR_SLOT_POSITIONS[actionBar.slot];
+}
+
+function isSlottedActionBar(element: Element): element is ActionBar["el"] {
+  return (
+    isActionBar(element) && (element.slot === SLOTS.actionBar || !!getActionBarPosition(element))
+  );
+}
+
 /** @public */
 interface ShellPanelSlots {
   /**
@@ -253,6 +265,30 @@ interface ShellPanelSlots {
    * @public
    */
   "action-bar": Node[];
+  /**
+   * A slot for adding a `calcite-action-bar` to the start of the component's content, with its `layout` derived from the placement.
+   *
+   * @public
+   */
+  "action-bar-start": Node[];
+  /**
+   * A slot for adding a `calcite-action-bar` to the end of the component's content, with its `layout` derived from the placement.
+   *
+   * @public
+   */
+  "action-bar-end": Node[];
+  /**
+   * A slot for adding a `calcite-action-bar` above the component's content, with its `layout` set to `"horizontal"`.
+   *
+   * @public
+   */
+  "action-bar-top": Node[];
+  /**
+   * A slot for adding a `calcite-action-bar` below the component's content, with its `layout` set to `"horizontal"`.
+   *
+   * @public
+   */
+  "action-bar-bottom": Node[];
   /**
    * A slot for displaying custom content in place of the built-in panel.
    *
@@ -376,10 +412,8 @@ export class ShellPanel extends LitElement {
 
   private actionBars: ActionBar["el"][] = [];
 
-  private actionBar?: ActionBar["el"];
-
-  /** The layout last derived for the slotted action bar, so it isn't mistaken for a developer-set layout. */
-  private derivedActionBarLayout?: ActionBar["layout"];
+  /** The layout last derived for each slotted action bar, so it isn't mistaken for a developer-set layout. */
+  private derivedActionBarLayouts = new WeakMap<ActionBar["el"], ActionBar["layout"]>();
 
   private actionBarContainerEl?: HTMLDivElement;
 
@@ -534,6 +568,9 @@ export class ShellPanel extends LitElement {
 
   @state() isActionBarExpanded = false;
 
+  /** The placement of the first slotted action bar, which determines the panel's action bar position. */
+  @state() actionBarPlacement?: Position;
+
   @state() headingSlotElements: HTMLElement[] = [];
 
   //#endregion
@@ -541,17 +578,9 @@ export class ShellPanel extends LitElement {
   //#region Public Properties
 
   /**
-   * Specifies the placement of the `calcite-action-bar` (when slotted).
-   *
-   * When set, the `calcite-action-bar`'s `layout` is derived from this value: `"top"` and `"bottom"` use `"horizontal"`, while `"start"` and `"end"` use `"vertical"`.
-   * A `"horizontal"` or `"grid"` `layout` set on the `calcite-action-bar` takes precedence. Since `"vertical"` is the `calcite-action-bar`'s default, it is always derived.
+   * When `true`, disables focus trapping and the internal panel's close button, which collapses the component's content area.
    *
    * @public
-   */
-  @property({ reflect: true }) actionBarPosition?: Position;
-
-  /**
-   * When `true`, disables focus trapping and the internal panel's close button, which collapses the component's content area.
    *
    * @public
    */
@@ -781,7 +810,7 @@ export class ShellPanel extends LitElement {
 
   //#region Events
 
-  calciteInternalShellPanelActionBarPositionChange = createEvent({ cancelable: false });
+  calciteInternalShellPanelActionBarSlotChange = createEvent({ cancelable: false });
 
   calciteInternalShellPanelResizableChange = createEvent({ cancelable: false });
 
@@ -848,7 +877,7 @@ export class ShellPanel extends LitElement {
     let shouldRefreshResize = false;
 
     if (changes.has("layout") && (this.hasUpdated || this.layout !== "vertical")) {
-      this.setActionBarLayout(this.actionBar);
+      this.setActionBarLayouts();
       this.updateSizeInternal({ inline: null, block: null }); // we clear sizing as it won't be applicable across axes
       shouldRefreshResize = true;
     }
@@ -876,8 +905,8 @@ export class ShellPanel extends LitElement {
     if (shouldRefreshResize) {
       this.refreshResize();
     }
-    if ((changes.has("actionBarPosition") || changes.has("position")) && this.hasUpdated) {
-      this.setActionBarLayout(this.actionBar);
+    if (changes.has("position") && this.hasUpdated) {
+      this.setActionBarLayouts();
     }
     if (changes.has("resizable") && this.hasUpdated) {
       this.calciteInternalShellPanelResizableChange.emit();
@@ -900,9 +929,6 @@ export class ShellPanel extends LitElement {
   }
 
   override updated(changes: PropertyValues<this>): void {
-    if (changes.has("actionBarPosition")) {
-      this.calciteInternalShellPanelActionBarPositionChange.emit();
-    }
     if (
       (changes.has("collapsed") && changes.get("collapsed") !== this.collapsed) ||
       (changes.has("collapseDisabled") &&
@@ -919,9 +945,7 @@ export class ShellPanel extends LitElement {
     if (this.actionBarContainerEl) {
       this.actionBarResizeObserver?.unobserve(this.actionBarContainerEl);
     }
-    if (this.actionBar) {
-      this.actionBarResizeObserver?.unobserve(this.actionBar);
-    }
+    this.actionBars.forEach((actionBar) => this.actionBarResizeObserver?.unobserve(actionBar));
     this.visibilityResizeObserver?.disconnect();
     this.visibilityMutationObserver?.disconnect();
     this.visibilityMutationObserver = undefined;
@@ -1165,9 +1189,9 @@ export class ShellPanel extends LitElement {
   }
 
   private getBlockBounds(content: HTMLElement): { min: number; max: number } {
-    const { actionBarPosition, containerRef, displayMode, layout } = this;
+    const { actionBarPlacement, containerRef, displayMode, layout } = this;
     const boundsContainer =
-      layout === "horizontal" && actionBarPosition && displayMode !== "overlay"
+      layout === "horizontal" && actionBarPlacement && displayMode !== "overlay"
         ? containerRef.value
         : undefined;
     const computedStyle = window.getComputedStyle(boundsContainer ?? content);
@@ -1395,64 +1419,59 @@ export class ShellPanel extends LitElement {
     }
     const rect = this.actionBarContainerEl.getBoundingClientRect();
     const width = rect.width;
-    const height = this.actionBar?.getBoundingClientRect().height ?? 0;
+    const height = this.actionBars[0]?.getBoundingClientRect().height ?? 0;
     this.el.style.setProperty("--calcite-internal-shell-panel-action-bar-width", `${width}px`);
     this.el.style.setProperty("--calcite-internal-shell-panel-action-bar-height", `${height}px`);
   }
 
-  private setActionBarLayout(actionBar?: ActionBar["el"]): void {
-    if (!actionBar) {
-      return;
-    }
+  private setActionBarLayouts(): void {
+    this.actionBars.forEach((actionBar) => this.setActionBarLayout(actionBar));
+  }
+
+  private setActionBarLayout(actionBar: ActionBar["el"]): void {
+    const actionBarPosition = getActionBarPosition(actionBar);
 
     actionBar.position =
-      this.layout === "vertical"
-        ? this.position
-        : this.actionBarPosition === "end"
-          ? "end"
-          : "start";
+      this.layout === "vertical" ? this.position : actionBarPosition === "end" ? "end" : "start";
 
-    if (this.actionBarPosition) {
+    if (actionBarPosition) {
       const { layout } = actionBar;
+      const derivedLayout = this.derivedActionBarLayouts.get(actionBar);
       const isDeveloperSetLayout =
-        (layout === "horizontal" || layout === "grid") && layout !== this.derivedActionBarLayout;
+        (layout === "horizontal" || layout === "grid") && layout !== derivedLayout;
 
       if (isDeveloperSetLayout) {
         return;
       }
 
-      this.derivedActionBarLayout =
-        this.actionBarPosition === "top" || this.actionBarPosition === "bottom"
-          ? "horizontal"
-          : "vertical";
-      actionBar.layout = this.derivedActionBarLayout;
+      const newDerivedLayout =
+        actionBarPosition === "top" || actionBarPosition === "bottom" ? "horizontal" : "vertical";
+      this.derivedActionBarLayouts.set(actionBar, newDerivedLayout);
+      actionBar.layout = newDerivedLayout;
       return;
     }
 
-    this.derivedActionBarLayout = this.layout;
     actionBar.layout = this.layout;
   }
 
-  private handleActionBarSlotChange(event: Event): void {
-    const actionBar = slotChangeGetAssignedElements(event).find(isActionBar);
+  private handleActionBarSlotChange(): void {
+    const actionBars = Array.from(this.el.children).filter(isSlottedActionBar);
 
-    if (this.actionBar) {
-      this.actionBarResizeObserver?.unobserve(this.actionBar);
-    }
-    if (actionBar !== this.actionBar) {
-      this.derivedActionBarLayout = undefined;
-    }
-    this.actionBar = actionBar;
-    if (actionBar) {
-      this.actionBarResizeObserver?.observe(actionBar);
-    }
-    this.setActionBarLayout(actionBar);
-    this.syncActionBarExpandedState(actionBar);
+    this.actionBars
+      .filter((actionBar) => !actionBars.includes(actionBar))
+      .forEach((actionBar) => this.actionBarResizeObserver?.unobserve(actionBar));
+
+    this.actionBars = actionBars;
+    this.actionBars.forEach((actionBar) => this.actionBarResizeObserver?.observe(actionBar));
+    this.actionBarPlacement = actionBars.map(getActionBarPosition).find((position) => !!position);
+    this.setActionBarLayouts();
+    this.syncActionBarExpandedState();
     this.updateActionBarSize();
+    this.calciteInternalShellPanelActionBarSlotChange.emit();
   }
 
   private handleActionBarExpandEvent(event: CustomEvent<void>): void {
-    if (event.target !== this.actionBar) {
+    if (!isActionBar(event.target) || !this.actionBars.includes(event.target)) {
       return;
     }
 
@@ -1460,7 +1479,7 @@ export class ShellPanel extends LitElement {
   }
 
   private handleActionBarCollapseEvent(event: CustomEvent<void>): void {
-    if (event.target !== this.actionBar) {
+    if (!isActionBar(event.target) || !this.actionBars.includes(event.target)) {
       return;
     }
 
@@ -1473,8 +1492,8 @@ export class ShellPanel extends LitElement {
     return layout === "horizontal" ? ICONS.dragVertical : ICONS.dragHorizontal;
   }
 
-  private syncActionBarExpandedState(actionBar = this.actionBar): void {
-    this.isActionBarExpanded = !!actionBar?.expanded;
+  private syncActionBarExpandedState(): void {
+    this.isActionBarExpanded = this.actionBars.some((actionBar) => actionBar.expanded);
   }
 
   //#endregion
@@ -1618,11 +1637,21 @@ export class ShellPanel extends LitElement {
         key="action-bar-container"
         ref={this.setActionBarContainerEl}
       >
+        <slot name={SLOTS.actionBarStart} onSlotChange={this.handleActionBarSlotChange} />
+        <slot name={SLOTS.actionBarTop} onSlotChange={this.handleActionBarSlotChange} />
         <slot name={SLOTS.actionBar} onSlotChange={this.handleActionBarSlotChange} />
+        <slot name={SLOTS.actionBarBottom} onSlotChange={this.handleActionBarSlotChange} />
+        <slot name={SLOTS.actionBarEnd} onSlotChange={this.handleActionBarSlotChange} />
       </div>
     );
 
-    const effectivePosition = this.actionBarPosition || position;
+    if (this.actionBarPlacement) {
+      this.el.setAttribute("calcite-internal-action-bar-placement", this.actionBarPlacement);
+    } else {
+      this.el.removeAttribute("calcite-internal-action-bar-placement");
+    }
+
+    const effectivePosition = this.actionBarPlacement || position;
     const mainNodes = [actionBarNode, contentNode];
 
     if (effectivePosition === "end" || effectivePosition === "bottom") {

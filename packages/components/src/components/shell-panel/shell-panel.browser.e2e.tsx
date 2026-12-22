@@ -164,41 +164,43 @@ describe("honors hidden attribute", () => {
 });
 
 describe("action bar", () => {
-  const positions = [undefined, "start", "end", "top", "bottom"] as const;
+  const actionBarSlots = [
+    "action-bar",
+    "action-bar-start",
+    "action-bar-end",
+    "action-bar-top",
+    "action-bar-bottom",
+  ] as const;
   const cases = [
-    ...positions.map((actionBarPosition) => ({
-      actionBarPosition,
-      actionBarPositionLabel: actionBarPosition ?? "default",
+    ...actionBarSlots.map((actionBarSlot) => ({
+      actionBarSlot,
       expectedIcon: "chevrons-right",
       slot: "panel-start",
     })),
-    ...positions.map((actionBarPosition) => ({
-      actionBarPosition,
-      actionBarPositionLabel: actionBarPosition ?? "default",
+    ...actionBarSlots.map((actionBarSlot) => ({
+      actionBarSlot,
       expectedIcon: "chevrons-left",
       slot: "panel-end",
     })),
-    ...positions.map((actionBarPosition) => ({
-      actionBarPosition,
-      actionBarPositionLabel: actionBarPosition ?? "default",
-      expectedIcon: actionBarPosition === "end" ? "chevrons-left" : "chevrons-right",
+    ...actionBarSlots.map((actionBarSlot) => ({
+      actionBarSlot,
+      expectedIcon: actionBarSlot === "action-bar-end" ? "chevrons-left" : "chevrons-right",
       slot: "panel-top",
     })),
-    ...positions.map((actionBarPosition) => ({
-      actionBarPosition,
-      actionBarPositionLabel: actionBarPosition ?? "default",
-      expectedIcon: actionBarPosition === "end" ? "chevrons-left" : "chevrons-right",
+    ...actionBarSlots.map((actionBarSlot) => ({
+      actionBarSlot,
+      expectedIcon: actionBarSlot === "action-bar-end" ? "chevrons-left" : "chevrons-right",
       slot: "panel-bottom",
     })),
   ] as const;
 
   it.each(cases)(
-    "uses $expectedIcon for $slot with $actionBarPositionLabel action-bar-position",
-    async ({ actionBarPosition, expectedIcon, slot }) => {
+    "uses $expectedIcon for $slot with $actionBarSlot slot",
+    async ({ actionBarSlot, expectedIcon, slot }) => {
       const { el } = await mount(
         <calcite-shell>
-          <calcite-shell-panel actionBarPosition={actionBarPosition} slot={slot}>
-            <calcite-action-bar slot="action-bar" />
+          <calcite-shell-panel slot={slot}>
+            <calcite-action-bar slot={actionBarSlot} />
           </calcite-shell-panel>
         </calcite-shell>,
       );
@@ -218,16 +220,13 @@ describe("action bar", () => {
     },
   );
 
-  it.for([
-    { actionBarPosition: undefined, actionBarPositionLabel: "default" },
-    { actionBarPosition: "top", actionBarPositionLabel: "top" },
-  ] as const)(
-    "updates the action bar position when the panel moves to panel-end with $actionBarPositionLabel action-bar-position",
-    async ({ actionBarPosition }) => {
+  it.for([{ actionBarSlot: "action-bar" }, { actionBarSlot: "action-bar-top" }] as const)(
+    "updates the action bar position when the panel moves to panel-end with $actionBarSlot slot",
+    async ({ actionBarSlot }) => {
       const { el } = await mount(
         <calcite-shell>
-          <calcite-shell-panel actionBarPosition={actionBarPosition} slot="panel-start">
-            <calcite-action-bar slot="action-bar" />
+          <calcite-shell-panel slot="panel-start">
+            <calcite-action-bar slot={actionBarSlot} />
           </calcite-shell-panel>
         </calcite-shell>,
       );
@@ -244,6 +243,28 @@ describe("action bar", () => {
     },
   );
 
+  it.for([
+    { slot: "panel-start", actionBarSlot: "action-bar-start", borderSide: "borderInlineEndWidth" },
+    { slot: "panel-end", actionBarSlot: "action-bar-end", borderSide: "borderInlineStartWidth" },
+  ] as const)(
+    "draws the content-facing border on the action bar in the $actionBarSlot slot",
+    async ({ slot, actionBarSlot, borderSide }) => {
+      const { el } = await mount(
+        <calcite-shell>
+          <calcite-shell-panel slot={slot}>
+            <calcite-action-bar slot={actionBarSlot} />
+          </calcite-shell-panel>
+        </calcite-shell>,
+      );
+      const actionBar = getByCssElement<ActionBar["el"]>(
+        el,
+        ":scope > calcite-shell-panel > calcite-action-bar",
+      );
+
+      await expect.poll(() => getComputedStyle(actionBar)[borderSide]).toBe("1px");
+    },
+  );
+
   describe("action bar layout", () => {
     function getActionBar(el: Element): ActionBar["el"] {
       return getByCssElement<ActionBar["el"]>(
@@ -253,15 +274,15 @@ describe("action bar", () => {
     }
 
     it.for([
-      { slot: "panel-bottom", actionBarPosition: "start", layout: "horizontal" },
-      { slot: "panel-start", actionBarPosition: "top", layout: "grid" },
+      { slot: "panel-bottom", actionBarSlot: "action-bar-start", layout: "horizontal" },
+      { slot: "panel-start", actionBarSlot: "action-bar-top", layout: "grid" },
     ] as const)(
-      "keeps a $layout layout set on the action bar in $slot with $actionBarPosition action-bar-position",
-      async ({ slot, actionBarPosition, layout }) => {
+      "keeps a $layout layout set on the action bar in $slot with $actionBarSlot slot",
+      async ({ slot, actionBarSlot, layout }) => {
         const { el } = await mount(
           <calcite-shell>
-            <calcite-shell-panel actionBarPosition={actionBarPosition} slot={slot}>
-              <calcite-action-bar layout={layout} slot="action-bar" />
+            <calcite-shell-panel slot={slot}>
+              <calcite-action-bar layout={layout} slot={actionBarSlot} />
             </calcite-shell-panel>
           </calcite-shell>,
         );
@@ -275,32 +296,32 @@ describe("action bar", () => {
     it.for([
       {
         slot: "panel-start",
-        actionBarPosition: "top",
+        actionBarSlot: "action-bar-top",
         layout: undefined,
         layoutLabel: "default",
         expectedLayout: "horizontal",
       },
       {
         slot: "panel-start",
-        actionBarPosition: "top",
+        actionBarSlot: "action-bar-top",
         layout: "vertical",
         layoutLabel: "vertical",
         expectedLayout: "horizontal",
       },
       {
         slot: "panel-bottom",
-        actionBarPosition: "start",
+        actionBarSlot: "action-bar-start",
         layout: undefined,
         layoutLabel: "default",
         expectedLayout: "vertical",
       },
     ] as const)(
-      "derives $expectedLayout from $actionBarPosition action-bar-position for a $layoutLabel action bar layout in $slot",
-      async ({ slot, actionBarPosition, layout, expectedLayout }) => {
+      "derives $expectedLayout from $actionBarSlot for a $layoutLabel action bar layout in $slot",
+      async ({ slot, actionBarSlot, layout, expectedLayout }) => {
         const { el } = await mount(
           <calcite-shell>
-            <calcite-shell-panel actionBarPosition={actionBarPosition} slot={slot}>
-              <calcite-action-bar layout={layout} slot="action-bar" />
+            <calcite-shell-panel slot={slot}>
+              <calcite-action-bar layout={layout} slot={actionBarSlot} />
             </calcite-shell-panel>
           </calcite-shell>,
         );
@@ -311,40 +332,39 @@ describe("action bar", () => {
       },
     );
 
-    it("updates a derived layout when action-bar-position changes", async () => {
+    it("updates a derived layout when the action bar slot changes", async () => {
       const { el } = await mount(
         <calcite-shell>
-          <calcite-shell-panel actionBarPosition="top" slot="panel-start">
-            <calcite-action-bar slot="action-bar" />
+          <calcite-shell-panel slot="panel-start">
+            <calcite-action-bar slot="action-bar-top" />
           </calcite-shell-panel>
         </calcite-shell>,
       );
-      const shellPanel = getByCssElement<ShellPanel["el"]>(el, ":scope > calcite-shell-panel");
-      const actionBar = page.elementLocator(getActionBar(el));
+      const actionBarEl = getActionBar(el);
+      const actionBar = page.elementLocator(actionBarEl);
 
       await expect.element(actionBar).toHaveAttribute("layout", "horizontal");
 
-      shellPanel.actionBarPosition = "start";
+      actionBarEl.slot = "action-bar-start";
 
       await expect.element(actionBar).toHaveAttribute("layout", "vertical");
     });
 
-    it("keeps a layout set on the action bar after it is slotted when action-bar-position changes", async () => {
+    it("keeps a layout set on the action bar after it is slotted when the action bar slot changes", async () => {
       const { el } = await mount(
         <calcite-shell>
-          <calcite-shell-panel actionBarPosition="top" slot="panel-start">
-            <calcite-action-bar slot="action-bar" />
+          <calcite-shell-panel slot="panel-start">
+            <calcite-action-bar slot="action-bar-top" />
           </calcite-shell-panel>
         </calcite-shell>,
       );
-      const shellPanel = getByCssElement<ShellPanel["el"]>(el, ":scope > calcite-shell-panel");
       const actionBarEl = getActionBar(el);
       const actionBar = page.elementLocator(actionBarEl);
 
       await expect.element(actionBar).toHaveAttribute("layout", "horizontal");
 
       actionBarEl.layout = "grid";
-      shellPanel.actionBarPosition = "start";
+      actionBarEl.slot = "action-bar-start";
 
       await expect.element(actionBar).toHaveAttribute("layout", "grid");
     });
@@ -353,8 +373,8 @@ describe("action bar", () => {
   it("uses the slotted action bar height for its internal height", async () => {
     const { el } = await mount(
       <calcite-shell>
-        <calcite-shell-panel actionBarPosition="top" slot="panel-start">
-          <calcite-action-bar slot="action-bar" style="height: 72px" />
+        <calcite-shell-panel slot="panel-start">
+          <calcite-action-bar slot="action-bar-top" style="height: 72px" />
         </calcite-shell-panel>
       </calcite-shell>,
     );
@@ -393,10 +413,12 @@ describe("action bar", () => {
       const { el } = await mount(
         <calcite-shell>
           <calcite-panel heading="Content" />
-          <calcite-shell-panel actionBarPosition="bottom" slot={slot}>
+          <calcite-shell-panel slot={slot}>
+            <calcite-action-bar slot="action-bar-bottom" />
             <p>Content</p>
           </calcite-shell-panel>
-          <calcite-shell-panel actionBarPosition="top" slot={otherSlot}>
+          <calcite-shell-panel slot={otherSlot}>
+            <calcite-action-bar slot="action-bar-top" />
             <p>Other content</p>
           </calcite-shell-panel>
         </calcite-shell>,
@@ -405,15 +427,16 @@ describe("action bar", () => {
         el,
         `:scope > calcite-shell-panel[slot="${slot}"]`,
       );
+      const actionBar = getByCssElement<ActionBar["el"]>(shellPanel, ":scope > calcite-action-bar");
       const shellMain = page.elementLocator(el).getBySelector(`:scope > .${SHELL_CSS.main}`);
 
       await expect.element(shellMain).toHaveClass(className, otherClassName);
 
-      shellPanel.actionBarPosition = undefined;
+      actionBar.slot = "action-bar";
       await expect.element(shellMain).not.toHaveClass(className);
       await expect.element(shellMain).toHaveClass(otherClassName);
 
-      shellPanel.actionBarPosition = "top";
+      actionBar.slot = "action-bar-top";
       await expect.element(shellMain).toHaveClass(className);
 
       shellPanel.slot = "panel-start";
@@ -2506,23 +2529,19 @@ describe("shell-panel updateSize public method", () => {
 
   it.for(
     (["panel-start", "panel-end"] as const).flatMap((slot) =>
-      (["start", "end", "top", "bottom"] as const).map((actionBarPosition) => ({
+      (["start", "end", "top", "bottom"] as const).map((position) => ({
         slot,
-        actionBarPosition,
+        actionBarSlot: `action-bar-${position}`,
       })),
     ),
   )(
-    "keeps the $slot panel width when toggling resizable with $actionBarPosition action-bar-position",
-    async ({ slot, actionBarPosition }) => {
+    "keeps the $slot panel width when toggling resizable with $actionBarSlot slot",
+    async ({ slot, actionBarSlot }) => {
       await mount<"calcite-shell">(
         <calcite-shell style="inline-size: 1000px; block-size: 800px; position: relative;">
           <calcite-panel>Main content</calcite-panel>
-          <calcite-shell-panel
-            actionBarPosition={actionBarPosition}
-            slot={slot}
-            style="--calcite-shell-panel-width: 300px;"
-          >
-            <calcite-action-bar slot="action-bar">
+          <calcite-shell-panel slot={slot} style="--calcite-shell-panel-width: 300px;">
+            <calcite-action-bar slot={actionBarSlot}>
               <calcite-action icon="plus" text="Add" />
             </calcite-action-bar>
             <calcite-panel>Panel content</calcite-panel>
@@ -2699,23 +2718,22 @@ describe("shell-panel updateSize public method", () => {
   );
 
   it.for([
-    { slot: "panel-top", actionBarPosition: "start" },
-    { slot: "panel-top", actionBarPosition: "end" },
-    { slot: "panel-bottom", actionBarPosition: "start" },
-    { slot: "panel-bottom", actionBarPosition: "end" },
+    { slot: "panel-top", actionBarSlot: "action-bar-start" },
+    { slot: "panel-top", actionBarSlot: "action-bar-end" },
+    { slot: "panel-bottom", actionBarSlot: "action-bar-start" },
+    { slot: "panel-bottom", actionBarSlot: "action-bar-end" },
   ] as const)(
-    "scrolls the $actionBarPosition action bar when $slot is resized below the action bar height",
-    async ({ slot, actionBarPosition }) => {
+    "scrolls the action bar in $actionBarSlot when $slot is resized below the action bar height",
+    async ({ slot, actionBarSlot }) => {
       await mount<"calcite-shell">(
         <calcite-shell style="inline-size: 700px; block-size: 800px; position: relative;">
           <calcite-panel>Main content</calcite-panel>
           <calcite-shell-panel
-            actionBarPosition={actionBarPosition}
             resizable
             slot={slot}
             style="--calcite-shell-panel-max-height: 500px;"
           >
-            <calcite-action-bar slot="action-bar">
+            <calcite-action-bar slot={actionBarSlot}>
               <calcite-action-group>
                 {["Add", "Save", "Layers", "Share", "Print", "Comment", "Notify", "Edit"].map(
                   (text) => (
@@ -2751,13 +2769,8 @@ describe("shell-panel updateSize public method", () => {
       await mount<"calcite-shell">(
         <calcite-shell style="inline-size: 700px; block-size: 800px; position: relative;">
           <calcite-panel>Main content</calcite-panel>
-          <calcite-shell-panel
-            actionBarPosition="top"
-            resizable
-            slot="panel-top"
-            style={`${boundProp}: ${bound}px;`}
-          >
-            <calcite-action-bar slot="action-bar">
+          <calcite-shell-panel resizable slot="panel-top" style={`${boundProp}: ${bound}px;`}>
+            <calcite-action-bar slot="action-bar-top">
               <calcite-action icon="plus" text="Add" />
             </calcite-action-bar>
             <calcite-panel>Panel content</calcite-panel>
@@ -2782,26 +2795,25 @@ describe("shell-panel updateSize public method", () => {
     const minHeight = 100;
     const maxHeight = 500;
     const sideActionBarCases = [
-      { slot: "panel-top", actionBarPosition: "start" },
-      { slot: "panel-top", actionBarPosition: "end" },
-      { slot: "panel-bottom", actionBarPosition: "start" },
-      { slot: "panel-bottom", actionBarPosition: "end" },
+      { slot: "panel-top", actionBarSlot: "action-bar-start" },
+      { slot: "panel-top", actionBarSlot: "action-bar-end" },
+      { slot: "panel-bottom", actionBarSlot: "action-bar-start" },
+      { slot: "panel-bottom", actionBarSlot: "action-bar-end" },
     ] as const;
 
     async function mountSideActionBarPanel(
       slot: "panel-top" | "panel-bottom",
-      actionBarPosition: "start" | "end",
+      actionBarSlot: "action-bar-start" | "action-bar-end",
     ): Promise<{ handle: HTMLElement; panel: ShellPanel["el"] }> {
       await mount<"calcite-shell">(
         <calcite-shell style="inline-size: 700px; block-size: 800px; position: relative;">
           <calcite-panel>Main content</calcite-panel>
           <calcite-shell-panel
-            actionBarPosition={actionBarPosition}
             resizable
             slot={slot}
             style={`--calcite-shell-panel-min-height: ${minHeight}px; --calcite-shell-panel-max-height: ${maxHeight}px;`}
           >
-            <calcite-action-bar slot="action-bar">
+            <calcite-action-bar slot={actionBarSlot}>
               <calcite-action icon="plus" text="Add" />
             </calcite-action-bar>
             <calcite-panel>Panel content</calcite-panel>
@@ -2830,10 +2842,10 @@ describe("shell-panel updateSize public method", () => {
     }
 
     it.for(sideActionBarCases)(
-      "drags $slot with $actionBarPosition action-bar-position",
-      async ({ slot, actionBarPosition }) => {
+      "drags $slot with $actionBarSlot slot",
+      async ({ slot, actionBarSlot }) => {
         const dragDistance = 100;
-        const { handle, panel } = await mountSideActionBarPanel(slot, actionBarPosition);
+        const { handle, panel } = await mountSideActionBarPanel(slot, actionBarSlot);
         const handleRect = handle.getBoundingClientRect();
 
         await userEvent.hover(handle);
@@ -2854,9 +2866,9 @@ describe("shell-panel updateSize public method", () => {
     );
 
     it.for(sideActionBarCases)(
-      "keyboard-resizes $slot with $actionBarPosition action-bar-position",
-      async ({ slot, actionBarPosition }) => {
-        const { handle, panel } = await mountSideActionBarPanel(slot, actionBarPosition);
+      "keyboard-resizes $slot with $actionBarSlot slot",
+      async ({ slot, actionBarSlot }) => {
+        const { handle, panel } = await mountSideActionBarPanel(slot, actionBarSlot);
 
         await page.elementLocator(handle).click();
         await userEvent.keyboard("{End}");
@@ -2938,12 +2950,11 @@ describe("shell-panel updateSize public method", () => {
     const { component } = await mount<"calcite-shell">(
       <calcite-shell style="inline-size: 700px; block-size: 400px; position: relative;">
         <calcite-shell-panel
-          action-bar-position="top"
           resizable
           slot="panel-start"
           style="--calcite-shell-panel-min-width: 200px; --calcite-shell-panel-width: 320px;"
         >
-          <calcite-action-bar slot="action-bar">
+          <calcite-action-bar slot="action-bar-top">
             <calcite-action-group>
               <calcite-action icon="save" text="Save" />
               <calcite-action icon="layers" text="Layers" />
@@ -2970,12 +2981,11 @@ describe("shell-panel updateSize public method", () => {
     const { component } = await mount<"calcite-shell">(
       <calcite-shell style="inline-size: 1200px; block-size: 400px; position: relative;">
         <calcite-shell-panel
-          action-bar-position="top"
           resizable
           slot="panel-start"
           style="--calcite-shell-panel-min-width: 200px; --calcite-shell-panel-max-width: 900px;"
         >
-          <calcite-action-bar slot="action-bar">
+          <calcite-action-bar slot="action-bar-top">
             <calcite-action-group>
               <calcite-action icon="gear" text="Test default slot" textEnabled />
             </calcite-action-group>
@@ -3010,12 +3020,11 @@ describe("shell-panel updateSize public method", () => {
     const { component } = await mount<"calcite-shell">(
       <calcite-shell style="inline-size: 1200px; block-size: 400px; position: relative;">
         <calcite-shell-panel
-          action-bar-position="top"
           resizable
           slot="panel-start"
           style={`--calcite-shell-panel-max-width: ${maxWidth}px; --calcite-shell-panel-width: 320px;`}
         >
-          <calcite-action-bar slot="action-bar">
+          <calcite-action-bar slot="action-bar-top">
             <calcite-action-group>
               <calcite-action icon="gear" text="Test default slot" textEnabled />
             </calcite-action-group>
@@ -3382,17 +3391,25 @@ describe("themed", () => {
       },
     });
 
-    describe("with action bar position", () => {
-      themed(() => mount(<calcite-shell-panel actionBarPosition="top" layout="horizontal" />), {
-        "--calcite-shell-panel-min-height": {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "minBlockSize",
+    describe("with action-bar-top slot", () => {
+      themed(
+        () =>
+          mount(
+            <calcite-shell-panel layout="horizontal">
+              <calcite-action-bar slot="action-bar-top" />
+            </calcite-shell-panel>,
+          ),
+        {
+          "--calcite-shell-panel-min-height": {
+            shadowSelector: `.${CSS.container}`,
+            targetProp: "minBlockSize",
+          },
+          "--calcite-shell-panel-max-height": {
+            shadowSelector: `.${CSS.container}`,
+            targetProp: "maxBlockSize",
+          },
         },
-        "--calcite-shell-panel-max-height": {
-          shadowSelector: `.${CSS.container}`,
-          targetProp: "maxBlockSize",
-        },
-      });
+      );
     });
   });
 

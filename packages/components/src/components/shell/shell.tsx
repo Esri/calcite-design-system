@@ -208,9 +208,9 @@ export class Shell extends LitElement {
       "calciteInternalShellPanelResizeEnd",
       this.handleCalciteInternalShellPanelResizeEnd,
     );
-    this.listen<ToEvents<ShellPanel>["calciteInternalShellPanelActionBarPositionChange"]>(
-      "calciteInternalShellPanelActionBarPositionChange",
-      this.handleCalciteInternalShellPanelActionBarPositionChange,
+    this.listen<ToEvents<ShellPanel>["calciteInternalShellPanelActionBarSlotChange"]>(
+      "calciteInternalShellPanelActionBarSlotChange",
+      this.handleCalciteInternalShellPanelActionBarSlotChange,
     );
   }
 
@@ -231,7 +231,7 @@ export class Shell extends LitElement {
 
   //#region Private Methods
 
-  private handleCalciteInternalShellPanelActionBarPositionChange(event: CustomEvent<void>): void {
+  private handleCalciteInternalShellPanelActionBarSlotChange(event: CustomEvent<void>): void {
     this.syncActionBarPositionPanelState();
     event.stopPropagation();
   }
@@ -441,10 +441,10 @@ export class Shell extends LitElement {
 
   private syncActionBarPositionPanelState(): void {
     this.hasActionBarPositionPanelBottom = this.panelSlotState["panel-bottom"].elements.some(
-      (panel) => !!panel.actionBarPosition,
+      (panel) => !!panel.querySelector(':scope > [slot^="action-bar-"]'),
     );
     this.hasActionBarPositionPanelTop = this.panelSlotState["panel-top"].elements.some(
-      (panel) => !!panel.actionBarPosition,
+      (panel) => !!panel.querySelector(':scope > [slot^="action-bar-"]'),
     );
   }
 

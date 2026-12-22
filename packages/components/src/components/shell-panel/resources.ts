@@ -18,6 +18,10 @@ export const CSS = {
 
 export const SLOTS = {
   actionBar: "action-bar",
+  actionBarStart: "action-bar-start",
+  actionBarEnd: "action-bar-end",
+  actionBarTop: "action-bar-top",
+  actionBarBottom: "action-bar-bottom",
   alerts: "alerts",
   customContent: "custom-content",
   contentTop: "content-top",
