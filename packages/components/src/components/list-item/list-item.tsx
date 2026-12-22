@@ -200,9 +200,16 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
   private descriptionSlotElements: Element[] = [];
 
-  private descriptionSlotObserver = createObserver("mutation", () =>
-    this.updateDescription(this.descriptionSlotElements),
-  );
+  private descriptionSlotObserver = createObserver("mutation", (entries) => {
+    const isDescriptionUpdated = entries.some(
+      (entry) =>
+        (entry.target as Element).getAttribute("slot") === SLOTS.description ||
+        entry.target.parentElement?.getAttribute("slot") === SLOTS.description,
+    );
+    if (isDescriptionUpdated) {
+      this.updateDescription(this.descriptionSlotElements);
+    }
+  });
 
   /**
    * Made into a prop for testing purposes only
@@ -577,10 +584,16 @@ export class ListItem extends LitElement implements SortableComponentItem {
     this.parentListEl = el.closest(listSelector) || undefined;
     this.level = getDepth(el) + 1;
     this.setSelectionDefaults();
-    if (this.descriptionSlotElements.length > 0) {
+
+    if (this.hasSlottedDescription) {
       this.updateDescription(this.descriptionSlotElements);
-      this.observeDescriptionSlot(this.descriptionSlotElements);
     }
+
+    this.descriptionSlotObserver?.observe(this.el, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
   }
 
   /**
@@ -793,20 +806,6 @@ export class ListItem extends LitElement implements SortableComponentItem {
     this.descriptionSlotElements = slotChangeGetAssignedElements(event);
     this.hasSlottedDescription = this.descriptionSlotElements.length > 0;
     this.updateDescription(this.descriptionSlotElements);
-    this.descriptionSlotObserver?.disconnect();
-    if (this.hasSlottedDescription) {
-      this.observeDescriptionSlot(this.descriptionSlotElements);
-    }
-  }
-
-  private observeDescriptionSlot(assignedElements: Element[]): void {
-    assignedElements.forEach((element) =>
-      this.descriptionSlotObserver?.observe(element, {
-        characterData: true,
-        childList: true,
-        subtree: true,
-      }),
-    );
   }
 
   private updateDescription(elements: Element[]): void {
