@@ -1,5 +1,6 @@
 import { debounce } from "es-toolkit";
 import { PropertyValues } from "lit";
+import { createRef } from "lit/directives/ref.js";
 import {
   createEvent,
   h,
@@ -43,6 +44,7 @@ import { CSS, SLOTS } from "./resources";
 import T9nStrings from "./assets/t9n/messages.en.json";
 import { ListDisplayMode, ListDragDetail, ListElement } from "./types";
 import { styles } from "./list.scss";
+import { styles as sortableStyles } from "../../styles/component/sortable.scss";
 import { styles as screenReaderStyles } from "../../styles/component/screen-reader.scss";
 import type { SortHandle } from "../sort-handle/sort-handle";
 import { isListItem } from "../list-item/resources";
@@ -116,21 +118,17 @@ export class List extends LitElement {
 
   //#region Static Members
 
-  static override styles = [styles, screenReaderStyles];
+  static override styles = [styles, screenReaderStyles, sortableStyles];
 
   //#endregion
 
   //#region Private Properties
 
-  dragSelector = listItemSelector;
-
   filterEl?: Filter["el"];
 
-  defaultSlotEl?: HTMLSlotElement;
+  defaultSlotRef = createRef<HTMLSlotElement>();
 
   private focusableItems: ListItem["el"][] = [];
-
-  handleSelector = "calcite-sort-handle";
 
   private lastSelectedInfo?: {
     selectedItem: ListItem["el"];
@@ -149,8 +147,6 @@ export class List extends LitElement {
   private parentListEl?: List["el"];
 
   private cancelable = useCancelable<this>()(this);
-
-  private sortable = useSortable<this>()(this);
 
   private updateListItemsDebounced = debounce(this.updateListItems, DEBOUNCE.nextTick);
 
@@ -238,13 +234,18 @@ export class List extends LitElement {
 
   /**
    * When provided, the method will be called to determine whether the element can be moved from the component.
+   * During drag-and-drop, returning `"clone"` leaves a deep DOM clone in the source and moves the original item
+   * to the destination. The clone captures the light DOM and attributes at drag start, except for the item's
+   * `id`. It does not preserve non-reflected properties or listeners.
+   * The sort menu instead creates a shallow clone in the destination and leaves the original in the source.
    *
    * @public
    */
   @property() canPull?: (detail: ListDragDetail) => boolean | "clone";
 
   /**
-   * When provided, the method will be called to determine whether the element can be added from another `calcite-list`.
+   * When provided and this list has a group, the method determines whether an item can be added
+   * from another `calcite-list`. For pointer drag-and-drop, it can also allow transfers from a different group.
    *
    * @public
    */
@@ -333,7 +334,9 @@ export class List extends LitElement {
   /**
    * Specifies the component's group identifier.
    *
-   * To drag elements from one `calcite-list` into another, both must have the same group value.
+   * To drag elements from one `calcite-list` into another, both must have the same group value,
+   * unless the destination has a group and its `canPut` method allows the transfer.
+   * The sort menu only offers destinations with the same group value.
    *
    * @public
    */
@@ -516,6 +519,10 @@ export class List extends LitElement {
 
   constructor() {
     super();
+    useSortable<this>({
+      dragSelector: listItemSelector,
+      slotRef: this.defaultSlotRef,
+    })(this);
     this.listen("calciteInternalListItemToggle", this.handleCalciteListItemToggle);
     this.listen("calciteInternalFocusPreviousItem", this.handleCalciteInternalFocusPreviousItem);
     this.listen("calciteInternalListItemActive", this.handleCalciteInternalListItemActive);
@@ -859,13 +866,11 @@ export class List extends LitElement {
   }
 
   private setUpSorting(): void {
-    const { dragEnabled, defaultSlotEl } = this;
+    const { dragEnabled, defaultSlotRef } = this;
 
-    if (dragEnabled && defaultSlotEl) {
-      updateListItemChildren(defaultSlotEl);
+    if (dragEnabled && defaultSlotRef.value) {
+      updateListItemChildren(defaultSlotRef.value);
     }
-
-    this.sortable.reset();
   }
 
   onGlobalDragStart(): void {
@@ -1052,10 +1057,6 @@ export class List extends LitElement {
     filterEl.value = filterText;
     filterEl.filterProps = effectiveFilterProps;
     this.filterAndUpdateData();
-  }
-
-  private setDefaultSlotEl(el: HTMLSlotElement): void {
-    this.defaultSlotEl = el;
   }
 
   private setFilterEl(el: Filter["el"]): void {
@@ -1448,7 +1449,7 @@ export class List extends LitElement {
               <div hidden={!this.showEmptyContentContainer}>
                 <slot name={SLOTS.emptyContent} onSlotChange={this.handleEmptyContentSlotChange} />
               </div>
-              <slot onSlotChange={this.handleDefaultSlotChange} ref={this.setDefaultSlotEl} />
+              <slot onSlotChange={this.handleDefaultSlotChange} ref={this.defaultSlotRef} />
             </div>
           </div>
           <div
