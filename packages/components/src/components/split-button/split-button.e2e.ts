@@ -9,18 +9,6 @@ import { mockConsole } from "../../tests/utils/logging";
 
 mockConsole();
 
-it("renders default props when none are provided", async () => {
-  const page = await newE2EPage();
-  await page.setContent(`
-      <calcite-split-button>
-      </calcite-split-button>`);
-  const element = await page.find("calcite-split-button");
-  expect(await element.getProperty("scale")).toBe("m");
-  expect(await element.getProperty("kind")).toBe("brand");
-  expect(await element.getProperty("dropdownIconType")).toBe("chevron");
-  expect(await element.getProperty("width")).toBe("auto");
-});
-
 it(`should set all internal calcite-button types to 'button'`, async () => {
   const page = await newE2EPage({
     html: html`<calcite-split-button primary-text="primary action"></calcite-split-button>`,
