@@ -1223,8 +1223,15 @@ export class ListItem extends LitElement implements SortableComponentItem {
   }
 
   private renderContentContainer(): JsxNode {
-    const { description, label, selectionMode, hasCustomContent, unavailable } = this;
-    const hasCenterContent = hasCustomContent || !!label || !!description;
+    const {
+      description,
+      label,
+      selectionMode,
+      hasCustomContent,
+      unavailable,
+      hasSlottedDescription,
+    } = this;
+    const hasCenterContent = hasCustomContent || !!label || !!description || hasSlottedDescription;
     const content = [
       this.renderContentStart(),
       this.renderIconStart(),
