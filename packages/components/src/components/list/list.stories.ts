@@ -6687,3 +6687,31 @@ export const nestedSelectionModes = (): string =>
         </calcite-list>
       </calcite-list-item>
     </calcite-list>`;
+
+export const iconColorStates = (): string => html`
+  <calcite-list display-mode="nested" drag-enabled label="Icon color states" selection-mode="multiple">
+    <calcite-list-item label="Default" icon-start="layer" icon-end="information"></calcite-list-item>
+    <calcite-list-item label="Selected" selected icon-start="layer" icon-end="information"></calcite-list-item>
+    <calcite-list-item label="Disabled" disabled icon-start="layer" icon-end="information"></calcite-list-item>
+    <calcite-list-item label="Unavailable" unavailable icon-start="layer" icon-end="information"></calcite-list-item>
+    <calcite-list-item label="Expanded parent" expanded icon-start="layer" icon-end="information">
+      <calcite-list-item label="Child" icon-start="layer" icon-end="information"></calcite-list-item>
+      <calcite-list-item label="Disabled child" disabled icon-start="layer" icon-end="information"></calcite-list-item>
+      <calcite-list-item
+        label="Unavailable child"
+        unavailable
+        icon-start="layer"
+        icon-end="information"
+      ></calcite-list-item>
+    </calcite-list-item>
+    <calcite-list-item label="Collapsed parent" icon-start="layer" icon-end="information">
+      <calcite-list-item label="Child" icon-start="layer" icon-end="information"></calcite-list-item>
+    </calcite-list-item>
+    <calcite-list-item label="Disabled parent" disabled expanded icon-start="layer" icon-end="information">
+      <calcite-list-item label="Child" icon-start="layer" icon-end="information"></calcite-list-item>
+    </calcite-list-item>
+    <calcite-list-item label="Unavailable parent" unavailable expanded icon-start="layer" icon-end="information">
+      <calcite-list-item label="Child" icon-start="layer" icon-end="information"></calcite-list-item>
+    </calcite-list-item>
+  </calcite-list>
+`;
