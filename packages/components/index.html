@@ -8,6 +8,17 @@
   </head>
 
   <style>
+    html {
+      overflow-y: hidden;
+    }
+
+    calcite-shell {
+      position: absolute;
+      inset: 0;
+      min-inline-size: 60rem;
+      overflow: hidden;
+    }
+
     .content-spacing {
       margin: var(--calcite-space-md);
     }
@@ -38,13 +49,15 @@
     }
 
     #control-panel {
-      --calcite-dialog-size-x: 480px;
+      --calcite-shell-panel-background-color: var(--calcite-color-foreground-1);
+      --calcite-shell-panel-min-width: 340px;
     }
 
     .control-panel {
       display: flex;
       flex-direction: column;
       gap: var(--calcite-space-lg);
+      padding: var(--calcite-space-md);
     }
 
     .control-section {
@@ -63,6 +76,34 @@
       color: var(--calcite-color-text-2);
       font-size: var(--calcite-font-size-relative-base);
       font-weight: var(--calcite-font-weight-semibold);
+    }
+
+    .density-snippet {
+      margin: 0;
+      padding: var(--calcite-space-md);
+      overflow-x: auto;
+      border-radius: var(--calcite-corner-radius-sm);
+      background-color: var(--calcite-color-foreground-2);
+      color: var(--calcite-color-text-2);
+      font-size: var(--calcite-font-size-relative-base);
+      line-height: var(--calcite-font-line-height-md);
+    }
+
+    .density-snippet code {
+      font-family: var(--calcite-font-family-code);
+    }
+
+    .snippet-tag {
+      color: var(--calcite-color-brand-hover);
+    }
+
+    .snippet-attribute {
+      color: var(--calcite-color-text-highlight);
+    }
+
+    #density-value {
+      color: var(--calcite-color-status-success-hover);
+      font-weight: var(--calcite-font-weight-bold);
     }
 
     .height-overlay {
@@ -118,7 +159,7 @@
 
   <body>
     <demo-dom-swapper>
-      <calcite-shell data-calcite-density="standard" style="position: absolute; inset: 0; overflow: hidden">
+      <calcite-shell data-calcite-density="standard">
         <calcite-shell-panel
           slot="panel-start"
           id="shell-panel-start"
@@ -280,39 +321,42 @@
             <calcite-button icon-start="basemap">Basemap</calcite-button>
           </div>
         </calcite-panel>
+        <calcite-shell-panel
+          slot="panel-end"
+          id="control-panel"
+          heading="Controls"
+          data-calcite-density="standard"
+          width="m"
+          collapse-disabled
+        >
+          <div class="control-panel">
+            <section class="control-section" aria-labelledby="density-heading">
+              <h2 id="density-heading" class="control-section-heading">Density</h2>
+              <calcite-segmented-control id="density-presets" label-text="Density preset" width="full">
+                <calcite-segmented-control-item value="tight">Tight</calcite-segmented-control-item>
+                <calcite-segmented-control-item value="standard" checked>Standard</calcite-segmented-control-item>
+                <calcite-segmented-control-item value="loose">Loose</calcite-segmented-control-item>
+              </calcite-segmented-control>
+              <pre class="density-snippet" dir="ltr"><code>&lt;<span class="snippet-tag">calcite-shell</span>
+  <span class="snippet-attribute">data-calcite-density</span>="<span id="density-value">standard</span>"
+&gt;
+  ...
+&lt;/<span class="snippet-tag">calcite-shell</span>&gt;</code></pre>
+            </section>
+            <section class="control-section" aria-labelledby="inspect-heading">
+              <h2 id="inspect-heading" class="control-section-heading">Inspect</h2>
+              <calcite-switch id="height-overlay-switch" label-text-end="Show heights and text sizes"></calcite-switch>
+            </section>
+          </div>
+        </calcite-shell-panel>
       </calcite-shell>
     </demo-dom-swapper>
-    <calcite-dialog
-      id="control-panel"
-      heading="Controls"
-      open
-      drag-enabled
-      close-disabled
-      escape-disabled
-      focus-trap-disabled
-      placement="bottom-end"
-      width="s"
-      resizable
-    >
-      <div class="control-panel">
-        <section class="control-section" aria-labelledby="density-heading">
-          <h2 id="density-heading" class="control-section-heading">Density</h2>
-          <calcite-segmented-control id="density-presets" label-text="Density preset" width="full">
-            <calcite-segmented-control-item value="tight">Tight</calcite-segmented-control-item>
-            <calcite-segmented-control-item value="standard" checked>Standard</calcite-segmented-control-item>
-            <calcite-segmented-control-item value="loose">Loose</calcite-segmented-control-item>
-          </calcite-segmented-control>
-        </section>
-        <section class="control-section" aria-labelledby="inspect-heading">
-          <h2 id="inspect-heading" class="control-section-heading">Inspect</h2>
-          <calcite-switch id="height-overlay-switch" label-text-end="Show heights and text sizes"></calcite-switch>
-        </section>
-      </div>
-    </calcite-dialog>
     <demo-options></demo-options>
 
     <script type="module">
+      const controlPanel = document.getElementById("control-panel");
       const presetControl = document.getElementById("density-presets");
+      const densityValue = document.getElementById("density-value");
       const heightOverlaySwitch = document.getElementById("height-overlay-switch");
 
       // measure the visible control only (e.g. input field without its label, list row without nested items)
@@ -353,9 +397,9 @@
       }
 
       function findTextElement(x, y) {
-        const swapper = document.querySelector("demo-dom-swapper");
-        let element = document.elementFromPoint(x, y);
-        if (!element || (element !== swapper && !swapper.contains(element))) {
+        const root = getDemoRoot();
+        let element = (root instanceof ShadowRoot ? root : document).elementFromPoint(x, y);
+        if (!root.contains(element) || controlPanel.contains(element)) {
           return null;
         }
         while (element.shadowRoot) {
@@ -464,6 +508,13 @@
 
       function applyPreset() {
         getShell().setAttribute("data-calcite-density", presetControl.value);
+        densityValue.textContent = presetControl.value;
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          densityValue.animate(
+            { backgroundColor: ["color-mix(in srgb, var(--calcite-color-brand) 20%, transparent)", "transparent"] },
+            { duration: 600, easing: "ease-out" },
+          );
+        }
       }
 
       presetControl.addEventListener("calciteSegmentedControlChange", applyPreset);
