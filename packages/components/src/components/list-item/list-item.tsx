@@ -201,10 +201,8 @@ export class ListItem extends LitElement implements SortableComponentItem {
   private descriptionSlotElements: Element[] = [];
 
   private descriptionSlotObserver = createObserver("mutation", (entries) => {
-    const isDescriptionUpdated = entries.some(
-      (entry) =>
-        (entry.target as Element).getAttribute("slot") === SLOTS.description ||
-        entry.target.parentElement?.getAttribute("slot") === SLOTS.description,
+    const isDescriptionUpdated = entries.some((entry) =>
+      this.descriptionSlotElements.some((element) => element.contains(entry.target)),
     );
     if (isDescriptionUpdated) {
       this.updateDescription(this.descriptionSlotElements);
