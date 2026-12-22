@@ -3,6 +3,7 @@ import { SLOTS as ACTION_MENU_SLOTS, isActionMenu } from "../action-menu/resourc
 import type { ActionMenu } from "../action-menu/action-menu";
 import type { ActionGroup } from "../action-group/action-group";
 import type { Action } from "../action/action";
+import { filterDirectChildren } from "../../utils/dom";
 
 export type ActionBarItem = Action["el"] | ActionGroup["el"] | ActionMenu["el"];
 
@@ -52,48 +53,78 @@ export const getWrapItemCrossOffset = ({
 export const overflowActions = ({
   actionGroups,
   expanded,
-  overflowCount,
+  overflowSize,
+  actionSizes,
+  actionGroupGaps,
+  menuSizes,
+  authoredMenuActions,
 }: {
   actionGroups: ActionGroup["el"][];
   expanded: boolean;
-  overflowCount: number;
+  overflowSize: number;
+  actionSizes: Map<Action["el"], number>;
+  actionGroupGaps: Map<ActionGroup["el"], number>;
+  menuSizes: Map<ActionGroup["el"], number>;
+  authoredMenuActions: ReadonlySet<Action["el"]>;
 }): void => {
-  let needToSlotCount = overflowCount;
   [...actionGroups].reverse().forEach((group) => {
-    let slottedWithinGroupCount = 0;
+    const assignedActions = new Set(group.actions);
+    const directGroupActions = filterDirectChildren<Action["el"]>(group, "calcite-action").filter((action) =>
+      assignedActions.has(action),
+    );
+    const hasAuthoredMenuActions = directGroupActions.some((action) => authoredMenuActions.has(action));
+    const candidates = directGroupActions
+      .filter(
+        (action) =>
+          !authoredMenuActions.has(action) && (!action.slot || action.slot === ACTION_GROUP_SLOTS.menuActions),
+      )
+      .reverse();
+    const toOverflow = new Set<Action["el"]>();
+    let spaceSaved = 0;
 
-    const directGroupActions = group.actions.filter((action) => action.parentElement === group).reverse();
-
-    directGroupActions.forEach((groupAction) => {
-      if (groupAction.slot === ACTION_GROUP_SLOTS.menuActions) {
-        groupAction.removeAttribute("slot");
-        groupAction.textEnabled = expanded;
-      }
-    });
-
-    if (needToSlotCount > 0 && !group.overflowActionsDisabled) {
-      directGroupActions.some((groupAction) => {
-        const unslottedActions = directGroupActions.filter((action) => !action.slot);
-
-        if (
-          unslottedActions.length > 1 &&
-          directGroupActions.length > 2 &&
-          !groupAction.closest("calcite-action-menu") &&
-          !groupAction.overflowDisabled
-        ) {
-          groupAction.textEnabled = true;
-          groupAction.setAttribute("slot", ACTION_GROUP_SLOTS.menuActions);
-          slottedWithinGroupCount++;
-
-          if (slottedWithinGroupCount > 1) {
-            needToSlotCount--;
-          }
+    if (overflowSize > 0 && !group.overflowActionsDisabled && directGroupActions.length > 2) {
+      for (const action of candidates) {
+        if (candidates.length - toOverflow.size <= 1) {
+          break;
+        }
+        if (action.closest("calcite-action-menu") || action.overflowDisabled) {
+          continue;
         }
 
-        return needToSlotCount < 1;
-      });
+        const actionSpaceSaved =
+          actionSizes.get(action)! +
+          (toOverflow.size === 0 && !hasAuthoredMenuActions ? -menuSizes.get(group)! : actionGroupGaps.get(group)!);
+        spaceSaved += actionSpaceSaved;
+        toOverflow.add(action);
+        if (spaceSaved >= overflowSize) {
+          break;
+        }
+      }
+
+      if (spaceSaved > 0) {
+        overflowSize -= spaceSaved;
+      } else {
+        toOverflow.clear();
+      }
     }
 
-    group.manager.component.requestUpdate();
+    candidates.forEach((action) => {
+      const shouldOverflow = toOverflow.has(action);
+      const isOverflowed = action.slot === ACTION_GROUP_SLOTS.menuActions;
+
+      if (shouldOverflow) {
+        if (!isOverflowed) {
+          action.setAttribute("slot", ACTION_GROUP_SLOTS.menuActions);
+        }
+        if (!action.textEnabled) {
+          action.textEnabled = true;
+        }
+      } else if (isOverflowed) {
+        action.removeAttribute("slot");
+        if (action.textEnabled !== expanded) {
+          action.textEnabled = expanded;
+        }
+      }
+    });
   });
 };
