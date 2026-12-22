@@ -262,7 +262,7 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
     "absolute";
 
   /**
-   * Determines the component's placement relative to the container element.
+   * Specifies the component's placement.
    *
    * @public
    */

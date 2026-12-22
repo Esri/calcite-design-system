@@ -600,7 +600,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   @property() placeholder?: string;
 
   /**
-   * Determines the `calcite-date-picker`'s placement relative to the input.
+   * Specifies the `calcite-date-picker`'s placement.
    *
    * @public
    */
