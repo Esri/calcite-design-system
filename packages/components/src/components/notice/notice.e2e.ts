@@ -10,7 +10,7 @@ const noticeContent = html`
   <calcite-link slot="link" href="">Action</calcite-link>
 `;
 
-it("renders default props when none are provided", async () => {
+it("does not render a close button or icon by default", async () => {
   const page = await newE2EPage();
   await page.setContent(`
     <calcite-notice>
@@ -18,10 +18,8 @@ it("renders default props when none are provided", async () => {
     <div slot="message">Message Text</div>
     <calcite-link slot="link" href="">Action</calcite-link>
     </calcite-notice>`);
-  const element = await page.find("calcite-notice");
   const close = await page.find(`calcite-notice >>> .${CSS.close}`);
   const icon = await page.find(`calcite-notice >>> .${CSS.icon}`);
-  expect(element).toEqualAttribute("kind", "brand");
   expect(close).toBeNull();
   expect(icon).toBeNull();
 });

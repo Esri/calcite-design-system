@@ -1,5 +1,6 @@
 import { Fragment, h, JsxNode, LitElement } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
+import { camelToKebab as propToAttr } from "@arcgis/toolkit/string";
 import { assert, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CSS as interactiveCSS } from "../../controllers/useInteractive";
@@ -645,6 +646,16 @@ describe("focus trapping", () => {
     await expect.element(opener).toHaveFocus();
   });
 
+  it("does not focus the container after being removed on collapse", async () => {
+    const { el, opener } = await openShellPanel();
+    el.addEventListener("calciteShellPanelCollapse", () => el.remove());
+
+    await userEvent.click(page.getByRole("button", { name: "Close", exact: true }));
+
+    await expect.element(el).not.toBeInTheDocument();
+    await expect.element(opener).toHaveFocus();
+  });
+
   it("returns focus to the opener after closing with Escape from the action bar", async () => {
     const { el } = await mount<ShellPanel>(
       <>
@@ -905,18 +916,28 @@ describe("content behavior", () => {
     await expect.element(panel).toHaveProperty("topLayerDisabled", false);
   });
 
-  it("forwards menuPlacement updates to the internal panel", async () => {
-    const { el } = await mount<ShellPanel>(<calcite-shell-panel />);
-    const panel = page.getBySelector("calcite-panel");
+  it.for([
+    ["menuPlacement", "top-start", "bottom-end"],
+    ["overlayPositioning", "fixed", "absolute"],
+    ["scale", "l", "m"],
+  ])(
+    "forwards %s overrides and restores the default after attribute removal",
+    async ([property, override, defaultValue]) => {
+      const { el } = await mount<ShellPanel>(<calcite-shell-panel />);
+      const panel = page.getBySelector("calcite-panel");
+      const attribute = propToAttr(property);
 
-    el.menuPlacement = "top-start";
+      await expect.element(el).not.toHaveAttribute(attribute);
+      await expect.element(panel).toHaveProperty(property, defaultValue);
 
-    await expect.element(panel).toHaveProperty("menuPlacement", "top-start");
+      el.setAttribute(attribute, override);
+      await expect.element(panel).toHaveProperty(property, override);
 
-    el.menuPlacement = "right";
-
-    await expect.element(panel).toHaveProperty("menuPlacement", "right");
-  });
+      el.removeAttribute(attribute);
+      await expect.element(el).toHaveProperty(property, defaultValue);
+      await expect.element(panel).toHaveProperty(property, defaultValue);
+    },
+  );
 
   it.each(["Close action", "Escape"])(
     "collapses and expands content without hiding the action bar via %s",

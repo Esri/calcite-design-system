@@ -141,7 +141,7 @@ calcite-link {
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-tile-spacing: var(--calcite-theme-space-md, var(--calcite-spacing-md));
 
   max-inline-size: 460px;
@@ -217,7 +217,7 @@ calcite-link {
   }
 }
 
-:host([selection-mode="none"]) {
+:host(:is([selection-mode="none"], :not([selection-mode]))) {
   .container {
     &:hover,
     &.selected {

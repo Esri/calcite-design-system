@@ -178,7 +178,7 @@ export class Action extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) active = false;
+  @property({ reflect: true, useDefault: true }) active = false;
 
   /**
    * Specifies the horizontal alignment of button elements with text content.
@@ -192,19 +192,21 @@ export class Action extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) appearance: Extract<"solid" | "transparent", Appearance> =
-    "transparent";
+  @property({ reflect: true, useDefault: true }) appearance: Extract<
+    "solid" | "transparent",
+    Appearance
+  > = "transparent";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, the component is draggable.
    */
-  @property({ reflect: true }) dragHandle = false;
+  @property({ reflect: true, useDefault: true }) dragHandle = false;
 
   /**
    * @public
@@ -222,14 +224,14 @@ export class Action extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * When `true`, displays a visual indicator.
    *
    * @public
    */
-  @property({ reflect: true }) indicator = false;
+  @property({ reflect: true, useDefault: true }) indicator = false;
 
   /**
    * Specifies an accessible label for the component. If no label is provided, the label inherits what's provided for the `text` prop.
@@ -242,7 +244,7 @@ export class Action extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -255,18 +257,18 @@ export class Action extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) overflowDisabled = false;
+  @property({ reflect: true, useDefault: true }) overflowDisabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * When `full`, the component's width spans all its parent's available space
    */
-  @property({ reflect: true }) width: Extract<"auto" | "full", Width> = "auto";
+  @property({ reflect: true, useDefault: true }) width: Extract<"auto" | "full", Width> = "auto";
 
   /**
    * Specifies text that accompanies the icon.
@@ -283,7 +285,7 @@ export class Action extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) textEnabled = false;
+  @property({ reflect: true, useDefault: true }) textEnabled = false;
 
   /**
    * Specifies the default behavior of the component.
@@ -291,7 +293,7 @@ export class Action extends LitElement {
    * @public
    * @see [MDN - type](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button#attr-type)
    */
-  @property({ reflect: true }) type: HTMLButtonElement["type"] = "button";
+  @property({ reflect: true, useDefault: true }) type: HTMLButtonElement["type"] = "button";
 
   /**
    * Specifies the component's selection appearance.

@@ -23,7 +23,7 @@ import {
 import { defaultEndMenuPlacement } from "../../controllers/useFloatingUi";
 import { mockConsole } from "../../tests/utils/logging";
 import { CSS as DropdownCSS } from "../dropdown/resources";
-import { CSS, SLOTS } from "./resources";
+import { CSS, IDS, SLOTS } from "./resources";
 
 mockConsole();
 
@@ -180,6 +180,23 @@ describe("honors hidden attribute", () => {
 
 describe("renders", () => {
   renders(() => mount("calcite-block"), { display: "flex" });
+});
+
+it("shows and hides content as expanded changes", async () => {
+  const { el } = await mount<Block>(
+    <calcite-block heading="heading">
+      <div>content</div>
+    </calcite-block>,
+  );
+  const content = page.getBySelector(`#${IDS.content}`);
+
+  await expect.element(content).not.toBeVisible();
+
+  el.expanded = true;
+  await expect.element(content).toBeVisible();
+
+  el.expanded = false;
+  await expect.element(content).not.toBeVisible();
 });
 
 describe("propagates", () => {

@@ -26,6 +26,10 @@ describe("defaults", () => {
     () => mount("calcite-accordion-item"),
     [
       {
+        propertyName: "expanded",
+        defaultValue: false,
+      },
+      {
         propertyName: "headingLevel",
         defaultValue: undefined,
       },
