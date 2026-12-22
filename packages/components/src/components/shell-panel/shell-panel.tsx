@@ -1012,20 +1012,18 @@ export class ShellPanel extends LitElement {
   }
 
   private async collapseContent(): Promise<void> {
+    const { el } = this;
     this.collapsed = true;
 
     await this.updateComplete;
 
-    if (!this.collapsed) {
+    if (!el.isConnected || !this.collapsed) {
       return;
     }
 
-    const rootNode = getRootNode(this.el);
+    const rootNode = getRootNode(el);
     const activeElement = rootNode.activeElement;
-    if (
-      activeElement === this.el ||
-      this.el.ownerDocument.activeElement === this.el.ownerDocument.body
-    ) {
+    if (activeElement === el || el.ownerDocument.activeElement === el.ownerDocument.body) {
       this.containerRef.value!.focus();
     }
   }

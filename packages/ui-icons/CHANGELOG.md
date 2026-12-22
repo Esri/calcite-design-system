@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.7.0-next.10](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.9...@esri/calcite-ui-icons@4.7.0-next.10) (2026-12-21)
+
+### Features
+
+- add graph box mean lines ([#15934](https://github.com/Esri/calcite-design-system/issues/15934))
+
 ## [4.7.0-next.9](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-ui-icons@4.7.0-next.8...@esri/calcite-ui-icons@4.7.0-next.9) (2026-12-18)
 
 ### Features

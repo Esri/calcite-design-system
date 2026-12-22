@@ -935,6 +935,16 @@ describe("focus trapping", () => {
     await expect.element(opener).toHaveFocus();
   });
 
+  it("does not focus the container after being removed on collapse", async () => {
+    const { el, opener } = await openShellPanel();
+    el.addEventListener("calciteShellPanelCollapse", () => el.remove());
+
+    await userEvent.click(page.getByRole("button", { name: "Close", exact: true }));
+
+    await expect.element(el).not.toBeInTheDocument();
+    await expect.element(opener).toHaveFocus();
+  });
+
   it("returns focus to the opener after closing with Escape from the action bar", async () => {
     const { el } = await mount<ShellPanel>(
       <>
