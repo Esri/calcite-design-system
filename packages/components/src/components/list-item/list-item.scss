@@ -155,7 +155,7 @@
 
   .container:hover .icon,
   .container:active .icon {
-    color: var(--calcite-color-text-1);
+    color: var(--calcite-list-icon-color, var(--calcite-color-text-1));
   }
 }
 
