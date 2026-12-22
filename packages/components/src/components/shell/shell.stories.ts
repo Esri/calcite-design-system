@@ -3785,7 +3785,7 @@ embeddedSlotsInteractive.argTypes = {
 };
 embeddedSlotsInteractive.decorators = [embeddedSlotsShellDecorator];
 
-export const shellPanelWithActionBarPositionProp = (args: PanelWithActionBarPositionStoryArgs): string => {
+export const shellPanelWithActionBarSlot = (args: PanelWithActionBarPositionStoryArgs): string => {
   const isHorizontal = args.shellPanelSlot === "panel-top" || args.shellPanelSlot === "panel-bottom";
   const panelPosition = args.shellPanelSlot === "panel-end" || args.shellPanelSlot === "panel-bottom" ? "end" : "start";
   const panelContent =
@@ -3835,7 +3835,7 @@ export const shellPanelWithActionBarPositionProp = (args: PanelWithActionBarPosi
   `;
 };
 
-shellPanelWithActionBarPositionProp.args = {
+shellPanelWithActionBarSlot.args = {
   shellPanelSlot: "panel-start",
   actionBarSlot: "action-bar-start",
   contentBehind: false,
@@ -3846,7 +3846,7 @@ shellPanelWithActionBarPositionProp.args = {
   isResizable: true,
 };
 
-shellPanelWithActionBarPositionProp.argTypes = {
+shellPanelWithActionBarSlot.argTypes = {
   shellPanelSlot: {
     options: ["panel-start", "panel-end", "panel-top", "panel-bottom"],
     control: { type: "inline-radio" },
@@ -3886,7 +3886,7 @@ shellPanelWithActionBarPositionProp.argTypes = {
   },
 };
 
-shellPanelWithActionBarPositionProp.parameters = {
+shellPanelWithActionBarSlot.parameters = {
   chromatic: {
     modes: {
       specific: {
@@ -4053,31 +4053,31 @@ function createShellPanelWithActionBarPositionPanelSlotStory(
   return story;
 }
 
-export const shellPanelWithActionBarPositionAndPanelStart = createShellPanelWithActionBarPositionPanelSlotStory(
+export const shellPanelWithActionBarSlotAndPanelStart = createShellPanelWithActionBarPositionPanelSlotStory(
   "panel-start",
   "vertical",
   "start",
 );
 
-export const shellPanelWithActionBarPositionAndPanelEnd = createShellPanelWithActionBarPositionPanelSlotStory(
+export const shellPanelWithActionBarSlotAndPanelEnd = createShellPanelWithActionBarPositionPanelSlotStory(
   "panel-end",
   "vertical",
   "end",
 );
 
-export const shellPanelWithActionBarPositionAndPanelTop = createShellPanelWithActionBarPositionPanelSlotStory(
+export const shellPanelWithActionBarSlotAndPanelTop = createShellPanelWithActionBarPositionPanelSlotStory(
   "panel-top",
   "horizontal",
   "start",
 );
 
-export const shellPanelWithActionBarPositionAndPanelBottom = createShellPanelWithActionBarPositionPanelSlotStory(
+export const shellPanelWithActionBarSlotAndPanelBottom = createShellPanelWithActionBarPositionPanelSlotStory(
   "panel-bottom",
   "horizontal",
   "end",
 );
 
-export const shellPanelWithActionBarPositionOverflow = ({
+export const shellPanelWithActionBarSlotOverflow = ({
   applyShellBorderColor,
 }: ShellPanelWithActionBarPositionPanelSlotStoryArgs): string => {
   const items = (
@@ -4120,23 +4120,23 @@ export const shellPanelWithActionBarPositionOverflow = ({
     <div class="shell-set">${items.join("")}</div>`;
 };
 
-shellPanelWithActionBarPositionOverflow.args = {
+shellPanelWithActionBarSlotOverflow.args = {
   applyShellBorderColor: false,
 };
 
-shellPanelWithActionBarPositionOverflow.argTypes = {
+shellPanelWithActionBarSlotOverflow.argTypes = {
   applyShellBorderColor: {
     control: { type: "boolean" },
   },
 };
 
-shellPanelWithActionBarPositionOverflow.parameters = {
+shellPanelWithActionBarSlotOverflow.parameters = {
   controls: {
     include: ["applyShellBorderColor"],
   },
 };
 
-export const shellPanelWithActionBarPositionPreservesActionBarLayout = (): string => {
+export const shellPanelWithActionBarSlotPreservesActionBarLayout = (): string => {
   const items = (
     [
       ["panel-start", "vertical", "start", "top", "grid"],
