@@ -346,7 +346,8 @@ export class Action extends LitElement {
       (changes.get("text") !== undefined ||
         changes.has("icon") ||
         changes.get("loading") !== undefined ||
-        changes.get("indicator") !== undefined)
+        changes.get("indicator") !== undefined ||
+        changes.get("scale") !== undefined)
     ) {
       this.calciteInternalActionContentChange.emit();
     }
