@@ -76,33 +76,32 @@ describe("defaults", () => {
 });
 
 describe("is focusable", () => {
-  describe("with link and closable => focuses on link", () => {
-    focusable(
-      () =>
-        mount(
-          <calcite-notice closable id="notice-1" open>
-            {renderContent()}
-          </calcite-notice>,
-        ),
-      {
-        focusTargetSelector: `calcite-link`,
-      },
+  async function mountOpenNotice(content: JsxNode) {
+    const { promise: opened, resolve } = Promise.withResolvers<void>();
+    const fixture = await mount(
+      <calcite-notice closable id="notice-1" oncalciteNoticeOpen={() => resolve()} open>
+        {content}
+      </calcite-notice>,
     );
+    await opened;
+    return fixture;
+  }
+
+  describe("with link and closable => focuses on link", () => {
+    focusable(() => mountOpenNotice(renderContent()), {
+      focusTargetSelector: `calcite-link`,
+    });
   });
 
   describe("when closable => focuses on close button", () => {
     focusable(
-      async () => {
-        const { promise: opened, resolve } = Promise.withResolvers<void>();
-        const fixture = await mount(
-          <calcite-notice closable id="notice-1" oncalciteNoticeOpen={() => resolve()} open>
+      () =>
+        mountOpenNotice(
+          <>
             <div slot="title">Title Text</div>
             <div slot="message">Message Text</div>
-          </calcite-notice>,
-        );
-        await opened;
-        return fixture;
-      },
+          </>,
+        ),
       {
         shadowFocusTargetSelector: `.${CSS.close}`,
       },
