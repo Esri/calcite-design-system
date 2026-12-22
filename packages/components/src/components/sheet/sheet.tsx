@@ -575,11 +575,8 @@ export class Sheet extends LitElement {
   @property({ reflect: true, useDefault: true }) escapeDisabled = false;
 
   /**
-   * When `true` and `modal` is `false`, prevents focus trapping.
-   *
-   * Non-modal sheets also do not trap focus while `disabled` is `true`.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 

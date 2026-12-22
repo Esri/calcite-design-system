@@ -191,9 +191,8 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
   @property() flipPlacements?: FlipPlacement[];
 
   /**
-   * When `true`, prevents focus trapping.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 

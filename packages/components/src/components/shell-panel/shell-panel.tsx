@@ -534,9 +534,8 @@ export class ShellPanel extends LitElement {
   @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
-   * When `true`, prevents focus trapping.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
