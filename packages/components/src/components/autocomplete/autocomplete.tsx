@@ -479,7 +479,7 @@ export class Autocomplete
   @property() placeholder?: string;
 
   /**
-   * Determines where the component will be positioned relative to the container element.
+   * Specifies the component's placement relative to the container element.
    *
    * @public
    */

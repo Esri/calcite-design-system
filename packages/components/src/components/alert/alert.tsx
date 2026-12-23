@@ -246,7 +246,7 @@ export class Alert extends LitElement {
   @property({ useDefault: true }) openAlertCount = 0;
 
   /**
-   * Specifies the placement of the component.
+   * Specifies the component's placement.
    *
    * @public
    */

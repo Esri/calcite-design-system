@@ -256,7 +256,7 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
     "absolute";
 
   /**
-   * Determines where the component will be positioned relative to the `referenceElement`.
+   * Specifies the component's placement relative to the `referenceElement`.
    *
    * @public
    */
