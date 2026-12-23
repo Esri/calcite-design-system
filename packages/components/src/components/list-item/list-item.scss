@@ -124,10 +124,6 @@
     color: var(--calcite-list-icon-color, var(--calcite-color-border-input));
   }
 
-  &:not([disabled]) .expanded-container:hover {
-    color: var(--calcite-list-icon-color, var(--calcite-color-text-1));
-  }
-
   &[selected]:hover {
     .selection-container,
     .selection-container--single {
@@ -157,11 +153,9 @@
     );
   }
 
-  .icon {
-    &:hover,
-    &:active {
-      color: var(--calcite-color-text-1);
-    }
+  .container:hover .icon,
+  .container:active .icon {
+    color: var(--calcite-list-icon-color, var(--calcite-color-text-1));
   }
 }
 
@@ -418,6 +412,10 @@
 .expanded-container {
   color: var(--calcite-list-icon-color, var(--calcite-color-text-3));
   padding-inline: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
+}
+
+:host(:not([interaction-mode="static"]):not([disabled])) .expanded-container:hover {
+  color: var(--calcite-list-icon-color, var(--calcite-color-text-1));
 }
 
 .actions-start,
