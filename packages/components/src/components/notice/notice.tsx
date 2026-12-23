@@ -227,9 +227,8 @@ export class Notice extends LitElement {
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * When `true`, the component is visible.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) open = false;
 

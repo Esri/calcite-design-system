@@ -239,9 +239,8 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
   @property({ reflect: true, useDefault: true }) offsetSkidding = 0;
 
   /**
-   * When `true`, displays and positions the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true })
   get open(): boolean {
