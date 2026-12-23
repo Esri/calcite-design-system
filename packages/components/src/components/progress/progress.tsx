@@ -63,7 +63,7 @@ export class Progress extends LitElement {
   @property({ reflect: true, useDefault: true }) reversed = false;
 
   /**
-   * Text that displays under the component's indicator.
+   * Specifies text displayed under the component's indicator.
    *
    * @public
    */
