@@ -139,11 +139,12 @@ Milestones are used to organize issues targeted for a sprint in a planned releas
 
 Calcite Core team members should use the following guidelines and order to decide what to work on:
 
-**Highest priority issues**: indicated by the `p - [level]` labels. If an issue is in the `2 - ready for dev` state, its priority is slightly higher than its priority label.
+> [!IMPORTANT]  
+> - **Highest priority issues** are indicated by the `p - [level]` labels. If an issue is in the `2 - ready for dev` state, its priority is slightly higher than its priority label.
+> 
+> - **Unavailable issues** refer to issues that cannot be worked on](#issues-that-cannot-be-worked-on). Additionally, any issues in the Backlog with the `breaking changes` label should not be picked up, as they are planned ahead of time to allow for sufficient communication. If a `breaking change` issue seems like something that should be included in a breaking change release, reach out to a PE or [Juan Carlos Franco](https://github.com/jcfranco) to discuss.
 
-**Unavailable issues**: refer to [Issues that cannot be worked on](#issues-that-cannot-be-worked-on). Additionally, any issues in the Backlog with the `breaking changes` label should not be picked up, as they are planned ahead of time to allow for sufficient communication. If a `breaking change` issue seems like something that should be included in a breaking change release, reach out to a PE or [Juan Carlos Franco](https://github.com/jcfranco) to discuss.
-
-Work on issues in the following order:
+Issues should be prioritized in the following order:
 
 1. Work on the highest priority, [assigned issues](https://github.com/Esri/calcite-design-system/issues?q=sort%3Aupdated-desc+is%3Aissue+state%3Aopen+assignee%3A%40me) first. Refer to the "Highest priority issues" note for more context.
 2. Then, pick up the highest priority, unassigned issues from the current milestone. Refer to the "Highest priority issues" note for more context.
