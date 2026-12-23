@@ -202,9 +202,8 @@ export class Rating extends LitElement implements LabelableComponent {
   @property({ reflect: true }) name?: string;
 
   /**
-   * When `true`, the component's value can be read, but cannot be modified.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) readOnly = false;
 
