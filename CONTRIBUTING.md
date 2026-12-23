@@ -133,7 +133,7 @@ When the `needs refinement` label is added to an issue, additional information o
 
 ### Milestones
 
-Milestones are used to organize issues targeted for a sprint in a planned release, and are not closed until all of the issues are verified. We have multiple milestones open at a time to help with future sprint planning. There is one constant milestone, `Backlog`, that holds triaged issues that we plan to work on in the future. External contributors can work on issues in the Backlog milestone and ask before working on issues in any upcoming miilestones, since some of them need to be completed in a timely manner.
+Milestones are used to organize issues targeted for a sprint in a planned release, and are not closed until all of the issues are verified. We have multiple milestones open at a time to help with future sprint planning. There is one constant milestone, `Backlog`, that holds triaged issues that we plan to work on in the future. External contributors can work on issues in the Backlog milestone but should ask before working on issues in any upcoming milestones, since some of them need to be completed in a timely manner.
 
 #### Development issue pickup
 
