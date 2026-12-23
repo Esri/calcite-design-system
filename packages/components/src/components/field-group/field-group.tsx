@@ -1,19 +1,25 @@
 import type { PropertyValues } from "lit";
 import { LitElement, h, JsxNode, property } from "@arcgis/lumina";
-import type { Affix, UseAffixWidth } from "../../controllers/useAffixWidth";
+import type { Affix } from "../../controllers/useAffixWidth";
+import type { Columns, Layout, AffixInput } from "./types";
 import { createObserver } from "../../utils/observers";
 import { CSS, isFieldGroup } from "./resources";
 import { styles } from "./field-group.scss";
-
-type Layout = "columns" | "horizontal" | "vertical";
-type Columns = 1 | 2 | 3 | 4 | 5 | 6;
-
-type AffixInput = LitElement & { affixWidth?: UseAffixWidth };
 
 declare global {
   interface DeclareElements {
     "calcite-field-group": FieldGroup;
   }
+}
+
+/** @public */
+interface FieldGroupSlots {
+  /**
+   * A slot for adding controls, `calcite-field-group`, and `calcite-field-set` components.
+   *
+   * @public
+   */
+  "": Node[];
 }
 
 declare module "@arcgis/lumina" {
@@ -40,9 +46,17 @@ declare module "@arcgis/lumina" {
 }
 
 /**
- * @slot - A slot for adding controls, `calcite-field-group`, and `calcite-field-set` components.
+ * @public
+ * @docGroup Form Layout
  */
 export class FieldGroup extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: FieldGroupSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = styles;
@@ -61,17 +75,33 @@ export class FieldGroup extends LitElement {
 
   //#region Public Properties
 
-  /** When `layout` is `"columns"`, specifies the number of columns in the component. */
+  /**
+   * When `layout` is `"columns"`, specifies the number of columns in the component.
+   *
+   * @public
+   */
   @property({ type: Number, reflect: true }) columns?: Columns;
 
-  /** Defines the component's layout. */
-  @property({ reflect: true }) layout: Layout = "vertical";
+  /**
+   * Defines the component's layout.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) layout: Layout = "vertical";
 
-  /** When `true`, slotted `calcite-input` prefixes share the same width. */
-  @property({ reflect: true }) prefixAutoWidth = false;
+  /**
+   * When `true`, slotted `calcite-input` prefixes share the same width.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) prefixAutoWidth = false;
 
-  /** When `true`, slotted `calcite-input` suffixes share the same width. */
-  @property({ reflect: true }) suffixAutoWidth = false;
+  /**
+   * When `true`, slotted `calcite-input` suffixes share the same width.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) suffixAutoWidth = false;
 
   //#endregion
 

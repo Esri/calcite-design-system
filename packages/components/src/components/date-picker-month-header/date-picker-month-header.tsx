@@ -111,7 +111,7 @@ export class DatePickerMonthHeader extends LitElement {
   /**
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Already selected date.

@@ -14,9 +14,9 @@ Confirm the diff addresses the stated problem and use case.
 
 Call out behavior that appears unrelated to the request.
 
-## PR title
+## PR title and description
 
-Verify the title against the PR title guidance in `.github/copilot-instructions.md` and the contribution rules it references.
+Verify the title and description against the PR guidance in `.github/copilot-instructions.md` and the contribution rules it references. Check that the description provides sufficient context beyond the title unless the title is self-explanatory.
 
 ## Correctness
 
@@ -48,6 +48,8 @@ Use its standards resources to verify platform and accessibility assumptions.
 ## API
 
 For public-facing changes, evaluate consistency, ergonomics, typing, compatibility, and native-platform alignment.
+
+Identify breaking changes from the diff, not only the PR's declarations. Apply `.github/copilot-instructions.md`'s breaking-change marker and footer checks, including when neither the title nor description declares a detected breaking change.
 
 ## Accessibility
 

@@ -3,6 +3,7 @@
   "clear": "Fjern verdi",
   "confirmInlineEditingChanges": "Lagre",
   "enableInlineEditing": "Rediger",
+  "invalidNumber": "Angi et tall.",
   "loading": "Laster inn",
   "required": "Obligatorisk"
 }

@@ -141,7 +141,7 @@ export default tseslint.config(
       "src/internal-label/**/*",
       "src/tests/common/**/*",
       "src/tests/integration/**/*",
-      "src/tests/setup.ts",
+      "src/tests/*.{ts,tsx}",
       "src/tests/utils/**/*",
       "support/**/*",
     ],

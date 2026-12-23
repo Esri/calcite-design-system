@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Storleksändring aktiverad. Använd Skift och piltangenterna för att ändra storlek på dialogrutan."
+  "close": "Stäng",
+  "resizeEnabled": "Storleksändring aktiverad. Använd piltangenterna för att ändra storlek på bladet. Håll ned Skift för större steg."
 }

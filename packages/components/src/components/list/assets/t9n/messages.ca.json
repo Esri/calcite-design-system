@@ -1,4 +1,7 @@
 {
+  "close": "Tanca",
+  "collapse": "Redueix",
+  "expand": "Amplia",
   "filterEnabled": "S'ha habilitat el filtre.",
   "total": "Total d'elements: {count}."
 }

@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Cambiar tamaño habilitado. Utilice las teclas de mayúsculas y de flecha para cambiar el tamaño del cuadro de diálogo."
+  "close": "Cerrar",
+  "resizeEnabled": "Cambiar tamaño habilitado. Utilice las teclas de flecha para cambiar el tamaño de la hoja. Mantenga pulsada la tecla Mayús para aumentar el tamaño de los incrementos."
 }

@@ -1,4 +1,7 @@
 {
+  "close": "Închidere",
+  "collapse": "Restrângere",
+  "expand": "Extindere",
   "filterEnabled": "Filtru activat.",
   "total": "Total elemente: {count}."
 }

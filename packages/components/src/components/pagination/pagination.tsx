@@ -122,7 +122,7 @@ export class Pagination extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) groupSeparator = false;
+  @property({ reflect: true, useDefault: true }) groupSeparator = false;
 
   /**
    * @public
@@ -131,9 +131,8 @@ export class Pagination extends LitElement {
   @property() messageOverrides?: typeof this.messages._overrides;
 
   /**
-   * Specifies the Unicode numeral system used by the component for localization.
-   *
    * @public
+   * @copyDoc
    */
   @property() numberingSystem?: NumberingSystem;
 
@@ -142,27 +141,27 @@ export class Pagination extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) pageSize = 20;
+  @property({ reflect: true, useDefault: true }) pageSize = 20;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the starting item number.
    *
    * @public
    */
-  @property({ reflect: true }) startItem = 1;
+  @property({ reflect: true, useDefault: true }) startItem = 1;
 
   /**
    * Specifies the total number of items.
    *
    * @public
    */
-  @property({ reflect: true }) totalItems = 0;
+  @property({ reflect: true, useDefault: true }) totalItems = 0;
 
   //#endregion
 

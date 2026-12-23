@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Redimensionamento habilitado. Use as teclas Shift e de seta para redimensionar a caixa de diálogo."
+  "close": "Fechar",
+  "resizeEnabled": "Redimensionamento habilitado. Use as teclas de seta para redimensionar o painel. Mantenha pressionada a tecla Shift para usar incrementos maiores."
 }

@@ -33,7 +33,7 @@ To become a contributor, you must:
 - Be a member of the [Calcite Core Contributors GitHub team](https://github.com/orgs/Esri/teams/calcite-core-contributors)
   - For access, reach out to [Kitty Hurley](https://github.com/geospatialem) and/or [Juan Carlos Franco](https://github.com/jcfranco)
 
-Once access is granted to the [Calcite Core Contributors GitHub team](https://github.com/orgs/Esri/teams/calcite-core-contributors), contributors can [clone the calcite-design-system](https://github.com/Esri/calcite-design-system) repo using an SSH key on their machine, which is the required Git workflow with Calcite's Chromatic test integration suite. Explore the [getting a development environment](#getting-a-development-environment-set-up) section to setup your local environment. Contributors should also review the [visual snapshots](#visual-snapshots) section before submitting a PR to familiarize themselves with the Chromatic test integration suite.
+Once access is granted to the [Calcite Core Contributors GitHub team](https://github.com/orgs/Esri/teams/calcite-core-contributors), contributors can [clone the calcite-design-system](https://github.com/Esri/calcite-design-system) repo using an SSH key on their machine, which is the required Git workflow with Calcite's Chromatic test integration suite. Explore the [getting a development environment](#getting-a-development-environment-set-up) section to setup your local environment. Contributors should also review the [pull-requests](#pull-requests) and [visual snapshots](https://github.com/Esri/calcite-design-system/wiki/PR-Guidelines#visual-changes--snapshots) documetation before submitting a PR to familiarize themselves with the process and Chromatic test integration suite.
 
 #### I want to contribute, what should I work on?
 
@@ -133,9 +133,23 @@ When the `needs refinement` label is added to an issue, additional information o
 
 ### Milestones
 
-Milestones are used to organize issues targeted for a sprint in a planned release, and are not closed until all of the issues are verified. We have multiple milestones open at a time to help with future sprint planning. Calcite Core team members should grab issues from the current milestone when you are looking for something to work on. External contributors should ask before working on issues in upcoming milestones, since some of them need to be completed in a timely manner. There are also two constant milestones:
+Milestones are used to organize issues targeted for a sprint in a planned release, and are not closed until all of the issues are verified. We have multiple milestones open at a time to help with future sprint planning. There is one constant milestone, `Backlog`, that holds triaged issues that we plan to work on in the future. External contributors can work on issues in the Backlog milestone but should ask before working on issues in any upcoming milestones, since some of them need to be completed in a timely manner.
 
-- **Freezer:** Items that we want to look into, but do not have an immediate timeline associated. Try not to work on these issues unless they have a `help wanted` label.
+#### Development issue pickup
+
+Calcite Core team members should use the following guidelines and order to decide what to work on:
+
+> [!IMPORTANT]  
+> - **Highest priority issues** are indicated by the `p - [level]` labels. If an issue is in the `2 - ready for dev` state, its priority is slightly higher than its priority label.
+> 
+> - **Unavailable issues** refer to issues that cannot be worked on](#issues-that-cannot-be-worked-on). Additionally, any issues in the Backlog with the `breaking changes` label should not be picked up, as they are planned ahead of time to allow for sufficient communication. If a `breaking change` issue seems like something that should be included in a breaking change release, reach out to a PE or [Juan Carlos Franco](https://github.com/jcfranco) to discuss.
+
+Issues should be prioritized in the following order:
+
+1. Work on the highest priority, [assigned issues](https://github.com/Esri/calcite-design-system/issues?q=sort%3Aupdated-desc+is%3Aissue+state%3Aopen+assignee%3A%40me) first. Refer to the "Highest priority issues" note for more context.
+2. Then, pick up the highest priority, unassigned issues from the current milestone. Refer to the "Highest priority issues" note for more context.
+3. If no issues are left in the current milestone, pick up issues from the next milestone.
+4. If nothing is available in the next milestone, pick up the highest priority issues from the Backlog (for example, [Backlog p-high](https://github.com/Esri/calcite-design-system/issues?q=sort%3Aupdated-desc%20is%3Aissue%20state%3Aopen%20milestone%3ABacklog%20label%3A%22p%20-%20high%22)). Refer to the "Highest priority issues" note for more context.
 
 ### Estimates
 
@@ -418,16 +432,4 @@ You can update the PR title at any time prior to merging. This is useful if the 
 
 By default, the PR body is used as the commit message when squash merging, so include any relevant details there.
 
-See the [PR review guidelines](https://github.com/Esri/calcite-design-system/wiki/PR-Review-Guidelines) wiki page for detailed information on how pull requests are reviewed.
-
-### Visual snapshots
-
-If the PR's linked issue contains the `visual changes` label **or** the PR contains [visual changes](#visual-changes), once you are ready to run Chromatic to create visual snapshots, add the `pr ready for visual snapshots` label to the PR. Removing and re-adding the label is required to re-run snapshots, e.g. when pushing additional updates.
-
-If visual snapshots are not necessary for the PR (e.g. changes to doc, ci, storybook, etc.), you can add the `skip visual snapshots` label instead. The `skip visual snapshots` label can also be used to prevent re-running Chromatic after pushing minor cleanup changes before merging.
-
-#### Visual changes
-
-Visual changes include issues and/or PR's that introduce a visual alteration that is not backwards compatible. If the change could prevent a visual test from passing, the change should be considered a visual change. Visual changes should be coordinated with designers and have consistency across the design system in mind.
-
-Visual changes can be a standalone change, or be introduced with breaking changes. For instance, [Split button consistent divider across appearances](https://github.com/Esri/calcite-design-system/issues/8142) and [List scales, padding, spacing, and font sizes](https://github.com/Esri/calcite-design-system/issues/7100).
+See the [PR guidelines](https://github.com/Esri/calcite-design-system/wiki/PR-Guidelines) wiki page for detailed information on the pull request process, including visual snapshot tests.
