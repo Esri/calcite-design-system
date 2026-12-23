@@ -486,9 +486,8 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   @property() flipPlacements?: FlipPlacement[];
 
   /**
-   * When `true`, prevents focus trapping.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 

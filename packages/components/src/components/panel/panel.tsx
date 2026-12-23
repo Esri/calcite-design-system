@@ -486,10 +486,9 @@ export class Panel extends LitElement {
   @property({ useDefault: true }) focusTrapEnabledByParent = false;
 
   /**
-   * When `true`, disables focus trapping and dialog semantics.
-   *
    * @public
    * @since 6.0
+   * @copyDoc
    */
   @property({ useDefault: true }) focusTrapDisabled = false;
 

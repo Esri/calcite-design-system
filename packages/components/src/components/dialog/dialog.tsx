@@ -570,9 +570,8 @@ export class Dialog extends LitElement {
   @property({ reflect: true, useDefault: true }) modal = false;
 
   /**
-   * When `true` and `modal` is `false`, prevents focus trapping.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
