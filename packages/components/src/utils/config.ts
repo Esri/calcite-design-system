@@ -8,14 +8,14 @@ type CalciteGlobalThis = GlobalThis & {
   calciteConfig?: Partial<CalciteConfig>;
 };
 
-/** @public */
+/** @internal */
 export interface CalciteConfig {
   /**
    * Defines the global trap stack to use for focus-trapping components.
    *
    * This is useful if your application uses its own instance of `focus-trap` and both need to be aware of each other.
    *
-   * @public
+   * @internal
    * @see [focus-trap createOptions](https://github.com/focus-trap/focus-trap#createoptions).
    */
   focusTrapStack: FocusTrap[];
@@ -23,14 +23,14 @@ export interface CalciteConfig {
   /**
    * Defines the global log level to use when logging messages.
    *
-   * @public
+   * @internal
    */
   logLevel: LogLevel;
 
   /**
    * Contains the version of the Calcite components.
    *
-   * @public
+   * @internal
    * @readonly
    */
   version?: string;

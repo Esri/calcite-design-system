@@ -5,8 +5,6 @@ import { BigDecimal, isValidNumber, sanitizeExponentialNumberString } from "./nu
  * Represents any BCP 47 locale code used for formatting and parsing numbers.
  *
  * For locales that are used for translations, please use the `SupportedLocale` type from `@arcgis/toolkit/intl`.
- *
- * @public
  */
 export type Locale = HTMLElement["lang"];
 
