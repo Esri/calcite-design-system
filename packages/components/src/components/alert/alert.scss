@@ -13,7 +13,7 @@ $border-style: 1px solid var(--calcite-color-border-3);
 :host([scale="s"]) {
   --calcite-internal-alert-action-spacing: var(--calcite-theme-space-xs, var(--calcite-spacing-xs));
 }
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-alert-action-spacing: var(--calcite-theme-space-xs, var(--calcite-spacing-xs));
 }
 :host([scale="l"]) {
@@ -194,7 +194,7 @@ $border-style: 1px solid var(--calcite-color-border-3);
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   @include shared.slotted("title", "*") {
     @include shared.text-0-wrap();
   }
@@ -299,8 +299,13 @@ $alert-kinds:
 @each $alert-kind in $alert-kinds {
   $name: list.nth($alert-kind, 1);
   $kind: list.nth($alert-kind, 2);
+  $kind-selector: '[kind="#{$name}"]';
 
-  :host([kind="#{$name}"]) {
+  @if $name == "brand" {
+    $kind-selector: ":is(#{$kind-selector}, :not([kind]))";
+  }
+
+  :host(#{$kind-selector}) {
     .container {
       border-block-start-color: $kind;
 
@@ -319,12 +324,17 @@ $alert-durations:
 @each $alert-duration in $alert-durations {
   $name: list.nth($alert-duration, 1);
   $duration: list.nth($alert-duration, 2);
+  $duration-selector: '[auto-close-duration="#{$name}"]';
 
-  :host([auto-close-duration="#{$name}"]) .dismiss-progress:after {
+  @if $name == "medium" {
+    $duration-selector: ":is(#{$duration-selector}, :not([auto-close-duration]))";
+  }
+
+  :host(#{$duration-selector}) .dismiss-progress:after {
     animation: dismissProgress calc($duration * var(--calcite-internal-duration-factor)) ease-out;
   }
-  :host(:hover[auto-close-duration="#{$name}"]) .dismiss-progress:after,
-  :host(:focus[auto-close-duration="#{$name}"]) .dismiss-progress:after {
+  :host(:hover#{$duration-selector}) .dismiss-progress:after,
+  :host(:focus#{$duration-selector}) .dismiss-progress:after {
     animation-play-state: paused;
   }
 }

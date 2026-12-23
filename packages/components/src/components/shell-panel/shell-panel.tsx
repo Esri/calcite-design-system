@@ -519,7 +519,7 @@ export class ShellPanel extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) collapseDisabled = false;
+  @property({ reflect: true, useDefault: true }) collapseDisabled = false;
 
   /**
    * @public
@@ -531,14 +531,14 @@ export class ShellPanel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, prevents focus trapping.
    *
    * @public
    */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
   /**
    * @public
@@ -570,14 +570,14 @@ export class ShellPanel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * When `true`, a busy indicator is displayed.
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -589,39 +589,41 @@ export class ShellPanel extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) menuOpen = false;
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
   /**
    * Determines where the action menu will be positioned.
    *
    * @public
    */
-  @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
+  @property({ reflect: true, useDefault: true }) menuPlacement: LogicalPlacement =
+    defaultEndMenuPlacement;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) collapsed = false;
+  @property({ reflect: true, useDefault: true }) collapsed = false;
 
   /**
    * Specifies the component's display mode.
@@ -633,7 +635,7 @@ export class ShellPanel extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) displayMode: DisplayMode = "dock";
+  @property({ reflect: true, useDefault: true }) displayMode: DisplayMode = "dock";
 
   /**
    * Specifies the component's direction.
@@ -641,7 +643,10 @@ export class ShellPanel extends LitElement {
    * @public
    * @deprecated in v5.0.0, removal target v7.0.0 - No longer necessary.
    */
-  @property({ reflect: true }) layout: Extract<"horizontal" | "vertical", Layout> = "vertical";
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    "horizontal" | "vertical",
+    Layout
+  > = "vertical";
 
   /**
    * @public
@@ -655,14 +660,15 @@ export class ShellPanel extends LitElement {
    * @public
    * @deprecated in v5.0.0, removal target v7.0.0 - No longer necessary.
    */
-  @property({ reflect: true }) position: Extract<"start" | "end", Position> = "start";
+  @property({ reflect: true, useDefault: true }) position: Extract<"start" | "end", Position> =
+    "start";
 
   /**
    * When `true` and `displayMode` is `"dock"` or `"overlay"`, the component's content area is resizable.
    *
    * @public
    */
-  @property({ reflect: true }) resizable = false;
+  @property({ reflect: true, useDefault: true }) resizable = false;
 
   @property() shellSizingDataProvider?: ShellSizingDataProvider;
 
@@ -677,7 +683,7 @@ export class ShellPanel extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<Width, Scale> = "m";
+  @property({ reflect: true, useDefault: true }) width: Extract<Width, Scale> = "m";
 
   //#endregion
 
@@ -808,7 +814,7 @@ export class ShellPanel extends LitElement {
     if (
       (changes.has("collapsed") && (this.hasUpdated || this.collapsed !== false)) ||
       (changes.has("resizable") && (this.hasUpdated || this.resizable !== false)) ||
-      changes.has("disabled")
+      (changes.has("disabled") && changes.get("disabled") !== this.disabled)
     ) {
       shouldRefreshResize = !this.disabled && this.resizable && !this.collapsed;
 
@@ -821,7 +827,11 @@ export class ShellPanel extends LitElement {
       this.refreshResize();
     }
 
-    if (changes.has("collapsed") && this.hasUpdated) {
+    if (
+      changes.has("collapsed") &&
+      changes.get("collapsed") !== this.collapsed &&
+      this.hasUpdated
+    ) {
       if (this.collapsed) {
         this.calciteShellPanelCollapse.emit();
       } else {
@@ -835,7 +845,12 @@ export class ShellPanel extends LitElement {
   }
 
   override updated(changes: PropertyValues<this>): void {
-    if (changes.has("collapsed") || changes.has("collapseDisabled") || changes.has("disabled")) {
+    if (
+      (changes.has("collapsed") && changes.get("collapsed") !== this.collapsed) ||
+      (changes.has("collapseDisabled") &&
+        changes.get("collapseDisabled") !== this.collapseDisabled) ||
+      (changes.has("disabled") && changes.get("disabled") !== this.disabled)
+    ) {
       this.updateFocusTrap();
     }
   }
@@ -908,20 +923,18 @@ export class ShellPanel extends LitElement {
   }
 
   private async collapseContent(): Promise<void> {
+    const { el } = this;
     this.collapsed = true;
 
     await this.updateComplete;
 
-    if (!this.collapsed) {
+    if (!el.isConnected || !this.collapsed) {
       return;
     }
 
-    const rootNode = getRootNode(this.el);
+    const rootNode = getRootNode(el);
     const activeElement = rootNode.activeElement;
-    if (
-      activeElement === this.el ||
-      this.el.ownerDocument.activeElement === this.el.ownerDocument.body
-    ) {
+    if (activeElement === el || el.ownerDocument.activeElement === el.ownerDocument.body) {
       this.containerRef.value!.focus();
     }
   }

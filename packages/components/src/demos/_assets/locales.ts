@@ -144,11 +144,6 @@ export const locales: Locale[] = [
     hourFormat: "24",
   },
   {
-    name: "Hindi",
-    code: "hi",
-    hourFormat: "12",
-  },
-  {
     name: "Croatian",
     code: "hr",
     hourFormat: "24",
@@ -191,11 +186,6 @@ export const locales: Locale[] = [
   {
     name: "Latvian",
     code: "lv",
-    hourFormat: "24",
-  },
-  {
-    name: "Macedonian",
-    code: "mk",
     hourFormat: "24",
   },
   {

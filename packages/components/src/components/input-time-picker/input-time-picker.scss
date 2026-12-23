@@ -164,7 +164,7 @@ calcite-time-picker {
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-input-time-picker-end-gap: var(--calcite-space-md);
   --calcite-internal-input-time-picker-toggle-spacing: var(--calcite-space-sm);
   --calcite-internal-input-time-picker-toggle-inline-end-offset: var(--calcite-space-sm);

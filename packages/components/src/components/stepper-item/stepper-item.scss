@@ -26,7 +26,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-stepper-item-spacing-unit-s: var(--calcite-space-sm);
   --calcite-internal-stepper-item-spacing-unit-m: var(--calcite-space-lg);
   --calcite-internal-stepper-item-spacing-unit-l: var(--calcite-space-xl);

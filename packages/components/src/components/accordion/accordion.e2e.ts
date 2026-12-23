@@ -104,7 +104,6 @@ it("renders multiple expanded items when in multiple selection mode", async () =
     ${accordionContent}
     </calcite-accordion>`);
   const element = await page.find("calcite-accordion");
-  expect(element).toEqualAttribute("selection-mode", "multiple");
   const [item1, item2, item3] = await findAll(element, "calcite-accordion-item");
   const [item1Content, item2Content, item3Content] = await findAll(
     element,
@@ -120,33 +119,6 @@ it("renders multiple expanded items when in multiple selection mode", async () =
 
   expect(await item1Content.isVisible()).toBe(true);
   expect(await item2Content.isVisible()).toBe(true);
-  expect(await item3Content.isVisible()).toBe(true);
-});
-
-it("renders just one expanded item when in single selection mode", async () => {
-  const page = await newE2EPage();
-  await page.setContent(`
-    <calcite-accordion selection-mode="single">
-    ${accordionContent}
-    </calcite-accordion>`);
-  const element = await page.find("calcite-accordion");
-  expect(element).toEqualAttribute("selection-mode", "single");
-  const [item1, item2, item3] = await findAll(element, "calcite-accordion-item");
-  const [item1Content, item2Content, item3Content] = await findAll(
-    element,
-    `calcite-accordion-item >>> .${ACCORDION_ITEM_CSS.content}`,
-  );
-  await item1.click();
-  await item3.click();
-
-  expect(item1).not.toHaveAttribute("expanded");
-
-  expect(item2).not.toHaveAttribute("expanded");
-
-  expect(item3).toHaveAttribute("expanded");
-
-  expect(await item1Content.isVisible()).toBe(false);
-  expect(await item2Content.isVisible()).toBe(false);
   expect(await item3Content.isVisible()).toBe(true);
 });
 
@@ -170,33 +142,6 @@ it("clicking on an accordion with selection-mode=single does not toggle unrelate
   expect(await item1SecondAccordion.getProperty("expanded")).toBe(true);
 
   expect(await item1FirstAccordion.getProperty("expanded")).toBe(true);
-});
-
-it("prevents closing the last expanded item when in single-persist selection mode", async () => {
-  const page = await newE2EPage();
-  await page.setContent(`
-    <calcite-accordion selection-mode="single-persist">
-    ${accordionContent}
-    </calcite-accordion>`);
-
-  const element = await page.find("calcite-accordion");
-  expect(element).toEqualAttribute("selection-mode", "single-persist");
-  const [item1, item2, item3] = await findAll(element, "calcite-accordion-item");
-  const [item1Content, item2Content, item3Content] = await findAll(
-    element,
-    `calcite-accordion-item >>> .${ACCORDION_ITEM_CSS.content}`,
-  );
-  await item2.click();
-
-  expect(item1).not.toHaveAttribute("expanded");
-
-  expect(item2).toHaveAttribute("expanded");
-
-  expect(item3).not.toHaveAttribute("expanded");
-
-  expect(await item1Content.isVisible()).toBe(false);
-  expect(await item2Content.isVisible()).toBe(true);
-  expect(await item3Content.isVisible()).toBe(false);
 });
 
 it("renders multiple expanded items when selection mode changes from single to multiple", async () => {

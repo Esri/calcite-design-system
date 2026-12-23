@@ -68,7 +68,7 @@ export class NavigationLogo extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) active = false;
+  @property({ reflect: true, useDefault: true }) active = false;
 
   /**
    * @public
@@ -105,7 +105,7 @@ export class NavigationLogo extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * @public
@@ -139,7 +139,7 @@ export class NavigationLogo extends LitElement {
   /**
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   // #endregion
 

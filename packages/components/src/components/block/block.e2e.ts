@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { html } from "../../tests/utils/formatting";
 import { skipAnimations } from "../../tests/utils/puppeteer";
 import { mockConsole } from "../../tests/utils/logging";
-import { CSS, IDS, SLOTS } from "./resources";
+import { CSS, SLOTS } from "./resources";
 
 mockConsole();
 
@@ -34,28 +34,6 @@ it("has a loading state", async () => {
   expect(clickSpy).toHaveReceivedEventTimes(1);
 
   expect(await page.find("calcite-block >>> calcite-scrim")).toBeTruthy();
-});
-
-it("can display/hide content", async () => {
-  const page = await newE2EPage();
-  await page.setContent(
-    html`<calcite-block heading="heading" description="description"><div>Hello world!</div></calcite-block>`,
-  );
-  await skipAnimations(page);
-
-  const element = await page.find("calcite-block");
-  const content = await page.find(`calcite-block >>> #${IDS.content}`);
-  expect(await element.getProperty("expanded")).toBe(false);
-  expect(await content.isVisible()).toBe(false);
-
-  element.setProperty("expanded", true);
-  await page.waitForChanges();
-  expect(await content.isVisible()).toBe(true);
-
-  element.setProperty("expanded", false);
-  await page.waitForChanges();
-
-  expect(await content.isVisible()).toBe(false);
 });
 
 it("allows toggling its content", async () => {

@@ -395,14 +395,14 @@ export class ActionBar extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) floating = false;
+  @property({ reflect: true, useDefault: true }) floating = false;
 
   /**
    * When `true`, the expand/collapse toggle button is not shown.
    *
    * @public
    */
-  @property({ reflect: true }) expandToggleDisabled = false;
+  @property({ reflect: true, useDefault: true }) expandToggleDisabled = false;
 
   /**
    * When `true`, expands the component.
@@ -412,22 +412,27 @@ export class ActionBar extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) expanded = false;
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
   /**
    * Specifies the position of the expand `calcite-action`.
    *
    * @public
    */
-  @property({ reflect: true }) expandPosition: Extract<"start" | "end", Position> = "end";
+  @property({ reflect: true, useDefault: true }) expandPosition: Extract<
+    "start" | "end",
+    Position
+  > = "end";
 
   /**
    * Specifies the layout direction of the actions.
    *
    * @public
    */
-  @property({ reflect: true }) layout: Extract<"horizontal" | "vertical" | "grid", Layout> =
-    "vertical";
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    "horizontal" | "vertical" | "grid",
+    Layout
+  > = "vertical";
 
   /**
    * Specifies how the component handles `calcite-action`s that overflow the available space, where:
@@ -441,7 +446,8 @@ export class ActionBar extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) overflowMode: "collapse" | "wrap" | "none" = "collapse";
+  @property({ reflect: true, useDefault: true }) overflowMode: "collapse" | "wrap" | "none" =
+    "collapse";
 
   /**
    * @public
@@ -455,7 +461,7 @@ export class ActionBar extends LitElement {
    * @public
    * @deprecated in v5.2.0, removal target v7.0.0 - Use `overflowMode="none"` instead.
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get overflowActionsDisabled(): boolean {
     return this.overflowMode === "none";
   }
@@ -473,7 +479,8 @@ export class ActionBar extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * When `expandToggleDisabled` is `false`, specifies the expand toggle's chevron direction.
@@ -491,14 +498,14 @@ export class ActionBar extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the component's selection appearance.
    *
    * @public
    */
-  @property({ reflect: true }) selectionAppearance: Extract<
+  @property({ reflect: true, useDefault: true }) selectionAppearance: Extract<
     "neutral" | "highlight",
     SelectionAppearance
   > = "neutral";
@@ -636,7 +643,7 @@ export class ActionBar extends LitElement {
       this.overflowModeHandler();
     }
 
-    if (changes.has("expanded") && this.hasUpdated) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded && this.hasUpdated) {
       this.expandedHandler();
       if (this.expanded) {
         this.calciteActionBarExpand.emit();
