@@ -97,9 +97,8 @@ export class Tabs extends LitElement {
   @property({ reflect: true, useDefault: true }) bordered = false;
 
   /**
-   * Specifies the layout of the `calcite-tab-nav`, justifying the `calcite-tab-title`s to the start (`"inline"`), or across and centered (`"center"`).
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) layout: TabLayout = "inline";
 

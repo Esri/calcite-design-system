@@ -638,10 +638,9 @@ export class ShellPanel extends LitElement {
   @property({ reflect: true, useDefault: true }) displayMode: DisplayMode = "dock";
 
   /**
-   * Specifies the component's direction.
-   *
    * @public
    * @deprecated in v5.0.0, removal target v7.0.0 - No longer necessary.
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) layout: Extract<
     "horizontal" | "vertical",

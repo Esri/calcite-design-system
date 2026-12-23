@@ -79,11 +79,8 @@ export class TileGroup extends LitElement implements SelectableGroupComponent {
   @property() label!: string;
 
   /**
-   * Defines the layout of the component.
-   *
-   * Use `"horizontal"` for rows, and `"vertical"` for a single column.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) layout: Extract<
     Layout,

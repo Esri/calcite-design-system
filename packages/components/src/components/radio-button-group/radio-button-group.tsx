@@ -125,9 +125,8 @@ export class RadioButtonGroup extends LitElement {
   @property() labelText?: string;
 
   /**
-   * Specifies the layout of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) layout: Extract<
     "horizontal" | "vertical",

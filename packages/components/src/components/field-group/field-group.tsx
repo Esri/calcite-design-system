@@ -83,9 +83,8 @@ export class FieldGroup extends LitElement {
   @property({ type: Number, reflect: true }) columns?: Columns;
 
   /**
-   * Defines the component's layout.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) layout: Layout = "vertical";
 

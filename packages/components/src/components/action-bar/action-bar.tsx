@@ -425,9 +425,8 @@ export class ActionBar extends LitElement {
   > = "end";
 
   /**
-   * Specifies the layout direction of the actions.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) layout: Extract<
     "horizontal" | "vertical" | "grid",
