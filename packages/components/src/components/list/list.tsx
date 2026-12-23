@@ -1,5 +1,7 @@
 import { debounce } from "es-toolkit";
 import { PropertyValues } from "lit";
+import { fetchT9nStringsBundle, type SupportedLocale } from "@arcgis/toolkit/intl";
+import { getElementLocale } from "@arcgis/toolkit/intl/dom";
 import {
   createEvent,
   h,
@@ -48,6 +50,7 @@ import type { SortHandle } from "../sort-handle/sort-handle";
 import { isListItem } from "../list-item/resources";
 import { toAriaBoolean } from "../../utils/aria";
 import { logger } from "../../utils/logger";
+import { getAssetPath } from "../../runtime";
 
 declare global {
   interface DeclareElements {
@@ -141,12 +144,87 @@ export class List extends LitElement {
 
   private listItemGroups: ListItemGroup["el"][] = [];
 
-  mutationObserver = createObserver("mutation", () => {
-    this.willPerformFilter = true;
-    this.updateListItemsDebounced();
+  private itemLocaleMessages = new Map<
+    SupportedLocale,
+    { path: string; bundle: typeof T9nStrings; messages: typeof T9nStrings }
+  >();
+
+  private globalDragActive = false;
+
+  private listItemsUpdatePending = false;
+
+  private pendingItemLocaleBundles = new Map<string, Promise<typeof T9nStrings>>();
+
+  mutationObserver = createObserver("mutation", (records) => {
+    if (records.some((record) => record.type === "childList")) {
+      if (this.globalDragActive) {
+        this.listItemsUpdatePending = true;
+      } else {
+        this.willPerformFilter = true;
+        this.updateListItemsDebounced();
+      }
+    }
+
+    if (this.messages._loading) {
+      return;
+    }
+
+    const affectedItems = new Set<ListItem["el"]>();
+    for (const record of records) {
+      if (record.type !== "childList") {
+        continue;
+      }
+      for (const node of record.addedNodes) {
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+          continue;
+        }
+        const element = node as Element;
+        if (isListItem(element) && element.closest(listSelector) === this.el) {
+          affectedItems.add(element);
+        }
+        for (const item of element.querySelectorAll(listItemSelector)) {
+          if (item.closest(listSelector) === this.el) {
+            affectedItems.add(item);
+          }
+        }
+      }
+    }
+
+    const languageTargets = new Set(
+      records
+        .filter((record) => record.type === "attributes")
+        .map((record) => record.target as Element),
+    );
+    for (const target of languageTargets) {
+      if (
+        target === this.el ||
+        !this.el.contains(target) ||
+        target.closest(listSelector) !== this.el
+      ) {
+        continue;
+      }
+
+      const items = target.querySelectorAll(listItemSelector);
+      if (isListItem(target)) {
+        affectedItems.add(target);
+      }
+      for (const item of items) {
+        const closestLanguage = item.closest("[lang]");
+        if (
+          item.closest(listSelector) === this.el &&
+          (closestLanguage === target || !closestLanguage || !target.contains(closestLanguage))
+        ) {
+          affectedItems.add(item);
+        }
+      }
+    }
+
+    affectedItems.forEach((item) => this.updateItemMessages(item));
   });
 
   private parentListEl?: List["el"];
+
+  private propagatedMessages?: typeof this.messages;
 
   private cancelable = useCancelable<this>()(this);
 
@@ -558,6 +636,9 @@ export class List extends LitElement {
     this.setParentList();
     this.setListItemGroups();
     this.cancelable.add(this.updateListItemsDebounced);
+    if (this.hasUpdated) {
+      this.updateAllItemMessages();
+    }
   }
 
   async load(): Promise<void> {
@@ -596,7 +677,18 @@ export class List extends LitElement {
     }
   }
 
+  override updated(): void {
+    if (this.messages._loading || this.messages === this.propagatedMessages) {
+      return;
+    }
+
+    this.propagatedMessages = this.messages;
+    this.updateAllItemMessages();
+  }
+
   override disconnectedCallback(): void {
+    this.globalDragActive = false;
+    this.listItemsUpdatePending = false;
     this.disconnectObserver();
     this.unobserveFilterRow();
   }
@@ -605,7 +697,127 @@ export class List extends LitElement {
 
   //#region Private Methods
 
+  private updateAllItemMessages(): void {
+    if (this.messages._loading) {
+      return;
+    }
+
+    for (const item of this.el.querySelectorAll(listItemSelector)) {
+      if (item.closest(listSelector) === this.el) {
+        this.updateItemMessages(item);
+      }
+    }
+  }
+
+  private updateItemTreeMessages(item: ListItem["el"]): void {
+    if (this.messages._loading) {
+      return;
+    }
+
+    this.updateItemMessages(item);
+    for (const descendant of item.querySelectorAll(listItemSelector)) {
+      if (descendant.closest(listSelector) === this.el) {
+        this.updateItemMessages(descendant);
+      }
+    }
+  }
+
+  private updateItemMessages(item: ListItem["el"]): void {
+    const { t9nLocale } = getElementLocale(item);
+    if (t9nLocale === this.messages._t9nLocale) {
+      if (item.messages !== this.messages) {
+        item.messages = this.messages;
+      }
+      return;
+    }
+
+    const cached = this.itemLocaleMessages.get(t9nLocale);
+    if (
+      cached?.path === getAssetPath("./assets/list/t9n") &&
+      item.messages === cached.messages &&
+      cached.messages.close === (this.messageOverrides?.close ?? cached.bundle.close) &&
+      cached.messages.collapse === (this.messageOverrides?.collapse ?? cached.bundle.collapse) &&
+      cached.messages.expand === (this.messageOverrides?.expand ?? cached.bundle.expand)
+    ) {
+      return;
+    }
+
+    void this.updateItemLocaleMessages(item, t9nLocale);
+  }
+
+  private async updateItemLocaleMessages(
+    item: ListItem["el"],
+    t9nLocale: SupportedLocale,
+  ): Promise<void> {
+    const path = getAssetPath("./assets/list/t9n");
+    const key = `${path}/messages.${t9nLocale}.json`;
+    const cachedEntry = this.itemLocaleMessages.get(t9nLocale);
+    let pending =
+      cachedEntry?.path === path
+        ? Promise.resolve(cachedEntry.bundle)
+        : this.pendingItemLocaleBundles.get(key);
+    if (!pending) {
+      pending = fetchT9nStringsBundle<typeof T9nStrings>(t9nLocale, path, "messages.");
+      this.pendingItemLocaleBundles.set(key, pending);
+      void pending.then(
+        () => this.pendingItemLocaleBundles.delete(key),
+        () => this.pendingItemLocaleBundles.delete(key),
+      );
+    }
+    const messages = await pending;
+    if (typeof item.componentOnReady !== "function") {
+      await customElements.whenDefined(listItemSelector);
+    }
+    if (!item.isConnected || item.closest(listSelector) !== this.el) {
+      return;
+    }
+
+    await item.componentOnReady();
+    if (
+      !item.isConnected ||
+      item.closest(listSelector) !== this.el ||
+      getElementLocale(item).t9nLocale !== t9nLocale ||
+      this.messages._loading
+    ) {
+      return;
+    }
+
+    if (t9nLocale === this.messages._t9nLocale) {
+      item.messages = this.messages;
+      return;
+    }
+
+    if (path !== getAssetPath("./assets/list/t9n")) {
+      this.updateItemMessages(item);
+      return;
+    }
+
+    const close = this.messageOverrides?.close ?? messages.close;
+    const collapse = this.messageOverrides?.collapse ?? messages.collapse;
+    const expand = this.messageOverrides?.expand ?? messages.expand;
+    const cached = this.itemLocaleMessages.get(t9nLocale);
+
+    if (
+      cached?.path === path &&
+      cached.bundle === messages &&
+      cached.messages.close === close &&
+      cached.messages.collapse === collapse &&
+      cached.messages.expand === expand
+    ) {
+      item.messages = cached.messages;
+    } else {
+      const resolved = { ...messages, close, collapse, expand };
+      this.itemLocaleMessages.set(t9nLocale, { path, bundle: messages, messages: resolved });
+      item.messages = resolved;
+    }
+  }
+
   private updateListItems(): void {
+    if (this.globalDragActive) {
+      this.listItemsUpdatePending = true;
+      return;
+    }
+
     this.updateFilterRowHeight();
     this.updateGroupItems();
 
@@ -851,7 +1063,12 @@ export class List extends LitElement {
   }
 
   private connectObserver(): void {
-    this.mutationObserver?.observe(this.el, { childList: true, subtree: true });
+    this.mutationObserver?.observe(this.el, {
+      attributes: true,
+      attributeFilter: ["lang"],
+      childList: true,
+      subtree: true,
+    });
   }
 
   private disconnectObserver(): void {
@@ -869,11 +1086,17 @@ export class List extends LitElement {
   }
 
   onGlobalDragStart(): void {
-    this.disconnectObserver();
+    this.globalDragActive = true;
   }
 
   onGlobalDragEnd(): void {
-    this.connectObserver();
+    this.globalDragActive = false;
+    this.updateAllItemMessages();
+    if (this.listItemsUpdatePending) {
+      this.listItemsUpdatePending = false;
+      this.willPerformFilter = true;
+      this.updateListItemsDebounced();
+    }
   }
 
   onDragEnd(detail: ListDragDetail): void {
@@ -1256,11 +1479,14 @@ export class List extends LitElement {
 
     this.disconnectObserver();
 
-    const newEl = dragEl.cloneNode();
+    const newEl = dragEl.cloneNode() as ListItem["el"];
     toEl.prepend(newEl);
     expandedAncestors(dragEl);
     this.updateListItemsDebounced();
     this.connectObserver();
+    if (toEl === this.el) {
+      this.updateItemTreeMessages(newEl);
+    }
 
     const eventDetail = {
       dragEl,
@@ -1305,6 +1531,9 @@ export class List extends LitElement {
     expandedAncestors(dragEl);
     this.updateListItemsDebounced();
     this.connectObserver();
+    if (toEl === this.el) {
+      this.updateItemTreeMessages(dragEl);
+    }
 
     const eventDetail = {
       dragEl,

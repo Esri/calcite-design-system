@@ -76,7 +76,6 @@ export function internalLabel(setUp: () => ReturnType<typeof mount>): void {
     if (hasRequired(el) && usesRequiredLabel(el)) {
       el.required = true;
       await reRender();
-
       await expectRequiredIndicator();
     }
   });
