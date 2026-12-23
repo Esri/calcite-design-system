@@ -19,7 +19,7 @@
   box-sizing: border-box;
   border-radius: var(
     --calcite-panel-corner-radius,
-    var(--calcite-theme-corner-radius-none, var(--calcite-corner-radius-sharp))
+    var(--calcite-theme-corner-radius, var(--calcite-theme-corner-radius-none, var(--calcite-corner-radius-sharp)))
   );
 }
 

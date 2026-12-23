@@ -70,7 +70,7 @@
   border: var(--calcite-border-width-sm) solid var(--calcite-card-border-color, var(--calcite-color-border-3));
   border-radius: var(
     --calcite-card-corner-radius,
-    var(--calcite-theme-corner-radius-none, var(--calcite-corner-radius-sharp))
+    var(--calcite-theme-corner-radius, var(--calcite-theme-corner-radius-none, var(--calcite-corner-radius-sharp)))
   );
   background-color: var(
     --calcite-card-background-color,

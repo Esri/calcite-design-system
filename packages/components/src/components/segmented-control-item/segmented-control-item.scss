@@ -25,8 +25,10 @@
   color: var(--calcite-segmented-control-color, var(--calcite-theme-color-text-3, var(--calcite-color-text-3)));
   background-color: var(--calcite-segmented-control-item-background-color);
   border: var(--calcite-border-width-sm) solid transparent;
-  // Offsets the item radius to stay consistent with segmented-control roundness
-  border-radius: max(0px, calc(var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius))));
+  border-radius: var(
+    --calcite-segmented-control-corner-radius,
+    var(--calcite-theme-corner-radius, var(--calcite-corner-radius))
+  );
   transition:
     background-color var(--calcite-internal-animation-timing-fast) ease-in-out,
     color var(--calcite-internal-animation-timing-fast) ease-in-out;
@@ -43,7 +45,6 @@
 :host(:focus) .label {
   @include shared.focus-inset();
   outline-offset: -1px;
-  border-radius: var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius));
 }
 
 .label--scale-s {
@@ -97,26 +98,6 @@
   border-color: var(--calcite-segmented-control-item-border-color, var(--calcite-color-brand));
   background-color: var(--calcite-segmented-control-item-background-color, var(--calcite-color-surface-highlight));
   color: var(--calcite-segmented-control-color, var(--calcite-color-text-highlight));
-}
-
-:host(:first-of-type) .label--horizontal {
-  border-start-start-radius: var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius));
-  border-end-start-radius: var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius));
-}
-
-:host(:last-of-type) .label--horizontal {
-  border-start-end-radius: var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius));
-  border-end-end-radius: var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius));
-}
-
-:host(:first-of-type) .label:not(.label--horizontal) {
-  border-start-start-radius: var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius));
-  border-start-end-radius: var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius));
-}
-
-:host(:last-of-type) .label:not(.label--horizontal) {
-  border-end-start-radius: var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius));
-  border-end-end-radius: var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius));
 }
 
 ::slotted(input) {

@@ -12,7 +12,10 @@
   border-width: var(--calcite-border-width-sm);
   font-weight: var(--calcite-font-weight-medium);
   border-color: var(--calcite-time-picker-border-color, var(--calcite-color-border-3));
-  border-radius: var(--calcite-time-picker-corner-radius, var(--calcite-corner-radius));
+  border-radius: var(
+    --calcite-time-picker-corner-radius,
+    var(--calcite-theme-corner-radius, var(--calcite-corner-radius))
+  );
   color: var(--calcite-time-picker-color, var(--calcite-color-text-1));
   background-color: var(
     --calcite-time-picker-background-color,
@@ -24,6 +27,7 @@
   .column {
     display: flex;
     flex-direction: column;
+    border-radius: inherit;
   }
 
   .meridiem--start {
@@ -57,17 +61,17 @@
         var(--calcite-theme-color-surface-4, var(--calcite-color-foreground-3))
       );
     }
-    &.top-left {
-      border-start-start-radius: var(--calcite-time-picker-corner-radius, var(--calcite-corner-radius));
+    &.button--top-left {
+      border-start-start-radius: inherit;
     }
-    &.bottom-left {
-      border-end-start-radius: var(--calcite-time-picker-corner-radius, var(--calcite-corner-radius));
+    &.button--bottom-left {
+      border-end-start-radius: inherit;
     }
-    &.top-right {
-      border-start-end-radius: var(--calcite-time-picker-corner-radius, var(--calcite-corner-radius));
+    &.button--top-right {
+      border-start-end-radius: inherit;
     }
-    &.bottom-right {
-      border-end-end-radius: var(--calcite-time-picker-corner-radius, var(--calcite-corner-radius));
+    &.button--bottom-right {
+      border-end-end-radius: inherit;
     }
     calcite-icon {
       color: var(--calcite-time-picker-icon-color, var(--calcite-color-text-3));
