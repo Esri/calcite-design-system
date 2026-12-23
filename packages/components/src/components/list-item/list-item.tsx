@@ -12,7 +12,11 @@ import {
   ToEvents,
 } from "@arcgis/lumina";
 import { useDirection } from "@arcgis/lumina/controllers";
-import { getFirstTabbable, slotChangeHasAssignedElement } from "../../utils/dom";
+import {
+  getFirstTabbable,
+  slotChangeGetAssignedElements,
+  slotChangeHasAssignedElement,
+} from "../../utils/dom";
 import type {
   SelectionMode,
   SelectionAppearance,
@@ -36,6 +40,7 @@ import { getDepth, getListItemChildren, listSelector } from "./utils";
 import { CSS, activeCellTestAttribute, ICONS, SLOTS } from "./resources";
 import { styles } from "./list-item.scss";
 import type { ListItemGroup } from "../list-item-group/list-item-group";
+import { createObserver } from "../../utils/observers";
 
 declare global {
   interface DeclareElements {
@@ -146,6 +151,12 @@ interface ListItemSlots {
    * @public
    */
   "content-bottom": Node[];
+  /**
+   * A slot for adding description.
+   *
+   * @public
+   */
+  description: Node[];
 }
 
 const focusMap = new Map<List["el"], number | undefined>();
@@ -187,6 +198,17 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
   private sortHandleEl?: SortHandle["el"];
 
+  private descriptionSlotElements: Element[] = [];
+
+  private descriptionSlotObserver = createObserver("mutation", (entries) => {
+    const isDescriptionUpdated = entries.some((entry) =>
+      this.descriptionSlotElements.some((element) => element.contains(entry.target)),
+    );
+    if (isDescriptionUpdated) {
+      this.updateDescription(this.descriptionSlotElements);
+    }
+  });
+
   /**
    * Made into a prop for testing purposes only
    */
@@ -211,6 +233,8 @@ export class ListItem extends LitElement implements SortableComponentItem {
   @state() hasContentStart = false;
 
   @state() hasCustomContent = false;
+
+  @state() hasSlottedDescription = false;
 
   @state() level?: number;
 
@@ -418,6 +442,11 @@ export class ListItem extends LitElement implements SortableComponentItem {
    */
   @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
+  /**
+   * @internal
+   */
+  @property() slottedDescription = "";
+
   //#endregion
 
   //#region Public Methods
@@ -553,6 +582,16 @@ export class ListItem extends LitElement implements SortableComponentItem {
     this.parentListEl = el.closest(listSelector) || undefined;
     this.level = getDepth(el) + 1;
     this.setSelectionDefaults();
+
+    if (this.hasSlottedDescription) {
+      this.updateDescription(this.descriptionSlotElements);
+    }
+
+    this.descriptionSlotObserver?.observe(this.el, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
   }
 
   /**
@@ -594,7 +633,10 @@ export class ListItem extends LitElement implements SortableComponentItem {
     const shouldEmitMetadataChange = metadataChanged && !isEqual(this.metadata, previousMetadata);
 
     if (
-      (changes.has("label") || changes.has("description") || shouldEmitMetadataChange) &&
+      (changes.has("label") ||
+        changes.has("description") ||
+        shouldEmitMetadataChange ||
+        changes.has("slottedDescription")) &&
       this.hasUpdated
     ) {
       this.emitCalciteInternalListItemChange();
@@ -611,6 +653,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   }
 
   disconnectedCallback() {
+    this.descriptionSlotObserver?.disconnect();
     focusMap.clear();
   }
 
@@ -755,6 +798,16 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
   private handleDefaultSlotChange(event: Event): void {
     this.handleExpandableChange(event.target as HTMLSlotElement);
+  }
+
+  private handleDescriptionSlotChange(event: Event): void {
+    this.descriptionSlotElements = slotChangeGetAssignedElements(event);
+    this.hasSlottedDescription = this.descriptionSlotElements.length > 0;
+    this.updateDescription(this.descriptionSlotElements);
+  }
+
+  private updateDescription(elements: Element[]): void {
+    this.slottedDescription = elements?.map((el) => el.textContent?.trim()).join(" ");
   }
 
   private handleToggleClick(): void {
@@ -1142,27 +1195,43 @@ export class ListItem extends LitElement implements SortableComponentItem {
   }
 
   private renderContentProperties(): JsxNode {
-    const { label, description, hasCustomContent } = this;
+    const { label, description, hasCustomContent, hasSlottedDescription } = this;
 
-    return !hasCustomContent && (!!label || !!description) ? (
-      <div class={CSS.content} key="content">
+    return (
+      <div
+        class={CSS.content}
+        hidden={hasCustomContent || !(hasSlottedDescription || description || label)}
+        key="content"
+      >
         {label ? (
           <div class={CSS.label} key="label">
             {label}
           </div>
         ) : null}
-        {description ? (
-          <div class={CSS.description} key="description">
+
+        <div
+          class={CSS.description}
+          hidden={!(hasSlottedDescription || description)}
+          key="description"
+        >
+          <slot name={SLOTS.description} onSlotChange={this.handleDescriptionSlotChange}>
             {description}
-          </div>
-        ) : null}
+          </slot>
+        </div>
       </div>
-    ) : null;
+    );
   }
 
   private renderContentContainer(): JsxNode {
-    const { description, label, selectionMode, hasCustomContent, unavailable } = this;
-    const hasCenterContent = hasCustomContent || !!label || !!description;
+    const {
+      description,
+      label,
+      selectionMode,
+      hasCustomContent,
+      unavailable,
+      hasSlottedDescription,
+    } = this;
+    const hasCenterContent = hasCustomContent || !!label || !!description || hasSlottedDescription;
     const content = [
       this.renderContentStart(),
       this.renderIconStart(),
