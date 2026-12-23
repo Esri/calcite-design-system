@@ -24,8 +24,10 @@
   );
   color: var(--calcite-list-color, var(--calcite-color-text-1));
 }
+
 .heading {
   font-weight: var(--calcite-font-weight-semibold);
+  inline-size: 100%;
 }
 
 :host([scale="s"]) {

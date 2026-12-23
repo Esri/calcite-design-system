@@ -1083,8 +1083,8 @@ export class List extends LitElement {
 
   private getGroupHeading(item: ListItem["el"]): string[] {
     return this.listItemGroups
-      .filter((group) => group.contains(item) && group.heading)
-      .map((group) => group.heading!);
+      .filter((group) => group.contains(item) && (group.slottedHeading || group.heading))
+      .map((group) => group.slottedHeading || group.heading!);
   }
 
   private updateGroupItems(): void {
