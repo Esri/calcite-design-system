@@ -133,9 +133,22 @@ When the `needs refinement` label is added to an issue, additional information o
 
 ### Milestones
 
-Milestones are used to organize issues targeted for a sprint in a planned release, and are not closed until all of the issues are verified. We have multiple milestones open at a time to help with future sprint planning. Calcite Core team members should grab issues from the current milestone when you are looking for something to work on. External contributors should ask before working on issues in upcoming milestones, since some of them need to be completed in a timely manner. There are also two constant milestones:
+Milestones are used to organize issues targeted for a sprint in a planned release, and are not closed until all of the issues are verified. We have multiple milestones open at a time to help with future sprint planning. There is one constant milestone, `Backlog`, that holds triaged issues that we plan to work on in the future. External contributors can work on issues in the Backlog milestone and ask before working on issues in any upcoming miilestones, since some of them need to be completed in a timely manner.
 
-- **Freezer:** Items that we want to look into, but do not have an immediate timeline associated. Try not to work on these issues unless they have a `help wanted` label.
+#### Development issue pickup
+
+Calcite Core team members should use the following guidelines and order to decide what to work on:
+
+**Highest priority issues**: indicated by the `p - [level]` labels. If an issue is in the `2 - ready for dev` state, its priority is slightly higher than its priority label.
+
+**Unavailable issues**: refer to [Issues that cannot be worked on](#issues-that-cannot-be-worked-on). Additionally, any issues in the Backlog with the `breaking changes` label should not be picked up, as they are planned ahead of time to allow for sufficient communication. If a `breaking change` issue seems like something that should be included in a breaking change release, reach out to a PE or [Juan Carlos Franco](https://github.com/jcfranco) to discuss.
+
+Work on issues in the following order:
+
+1. Work on the highest priority, [assigned issues](https://github.com/Esri/calcite-design-system/issues?q=sort%3Aupdated-desc+is%3Aissue+state%3Aopen+assignee%3A%40me) first. Refer to the "Highest priority issues" note for more context.
+2. Then, pick up the highest priority, unassigned issues from the current milestone. Refer to the "Highest priority issues" note for more context.
+3. If no issues are left in the current milestone, pick up issues from the next milestone.
+4. If nothing is available in the next milestone, pick up the highest priority issues from the Backlog (for example, [Backlog p-high](https://github.com/Esri/calcite-design-system/issues?q=sort%3Aupdated-desc%20is%3Aissue%20state%3Aopen%20milestone%3ABacklog%20label%3A%22p%20-%20high%22)). Refer to the "Highest priority issues" note for more context.
 
 ### Estimates
 
