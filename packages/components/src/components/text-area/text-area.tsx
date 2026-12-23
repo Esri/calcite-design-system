@@ -351,7 +351,7 @@ export class TextArea
   @property() numberingSystem?: NumberingSystem;
 
   /**
-   * Specifies the placeholder text for the component.
+   * Specifies the component's placeholder text.
    *
    * @public
    * @see [MDN - placeholder](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea#attr-placeholder)
