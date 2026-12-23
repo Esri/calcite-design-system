@@ -7,7 +7,7 @@
     block-size: var(--calcite-checkbox-size, var(--calcite-size-3xs));
   }
 }
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .check-svg,
   .toggle {
     inline-size: var(--calcite-checkbox-size, var(--calcite-size-2xs));

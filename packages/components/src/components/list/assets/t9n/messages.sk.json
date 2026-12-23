@@ -1,7 +1,7 @@
 {
-  "close": "Close",
-  "collapse": "Collapse",
-  "expand": "Expand",
+  "close": "Zatvoriť",
+  "collapse": "Zbaliť",
+  "expand": "Rozbaliť",
   "filterEnabled": "Filter je povolený.",
   "total": "Celkový počet položiek: {count}."
 }

@@ -163,14 +163,14 @@ export class Button extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) alignment: ButtonAlignment = "center";
+  @property({ reflect: true, useDefault: true }) alignment: ButtonAlignment = "center";
 
   /**
    * Specifies the appearance style of the component.
    *
    * @public
    */
-  @property({ reflect: true }) appearance: Extract<
+  @property({ reflect: true, useDefault: true }) appearance: Extract<
     "outline" | "outline-fill" | "solid" | "transparent",
     Appearance
   > = "solid";
@@ -186,13 +186,15 @@ export class Button extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true, converter: stringOrBoolean }) download: string | boolean = false;
+  @property({ reflect: true, converter: stringOrBoolean, useDefault: true }) download:
+    | string
+    | boolean = false;
 
   /**
    * @public
@@ -230,8 +232,10 @@ export class Button extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) kind: Extract<"brand" | "danger" | "inverse" | "neutral", Kind> =
-    "brand";
+  @property({ reflect: true, useDefault: true }) kind: Extract<
+    "brand" | "danger" | "inverse" | "neutral",
+    Kind
+  > = "brand";
 
   /**
    * @public
@@ -243,7 +247,7 @@ export class Button extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -270,20 +274,21 @@ export class Button extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) round = false;
+  @property({ reflect: true, useDefault: true }) round = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies if the component is a child of a `calcite-split-button`.
    *
    * @public
    */
-  @property({ reflect: true }) splitChild: "primary" | "secondary" | false = false;
+  @property({ reflect: true, useDefault: true }) splitChild: "primary" | "secondary" | false =
+    false;
 
   /**
    * Specifies where to open the linked document defined in the `href` property.
@@ -299,14 +304,15 @@ export class Button extends LitElement {
    * @public
    * @see [MDN - type](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button#attr-type)
    */
-  @property({ reflect: true }) type: HTMLButtonElement["type"] = "button";
+  @property({ reflect: true, useDefault: true }) type: HTMLButtonElement["type"] = "button";
 
   /**
    * Specifies the width of the component.
    *
    * @public
    */
-  @property({ reflect: true }) width: Extract<Width, "auto" | "half" | "full"> = "auto";
+  @property({ reflect: true, useDefault: true }) width: Extract<Width, "auto" | "half" | "full"> =
+    "auto";
 
   //#endregion
 

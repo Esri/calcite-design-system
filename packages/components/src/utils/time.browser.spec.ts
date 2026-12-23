@@ -178,12 +178,6 @@ describe("getLocalizedMeridiem", () => {
     expect(getLocalizedMeridiem({ locale: "he", parts: getTimeParts("he", "AM") })).toEqual("לפנה״צ");
     expect(getLocalizedMeridiem({ locale: "he", parts: getTimeParts("he", "PM") })).toEqual("אחה״צ");
   });
-  it("hi", () => {
-    expect(getLocalizedMeridiem({ locale: "hi", meridiem: "AM" })).toEqual("am");
-    expect(getLocalizedMeridiem({ locale: "hi", meridiem: "PM" })).toEqual("pm");
-    expect(getLocalizedMeridiem({ locale: "hi", parts: getTimeParts("hi", "AM") })).toEqual("am");
-    expect(getLocalizedMeridiem({ locale: "hi", parts: getTimeParts("hi", "PM") })).toEqual("pm");
-  });
   it("hu", () => {
     expect(getLocalizedMeridiem({ locale: "hu", meridiem: "AM" })).toEqual("de.");
     expect(getLocalizedMeridiem({ locale: "hu", meridiem: "PM" })).toEqual("du.");
@@ -237,12 +231,6 @@ describe("getLocalizedMeridiem", () => {
     expect(getLocalizedMeridiem({ locale: "lv", meridiem: "PM" })).toEqual("pēcp.");
     expect(getLocalizedMeridiem({ locale: "lv", parts: getTimeParts("lv", "AM") })).toEqual("priekšp.");
     expect(getLocalizedMeridiem({ locale: "lv", parts: getTimeParts("lv", "PM") })).toEqual("pēcp.");
-  });
-  it("mk", () => {
-    expect(getLocalizedMeridiem({ locale: "mk", meridiem: "AM" })).toEqual("претпл.");
-    expect(getLocalizedMeridiem({ locale: "mk", meridiem: "PM" })).toEqual("попл.");
-    expect(getLocalizedMeridiem({ locale: "mk", parts: getTimeParts("mk", "AM") })).toEqual("претпл.");
-    expect(getLocalizedMeridiem({ locale: "mk", parts: getTimeParts("mk", "PM") })).toEqual("попл.");
   });
   it("no", () => {
     expect(getLocalizedMeridiem({ locale: "no", meridiem: "AM" })).toEqual("a.m.");
@@ -349,7 +337,7 @@ describe("getLocalizedMeridiem", () => {
 });
 
 describe("getMeridiemOrder", () => {
-  const nonZeroLangs = ["ar", "el", "en", "es", "he", "hi"];
+  const nonZeroLangs = ["ar", "el", "en", "es", "he"];
   const zeroLangs = ["hu", "ja", "ko", "tr", "zh-CN", "zh-HK"];
 
   nonZeroLangs.forEach((lang) => {

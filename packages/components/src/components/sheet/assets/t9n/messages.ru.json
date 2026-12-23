@@ -1,4 +1,4 @@
 {
-  "close": "Close",
-  "resizeEnabled": "Resize enabled. Use the arrow keys to resize the sheet. Hold Shift for larger increments."
+  "close": "Закрыть",
+  "resizeEnabled": "Изменение размера включено. Используйте кнопки со стрелками, чтобы изменить размер листа. Удерживайте клавишу Shift, чтобы увеличить приращение."
 }
