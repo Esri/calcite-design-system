@@ -89,9 +89,8 @@ export class NavigationLogo extends LitElement {
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
   /**
-   * Specifies the URL destination of the component, which can be set as an absolute or relative path.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) href?: string;
 
