@@ -79,9 +79,8 @@ export class Fab extends LitElement {
   //#region Public Properties
 
   /**
-   * Specifies the component's appearance style.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) appearance: Extract<
     "solid" | "outline-fill",
