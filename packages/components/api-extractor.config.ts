@@ -115,6 +115,16 @@ export const config: ApiExtractorConfig = {
             },
           ],
         },
+        expanded(_apiProperty, apiClass) {
+          const descriptionOverrides: Record<string, string> = {
+            ActionBar:
+              "When `true`, expands the component.\n\nThe `expanded` or `textEnabled` state of `calcite-action`, `calcite-action-group`, and `calcite-action-menu` children is synced when this property is toggled, not during initialization.\nWhen a child `calcite-action` specifies `textEnabled` as `true`, its `text` initially displays adjacent to its `icon` regardless of expansion.",
+          };
+
+          return {
+            description: descriptionOverrides[apiClass.name] ?? "When `true`, expands the component and its contents.",
+          };
+        },
         flipPlacements(_apiProperty, apiClass) {
           const description =
             "Specifies the component's fallback `placement` for slotted {{content}} when its initial or specified `placement` has insufficient space available.";
@@ -394,8 +404,7 @@ The component should not be placed within its own \`referenceElement\` to avoid 
           const descriptionOverrides: Record<string, string> = {
             AutocompleteItem:
               "When `true`, the component is selected. The parent `calcite-autocomplete` synchronizes this property with its non-empty `value`; declarative selection is preserved when no initial value is provided, but is cleared when a controlled value is explicitly reset.",
-            Card:
-              "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
+            Card: "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
             FlowItem: "When `true`, the component is displayed within a parent `calcite-flow`.",
             ListItem:
               'When `true` and the parent `calcite-list`\'s `selectionMode` is `"single"`, `"single-persist"`, or `"multiple"`, the component is selected.',

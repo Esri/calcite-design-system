@@ -150,9 +150,8 @@ export class ActionGroup extends LitElement {
   @property({ type: Number, reflect: true }) columns?: Columns;
 
   /**
-   * When `true`, expands the component and its contents.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) expanded = false;
 
