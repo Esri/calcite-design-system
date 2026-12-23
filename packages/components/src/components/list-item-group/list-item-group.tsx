@@ -71,9 +71,14 @@ export class ListItemGroup extends LitElement {
 
   private headingSlotElements: Element[] = [];
 
-  private headingSlotObserver = createObserver("mutation", () =>
-    this.updateHeading(this.headingSlotElements),
-  );
+  private headingSlotObserver = createObserver("mutation", (entries) => {
+    const isHeadingUpdated = entries.some((entry) =>
+      this.headingSlotElements.some((element) => element.contains(entry.target)),
+    );
+    if (isHeadingUpdated) {
+      this.updateHeading();
+    }
+  });
 
   //#endregion
 
@@ -129,9 +134,13 @@ export class ListItemGroup extends LitElement {
 
   connectedCallback(): void {
     if (this.headingSlotElements.length > 0) {
-      this.updateHeading(this.headingSlotElements);
-      this.observeHeadingSlot(this.headingSlotElements);
+      this.updateHeading();
     }
+    this.headingSlotObserver?.observe(this.el, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
   }
 
   override willUpdate(changes: PropertyValues<this>): void {
@@ -154,25 +163,11 @@ export class ListItemGroup extends LitElement {
 
   private handleHeadingSlotChange(event: Event): void {
     this.headingSlotElements = slotChangeGetAssignedElements(event);
-    this.updateHeading(this.headingSlotElements);
-    this.headingSlotObserver?.disconnect();
-    if (this.headingSlotElements.length > 0) {
-      this.observeHeadingSlot(this.headingSlotElements);
-    }
+    this.updateHeading();
   }
 
-  private observeHeadingSlot(assignedElements: Element[]): void {
-    assignedElements.forEach((element) =>
-      this.headingSlotObserver?.observe(element, {
-        characterData: true,
-        childList: true,
-        subtree: true,
-      }),
-    );
-  }
-
-  private updateHeading(elements: Element[]): void {
-    this.slottedHeading = elements?.map((el) => el.textContent?.trim()).join(" ");
+  private updateHeading(): void {
+    this.slottedHeading = this.headingSlotElements.map((el) => el.textContent?.trim()).join(" ");
   }
 
   //#endregion
