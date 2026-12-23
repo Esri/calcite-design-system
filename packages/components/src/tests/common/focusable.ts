@@ -45,7 +45,8 @@ export function focusable(setUp: () => ReturnType<typeof mount>, options?: Focus
     const focusTargetSelector = options?.focusTargetSelector || el.tagName;
 
     if (options?.shadowFocusTargetSelector) {
-      // eslint-disable-next-line vitest/no-conditional-expect -- assertion depends on test helper config
+      //eslint - disable - next - line vitest / no - conditional - expect-- assertion depends on test helper config
+      //eslint-disable-next-line vitest/no-conditional-expect
       expect(el.shadowRoot.activeElement?.matches(options.shadowFocusTargetSelector)).toBe(true);
     }
 
