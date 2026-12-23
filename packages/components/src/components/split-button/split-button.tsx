@@ -304,10 +304,8 @@ export class SplitButton extends LitElement {
   @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * Specifies where to open the linked document defined in the `href` property.
-   *
    * @public
-   * @see [MDN - target](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#attr-target)
+   * @copyDoc
    */
   @property({ reflect: true }) target?: string;
 
