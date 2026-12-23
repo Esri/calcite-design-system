@@ -1426,9 +1426,9 @@ describe(getTextContentFromElements, () => {
   it("should return concatenated text content from an array of elements", async () => {
     await mount(
       html`<div>
-        <span>First</span>
-        <span>Second</span>
-        <span>Third</span>
+        <span> First </span>
+        <span> Second </span>
+        <span> Third </span>
       </div>`,
     );
     const elements = page.getBySelector("span").elements();
