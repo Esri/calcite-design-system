@@ -1,4 +1,4 @@
-import calciteCoreConfig from "@esri/eslint-config-calcite/core.js";
+import calciteCoreConfig from "@esri/eslint-config-calcite/core.ts";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(

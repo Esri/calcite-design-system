@@ -6,6 +6,10 @@
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnSave": true,
   "eslint.workingDirectories": [{ "mode": "auto" }],
+  "eslint.options": {
+    "flags": ["unstable_native_nodejs_ts_config"]
+  },
+  "eslint.runtime": "node",
   "editor.quickSuggestions": {
     "strings": true
   },

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@esri/calcite-typescript-config/tsconfig.node.json",
+  "include": [
+    "*.config.ts",
+    ".stylelintrc.ts",
+    "build",
+    "support",
+    ".storybook/main.ts",
+    "src/tests/integration/deprecated-token-fallbacks.spec.ts"
+  ]
+}

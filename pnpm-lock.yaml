@@ -801,9 +801,15 @@ importers:
       '@eslint/js':
         specifier: 'catalog:'
         version: 9.39.5
+      '@esri/calcite-typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
       '@stylistic/eslint-plugin':
         specifier: 'catalog:'
         version: 5.10.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.10.0
       eslint:
         specifier: 'catalog:'
         version: 10.10.0(jiti@1.21.7)(supports-color@10.2.2)

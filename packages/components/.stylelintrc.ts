@@ -1,4 +1,4 @@
-// @ts-check
+import type { Config } from "stylelint";
 
 // ⚠️ AUTO-GENERATED CODE - DO NOT EDIT
 const customFunctions = ["get-trailing-text-input-padding", "scale-duration"];
@@ -11,8 +11,7 @@ const scssPatternRules = [
   "scss/percent-placeholder-pattern",
 ];
 
-/** @type {import('stylelint').Config["rules"]} */
-const rules = {
+const rules: NonNullable<Config["rules"]> = {
   "length-zero-no-unit": true,
   "liberty/use-logical-spec": ["always"],
   "no-descending-specificity": [
@@ -65,23 +64,20 @@ const rules = {
 scssPatternRules.forEach((rule) => {
   const kebabCasePattern = "^([a-z][a-z0-9]*)(-[a-z0-9]+)*$";
 
-  rules[rule] =
-    /** @type {import('stylelint').Config["rules"][string]} */
-    [
-      kebabCasePattern,
-      {
-        message: "Name should be kebab-cased",
-        severity: "error",
-      },
-    ];
+  rules[rule] = [
+    kebabCasePattern,
+    {
+      message: "Name should be kebab-cased",
+      severity: "error",
+    },
+  ];
 });
 
-/** @type {import('stylelint').Config} */
-const config = {
+const config: Config = {
   defaultSeverity: "warning",
   extends: "stylelint-config-recommended-scss",
   plugins: ["stylelint-use-logical-spec", "@esri/stylelint-plugin-calcite-components"],
   rules,
 };
 
-module.exports = config;
+export default config;

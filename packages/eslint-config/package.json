@@ -12,8 +12,8 @@
   },
   "license": "SEE LICENSE.md",
   "files": [
-    "core.js",
-    "jsx.js",
+    "core.ts",
+    "jsx.ts",
     "extensions/"
   ],
   "devDependencies": {
@@ -21,7 +21,9 @@
     "@eslint-react/eslint-plugin": "catalog:",
     "@eslint-react/kit": "catalog:",
     "@eslint/js": "catalog:",
+    "@esri/calcite-typescript-config": "workspace:*",
     "@stylistic/eslint-plugin": "catalog:",
+    "@types/node": "catalog:",
     "eslint": "catalog:",
     "eslint-config-prettier": "catalog:",
     "eslint-plugin-jsdoc": "catalog:",
