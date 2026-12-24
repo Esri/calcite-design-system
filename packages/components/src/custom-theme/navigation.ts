@@ -3,7 +3,7 @@ import "../components/menu/menu";
 import "../components/navigation-logo/navigation-logo";
 import "../components/navigation-user/navigation-user";
 import "../components/navigation/navigation";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const navigationTokens = {
   calciteNavigationBackgroundColor: "",

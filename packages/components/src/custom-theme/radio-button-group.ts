@@ -1,7 +1,7 @@
 import "../components/label/label";
 import "../components/radio-button-group/radio-button-group";
 import "../components/radio-button/radio-button";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const radioButtonGroupTokens = {
   calciteRadioButtonGroupGap: "",

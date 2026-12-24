@@ -1,7 +1,7 @@
 import "../components/combobox-item-group/combobox-item-group";
 import "../components/combobox-item/combobox-item";
 import "../components/combobox/combobox";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const comboboxTokens = {
   calciteComboboxInputHeight: "",

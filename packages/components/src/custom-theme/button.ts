@@ -1,5 +1,5 @@
 import "../components/button/button";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const buttonTokens = {
   calciteButtonBackgroundColor: "",

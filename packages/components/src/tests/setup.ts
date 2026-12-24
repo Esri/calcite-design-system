@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, afterEach, expect, vi } from "vitest";
-import { css } from "../../support/formatting";
+import { css } from "./utils/formatting";
 import { type Locator, locators } from "vitest/browser";
 import { toEqualValidity, toHaveFocus, toHaveValidity, toBeInteger, toBeNumber } from "./utils/matchers";
 

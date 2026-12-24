@@ -1,5 +1,5 @@
 import { ATTRIBUTES } from "../../../.storybook/resources";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { boolean, modesDarkDefault } from "../../../.storybook/utils";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
 import type { Tooltip } from "./tooltip";

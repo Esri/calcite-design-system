@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { getElementRect, getElementXY } from "../../tests/utils/puppeteer";
 import { CSS_UTILITY } from "../../utils/resources";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { mockConsole } from "../../tests/utils/logging";
 import { CSS } from "./resources";
 import type { ShellPanel } from "./shell-panel";

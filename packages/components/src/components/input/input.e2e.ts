@@ -1,6 +1,6 @@
 import { E2EPage, newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { beforeEach, describe, expect, it } from "vitest";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { numberStringFormatter } from "../../utils/locale";
 import { assertCaretPosition, findAll, isElementFocused } from "../../tests/utils/puppeteer";
 import type { InputMessage } from "../input-message/input-message";

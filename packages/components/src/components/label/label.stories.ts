@@ -1,6 +1,6 @@
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { modesDarkDefault } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import type { Label } from "./label";
 import "../checkbox/checkbox"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 import "../input/input"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
