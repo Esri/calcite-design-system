@@ -35,6 +35,7 @@ import {
   viewportUnitToPixel,
   whenAnimationDone,
   whenTransitionDone,
+  getTextContentFromElements,
 } from "./dom";
 import { Locator, page } from "vitest/browser";
 import { css } from "../../support/formatting";
@@ -1418,5 +1419,25 @@ describe(queryElementRoots, () => {
     const source = page.getBySelector("span");
 
     expect(queryElementRoots(source.element(), { id: myButtonId })).toHaveTextContent(outsideHost);
+  });
+});
+
+describe(getTextContentFromElements, () => {
+  it("should return concatenated text content from an array of elements", async () => {
+    await mount(
+      html`<div>
+        <span> First </span>
+        <span> Second </span>
+        <span> Third </span>
+      </div>`,
+    );
+    const elements = page.getBySelector("span").elements();
+    const textContent = getTextContentFromElements(Array.from(elements));
+    expect(textContent).toBe("First Second Third");
+  });
+
+  it("should return empty string if no elements are provided", async () => {
+    const textContent = getTextContentFromElements([]);
+    expect(textContent).toBe("");
   });
 });
