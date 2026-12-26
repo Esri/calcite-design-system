@@ -634,9 +634,8 @@ export class Dialog extends LitElement {
   @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
-   * Specifies the component's width.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) width: Extract<Width, Scale> = "m";
 

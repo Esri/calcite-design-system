@@ -243,9 +243,8 @@ export class Select extends LitElement implements LabelableComponent {
   @property() value: string | undefined;
 
   /**
-   * Specifies the width of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) width: Extract<Width, "auto" | "full"> = "auto";
 
