@@ -91,8 +91,8 @@ export class Tree extends LitElement {
    * - `"children"` allows any number of selections from one parent from corresponding parent and child selections.
    * - `"multichildren"` allows any number of selections from corresponding parent and child selections.
    * - `"multiple"` allows any number of selections.
-   * - `"none"` allows no selections.
-   * - `"single"` allows one selection.
+   * - `"none"` does not allow any selections.
+   * - `"single"` allows only one selection.
    * - `"single-persist"` allows and requires one selection.
    *
    * @public

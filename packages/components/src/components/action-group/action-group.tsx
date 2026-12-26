@@ -229,7 +229,7 @@ export class ActionGroup extends LitElement {
    * - `"multiple"` allows any number of selections.
    * - `"single"` allows only one selection.
    * - `"single-persist"` allows one selection and prevents de-selection.
-   * - `"none"` disables selection (default).
+   * - `"none"` does not allow any selections (default).
    *
    * @public
    */
