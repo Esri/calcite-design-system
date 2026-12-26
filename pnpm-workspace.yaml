@@ -8,7 +8,7 @@ catalog:
   "@cspell/dict-scientific-terms-us": "3.1.2"
   "@cspell/eslint-plugin": "10.5.2"
   "@eslint-react/eslint-plugin": "5.21.3"
-  "@eslint-react/kit": "5.21.3"
+  "@eslint-react/kit": "5.30.10"
   "@eslint/js": "9.39.5"
   "@floating-ui/dom": "1.8.0"
   "@inquirer/prompts": "8.4.2"
