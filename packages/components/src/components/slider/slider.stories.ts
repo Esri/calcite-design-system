@@ -169,9 +169,7 @@ export const darkModeMirroredRange = (): string => html`
   ></calcite-slider>
 `;
 
-darkModeMirroredRange.story = {
-  parameters: { themes: modesDarkDefault },
-};
+darkModeMirroredRange.parameters = { themes: modesDarkDefault };
 
 export const rangeLabeledTicks = (): string => html`
   <calcite-slider

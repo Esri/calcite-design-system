@@ -11,7 +11,7 @@ import storybookPlugin from "eslint-plugin-storybook";
 
 export default tseslint.config(
   {
-    ignores: ["**/dist", "**/docs", "**/*.d.ts"],
+    ignores: ["**/dist", "**/docs", "**/*.d.ts", ".stylelintrc.ts.*.mjs"],
   },
 
   {
