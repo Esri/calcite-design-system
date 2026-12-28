@@ -306,7 +306,7 @@ catalogs:
       version: 1.8.1
     '@interactjs/types':
       specifier: ^1.10.27
-      version: 1.10.28
+      version: 1.10.29
     '@types/sortablejs':
       specifier: ^1.15.8
       version: 1.15.9
@@ -472,7 +472,7 @@ importers:
         version: 1.8.1
       '@interactjs/types':
         specifier: catalog:dependency-ranges
-        version: 1.10.28
+        version: 1.10.29
       '@types/sortablejs':
         specifier: catalog:dependency-ranges
         version: 1.15.9
