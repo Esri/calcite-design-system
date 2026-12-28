@@ -451,9 +451,8 @@ export class Autocomplete
   @property({ reflect: true }) name?: string;
 
   /**
-   * When `true`, displays and positions the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) open = false;
 

@@ -203,9 +203,8 @@ export class InputTimeZone extends LitElement implements LabelableComponent {
   @property({ reflect: true, useDefault: true }) offsetStyle: OffsetStyle = "user";
 
   /**
-   * When `true`, displays and positions the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) open = false;
 

@@ -242,9 +242,8 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
   @property({ reflect: true, useDefault: true }) offsetSkidding = 0;
 
   /**
-   * When `true`, displays and positions the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) open = false;
 

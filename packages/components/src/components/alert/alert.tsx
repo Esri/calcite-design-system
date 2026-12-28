@@ -233,9 +233,8 @@ export class Alert extends LitElement {
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 
   /**
-   * When `true`, displays and positions the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) open = false;
 
