@@ -151,8 +151,8 @@ catalogs:
       specifier: 10.10.0
       version: 10.10.0
     eslint-config-prettier:
-      specifier: 10.1.8
-      version: 10.1.8
+      specifier: 10.2.0
+      version: 10.2.0
     eslint-plugin-jsdoc:
       specifier: 62.9.0
       version: 62.9.0
@@ -815,7 +815,7 @@ importers:
         version: 10.10.0(jiti@1.21.7)(supports-color@10.2.2)
       eslint-config-prettier:
         specifier: 'catalog:'
-        version: 10.1.8(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))
+        version: 10.2.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))
       eslint-plugin-jsdoc:
         specifier: 'catalog:'
         version: 62.9.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)
@@ -1130,6 +1130,7 @@ packages:
 
   '@arcgis/api-extractor@6.0.0-next.80':
     resolution: {integrity: sha512-36e2mV6Sjunic33/9+D9Ruh3p6OfbiUq8hvMksI+XeBk9swZMujozjd+P1bvy5ZCXUHI40292PfU4CchceDRwA==}
+    deprecated: Upgrade to 6.0.0-next.81
     hasBin: true
     peerDependencies:
       typescript: ~6.0.3
@@ -1140,12 +1141,14 @@ packages:
 
   '@arcgis/eslint-config@6.0.0-next.80':
     resolution: {integrity: sha512-549LSoK01bOOYCPJzd4pGPNUw0dmtzsapKs3VTSKmb8b7zJNfrG1/ZphE4htZye+9zqWh6yGuy0POxnsHbWz/g==}
+    deprecated: Upgrade to 6.0.0-next.81
     peerDependencies:
       eslint: ^10.6.0
 
   '@arcgis/lumina-compiler@6.0.0-next.80':
     resolution: {integrity: sha512-fYkagt8zlN7JUNAgyRgHj2fqaXGNv1H+hcRB+O2253W3rJPzi0RXPETAv4OdnhOU1xJqTNF3728k96YwiFZrVQ==}
     engines: {node: '>=26.13.1'}
+    deprecated: Upgrade to 6.0.0-next.81
     peerDependencies:
       '@arcgis/lumina': ~6.0.0-next.80
       lit: ^3.3.0
@@ -1161,6 +1164,7 @@ packages:
 
   '@arcgis/lumina@6.0.0-next.80':
     resolution: {integrity: sha512-Mcb0QxYR9t3+3aqt54idOE4jxmKmqqaDf6ysw/4ClmJdxVbQpkFKkz61zI/Dp5q2GyKVNM6ieELn87PfvHvMfA==}
+    deprecated: Upgrade to 6.0.0-next.81
     peerDependencies:
       '@lit/context': ^1.1.6
       lit: ^3.3.0
@@ -1170,6 +1174,7 @@ packages:
 
   '@arcgis/node-toolkit@6.0.0-next.80':
     resolution: {integrity: sha512-zh3+eADl8t1m+cLuqFXPSE5jUT4pByyerOXcKylljgB3mCFZCE2rI+TUzAOsZazDPuImE28f40Fn9Wq0As221g==}
+    deprecated: Upgrade to 6.0.0-next.81
     peerDependencies:
       '@vitest/browser-playwright': ^5.1.0
     peerDependenciesMeta:
@@ -1178,6 +1183,7 @@ packages:
 
   '@arcgis/toolkit@6.0.0-next.80':
     resolution: {integrity: sha512-9E4oM6bBfKpTrxkvwd7pRpZOEfwmVWuvPTQM9NQI/HjAZR/O2R76m/AHI9kbCBISAlfMihtwY/wSSLsgKE5Nbg==}
+    deprecated: Upgrade to 6.0.0-next.81
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -4929,8 +4935,8 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-config-prettier@10.1.8:
-    resolution: {integrity: sha512-82GZUjRS0p/jganf6q1rEO25VSoHH0hKPCTrgillPjdI/3bgBhAE1QzHrHTizjpRvy6pGAvKjDJtk2pF9NDq8w==}
+  eslint-config-prettier@10.2.0:
+    resolution: {integrity: sha512-cHIX3FC55lfB6ZTW6Gim/z4/y5kXu+GMGvlU8TJ6QzZFMs3M4SPiUvTx1jp8F7lE/hPv0pXAB3J7AcBo/DINvA==}
     hasBin: true
     peerDependencies:
       eslint: '>=7.0.0'
@@ -12823,7 +12829,7 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-config-prettier@10.1.8(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2)):
+  eslint-config-prettier@10.2.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2)):
     dependencies:
       eslint: 10.10.0(jiti@1.21.7)(supports-color@10.2.2)
 
