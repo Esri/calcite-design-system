@@ -305,9 +305,8 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
   @property({ reflect: true, useDefault: true }) type: "hover" | "click" = "click";
 
   /**
-   * Specifies the component's width.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) width?: Extract<Width, Scale>;
 

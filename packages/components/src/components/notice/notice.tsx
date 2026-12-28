@@ -240,9 +240,8 @@ export class Notice extends LitElement {
   @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * Specifies the width of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) width: Extract<Width, "auto" | "full"> = "auto";
 

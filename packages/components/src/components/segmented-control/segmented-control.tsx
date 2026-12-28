@@ -223,9 +223,8 @@ export class SegmentedControl extends LitElement implements LabelableComponent {
   @property() value: string | undefined;
 
   /**
-   * Specifies the width of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) width: Extract<"auto" | "full", Width> = "auto";
 

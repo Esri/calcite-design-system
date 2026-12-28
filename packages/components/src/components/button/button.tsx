@@ -307,9 +307,8 @@ export class Button extends LitElement {
   @property({ reflect: true, useDefault: true }) type: HTMLButtonElement["type"] = "button";
 
   /**
-   * Specifies the width of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) width: Extract<Width, "auto" | "half" | "full"> =
     "auto";

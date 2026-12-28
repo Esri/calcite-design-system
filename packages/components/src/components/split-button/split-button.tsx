@@ -319,9 +319,8 @@ export class SplitButton extends LitElement {
   @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
-   * Specifies the width of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) width: Extract<Width, "auto" | "full"> = "auto";
 

@@ -679,9 +679,8 @@ export class ShellPanel extends LitElement {
   @property({ reflect: true }) height?: Height;
 
   /**
-   * Specifies the component's width.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) width: Extract<Width, Scale> = "m";
 
