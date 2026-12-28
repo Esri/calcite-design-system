@@ -53,7 +53,7 @@ catalog:
   "cpy-cli": "6.0.0"
   "csstype": "3.2.4"
   "dedent": "1.7.2"
-  "es-toolkit": "1.49.0"
+  "es-toolkit": "1.53.1"
   "eslint": "10.10.0"
   "eslint-config-prettier": "10.1.8"
   "eslint-plugin-jsdoc": "62.9.0"
