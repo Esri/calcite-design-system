@@ -1,5 +1,5 @@
 import { Fragment, h, type JsxNode } from "@arcgis/lumina";
-import { css } from "../../../support/formatting";
+import { css } from "../../tests/utils/formatting";
 import { beforeEach, afterEach, beforeAll, afterAll, describe, expect, it, vi } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { Locator, page, userEvent } from "vitest/browser";
