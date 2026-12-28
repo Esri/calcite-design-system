@@ -597,9 +597,8 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   @property({ reflect: true, useDefault: true }) selectAllEnabled = false;
 
   /**
-   * The component's selected items.
-   *
    * @public
+   * @copyDoc
    * @readonly
    */
   @property({ useDefault: true }) get selectedItems(): HTMLCalciteComboboxItemElement["el"][] {

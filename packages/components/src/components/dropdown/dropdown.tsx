@@ -281,9 +281,8 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
   @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
-   * The component's selected items.
-   *
    * @public
+   * @copyDoc
    * @readonly
    */
   @property({ useDefault: true }) selectedItems: DropdownItem["el"][] = [];
