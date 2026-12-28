@@ -301,6 +301,7 @@ export class Dropdown extends LitElement implements FloatingUIComponent, Referen
    * [Deprecated] The `"hover"` value is deprecated in 5.2.0, removal target v7.0.0 - use `"click"` instead.
    *
    * @public
+   * @deprecated in v6.0.0, removal target v7.0.0 - Remove this property to use the default `"click"` behavior.
    */
   @property({ reflect: true, useDefault: true }) type: "hover" | "click" = "click";
 
