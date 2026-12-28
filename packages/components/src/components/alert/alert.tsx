@@ -204,7 +204,7 @@ export class Alert extends LitElement {
   @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
-   * Specifies the kind of the component, which will apply to top border and icon.
+   * Specifies the component's kind, which determines top border and icon styling.
    *
    * @public
    */

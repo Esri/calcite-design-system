@@ -107,7 +107,7 @@ export class Fab extends LitElement {
   @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
-   * Specifies the component's kind, which determines border and background styling.
+   * Specifies the component's kind, which determines border and background styling, if applicable.
    *
    * @public
    */
