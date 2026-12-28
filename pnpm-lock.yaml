@@ -52,22 +52,22 @@ catalogs:
       specifier: 0.6.1
       version: 0.6.1
     '@storybook/addon-a11y':
-      specifier: ^11.0.2
+      specifier: 11.0.2
       version: 11.0.2
     '@storybook/addon-docs':
-      specifier: ^11.0.2
+      specifier: 11.0.2
       version: 11.0.2
     '@storybook/addon-themes':
-      specifier: ^11.0.2
+      specifier: 11.0.2
       version: 11.0.2
     '@storybook/builder-vite':
-      specifier: ^11.0.2
+      specifier: 11.0.2
       version: 11.0.2
     '@storybook/html':
-      specifier: ^11.0.2
+      specifier: 11.0.2
       version: 11.0.2
     '@storybook/web-components-vite':
-      specifier: ^11.0.2
+      specifier: 11.0.2
       version: 11.0.2
     '@stylistic/eslint-plugin':
       specifier: 5.10.0
@@ -106,8 +106,8 @@ catalogs:
       specifier: 1.6.28
       version: 1.6.28
     '@whitespace/storybook-addon-html':
-      specifier: 9.0.0
-      version: 9.0.0
+      specifier: 9.1.0
+      version: 9.1.0
     autoprefixer:
       specifier: 10.6.2
       version: 10.6.2
@@ -160,8 +160,8 @@ catalogs:
       specifier: 5.12.1
       version: 5.12.1
     eslint-plugin-storybook:
-      specifier: ^11.0.2
-      version: 11.1.0
+      specifier: 11.0.2
+      version: 11.0.2
     eslint-plugin-unicorn:
       specifier: 61.0.2
       version: 61.0.2
@@ -229,7 +229,7 @@ catalogs:
       specifier: 7.7.4
       version: 7.7.4
     storybook:
-      specifier: ^11.0.2
+      specifier: 11.0.2
       version: 11.0.2
     storybook-addon-rtl:
       specifier: 4.0.0--canary.54.1535dd4.0
@@ -572,7 +572,7 @@ importers:
         version: 1.6.28(@typescript-eslint/eslint-plugin@8.64.0(@typescript-eslint/parser@8.64.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.0)
       '@whitespace/storybook-addon-html':
         specifier: 'catalog:'
-        version: 9.0.0(prettier@3.8.4)(storybook@11.0.2(@types/react@18.3.12)(prettier@3.8.4)(react@18.3.1))
+        version: 9.1.0(prettier@3.8.4)(storybook@11.0.2(@types/react@18.3.12)(prettier@3.8.4)(react@18.3.1))
       autoprefixer:
         specifier: 'catalog:'
         version: 10.6.2(postcss@8.5.34)
@@ -605,7 +605,7 @@ importers:
         version: 10.10.0(jiti@1.21.7)(supports-color@10.2.2)
       eslint-plugin-storybook:
         specifier: 'catalog:'
-        version: 11.1.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+        version: 11.0.2(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       eslint-plugin-unicorn:
         specifier: 'catalog:'
         version: 61.0.2(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))
@@ -3807,11 +3807,11 @@ packages:
   '@wc-toolkit/cem-generator@0.2.10':
     resolution: {integrity: sha512-CtPmduY6ex5eLW6aXJ1BkgTAZ6ZGsxbJfJatIkZqZd9XctbD6EQ+cHUl7jKmO6RXxtW8q8QQENp9HUSQBm8N8Q==}
 
-  '@whitespace/storybook-addon-html@9.0.0':
-    resolution: {integrity: sha512-GX2lk5EgE46Lqbs1sa/7mWDWo6g/tPiIH8SyYvzBgMlUmq/q1mulHLxowQeN/HYpdlFMeUskUlYhMmE64qi44w==}
+  '@whitespace/storybook-addon-html@9.1.0':
+    resolution: {integrity: sha512-IhmAUoaq8DQLOub0/b5Xngke5uIjGq0h9qX8GqXBqZ+hUBdIo0EoAyaNJVsmuhNu+IUuI4iO3xuq0W4UHkVMOg==}
     peerDependencies:
       prettier: ^3.7.1
-      storybook: ^10
+      storybook: ^10 || ^11
 
   '@xmldom/xmldom@0.9.10':
     resolution: {integrity: sha512-A9gOqLdi6cV4ibazAjcQufGj0B1y/vDqYrcuP6d/6x8P27gRS8643Dj9o1dEKtB6O7fwxb2FgBmJS2mX7gpvdw==}
@@ -5092,6 +5092,11 @@ packages:
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
     peerDependencies:
       eslint: '>=9.38.0'
+
+  eslint-plugin-storybook@11.0.2:
+    resolution: {integrity: sha512-Atx5pCr7y6STPXRRgP7RnCHXXXv/TxumjPQUjf85Wt4HdKW1NW3Ggi6UPs77CXZNpKoA3vIdIQfBCYcoCMVZyQ==}
+    peerDependencies:
+      eslint: '>=8'
 
   eslint-plugin-storybook@11.1.0:
     resolution: {integrity: sha512-J/6IxUJ/qQa0x7nthmJhzVHZbpWxhY+2/RDcN+mhT7yUAx6j6Z9k5BEExKTKSvkbw7NZ858LNBqRWBsSxe60kw==}
@@ -11708,7 +11713,7 @@ snapshots:
       postcss: 8.5.34
       typescript: 6.0.3
 
-  '@whitespace/storybook-addon-html@9.0.0(prettier@3.8.4)(storybook@11.0.2(@types/react@18.3.12)(prettier@3.8.4)(react@18.3.1))':
+  '@whitespace/storybook-addon-html@9.1.0(prettier@3.8.4)(storybook@11.0.2(@types/react@18.3.12)(prettier@3.8.4)(react@18.3.1))':
     dependencies:
       prettier: 3.8.4
       storybook: 11.0.2(@types/react@18.3.12)(prettier@3.8.4)(react@18.3.1)
@@ -13082,6 +13087,16 @@ snapshots:
       refa: 0.12.1
       regexp-ast-analysis: 0.7.1
       scslre: 0.3.0
+
+  eslint-plugin-storybook@11.0.2(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3):
+    dependencies:
+      '@typescript-eslint/types': 8.74.0
+      '@typescript-eslint/utils': 8.74.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      eslint: 10.10.0(jiti@1.21.7)(supports-color@10.2.2)
+    transitivePeerDependencies:
+      - '@typescript/native'
+      - supports-color
+      - typescript
 
   eslint-plugin-storybook@11.1.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3):
     dependencies:
