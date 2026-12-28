@@ -380,6 +380,7 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
    * Specifies the component's placeholder text.
    *
    * @public
+   * @see [MDN - placeholder](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#placeholder)
    */
   @property() placeholder?: string;
 
