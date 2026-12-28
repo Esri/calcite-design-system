@@ -1,5 +1,5 @@
 import "../components/avatar/avatar";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const avatarTokens = {
   calciteAvatarCornerRadius: "",

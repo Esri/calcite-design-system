@@ -1,4 +1,4 @@
-import calciteCoreConfig from "@esri/eslint-config-calcite/core.js";
+import calciteCoreConfig from "@esri/eslint-config-calcite/core.ts";
 import vitestPlugin from "@vitest/eslint-plugin";
 import globals from "globals";
 import tseslint from "typescript-eslint";

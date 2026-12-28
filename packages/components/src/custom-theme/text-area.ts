@@ -1,5 +1,5 @@
 import "../components/text-area/text-area";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const textAreaTokens = {
   calciteTextAreaBackgroundColor: "",

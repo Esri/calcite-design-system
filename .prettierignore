@@ -1,6 +1,7 @@
 **/*.d.ts
 **/pnpm-lock.yaml
 .github/CODEOWNERS
+packages/components/.stylelintrc.ts.*.mjs
 
 # prevents modifying licenses
 **/THIRD-PARTY-NOTICES.md

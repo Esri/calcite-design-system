@@ -1,5 +1,5 @@
 import { mount } from "@arcgis/lumina-compiler/testing";
-import { beforeEach, afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { isCalciteFocusable } from "../../utils/dom";
 
 export interface FocusableOptions {
@@ -21,12 +21,7 @@ export interface FocusableOptions {
  * });
  */
 export function focusable(setUp: () => ReturnType<typeof mount>, options?: FocusableOptions): void {
-  beforeEach(() => {
-    vi.doMock("focus-trap");
-  });
-
   afterEach(() => {
-    vi.doUnmock("focus-trap");
     vi.restoreAllMocks();
   });
 

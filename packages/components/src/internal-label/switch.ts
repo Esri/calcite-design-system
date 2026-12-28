@@ -1,4 +1,4 @@
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 import "../components/switch/switch";
 
 export const calciteSwitch = html`<calcite-switch

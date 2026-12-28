@@ -1,7 +1,7 @@
 import { describe, expect, it, onTestFinished } from "vitest";
 import { mount, type RenderResult } from "@arcgis/lumina-compiler/testing";
 import { page } from "vitest/browser";
-import { css } from "../../../support/formatting";
+import { css } from "../utils/formatting";
 import type { IntrinsicElementsWithProp } from "../utils/types";
 import type { FlipPlacement, FloatingUIComponent } from "../../controllers/useFloatingUi";
 import { afterNextFrame } from "../utils/timing";
