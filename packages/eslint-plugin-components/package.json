@@ -1,6 +1,6 @@
 {
   "name": "@esri/eslint-plugin-calcite-components",
-  "version": "2.0.5-next.1",
+  "version": "2.0.5-next.2",
   "description": "ESLint rules for @esri/calcite-components",
   "repository": {
     "type": "git",
@@ -14,7 +14,7 @@
     "THIRD-PARTY-NOTICES.md"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && tsc --project tsconfig.types.json",
     "lint": "concurrently npm:lint:*",
     "lint:json": "prettier --ignore-path \"../../.prettierignore\" --write \"**/*.json\" >/dev/null",
     "lint:md": "prettier --ignore-path \"../../.prettierignore\" --write \"**/*.md\" >/dev/null && markdownlint-cli2 \"**/*.md\" --fix --config \"../../.markdownlint-cli2.jsonc\"",

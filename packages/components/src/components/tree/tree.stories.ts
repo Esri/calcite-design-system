@@ -1,7 +1,7 @@
 import { Decorator } from "@storybook/web-components-vite";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { boolean, modesDarkDefault } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import type { Scale } from "../types";
 import type { Tree } from "./tree";
 import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature

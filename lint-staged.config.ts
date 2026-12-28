@@ -1,9 +1,6 @@
+import type { Configuration } from "lint-staged";
 import { resolve } from "node:path";
 
-/**
- * @filename: lint-staged.config.mjs
- * @type {import('lint-staged').Configuration}
- */
 export default {
   "*.{json,html,yaml}": (absolutePaths) => {
     const files = absolutePaths.join(" ");
@@ -23,4 +20,4 @@ export default {
       `markdownlint-cli2 --fix --config ${resolve(dirname, "./.markdownlint-cli2.jsonc")} ${files}`,
     ];
   },
-};
+} satisfies Configuration;

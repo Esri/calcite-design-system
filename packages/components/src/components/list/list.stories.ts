@@ -3,7 +3,7 @@ import { ListItem } from "../list-item/list-item";
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
 import { iconNames } from "../../../.storybook/helpers";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { List } from "./list";
 import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature

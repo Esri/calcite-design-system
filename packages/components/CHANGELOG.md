@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.0-next.90](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.89...@esri/calcite-components@6.0.0-next.90) (2026-12-24)
+
+### Features
+
+- **util:** add dom util to concatenate text content from elements ([#15950](https://github.com/Esri/calcite-design-system/issues/15950)), closes [/github.com/Esri/calcite-design-system/pull/15736#discussion_r5006049960](https://github.com/Esri//github.com/Esri/calcite-design-system/pull/15736/issues/discussion_r5006049960)
+
 ## [6.0.0-next.89](https://github.com/Esri/calcite-design-system/compare/@esri/calcite-components@6.0.0-next.88...@esri/calcite-components@6.0.0-next.89) (2026-12-21)
 
 **Note:** Version bump only for package @esri/calcite-components
