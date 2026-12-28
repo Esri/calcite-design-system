@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { Fragment, h } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
+import type {} from "@vitest/browser-playwright";
 import { cdp, page, server, userEvent } from "vitest/browser";
 import {
   cancelable,
