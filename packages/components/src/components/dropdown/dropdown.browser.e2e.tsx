@@ -21,6 +21,7 @@ import { mockConsole } from "../../tests/utils/logging";
 import { CSS } from "./resources";
 import type { Dropdown } from "./dropdown";
 import type { DropdownItem } from "../dropdown-item/dropdown-item";
+import type { List } from "../list/list";
 
 mockConsole(["warn", "error"]);
 
@@ -140,6 +141,54 @@ function renderDropdownContent(): JsxNode {
     </>
   );
 }
+
+describe("panel + empty filterable list", () => {
+  async function mountPanelWithFilterableList() {
+    await mount(
+      <calcite-panel heading="Issue #3048" style="height: 200px; width: 320px;">
+        <calcite-list filter-enabled>
+          <calcite-dropdown placement="bottom-end" slot="filter-actions-end" type="click">
+            <calcite-action icon="sort-descending" slot="trigger" title="Sort" />
+            <calcite-dropdown-group selection-mode="single">
+              <calcite-dropdown-item>Display name</calcite-dropdown-item>
+              <calcite-dropdown-item>Type</calcite-dropdown-item>
+            </calcite-dropdown-group>
+          </calcite-dropdown>
+          <calcite-list-item description="calcite!" label="calcite" />
+          <calcite-list-item description="calcite" label="calcite" />
+        </calcite-list>
+      </calcite-panel>,
+    );
+
+    const dropdown = page.getBySelector("calcite-dropdown");
+    const list = page.getBySelector("calcite-list").element() as List["el"];
+    await expect.element(list).toHaveProperty("filteredItems.length", 2);
+    return { dropdown, list };
+  }
+
+  it("does not give the closed dropdown wrapper height when filtering a List to no results #3048", async () => {
+    const { dropdown, list } = await mountPanelWithFilterableList();
+
+    await expect.element(dropdown.getBySelector('calcite-action[title="Sort"]')).toBeVisible();
+    await userEvent.fill(page.getBySelector("calcite-list calcite-filter input"), "numbers");
+    await expect.element(list).toHaveProperty("filteredItems.length", 0);
+    await expect.element(dropdown).toHaveProperty("open", false);
+
+    const wrapper = dropdown.getBySelector(`.${CSS.wrapper}`);
+    expect(wrapper.element().getBoundingClientRect().height).toBe(0);
+  });
+
+  it("keeps the filter-action dropdown open when filtering a List returns no results", async () => {
+    const { dropdown, list } = await mountPanelWithFilterableList();
+
+    await userEvent.click(dropdown.getBySelector('calcite-action[title="Sort"]'));
+    await expect.element(dropdown).toHaveProperty("open", true);
+
+    list.filterText = "numbers";
+    await expect.element(list).toHaveProperty("filteredItems.length", 0);
+    await expect.element(dropdown).toHaveProperty("open", true);
+  });
+});
 
 function renderReferenceElementDropdown(): JsxNode {
   return (
