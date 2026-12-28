@@ -5,7 +5,7 @@ import { Scale } from "../types";
 import { useInteractive } from "../../controllers/useInteractive";
 import { CSS, SLOTS } from "./resources";
 import { styles } from "./list-item-group.scss";
-import { slotChangeGetAssignedElements } from "../../utils/dom";
+import { getTextContentFromElements, slotChangeGetAssignedElements } from "../../utils/dom";
 import { createObserver } from "../../utils/observers";
 
 declare global {
@@ -167,7 +167,7 @@ export class ListItemGroup extends LitElement {
   }
 
   private updateHeading(): void {
-    this.slottedHeading = this.headingSlotElements.map((el) => el.textContent?.trim()).join(" ");
+    this.slottedHeading = getTextContentFromElements(this.headingSlotElements);
   }
 
   //#endregion
