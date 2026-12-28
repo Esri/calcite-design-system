@@ -426,16 +426,14 @@ export class InputTimePicker extends LitElement implements LabelableComponent, T
   @property({ reflect: true, useDefault: true }) step: number = 60;
 
   /**
-   * Specifies the validation icon to display under the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean }) validationIcon?: IconName | boolean;
 
   /**
-   * Specifies the validation message to display under the component.
-   *
    * @public
+   * @copyDoc
    */
   @property() validationMessage?: string;
 
