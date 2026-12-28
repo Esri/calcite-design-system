@@ -33,6 +33,7 @@ $border-style: 1px solid var(--calcite-color-border-3);
     display: flex;
     align-items: center;
     justify-content: center;
+    min-inline-size: 0;
     margin-inline: auto;
     margin-block: var(--calcite-space-none);
     padding: var(--calcite-space-none);
@@ -51,7 +52,6 @@ $border-style: 1px solid var(--calcite-color-border-3);
     border-inline: $border-style;
     border-block-end: $border-style;
     max-inline-size: calc(100% - (var(--calcite-alert-offset-size, var(--calcite-size-md)) * 2));
-    min-inline-size: 0;
     transition:
       opacity var(--calcite-internal-animation-timing-slow) shared.$easing-function,
       all var(--calcite-animation-timing) ease-in-out;
