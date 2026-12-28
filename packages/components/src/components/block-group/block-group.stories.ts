@@ -1,5 +1,5 @@
 import { boolean } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import type { BlockGroup } from "./block-group";
 import { Decorator } from "@storybook/web-components-vite";

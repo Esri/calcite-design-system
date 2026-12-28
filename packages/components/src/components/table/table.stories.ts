@@ -1,4 +1,4 @@
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { boolean, modesDarkDefault } from "../../../.storybook/utils";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Table } from "./table";

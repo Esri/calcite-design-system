@@ -1,7 +1,7 @@
 import { newE2EPage, E2EPage, E2EElement } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { isElementFocused, newProgrammaticE2EPage, skipAnimations } from "../../tests/utils/puppeteer";
 import { IDS as PanelIDS } from "../panel/resources";
 import { CSS_UTILITY, resizeShiftStep } from "../../utils/resources";

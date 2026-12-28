@@ -1,6 +1,6 @@
 import { E2EPage, newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { describe, expect, it } from "vitest";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { activeCellTestAttribute, CSS as ListItemCSS } from "../list-item/resources";
 import { findAll, getFocusedElementProp, isElementFocused, newProgrammaticE2EPage } from "../../tests/utils/puppeteer";
 import { DEBOUNCE } from "../../utils/resources";
