@@ -38,7 +38,7 @@ import {
   getTextContentFromElements,
 } from "./dom";
 import { Locator, page } from "vitest/browser";
-import { css } from "../../support/formatting";
+import { css } from "../tests/utils/formatting";
 
 const myButtonId = "my.id";
 const myButtonClass = "my-class";

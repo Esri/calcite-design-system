@@ -1,4 +1,4 @@
-import { html } from "../support/formatting";
+import { html } from "./tests/utils/formatting";
 import "./components/alert/alert";
 import "./components/autocomplete-item/autocomplete-item";
 import "./components/autocomplete/autocomplete";

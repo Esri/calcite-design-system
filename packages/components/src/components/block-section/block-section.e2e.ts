@@ -1,7 +1,7 @@
 import { newE2EPage, E2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { describe, expect, it } from "vitest";
 
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { CSS } from "./resources";
 
 describe("toggle-display = 'switch'", () => {

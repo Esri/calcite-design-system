@@ -1,8 +1,8 @@
 import { defineConfig } from "vite";
 import { playwright } from "@vitest/browser-playwright";
 import type { BrowserInstanceOption } from "vitest/node";
-import { createConfig } from "./vite.config";
-import { timeZoneTestSuites } from "./src/tests/time-zone";
+import { createConfig } from "./vite.config.ts";
+import { timeZoneTestSuites } from "./src/tests/time-zone.ts";
 
 const browserTimeZone = process.env.BROWSER_TIME_ZONE;
 const includesByTimeZone = new Map<string, Set<string>>();

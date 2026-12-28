@@ -1,6 +1,6 @@
 import "../components/swatch-group/swatch-group";
 import "../components/swatch/swatch";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const swatchGroupTokens = {
   calciteSwatchGroupSpace: "",
