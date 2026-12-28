@@ -391,17 +391,23 @@ export const withQueue = (): string => html`
 `;
 
 export const slottedTextComponent = (): string => html`
-  <calcite-alert icon="rangefinder" kind="brand" open label="A report alert" slot="alerts">
-    <calcite-text slot="title" truncate-position="end"> ${textContent} </calcite-text>
-    <calcite-text slot="message" truncate-position="middle"> ${textContent} </calcite-text>
-    <calcite-link slot="link">Take action</calcite-link>
-  </calcite-alert>
+  ${wrapperStyles}
+  <div class="wrapper">
+    <calcite-alert icon="rangefinder" kind="brand" open label="A report alert" slot="alerts">
+      <calcite-text slot="title" truncate-position="end"> ${textContent} </calcite-text>
+      <calcite-text slot="message" truncate-position="middle"> ${textContent} </calcite-text>
+      <calcite-link slot="link">Take action</calcite-link>
+    </calcite-alert>
+  </div>
 `;
 
 export const slottedTextComponentWithMaxLines = (): string => html`
-  <calcite-alert icon="rangefinder" kind="brand" open label="A report alert" slot="alerts">
-    <calcite-text slot="title" max-lines="2"> ${textContent} </calcite-text>
-    <calcite-text slot="message" max-lines="2"> ${textContent} </calcite-text>
-    <calcite-link slot="link">Take action</calcite-link>
-  </calcite-alert>
+  ${wrapperStyles}
+  <div class="wrapper">
+    <calcite-alert icon="rangefinder" kind="brand" open label="A report alert" slot="alerts">
+      <calcite-text slot="title" max-lines="2"> ${textContent} </calcite-text>
+      <calcite-text slot="message" max-lines="2"> ${textContent} </calcite-text>
+      <calcite-link slot="link">Take action</calcite-link>
+    </calcite-alert>
+  </div>
 `;
