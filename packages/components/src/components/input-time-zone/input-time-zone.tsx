@@ -225,9 +225,8 @@ export class InputTimeZone extends LitElement implements LabelableComponent {
   @property() placeholder?: string;
 
   /**
-   * When `true`, the component's `value` can be read, but controls are not accessible and the `value` cannot be modified.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) readOnly = false;
 

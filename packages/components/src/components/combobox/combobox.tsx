@@ -569,9 +569,8 @@ export class Combobox extends LitElement implements LabelableComponent, Floating
   @property({ reflect: true, useDefault: true }) placement: LogicalPlacement = defaultMenuPlacement;
 
   /**
-   * When `true`, the component's value can be read, but controls are not accessible and the value cannot be modified.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) readOnly = false;
 
