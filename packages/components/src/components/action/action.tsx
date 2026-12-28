@@ -258,7 +258,7 @@ export class Action extends LitElement {
   @property({ reflect: true, useDefault: true }) width: Extract<"auto" | "full", Width> = "auto";
 
   /**
-   * Specifies text that accompanies the icon.
+   * Specifies text that accompanies the component's icon.
    *
    * @public
    * @required
