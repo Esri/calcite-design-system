@@ -1,5 +1,15 @@
 import { createRef } from "lit/directives/ref.js";
-import { LitElement, property, h, method, JsxNode, LuminaJsx, Fragment } from "@arcgis/lumina";
+import { PropertyValues } from "lit";
+import {
+  LitElement,
+  property,
+  h,
+  method,
+  JsxNode,
+  LuminaJsx,
+  Fragment,
+  createEvent,
+} from "@arcgis/lumina";
 import { guid } from "../../utils/guid";
 import { createObserver } from "../../utils/observers";
 import { getIconScale } from "../../utils/component";
@@ -120,7 +130,10 @@ export class Action extends LitElement {
 
   private buttonId = IDS.button(this.guid);
 
-  private mutationObserver = createObserver("mutation", () => this.requestUpdate());
+  private mutationObserver = createObserver("mutation", () => {
+    this.requestUpdate();
+    this.calciteInternalActionContentChange.emit();
+  });
 
   /**
    * Made into a prop for testing purposes only
@@ -310,6 +323,12 @@ export class Action extends LitElement {
 
   //#endregion
 
+  //#region Events
+
+  calciteInternalActionContentChange = createEvent({ cancelable: false, composed: true });
+
+  //#endregion
+
   //#region Lifecycle
 
   constructor() {
@@ -319,6 +338,19 @@ export class Action extends LitElement {
 
   override connectedCallback(): void {
     this.mutationObserver?.observe(this.el, { childList: true, subtree: true });
+  }
+
+  override updated(changes: PropertyValues<this>): void {
+    if (
+      this.el.isConnected &&
+      (changes.get("text") !== undefined ||
+        changes.has("icon") ||
+        changes.get("loading") !== undefined ||
+        changes.get("indicator") !== undefined ||
+        changes.get("scale") !== undefined)
+    ) {
+      this.calciteInternalActionContentChange.emit();
+    }
   }
 
   override disconnectedCallback(): void {

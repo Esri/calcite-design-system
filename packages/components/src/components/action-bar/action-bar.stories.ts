@@ -299,6 +299,33 @@ export const horizontalOverflow = (): string => html`
   </div>
 `;
 
+export const verticalOverflowWithActionsEnd = (): string => html`
+  <style>
+    .vertical-overflow {
+      height: 410px;
+    }
+
+    .vertical-overflow calcite-action-group {
+      --calcite-internal-action-group-gap: 32px;
+    }
+  </style>
+  <calcite-action-bar class="vertical-overflow" expand-toggle-disabled>
+    <calcite-action-group>
+      <calcite-action text="Add" icon="plus"></calcite-action>
+      <calcite-action text="Save" icon="save"></calcite-action>
+      <calcite-action text="Delete" icon="trash"></calcite-action>
+      <calcite-action text="Edit" icon="pencil"></calcite-action>
+    </calcite-action-group>
+    <calcite-action-group slot="actions-end">
+      <calcite-action text="Layers" icon="layers"></calcite-action>
+      <calcite-action text="Basemaps" icon="basemap"></calcite-action>
+      <calcite-action text="Legend" icon="legend"></calcite-action>
+      <calcite-action text="Bookmarks" icon="bookmark"></calcite-action>
+      <calcite-action text="Settings" icon="gear"></calcite-action>
+    </calcite-action-group>
+  </calcite-action-bar>
+`;
+
 export const horizontalOverflowPerGroupDisabled = (): string => html`
   <div style="width: 300px; display:flex;">
     <calcite-action-bar layout="horizontal" expand-toggle-disabled style="flex:1;">
