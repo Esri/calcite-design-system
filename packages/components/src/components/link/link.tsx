@@ -145,9 +145,8 @@ export class Link extends LitElement {
   @property() rel?: string;
 
   /**
-   * Specifies the frame or window to open the linked resource.
-   *
    * @public
+   * @copyDoc
    */
   @property() target?: string;
 

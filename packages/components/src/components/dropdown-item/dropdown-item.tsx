@@ -180,9 +180,8 @@ export class DropdownItem extends LitElement {
   > = "single";
 
   /**
-   * Specifies the frame or window to open the linked resource.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) target?: string;
 
