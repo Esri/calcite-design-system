@@ -317,11 +317,8 @@ export class TextArea
   @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
-   * When the component resides in a form,
-   * specifies the maximum number of characters allowed.
-   *
    * @public
-   * @see [MDN - maxlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea#attr-maxlength)
+   * @copyDoc
    */
   @property({ reflect: true }) maxLength?: number;
 
