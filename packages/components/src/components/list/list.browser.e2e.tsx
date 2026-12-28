@@ -697,7 +697,7 @@ describe("filter item data updates", () => {
     await waitForFilteredLength(el, 1);
   });
 
-  it("updates filtered items when an item with slotted description changes after reconnecting", async () => {
+  it("updates filtered items when an item with slotted description changes after detaching and reattaching to the DOM", async () => {
     const descriptionToken = "updated-description-token";
     const { el } = await mount<List>(
       <calcite-list filter-enabled>
@@ -707,7 +707,7 @@ describe("filter item data updates", () => {
       </calcite-list>,
     );
     const listItemElement = page.getBySelector("calcite-list-item").element();
-    const description = page.getBySelector("calcite-text");
+    const descriptionElement = page.getBySelector("calcite-text").element();
 
     await waitForFilteredLength(el, 1);
     el.filterProps = ["description"];
@@ -715,10 +715,12 @@ describe("filter item data updates", () => {
     await waitForFilteredLength(el, 0);
 
     el.removeChild(listItemElement);
+    descriptionElement.textContent = descriptionToken;
     el.append(listItemElement);
-
-    description.element().textContent = descriptionToken;
     await waitForFilteredLength(el, 1);
+
+    descriptionElement.textContent = "";
+    await waitForFilteredLength(el, 0);
   });
 
   it("updates filteredItems with matching items", async () => {
