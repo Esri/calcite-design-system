@@ -151,8 +151,8 @@ catalogs:
       specifier: 10.10.0
       version: 10.10.0
     eslint-config-prettier:
-      specifier: 10.1.8
-      version: 10.1.8
+      specifier: 10.2.0
+      version: 10.2.0
     eslint-plugin-jsdoc:
       specifier: 62.9.0
       version: 62.9.0
@@ -815,7 +815,7 @@ importers:
         version: 10.10.0(jiti@1.21.7)(supports-color@10.2.2)
       eslint-config-prettier:
         specifier: 'catalog:'
-        version: 10.1.8(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))
+        version: 10.2.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))
       eslint-plugin-jsdoc:
         specifier: 'catalog:'
         version: 62.9.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)
@@ -4991,8 +4991,8 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-config-prettier@10.1.8:
-    resolution: {integrity: sha512-82GZUjRS0p/jganf6q1rEO25VSoHH0hKPCTrgillPjdI/3bgBhAE1QzHrHTizjpRvy6pGAvKjDJtk2pF9NDq8w==}
+  eslint-config-prettier@10.2.0:
+    resolution: {integrity: sha512-cHIX3FC55lfB6ZTW6Gim/z4/y5kXu+GMGvlU8TJ6QzZFMs3M4SPiUvTx1jp8F7lE/hPv0pXAB3J7AcBo/DINvA==}
     hasBin: true
     peerDependencies:
       eslint: '>=7.0.0'
@@ -12982,7 +12982,7 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-config-prettier@10.1.8(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2)):
+  eslint-config-prettier@10.2.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2)):
     dependencies:
       eslint: 10.10.0(jiti@1.21.7)(supports-color@10.2.2)
 
