@@ -2794,6 +2794,7 @@ describe("drag and drop", () => {
     const destination = page.getBySelector("#grandchildren");
     const target = page.getBySelector("#grandchild-two");
     await expect.element(handle).toBeVisible();
+    await expect.element(target).toBeVisible();
 
     await dragAndDrop(handle.element(), target.element(), "bottom", { moveSteps: 20 });
 
