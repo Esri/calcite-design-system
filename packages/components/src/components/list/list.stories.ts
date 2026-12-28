@@ -6711,3 +6711,15 @@ export const itemsWithSlottedDescription = (): string =>
       </calcite-text>
     </calcite-list-item>
   </calcite-list>`;
+
+export const itemWithNoContent = (): string =>
+  html`<calcite-list><calcite-list-item></calcite-list-item></calcite-list>`;
+
+export const itemWithSlottedContentAndDescription = (): string => html`
+  <calcite-list>
+    <calcite-list-item label="test">
+      <div slot="content">My custom content</div>
+      <div slot="description">description</div>
+    </calcite-list-item>
+  </calcite-list>
+`;

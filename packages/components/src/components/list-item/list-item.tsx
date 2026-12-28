@@ -14,6 +14,7 @@ import {
 import { useDirection } from "@arcgis/lumina/controllers";
 import {
   getFirstTabbable,
+  getTextContentFromElements,
   slotChangeGetAssignedElements,
   slotChangeHasAssignedElement,
 } from "../../utils/dom";
@@ -807,7 +808,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   }
 
   private updateDescription(elements: Element[]): void {
-    this.slottedDescription = elements?.map((el) => el.textContent?.trim()).join(" ");
+    this.slottedDescription = getTextContentFromElements(elements);
   }
 
   private handleToggleClick(): void {
