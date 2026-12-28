@@ -629,10 +629,8 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
-   * When `true` and the component resides in a form,
-   * the component must have a `value` in order for the form to submit.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) required = false;
 
