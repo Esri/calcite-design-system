@@ -1,7 +1,7 @@
 import "../components/label/label";
 import "../components/segmented-control-item/segmented-control-item";
 import "../components/segmented-control/segmented-control";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const segmentedControlTokens = {
   calciteSegmentedControlColor: "",

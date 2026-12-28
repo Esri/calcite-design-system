@@ -1,4 +1,4 @@
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Menu } from "./menu";
 import "./menu"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
