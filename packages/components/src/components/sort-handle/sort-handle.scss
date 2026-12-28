@@ -4,6 +4,10 @@
   display: flex;
 }
 
+:host(:not([disabled])) {
+  touch-action: none;
+}
+
 .dropdown {
   block-size: 100%;
 }
