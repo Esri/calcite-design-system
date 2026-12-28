@@ -262,10 +262,8 @@ export class Button extends LitElement {
   @property({ reflect: true }) name?: string;
 
   /**
-   * Defines the relationship between the `href` value and the current document.
-   *
    * @public
-   * @see [MDN - rel](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel)
+   * @copyDoc
    */
   @property({ reflect: true }) rel?: string;
 
