@@ -21,4 +21,5 @@ See https://github.com/Esri/calcite-design-system/blob/${packageJson.version}/LI
   test: {
     testTimeout: 0,
   },
+  logLevel: "info",
 });

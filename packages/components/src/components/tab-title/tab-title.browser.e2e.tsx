@@ -18,14 +18,19 @@ describe("defaults", () => {
 });
 
 describe("beforeClose", () => {
-  async function mountClosableTabs() {
+  async function mountClosableTabs(onClose?: (event: CustomEvent) => void) {
     const { el: tabs, reRender } = await mount(
       <calcite-tabs last-tab-closable>
         <calcite-tab-nav slot="title-group">
-          <calcite-tab-title closable id="before-close-title-1" selected>
+          <calcite-tab-title
+            closable
+            id="before-close-title-1"
+            oncalciteTabsClose={onClose}
+            selected
+          >
             First tab
           </calcite-tab-title>
-          <calcite-tab-title closable id="before-close-title-2">
+          <calcite-tab-title closable id="before-close-title-2" oncalciteTabsClose={onClose}>
             Second tab
           </calcite-tab-title>
         </calcite-tab-nav>
@@ -44,17 +49,14 @@ describe("beforeClose", () => {
   }
 
   it("waits for approval before closing and emitting close events", async () => {
-    const { firstTitle, secondTitle } = await mountClosableTabs();
+    const close = vi.fn();
+    const { firstTitle, secondTitle } = await mountClosableTabs(close);
+    const closeTitle1 = page.getBySelector("#before-close-title-1");
     const approval = Promise.withResolvers<void>();
     const beforeClose = vi.fn(() => approval.promise);
-    const close = vi.fn();
     firstTitle.beforeClose = beforeClose;
-    firstTitle.addEventListener("calciteTabsClose", close);
 
-    await page
-      .getBySelector("#before-close-title-1")
-      .getByRole("button", { name: "Close" })
-      .click({ clickCount: 2 });
+    await closeTitle1.getByRole("button", { name: "Close" }).click({ clickCount: 2 });
 
     expect(beforeClose).toHaveBeenCalledTimes(1);
     expect(firstTitle.closed).toBe(false);
@@ -64,19 +66,18 @@ describe("beforeClose", () => {
 
     approval.resolve();
 
-    await expect.element(page.elementLocator(firstTitle)).toHaveAttribute("closed");
+    await expect.element(closeTitle1).toHaveAttribute("closed");
     await expect.poll(() => close.mock.calls.length).toBe(1);
     await expect.poll(() => secondTitle.selected).toBe(true);
     expect(firstTitle.selected).toBe(false);
   });
 
   it("does not close after a pending request is superseded by reopening", async () => {
-    const { firstTitle, secondTitle, reRender } = await mountClosableTabs();
+    const close = vi.fn();
+    const { firstTitle, secondTitle, reRender } = await mountClosableTabs(close);
     const approval = Promise.withResolvers<void>();
     const beforeClose = vi.fn(() => approval.promise);
-    const close = vi.fn();
     firstTitle.beforeClose = beforeClose;
-    firstTitle.addEventListener("calciteTabsClose", close);
 
     await page
       .getBySelector("#before-close-title-1")
@@ -96,13 +97,12 @@ describe("beforeClose", () => {
   });
 
   it("keeps the title open without emitting close events when approval is rejected", async () => {
-    const { firstTitle, secondTitle } = await mountClosableTabs();
+    const close = vi.fn();
+    const { firstTitle, secondTitle } = await mountClosableTabs(close);
     const beforeClose = vi.fn(async () => {
       throw new Error("Close canceled");
     });
-    const close = vi.fn();
     firstTitle.beforeClose = beforeClose;
-    firstTitle.addEventListener("calciteTabsClose", close);
 
     await page
       .getBySelector("#before-close-title-1")
