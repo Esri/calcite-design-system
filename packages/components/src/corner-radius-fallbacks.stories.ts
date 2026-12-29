@@ -5,6 +5,7 @@ import "./components/input-date-picker/input-date-picker";
 import "./components/input-time-picker/input-time-picker";
 import type { ColorPicker } from "./components/color-picker/color-picker";
 import type { TabTitle } from "./components/tab-title/tab-title";
+import { placeholderImage } from "../.storybook/placeholder-image";
 import { autocomplete } from "./custom-theme/autocomplete";
 import { buttons } from "./custom-theme/button";
 import { card } from "./custom-theme/card";
@@ -81,7 +82,25 @@ const kitchenSink = () =>
 
       <section>
         <h2>Card</h2>
-        <div class="fallback-row">${card}</div>
+        <div class="fallback-row">
+          ${card}
+          <calcite-card style="inline-size: 260px" thumbnail-position="inline-start">
+            <img
+              alt="Thumbnail"
+              slot="thumbnail"
+              src="${placeholderImage({ width: 120, height: 120 })}"
+              style="width: 120px;"
+            />
+            <h3 slot="heading">Inline-start thumbnail</h3>
+            <span slot="description">A non-selectable card with its thumbnail at inline start.</span>
+          </calcite-card>
+          <calcite-card style="inline-size: 260px">
+            <h3 slot="heading">Card without image</h3>
+            <span slot="description">A non-selectable card without a thumbnail.</span>
+            <calcite-button slot="footer-start" scale="s" appearance="outline">Details</calcite-button>
+            <calcite-button slot="footer-end" scale="s">Open</calcite-button>
+          </calcite-card>
+        </div>
       </section>
 
       <section>
