@@ -136,9 +136,8 @@ export class MenuItem extends LitElement {
   @property({ reflect: true, useDefault: true }) breadcrumb = false;
 
   /**
-   * Specifies the URL destination of the component, which can be set as an absolute or relative path.
-   *
    * @public
+   * @copyDoc
    */
   @property() href?: string;
 
