@@ -1,7 +1,7 @@
 {
-  "close": "Close",
-  "collapse": "Collapse",
-  "expand": "Expand",
+  "close": "Закрити",
+  "collapse": "Згорнути",
+  "expand": "Розширити",
   "filterEnabled": "Фільтр увімкнено.",
   "total": "Всього елементів: {count}."
 }

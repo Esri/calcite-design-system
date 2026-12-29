@@ -3,6 +3,7 @@
   "clear": "値の削除",
   "confirmInlineEditingChanges": "保存",
   "enableInlineEditing": "編集",
+  "invalidNumber": "数字を入力してください。",
   "loading": "読み込んでいます",
   "required": "必須"
 }

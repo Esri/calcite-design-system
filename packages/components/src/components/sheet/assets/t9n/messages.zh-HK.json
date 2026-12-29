@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "已啟用調整大小。 使用 Shift 和方向鍵調整對話方塊的大小。"
+  "close": "關閉",
+  "resizeEnabled": "已啟用調整大小。 使用方向鍵調整工作表的大小。 按住 Shift 鍵可加大增量。"
 }

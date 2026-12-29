@@ -29,7 +29,6 @@ export const localizedTwentyFourHourMeridiems = new Map(
     hu: { am: "de. ", pm: "du." },
     lt: { am: "priešpiet", pm: "popiet" },
     lv: { am: "priekšpusdienā", pm: "pēcpusdienā" },
-    mk: { am: "претпл.", pm: "попл." },
     no: { am: "a.m.", pm: "p.m." },
     nl: { am: "a.m.", pm: "p.m." },
     "pt-pt": { am: "da manhã", pm: "da tarde" },
@@ -183,8 +182,8 @@ export class NumberStringFormat {
 
     const actualGroup = parts.find((d) => d.type === "group")!.value;
     // @see https://issues.chromium.org/issues/40656070
-    const needsDecimalWorkaround = options.locale === "bs" || options.locale === "mk";
-    // CLDR specifies period grouping and comma decimals for bs/mk Latin digits.
+    const needsDecimalWorkaround = options.locale === "bs";
+    // CLDR specifies period grouping and comma decimals for Bosnian with Latin digits.
     this._group =
       needsDecimalWorkaround && options.numberingSystem === "latn"
         ? "."

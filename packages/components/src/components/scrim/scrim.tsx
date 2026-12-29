@@ -23,6 +23,12 @@ declare module "@arcgis/lumina" {
      * @public
      */
     "--calcite-scrim-background": "*";
+    /**
+     * Specifies the size of the loading indicator. When omitted, the size adapts to the component's dimensions.
+     *
+     * @public
+     */
+    "--calcite-scrim-loader-size": "*";
   }
 }
 
@@ -68,18 +74,26 @@ export class Scrim extends LitElement {
 
   @state() hasContent = false;
 
-  @state() loaderScale?: Scale;
+  @state() autoLoaderScale?: Scale;
 
   //#endregion
 
   //#region Public Properties
 
   /**
-   * When `true`, a busy indicator is displayed.
+   * Specifies the text displayed by the loader.
    *
    * @public
    */
-  @property({ reflect: true }) loading = false;
+  @property() loaderText?: string;
+
+  /**
+   * When `true`, a busy indicator is displayed.
+   *
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
@@ -120,7 +134,7 @@ export class Scrim extends LitElement {
   private handleResize(): void {
     const { el } = this;
 
-    this.loaderScale = this.getScale(Math.min(el.clientHeight, el.clientWidth) ?? 0);
+    this.autoLoaderScale = this.getScale(Math.min(el.clientHeight, el.clientWidth) ?? 0);
   }
 
   //#endregion
@@ -128,12 +142,18 @@ export class Scrim extends LitElement {
   //#region Rendering
 
   override render(): JsxNode {
-    const { hasContent, loading, loaderScale, messages } = this;
+    const { hasContent, loading, loaderText, messages } = this;
+    const loaderScale = this.autoLoaderScale;
 
     return (
       <div class={CSS.scrim}>
         {loading && loaderScale ? (
-          <calcite-loader label={messages.loading} ref={this.loaderRef} scale={loaderScale} />
+          <calcite-loader
+            label={messages.loading}
+            ref={this.loaderRef}
+            scale={loaderScale}
+            text={loaderText}
+          />
         ) : null}
         <div class={CSS.content} hidden={!hasContent}>
           <slot onSlotChange={this.handleDefaultSlotChange} />

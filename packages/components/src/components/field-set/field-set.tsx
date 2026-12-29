@@ -9,6 +9,22 @@ declare global {
   }
 }
 
+/** @public */
+interface FieldSetSlots {
+  /**
+   * A slot for adding controls and `calcite-field-group`s.
+   *
+   * @public
+   */
+  "": Node[];
+  /**
+   * A slot for adding legend content.
+   *
+   * @public
+   */
+  legend: Node[];
+}
+
 declare module "@arcgis/lumina" {
   interface DeclareCssProperties {
     /**
@@ -27,10 +43,17 @@ declare module "@arcgis/lumina" {
 }
 
 /**
- * @slot - A slot for adding controls and `calcite-field-group`s.
- * @slot legend - A slot for adding legend content.
+ * @public
+ * @docGroup Form Layout
  */
 export class FieldSet extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: FieldSetSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = styles;
@@ -45,7 +68,11 @@ export class FieldSet extends LitElement {
 
   //#region Public Properties
 
-  /** Specifies the component's legend text. */
+  /**
+   * Specifies the component's legend text.
+   *
+   * @public
+   */
   @property() legend?: string;
 
   //#endregion
@@ -55,6 +82,7 @@ export class FieldSet extends LitElement {
   private handleLegendSlotChange(event: Event): void {
     this.hasSlottedLegendElement = slotChangeHasAssignedElement(event);
   }
+
   //#endregion
 
   //#region Rendering

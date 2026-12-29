@@ -3,6 +3,7 @@
   "clear": "مسح القيمة",
   "confirmInlineEditingChanges": "حفظ",
   "enableInlineEditing": "تحرير",
+  "invalidNumber": "يرجى إدخال رقم.",
   "loading": "تحميل",
   "required": "مطلوب"
 }

@@ -6,14 +6,14 @@
 }
 
 .item-wrapper {
-  background-color: var(--calcite-theme-color-surface-3, var(--calcite-color-foreground-2));
+  background-color: var(
+    --calcite-segmented-control-background-color,
+    var(--calcite-theme-color-surface-3, var(--calcite-color-foreground-2))
+  );
   display: flex;
   inline-size: fit-content;
   border-radius: var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius));
-}
-
-:host([appearance="outline"]) > .item-wrapper {
-  background-color: var(--calcite-color-transparent);
+  box-shadow: var(--calcite-segmented-control-shadow);
 }
 
 @include shared.disabled();

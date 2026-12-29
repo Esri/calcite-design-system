@@ -41,7 +41,7 @@
   @include shared.text-n2h();
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-accordion-item-spacing-unit: var(--calcite-space-sm);
   --calcite-internal-accordion-icon-margin: var(--calcite-space-md);
   --calcite-internal-accordion-item-padding: var(--calcite-internal-accordion-item-spacing-unit) var(--calcite-space-md);

@@ -1,5 +1,5 @@
 import { Fragment, h, type JsxNode } from "@arcgis/lumina";
-import { css } from "../../../support/formatting";
+import { css } from "../../tests/utils/formatting";
 import { beforeEach, afterEach, beforeAll, afterAll, describe, expect, it, vi } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { Locator, page, userEvent } from "vitest/browser";
@@ -326,7 +326,7 @@ describe("first render", () => {
   it("focuses top pagination controls before item content", async () => {
     const { el } = await mount<Carousel>(
       <>
-        <button>before</button>
+        <button type="button">before</button>
         <calcite-carousel
           arrowType="none"
           id="carousel"
@@ -334,10 +334,10 @@ describe("first render", () => {
           paginationPosition="top"
         >
           <calcite-carousel-item label="Carousel Item 1">
-            <button>item button</button>
+            <button type="button">item button</button>
           </calcite-carousel-item>
           <calcite-carousel-item label="Carousel Item 2">
-            <button>item button 2</button>
+            <button type="button">item button 2</button>
           </calcite-carousel-item>
         </calcite-carousel>
       </>,
@@ -349,9 +349,7 @@ describe("first render", () => {
     await expect.element(el).toHaveFocus();
     await userEvent.tab();
     await expect.element(el).toHaveFocus();
-    await expect
-      .element(page.getByRole("tab", { selected: true }))
-      .toBe(el.shadowRoot.activeElement);
+    await expect.element(page.getByRole("tab", { selected: true })).toHaveFocus();
   });
 });
 
@@ -387,7 +385,7 @@ describe("navigation and events", () => {
     );
 
     await userEvent.tab();
-    expect(document.activeElement).toBe(el);
+    await expect.element(el).toHaveFocus();
     for (const [index, [key, id]] of [
       ["{ArrowRight}", "three"],
       ["{ArrowRight}", "one"],
@@ -479,17 +477,18 @@ describe("autoplay", () => {
     );
     const control = page.getBySelector(`calcite-carousel .${CSS.autoplayControl}`);
 
-    vi.advanceTimersByTime(customDuration);
+    await userEvent.unhover(page.getBySelector("calcite-carousel"));
+    await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
 
     await userEvent.click(control);
     expect(el.paused).toBe(true);
-    vi.advanceTimersByTime(customDuration);
+    await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
 
+    vi.useRealTimers();
     await userEvent.click(control);
     expect(el.paused).toBe(false);
-    vi.advanceTimersByTime(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "one");
   });
 
@@ -553,11 +552,12 @@ describe("autoplay", () => {
       </calcite-carousel>,
     );
 
-    vi.advanceTimersByTime(customDuration + 20);
+    await userEvent.unhover(page.getBySelector("calcite-carousel"));
+    await vi.advanceTimersByTimeAsync(customDuration + 20);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
-    vi.advanceTimersByTime(customDuration + 20);
+    await vi.advanceTimersByTimeAsync(customDuration + 20);
     await expect.element(selectedItem()).toHaveProperty("id", "one");
-    vi.advanceTimersByTime(customDuration + 20);
+    await vi.advanceTimersByTimeAsync(customDuration + 20);
     await expect.element(selectedItem()).toHaveProperty("id", "two");
     expect(playSpy).not.toHaveBeenCalled();
     expect(stopSpy).not.toHaveBeenCalled();
@@ -579,13 +579,12 @@ describe("autoplay", () => {
     expect(el.autoplayDuration).toBe(DURATION);
     const defaultSlideDuration = el.autoplayDuration;
 
-    vi.advanceTimersByTime(defaultSlideDuration);
+    await userEvent.unhover(page.getBySelector("calcite-carousel"));
+    await vi.advanceTimersByTimeAsync(defaultSlideDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
-
-    vi.advanceTimersByTime(defaultSlideDuration);
+    await vi.advanceTimersByTimeAsync(defaultSlideDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "one");
-
-    vi.advanceTimersByTime(defaultSlideDuration);
+    await vi.advanceTimersByTimeAsync(defaultSlideDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "two");
     expect(playSpy).not.toHaveBeenCalled();
     expect(stopSpy).not.toHaveBeenCalled();
@@ -612,21 +611,21 @@ describe("autoplay", () => {
 
     await userEvent.tab();
     await expect.element(selectedItem()).toHaveProperty("id", "two");
-    vi.advanceTimersByTime(customDuration);
+    await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "two");
 
     await userEvent.keyboard("{Enter}");
     expect(el.paused).toBe(false);
     await expect.element(selectedItem()).toHaveProperty("id", "two");
 
-    vi.advanceTimersByTime(customDuration);
+    await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
 
     await userEvent.keyboard("{Space}");
     expect(el.paused).toBe(true);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
 
-    vi.advanceTimersByTime(customDuration);
+    await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
 
     await userEvent.keyboard("{Space}");
@@ -655,13 +654,13 @@ describe("autoplay", () => {
     );
     await userEvent.tab();
     await userEvent.keyboard("{Enter}");
-    vi.advanceTimersByTime(customDuration);
+    await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "two");
     await userEvent.keyboard("{Space}");
-    vi.advanceTimersByTime(customDuration);
+    await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "two");
     await userEvent.keyboard("{Space}");
-    vi.advanceTimersByTime(customDuration);
+    await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "two");
     expect(el.paused).toBeUndefined();
     expect(playSpy).not.toHaveBeenCalled();
@@ -881,20 +880,22 @@ describe("public methods", () => {
       </calcite-carousel>,
     );
 
+    await userEvent.unhover(page.getBySelector("calcite-carousel"));
     await el.play();
     await el.play();
     expect(el.paused).toBe(false);
     expect(playSpy).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(customDuration);
+    await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
 
     await el.stop();
     await el.stop();
     expect(el.paused).toBe(true);
     expect(stopSpy).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(customDuration);
+    await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
 
+    vi.useRealTimers();
     await el.play();
     await el.stop();
     expect(playSpy).toHaveBeenCalledTimes(2);
@@ -916,15 +917,16 @@ describe("public methods", () => {
       </calcite-carousel>,
     );
 
+    await userEvent.unhover(page.getBySelector("calcite-carousel"));
     await el.play();
     await el.play();
     expect(el.paused).toBe(false);
     expect(playSpy).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(customDuration);
+    await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
 
     await el.stop();
-    vi.advanceTimersByTime(customDuration);
+    await vi.advanceTimersByTimeAsync(customDuration);
     await expect.element(selectedItem()).toHaveProperty("id", "three");
     expect(stopSpy).toHaveBeenCalledTimes(1);
   });
@@ -946,7 +948,7 @@ describe("public methods", () => {
     await el.play();
     await el.stop();
     await el.stop();
-    vi.advanceTimersByTime(customDuration);
+    await vi.advanceTimersByTimeAsync(customDuration);
     expect(el.paused).toBeUndefined();
     await expect.element(selectedItem()).toHaveProperty("id", "two");
     expect(playSpy).not.toHaveBeenCalled();

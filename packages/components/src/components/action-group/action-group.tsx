@@ -12,7 +12,11 @@ import {
 import { createRef } from "lit/directives/ref.js";
 import { SLOTS as ACTION_MENU_SLOTS } from "../action-menu/resources";
 import { Layout, Scale } from "../types";
-import { FlipPlacement, LogicalPlacement, OverlayPositioning } from "../../utils/floating-ui";
+import type {
+  FlipPlacement,
+  LogicalPlacement,
+  OverlayPositioning,
+} from "../../controllers/useFloatingUi";
 import { getSlotAssignedElements, slotChangeHasAssignedElement } from "../../utils/dom";
 import { useT9n } from "../../controllers/useT9n";
 import type { Action } from "../action/action";
@@ -150,7 +154,7 @@ export class ActionGroup extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) expanded = false;
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
   /**
    * @public
@@ -163,8 +167,10 @@ export class ActionGroup extends LitElement {
    *
    * @internal
    */
-  @property({ reflect: true }) layout: Extract<"horizontal" | "vertical" | "grid", Layout> =
-    "vertical";
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    "horizontal" | "vertical" | "grid",
+    Layout
+  > = "vertical";
 
   /**
    * @public
@@ -176,12 +182,11 @@ export class ActionGroup extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) menuOpen = false;
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
   /**
-   * Specifies the position of the action menu.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true }) menuPlacement?: LogicalPlacement;
 
@@ -195,14 +200,15 @@ export class ActionGroup extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * When `true`, the component's actions will not be overflowed into a menu by a parent `calcite-action-bar`.
    *
    * @public
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get overflowActionsDisabled(): boolean {
     const selectionMode = this.selectionMode || "none";
     return selectionMode === "none" ? this._overflowActionsDisabled : true;
@@ -215,7 +221,7 @@ export class ActionGroup extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the selection mode of the component.
@@ -227,7 +233,7 @@ export class ActionGroup extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "single" | "single-persist" | "multiple" | "none",
     SelectionMode
   > = "none";
@@ -237,14 +243,14 @@ export class ActionGroup extends LitElement {
    * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the `calcite-action`s in the group.
    *
    * @internal
    */
-  @property() get actions(): Action["el"][] {
+  @property({ useDefault: true }) get actions(): Action["el"][] {
     return this._actions;
   }
 
@@ -261,7 +267,7 @@ export class ActionGroup extends LitElement {
    * @public
    * @readonly
    */
-  @property() selectedActions: Action["el"][] = [];
+  @property({ useDefault: true }) selectedActions: Action["el"][] = [];
 
   //#endregion
 
@@ -328,7 +334,7 @@ export class ActionGroup extends LitElement {
       this.syncSelectionState();
     }
 
-    if (changes.has("expanded")) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded) {
       if (this.hasUpdated || this.expanded !== false) {
         this.menuOpen = false;
       }

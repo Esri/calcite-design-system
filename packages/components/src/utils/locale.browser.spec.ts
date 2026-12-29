@@ -114,7 +114,7 @@ describe("NumberStringFormat", () => {
     });
   });
 
-  describe.each(["bs", "mk"])("separator workaround for %s", (locale) => {
+  describe("Bosnian separator workaround", () => {
     it.each([
       ["latn", "-1.234.567.890,125"],
       ["arab", "-١٬٢٣٤٬٥٦٧٬٨٩٠,١٢٥"],
@@ -122,7 +122,7 @@ describe("NumberStringFormat", () => {
     ] as const)("preserves grouping and decimal separators with %s digits", (numberingSystem, expected) => {
       const numberString = "-1234567890.125";
       numberStringFormatter.numberFormatOptions = {
-        locale,
+        locale: "bs",
         numberingSystem,
         useGrouping: true,
       };

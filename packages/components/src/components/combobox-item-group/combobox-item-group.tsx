@@ -69,7 +69,7 @@ export class ComboboxItemGroup extends LitElement {
   /**
    * When `true`, signifies that the group comes after another group without any children (items or sub-groups), otherwise indicates that the group comes after another group that has children. Used for styling.
    */
-  @property({ reflect: true }) afterEmptyGroup = false;
+  @property({ reflect: true, useDefault: true }) afterEmptyGroup = false;
 
   /**
    * Specifies the parent and grandparent `calcite-combobox-item`s, which are set on `calcite-combobox`.
@@ -91,17 +91,17 @@ export class ComboboxItemGroup extends LitElement {
    *
    * @internal
    */
-  @property() position: number = 0;
+  @property({ useDefault: true }) position: number = 0;
 
   /**
    * @copyDoc
    */
-  @property() scale: Scale = "m";
+  @property({ useDefault: true }) scale: Scale = "m";
 
   /**
    * When `true`, the item will be hidden
    */
-  @property({ reflect: true }) itemHidden = false;
+  @property({ reflect: true, useDefault: true }) itemHidden = false;
 
   //#endregion
 

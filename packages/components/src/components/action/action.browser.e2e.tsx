@@ -249,18 +249,20 @@ describe("a11y attributes", () => {
   it("should set aria-label with indicator", async () => {
     await mount(<calcite-action indicator text="hello world" />);
 
-    await expect.element(page.getByLabelText("hello world (Indicator present)")).toBeDefined();
+    await expect
+      .element(page.getByRole("button", { name: "hello world (Indicator present)" }))
+      .toBeInTheDocument();
   });
 
   it("should have label", async () => {
     await mount(<calcite-action label="hi" text="hello world" />);
 
-    await expect.element(page.getByLabelText("hi")).toBeDefined();
+    await expect.element(page.getByRole("button", { name: "hi" })).toBeInTheDocument();
   });
 
   it("should have a indicator live region", async () => {
     const { el, reRender } = await mount("calcite-action");
-    const liveRegion = page.getByRole("region");
+    const liveRegion = page.getByRole("status");
 
     await expect.element(liveRegion).toHaveProperty("ariaLive", "polite");
     await expect.element(liveRegion).toBeInTheDocument();

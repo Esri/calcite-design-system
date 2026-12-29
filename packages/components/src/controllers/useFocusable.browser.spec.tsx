@@ -184,9 +184,9 @@ it("focuses native elements", async () => {
 
   const { el } = await mount(Test);
 
-  expect(document.activeElement).not.toBe(el);
+  await expect.element(el).not.toHaveFocus();
   await el.setFocus();
-  expect(document.activeElement).toBe(el);
+  await expect.element(el).toHaveFocus();
 });
 
 it("focuses custom elements", async () => {
@@ -205,9 +205,9 @@ it("focuses custom elements", async () => {
 
   const { el } = await mount(Test);
 
-  expect(document.activeElement).not.toBe(el);
+  await expect.element(el).not.toHaveFocus();
   await el.setFocus();
-  expect(document.activeElement).toBe(el);
+  await expect.element(el).toHaveFocus();
 });
 
 it("focuses focusable host component", async () => {
@@ -225,9 +225,9 @@ it("focuses focusable host component", async () => {
 
   const { el } = await mount(Test);
 
-  expect(document.activeElement).not.toBe(el);
+  await expect.element(el).not.toHaveFocus();
   await el.setFocus();
-  expect(document.activeElement).toBe(el);
+  await expect.element(el).toHaveFocus();
 });
 
 it("bails if component is disabled", async () => {
@@ -247,13 +247,13 @@ it("bails if component is disabled", async () => {
 
   const { el } = await mount(Test);
 
-  expect(document.activeElement).not.toBe(el);
+  await expect.element(el).not.toHaveFocus();
   await el.setFocus();
-  expect(document.activeElement).not.toBe(el);
+  await expect.element(el).not.toHaveFocus();
 
   el.disabled = false;
   await el.setFocus();
-  expect(document.activeElement).toBe(el);
+  await expect.element(el).toHaveFocus();
 });
 
 it("bails if component is blurred before setFocus resolves", async () => {
@@ -274,7 +274,7 @@ it("bails if component is blurred before setFocus resolves", async () => {
   await mount(<input data-testid="outside-input" />);
   const input = page.getByTestId("outside-input").element();
 
-  expect(document.activeElement).not.toBe(el);
+  await expect.element(el).not.toHaveFocus();
 
   const internalInput = el.shadowRoot.querySelector("calcite-input")!;
   await internalInput.setFocus();
@@ -284,7 +284,7 @@ it("bails if component is blurred before setFocus resolves", async () => {
   input.focus();
   await setFocusPromise;
 
-  expect(document.activeElement).toBe(input);
+  await expect.element(input).toHaveFocus();
   expect(spy).not.toHaveBeenCalled();
 });
 
@@ -305,9 +305,9 @@ it("bails if target focus element is not available", async () => {
 
   const { el } = await mount(Test);
 
-  expect(document.activeElement).not.toBe(el);
+  await expect.element(el).not.toHaveFocus();
   await el.setFocus();
-  expect(document.activeElement).not.toBe(el);
+  await expect.element(el).not.toHaveFocus();
 });
 
 it("bails if component already has focus", async () => {
@@ -325,7 +325,7 @@ it("bails if component already has focus", async () => {
   }
 
   const { el } = await mount(Test);
-  expect(document.activeElement).not.toBe(el);
+  await expect.element(el).not.toHaveFocus();
 
   const input = el.shadowRoot.querySelector("calcite-input")!;
   await input.setFocus();
@@ -333,15 +333,15 @@ it("bails if component already has focus", async () => {
   const spy = vi.spyOn(input, "setFocus");
 
   expect(spy).not.toHaveBeenCalled();
-  expect(document.activeElement).toBe(el);
+  await expect.element(el).toHaveFocus();
 
   await el.setFocus();
   expect(spy).not.toHaveBeenCalled();
-  expect(document.activeElement).toBe(el);
+  await expect.element(el).toHaveFocus();
 
   await el.setFocus();
   expect(spy).not.toHaveBeenCalled();
-  expect(document.activeElement).toBe(el);
+  await expect.element(el).toHaveFocus();
 });
 
 it("bails if focus moves from previously focused element to another before component's setFocus resolves", async () => {
@@ -363,7 +363,7 @@ it("bails if focus moves from previously focused element to another before compo
   await mount(<input data-testid="outside-input" />);
   const input = page.getByTestId("outside-input").element();
 
-  expect(document.activeElement).toBe(document.body);
+  await expect.element(document.body).toHaveFocus();
 
   const internalInput = el.shadowRoot.querySelector("calcite-input")!;
   const spy = vi.spyOn(internalInput, "setFocus");
@@ -371,7 +371,7 @@ it("bails if focus moves from previously focused element to another before compo
   input.focus();
   await setFocusPromise;
 
-  expect(document.activeElement).toBe(input);
+  await expect.element(input).toHaveFocus();
   expect(spy).not.toHaveBeenCalled();
 });
 
@@ -398,12 +398,10 @@ describe("focus behavior options", () => {
     }
     const { el } = await mount(Test);
 
-    expect(document.activeElement).not.toBe(el);
+    await expect.element(el).not.toHaveFocus();
 
     await el.setFocus();
-    expect(document.activeElement!.shadowRoot!.activeElement).toBe(
-      el.shadowRoot.querySelector("#target"),
-    );
+    await expect.element(page.elementLocator(el).getBySelector("#target")).toHaveFocus();
   });
 
   it("allows setting focus strategy", async () => {
@@ -429,12 +427,10 @@ describe("focus behavior options", () => {
     }
     const { el } = await mount(Test);
 
-    expect(document.activeElement).not.toBe(el);
+    await expect.element(el).not.toHaveFocus();
 
     await el.setFocus();
-    expect(document.activeElement!.shadowRoot!.activeElement).toBe(
-      el.shadowRoot.querySelector("#target"),
-    );
+    await expect.element(page.elementLocator(el).getBySelector("#target")).toHaveFocus();
   });
 });
 
@@ -456,11 +452,11 @@ it("supports passing focus options", async () => {
   const { el, component } = await mount(Test);
   const focusSpy = vi.spyOn(component.inputRef.value!, "focus");
 
-  expect(document.activeElement).not.toBe(el);
+  await expect.element(el).not.toHaveFocus();
 
   const focusOptions: FocusOptions = { preventScroll: true };
   await el.setFocus(focusOptions);
-  expect(document.activeElement).toBe(el);
+  await expect.element(el).toHaveFocus();
   expect(focusSpy).toHaveBeenCalledWith(focusOptions);
   expect(focusSpy).toHaveBeenCalledTimes(1);
 });

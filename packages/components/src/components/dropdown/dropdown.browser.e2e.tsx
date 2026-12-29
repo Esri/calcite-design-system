@@ -1,7 +1,7 @@
 import { Fragment, h, JsxNode } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { Locator, page, userEvent } from "vitest/browser";
 import { isDropdownGroup } from "../dropdown-group/resources";
 import {
   accessible,
@@ -21,7 +21,7 @@ import { mockConsole } from "../../tests/utils/logging";
 import { CSS } from "./resources";
 import type { Dropdown } from "./dropdown";
 import type { DropdownItem } from "../dropdown-item/dropdown-item";
-import { getRootNode } from "../../utils/dom";
+import type { List } from "../list/list";
 
 mockConsole(["warn", "error"]);
 
@@ -70,6 +70,7 @@ describe("defaults", () => {
   defaults(() => mount("calcite-dropdown"), {
     offsetDistance: 0,
     offsetSkidding: 0,
+    open: false,
     scale: "m",
     placement: "bottom-start",
   });
@@ -140,6 +141,54 @@ function renderDropdownContent(): JsxNode {
     </>
   );
 }
+
+describe("panel + empty filterable list", () => {
+  async function mountPanelWithFilterableList() {
+    await mount(
+      <calcite-panel heading="Issue #3048" style="height: 200px; width: 320px;">
+        <calcite-list filter-enabled>
+          <calcite-dropdown placement="bottom-end" slot="filter-actions-end" type="click">
+            <calcite-action icon="sort-descending" slot="trigger" title="Sort" />
+            <calcite-dropdown-group selection-mode="single">
+              <calcite-dropdown-item>Display name</calcite-dropdown-item>
+              <calcite-dropdown-item>Type</calcite-dropdown-item>
+            </calcite-dropdown-group>
+          </calcite-dropdown>
+          <calcite-list-item description="calcite!" label="calcite" />
+          <calcite-list-item description="calcite" label="calcite" />
+        </calcite-list>
+      </calcite-panel>,
+    );
+
+    const dropdown = page.getBySelector("calcite-dropdown");
+    const list = page.getBySelector("calcite-list").element() as List["el"];
+    await expect.element(list).toHaveProperty("filteredItems.length", 2);
+    return { dropdown, list };
+  }
+
+  it("does not give the closed dropdown wrapper height when filtering a List to no results #3048", async () => {
+    const { dropdown, list } = await mountPanelWithFilterableList();
+
+    await expect.element(dropdown.getBySelector('calcite-action[title="Sort"]')).toBeVisible();
+    await userEvent.fill(page.getBySelector("calcite-list calcite-filter input"), "numbers");
+    await expect.element(list).toHaveProperty("filteredItems.length", 0);
+    await expect.element(dropdown).toHaveProperty("open", false);
+
+    const wrapper = dropdown.getBySelector(`.${CSS.wrapper}`);
+    expect(wrapper.element().getBoundingClientRect().height).toBe(0);
+  });
+
+  it("keeps the filter-action dropdown open when filtering a List returns no results", async () => {
+    const { dropdown, list } = await mountPanelWithFilterableList();
+
+    await userEvent.click(dropdown.getBySelector('calcite-action[title="Sort"]'));
+    await expect.element(dropdown).toHaveProperty("open", true);
+
+    list.filterText = "numbers";
+    await expect.element(list).toHaveProperty("filteredItems.length", 0);
+    await expect.element(dropdown).toHaveProperty("open", true);
+  });
+});
 
 function renderReferenceElementDropdown(): JsxNode {
   return (
@@ -323,12 +372,12 @@ describe("hover type", () => {
   it("opens on focusin", async () => {
     const { el } = await mount<Dropdown>(renderHoverDropdownHTML);
 
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
 
     page.getByRole("button").element().focus();
     await expect.element(page.getBySelector("#item-1")).toHaveFocus();
 
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("does not move focus when opened or closed by pointer hover", async () => {
@@ -426,15 +475,15 @@ describe("hover type", () => {
     const { el } = await mount<Dropdown>(renderHoverDropdownHTML);
     const trigger = page.getByText("Open dropdown");
 
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
 
     await userEvent.click(trigger);
 
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     await userEvent.click(trigger);
 
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   async function mountShadowRootHoverReference() {
@@ -461,7 +510,7 @@ describe("hover type", () => {
     trigger.element().focus();
     await expect.element(page.getByRole("menuitemradio", { name: "First" })).toHaveFocus();
 
-    return { el, outside, trigger, waitForFocusUpdates };
+    return { el, host, outside, trigger, waitForFocusUpdates };
   }
 
   async function mountShadowRootHoverDropdown() {
@@ -493,31 +542,31 @@ describe("hover type", () => {
   }
 
   it("keeps focus on the external reference when returning from a shadow-root menu", async () => {
-    const { el, host, item, trigger, waitForFocusUpdates } = await mountShadowRootHoverDropdown();
+    const { el, item, trigger, waitForFocusUpdates } = await mountShadowRootHoverDropdown();
     trigger.element().focus();
     await expect.element(el).toHaveProperty("open", true);
-    await expect.element(host).toHaveProperty("shadowRoot.activeElement", item.element());
+    await expect.element(item).toHaveFocus();
 
     trigger.element().focus();
     await waitForFocusUpdates();
 
     await expect.element(trigger).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("enters a hover-opened menu from an unrelated control in the menu's shadow root", async () => {
-    const { el, host, item, outside, trigger, waitForFocusUpdates } =
+    const { el, item, outside, trigger, waitForFocusUpdates } =
       await mountShadowRootHoverDropdown();
     outside.element().focus();
     await userEvent.hover(trigger);
     await expect.element(el).toHaveProperty("open", true);
     await waitForFocusUpdates();
-    await expect.element(host).toHaveProperty("shadowRoot.activeElement", outside.element());
+    await expect.element(outside).toHaveFocus();
 
     trigger.element().focus();
 
-    await expect.element(host).toHaveProperty("shadowRoot.activeElement", item.element());
-    expect(el.open).toBe(true);
+    await expect.element(item).toHaveFocus();
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("stays open when focus returns to a hover reference in another shadow root", async () => {
@@ -526,8 +575,8 @@ describe("hover type", () => {
     trigger.element().focus();
     await waitForFocusUpdates();
 
-    expect(getRootNode(trigger.element()).activeElement).toBe(trigger.element());
-    expect(el.open).toBe(true);
+    await expect.element(trigger).toHaveFocus();
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("closes when focus moves to another control in the hover reference's shadow root", async () => {
@@ -536,7 +585,7 @@ describe("hover type", () => {
     outside.element().focus();
 
     await expect.element(el).toHaveProperty("open", false);
-    expect(getRootNode(outside.element()).activeElement).toBe(outside.element());
+    await expect.element(outside).toHaveFocus();
   });
 
   it("stays open when focus returns to an SVG hover reference", async () => {
@@ -562,7 +611,7 @@ describe("hover type", () => {
 
     await waitForFocusUpdates();
     await expect.element(trigger).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("does not reopen when programmatic close restores focus to an external hover reference", async () => {
@@ -587,7 +636,7 @@ describe("hover type", () => {
     el.open = false;
     await waitForFocusUpdates();
     await expect.element(trigger).toHaveFocus();
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it.each(["Escape", "selection", "programmatic"])(
@@ -615,7 +664,7 @@ describe("hover type", () => {
       const item = page.getByRole("menuitemradio", { name: "First" });
       await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
       await userEvent.click(trigger);
-      await expect.element(host).toHaveProperty("shadowRoot.activeElement", item.element());
+      await expect.element(item).toHaveFocus();
 
       if (closingAction === "programmatic") {
         el.open = false;
@@ -859,7 +908,7 @@ describe("hover type", () => {
 
     await waitForFocusUpdates();
     await expect.element(outside).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it.each([
@@ -891,17 +940,15 @@ describe("hover type", () => {
       }
       const first = page.getByRole("menuitemradio", { name: "First" });
       const outside = page.getByRole("button", { name: "Outside" });
-      const rootNode = getRootNode(el);
-
       await userEvent.click(page.getByRole("button", { name: "Open dropdown" }));
-      await expect.poll(() => rootNode.activeElement).toBe(first.element());
+      await expect.element(first).toHaveFocus();
 
       first.element().remove();
       outside.element().focus();
       await waitForFocusUpdates();
 
       await expect.element(outside).toHaveFocus();
-      expect(el.open).toBe(true);
+      await expect.element(el).toHaveProperty("open", true);
     },
   );
 
@@ -925,7 +972,7 @@ describe("hover type", () => {
       const first = page.getByRole("menuitemradio", { name: "First" });
 
       await userEvent.click(page.getByRole("button", { name: "Open dropdown" }));
-      await expect.element(host).toHaveProperty("shadowRoot.activeElement", first.element());
+      await expect.element(first).toHaveFocus();
 
       return { el, first, host, waitForFocusUpdates };
     }
@@ -940,7 +987,7 @@ describe("hover type", () => {
 
       await expect.element(host).toHaveFocus();
       await expect.element(host).toHaveProperty("shadowRoot.activeElement", null);
-      expect(el.open).toBe(true);
+      await expect.element(el).toHaveProperty("open", true);
     });
 
     it("does not restore focus to the trigger when the last item is removed", async () => {
@@ -953,7 +1000,7 @@ describe("hover type", () => {
 
       await expect.element(host).toHaveFocus();
       await expect.element(host).toHaveProperty("shadowRoot.activeElement", null);
-      expect(el.open).toBe(true);
+      await expect.element(el).toHaveProperty("open", true);
     });
   });
 
@@ -983,7 +1030,7 @@ describe("hover type", () => {
             : page.getBySelector('calcite-button[slot="trigger"]'),
         )
         .toHaveFocus();
-      expect(el.open).toBe(true);
+      await expect.element(el).toHaveProperty("open", true);
     },
   );
 
@@ -1025,12 +1072,12 @@ describe("hover type", () => {
     const nextFocusTarget = page.getByRole("button", { name: "Next" });
 
     await userEvent.click(trigger);
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
 
     await userEvent.tab();
 
     await expect.element(nextFocusTarget).toHaveFocus();
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 });
 
@@ -1143,7 +1190,7 @@ describe("roving tabindex", () => {
     await waitForFocusUpdates();
 
     await expect.element(outside).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("focuses a replacement when a before-open listener removes the initial item", async () => {
@@ -1214,7 +1261,7 @@ describe("roving tabindex", () => {
     await waitForFocusUpdates();
 
     await expect.element(outside).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("preserves focus moved outside by a bubbling opening click listener", async () => {
@@ -1233,7 +1280,7 @@ describe("roving tabindex", () => {
     await waitForFocusUpdates();
 
     await expect.element(outside).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("preserves focus moved outside by a bubbling opening keydown listener", async () => {
@@ -1254,7 +1301,7 @@ describe("roving tabindex", () => {
     await waitForFocusUpdates();
 
     await expect.element(outside).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("opens with the first trigger click after an open request while disabled", async () => {
@@ -1276,7 +1323,7 @@ describe("roving tabindex", () => {
     await userEvent.click(page.getByRole("button", { name: "Open dropdown" }));
 
     await expect.element(page.getByRole("menuitemradio", { name: "First" })).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("sets focus on a slotted trigger while open", async () => {
@@ -1294,7 +1341,7 @@ describe("roving tabindex", () => {
     await el.setFocus();
 
     await expect.element(page.getBySelector('calcite-button[slot="trigger"]')).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("sets focus on a container reference's control while open", async () => {
@@ -1319,7 +1366,7 @@ describe("roving tabindex", () => {
     await el.setFocus();
 
     await expect.element(trigger).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   describe.each(["slotted", "reference"])("non-tabbable %s trigger", (mode) => {
@@ -1361,7 +1408,7 @@ describe("roving tabindex", () => {
         }
 
         await expect.element(trigger).toHaveFocus();
-        expect(el.open).toBe(false);
+        await expect.element(el).toHaveProperty("open", false);
         await expect.element(trigger).toHaveAttribute("tabindex", "-1");
         await expect.element(item).toHaveAttribute("tabindex", "-1");
       },
@@ -1391,7 +1438,7 @@ describe("roving tabindex", () => {
 
     await vi.waitFor(() => expect(closeSpy).toHaveBeenCalledTimes(1));
     expect(beforeCloseSpy).toHaveBeenCalledTimes(1);
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
     await vi.waitFor(() => expect(wrapper.element().matches(":popover-open")).toBe(false));
   });
 
@@ -1435,7 +1482,7 @@ describe("roving tabindex", () => {
 
       availableGroup[property] = true;
       await expect.element(trigger).toHaveFocus();
-      expect(trigger.element().tabIndex).toBe(0);
+      await expect.element(trigger).toHaveProperty("tabIndex", 0);
     },
   );
 
@@ -1536,14 +1583,15 @@ describe("roving tabindex", () => {
     await userEvent.keyboard("{Enter}");
     expect(clickSpy).toHaveBeenCalledTimes(1);
     await expect.element(page.getByRole("button", { name: "Open dropdown" })).toHaveFocus();
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("selects the menu item without activating its link when the host is clicked directly", async () => {
     const itemClickSpy = vi.fn();
     const selectSpy = vi.fn();
+    const dropdownClickSpy = vi.fn((event: MouseEvent) => event.preventDefault());
     const { el } = await mount<Dropdown>(
-      <calcite-dropdown oncalciteDropdownSelect={selectSpy}>
+      <calcite-dropdown oncalciteDropdownSelect={selectSpy} onClick={dropdownClickSpy}>
         <button slot="trigger" type="button">
           Open dropdown
         </button>
@@ -1556,12 +1604,12 @@ describe("roving tabindex", () => {
     );
     const item = page.getByRole("menuitem", { name: "Destination" });
     const clickSpy = vi.fn<(event: MouseEvent) => void>();
-    const dropdownClickSpy = vi.fn((event: MouseEvent) => event.preventDefault());
 
     await userEvent.click(page.getByRole("button", { name: "Open dropdown" }));
     await expect.element(item).toHaveFocus();
+    dropdownClickSpy.mockClear();
     (item.getBySelector("a").element() as HTMLAnchorElement).addEventListener("click", clickSpy);
-    el.addEventListener("click", dropdownClickSpy);
+
     (item.element() as DropdownItem["el"]).click();
 
     expect(clickSpy).not.toHaveBeenCalled();
@@ -1569,7 +1617,7 @@ describe("roving tabindex", () => {
     expect(dropdownClickSpy).toHaveBeenCalledTimes(1);
     expect(selectSpy).toHaveBeenCalledTimes(1);
     await expect.element(page.getByRole("button", { name: "Open dropdown" })).toHaveFocus();
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it.each(["slotted", "reference"])(
@@ -1607,13 +1655,13 @@ describe("roving tabindex", () => {
       await expect.element(page.getBySelector("#item-1")).toHaveFocus();
       await userEvent.tab();
       await expect.element(page.getByRole("button", { name: "After" })).toHaveFocus();
-      expect(el.open).toBe(false);
+      await expect.element(el).toHaveProperty("open", false);
 
       await userEvent.click(trigger);
       await expect.element(page.getBySelector("#item-1")).toHaveFocus();
       await userEvent.tab({ shift: true });
       await expect.element(page.getByRole("button", { name: "Before" })).toHaveFocus();
-      expect(el.open).toBe(false);
+      await expect.element(el).toHaveProperty("open", false);
     },
   );
 
@@ -1632,7 +1680,7 @@ describe("roving tabindex", () => {
     await userEvent.keyboard("{Space}");
     await waitForFocusUpdates();
     await expect.element(item).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
     expect(page.getBySelector('calcite-dropdown-item[tabindex="0"]').all()).toHaveLength(1);
   });
 
@@ -1696,7 +1744,7 @@ describe("roving tabindex", () => {
       await userEvent.click(first);
       await waitForFocusUpdates();
 
-      expect(el.open).toBe(true);
+      await expect.element(el).toHaveProperty("open", true);
       await expect.element(target).toHaveFocus();
     },
   );
@@ -1713,7 +1761,7 @@ describe("roving tabindex", () => {
     await userEvent.keyboard("{Enter}");
 
     await expect.element(page.getBySelector('calcite-button[slot="trigger"]')).toHaveFocus();
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("preserves outside focus when a selection listener removes the focused item", async () => {
@@ -1741,7 +1789,7 @@ describe("roving tabindex", () => {
 
     await waitForFocusUpdates();
     await expect.element(outside).toHaveFocus();
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
   });
 
   it("recovers focus when a selection listener disables the selected item while staying open", async () => {
@@ -1761,7 +1809,7 @@ describe("roving tabindex", () => {
     await userEvent.keyboard("{Enter}");
 
     await expect.element(page.getBySelector("#item-2")).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("recovers focus when a selection listener removes the selected item while staying open", async () => {
@@ -1777,7 +1825,7 @@ describe("roving tabindex", () => {
     await userEvent.keyboard("{Enter}");
 
     await expect.element(page.getBySelector("#item-2")).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("restores trigger focus when a selection listener hides the only item while staying open", async () => {
@@ -1806,7 +1854,7 @@ describe("roving tabindex", () => {
     await userEvent.keyboard("{Enter}");
 
     await expect.element(trigger).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("does not reclaim focus after a selection listener moves focus elsewhere", async () => {
@@ -1834,7 +1882,7 @@ describe("roving tabindex", () => {
     await userEvent.click(item);
     await waitForFocusUpdates();
 
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
     await expect.element(outside).toHaveFocus();
   });
 
@@ -1863,7 +1911,7 @@ describe("roving tabindex", () => {
     await userEvent.keyboard("{ArrowDown}");
     await waitForFocusUpdates();
 
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
     await expect.element(outside).toHaveFocus();
   });
 
@@ -1935,7 +1983,7 @@ describe("roving tabindex", () => {
     await waitForFocusUpdates();
 
     await expect.element(outside).toHaveFocus();
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it("recovers focus when the focused item is removed during deferred navigation", async () => {
@@ -1985,10 +2033,11 @@ describe("roving tabindex", () => {
   });
 
   it("preserves focus changes within an external shadow root while opening", async () => {
+    const outside = page.getByRole("button", { name: "Outside" });
     const { el, component } = await mount<Dropdown>(
       <>
         <button type="button">Open dropdown</button>
-        <calcite-dropdown>
+        <calcite-dropdown oncalciteDropdownBeforeOpen={() => outside.element().focus()}>
           <calcite-dropdown-group>
             <calcite-dropdown-item>First</calcite-dropdown-item>
           </calcite-dropdown-group>
@@ -1998,15 +2047,11 @@ describe("roving tabindex", () => {
     );
     const waitForFocusUpdates = trackFocusUpdates(component);
     const trigger = page.getByRole("button", { name: "Open dropdown" });
-    const outside = page.getByRole("button", { name: "Outside" });
     const host = document.createElement("div");
     el.after(host);
     onTestFinished(() => host.remove());
     host.attachShadow({ mode: "open" }).append(trigger.element(), outside.element());
     el.referenceElement = trigger.element();
-    el.addEventListener("calciteDropdownBeforeOpen", () => outside.element().focus(), {
-      once: true,
-    });
     await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
 
     await userEvent.click(trigger);
@@ -2014,7 +2059,7 @@ describe("roving tabindex", () => {
     await waitForFocusUpdates();
 
     await expect.element(host).toHaveFocus();
-    await expect.element(host).toHaveProperty("shadowRoot.activeElement", outside.element());
+    await expect.element(outside).toHaveFocus();
   });
 
   it("focuses the first and last items with Home and End", async () => {
@@ -2037,13 +2082,12 @@ describe("roving tabindex", () => {
         onTestFinished(() => host.remove());
         host.attachShadow({ mode: "open" }).append(el);
       }
-      const rootNode = getRootNode(el);
       await userEvent.click(page.getByRole("button", { name: "Open dropdown" }));
-      await expect.poll(() => rootNode.activeElement).toBe(page.getBySelector("#item-1").element());
+      await expect.element(page.getBySelector("#item-1")).toHaveFocus();
       page.getBySelector("#item-1").element().remove();
-      await expect.poll(() => rootNode.activeElement).toBe(page.getBySelector("#item-2").element());
+      await expect.element(page.getBySelector("#item-2")).toHaveFocus();
       (page.getBySelector("#item-2").element() as DropdownItem["el"]).disabled = true;
-      await expect.poll(() => rootNode.activeElement).toBe(page.getBySelector("#item-3").element());
+      await expect.element(page.getBySelector("#item-3")).toHaveFocus();
     },
   );
 
@@ -2055,7 +2099,7 @@ describe("roving tabindex", () => {
 
     await userEvent.click(trigger);
     await expect.element(firstItem).toHaveFocus();
-    expect(trigger.element().tabIndex).toBe(-1);
+    await expect.element(trigger).toHaveProperty("tabIndex", -1);
     expect(page.getBySelector('calcite-dropdown-item[tabindex="0"]').all()).toHaveLength(1);
 
     await userEvent.keyboard("{ArrowDown}");
@@ -2065,7 +2109,7 @@ describe("roving tabindex", () => {
 
     await userEvent.keyboard("{Escape}");
     await expect.element(page.getBySelector('calcite-button[slot="trigger"]')).toHaveFocus();
-    expect(trigger.element().tabIndex).toBe(0);
+    await expect.element(trigger).toHaveProperty("tabIndex", 0);
     expect(page.getBySelector('calcite-dropdown-item[tabindex="0"]').all()).toHaveLength(0);
   });
 });
@@ -2231,7 +2275,7 @@ describe("menu item focus", () => {
       }
 
       await expect.element(trigger).toHaveFocus();
-      expect(el.open).toBe(true);
+      await expect.element(el).toHaveProperty("open", true);
     },
   );
 
@@ -2332,13 +2376,13 @@ describe("referenceElement keydown", () => {
     const { el } = await mount<Dropdown>(renderReferenceElementDropdownHTML);
     const trigger = page.getByRole("button", { name: "Open dropdown" });
 
-    expect(el.open).toBe(false);
+    await expect.element(el).toHaveProperty("open", false);
 
     trigger.element().focus();
     await userEvent.keyboard("{Enter}");
     await expect.element(page.getByRole("menuitemradio")).toHaveFocus();
 
-    expect(el.open).toBe(true);
+    await expect.element(el).toHaveProperty("open", true);
   });
 
   it.each(["ArrowDown", "ArrowUp"])(
@@ -2362,15 +2406,34 @@ describe("referenceElement keydown", () => {
       await userEvent.keyboard(`{${key}}`);
 
       await expect.element(page.getByRole("menuitemradio")).toHaveFocus();
-      expect(el.open).toBe(true);
+      await expect.element(el).toHaveProperty("open", true);
     },
   );
 });
 
 describe("autoClose", () => {
-  it.each([undefined, 0, 2])(
-    "restores a shared reference's original tabindex %s only after both dropdowns close",
-    async (tabIndex) => {
+  it.each([
+    {
+      tabIndex: undefined,
+      assertRestored: async (trigger: Locator) => {
+        await expect.element(trigger).not.toHaveAttribute("tabindex");
+      },
+    },
+    {
+      tabIndex: 0,
+      assertRestored: async (trigger: Locator) => {
+        await expect.element(trigger).toHaveAttribute("tabindex", "0");
+      },
+    },
+    {
+      tabIndex: 2,
+      assertRestored: async (trigger: Locator) => {
+        await expect.element(trigger).toHaveAttribute("tabindex", "2");
+      },
+    },
+  ])(
+    "restores a shared reference's original tabindex $tabIndex only after both dropdowns close",
+    async ({ tabIndex, assertRestored }) => {
       const dropdownOne = await mount<Dropdown>(
         <>
           <button id="shared-trigger" tabIndex={tabIndex} type="button">
@@ -2397,8 +2460,8 @@ describe("autoClose", () => {
         [dropdownTwo, dropdownOne],
       ]) {
         await userEvent.click(trigger);
-        expect(dropdownOne.el.open).toBe(true);
-        expect(dropdownTwo.el.open).toBe(true);
+        await expect.element(dropdownOne.el).toHaveProperty("open", true);
+        await expect.element(dropdownTwo.el).toHaveProperty("open", true);
         await expect.element(trigger).toHaveAttribute("tabindex", "-1");
 
         dropdowns[0].el.open = false;
@@ -2407,9 +2470,7 @@ describe("autoClose", () => {
 
         dropdowns[1].el.open = false;
         await dropdowns[1].component.updateComplete;
-        expect(trigger.element().getAttribute("tabindex")).toBe(
-          tabIndex === undefined ? null : String(tabIndex),
-        );
+        await assertRestored(trigger);
       }
     },
   );
@@ -2439,22 +2500,22 @@ describe("autoClose", () => {
     const triggerTwo = page.getByRole("button", { name: "Open dropdown 2" });
     const outside = page.getByRole("button", { name: "Outside" });
 
-    expect(dropdownOne.open).toBe(false);
-    expect(dropdownTwo.open).toBe(false);
+    await expect.element(dropdownOne).toHaveProperty("open", false);
+    await expect.element(dropdownTwo).toHaveProperty("open", false);
 
     await userEvent.click(triggerOne);
 
-    expect(dropdownOne.open).toBe(true);
-    expect(dropdownTwo.open).toBe(false);
+    await expect.element(dropdownOne).toHaveProperty("open", true);
+    await expect.element(dropdownTwo).toHaveProperty("open", false);
 
     await userEvent.click(triggerTwo);
 
-    expect(dropdownOne.open).toBe(false);
-    expect(dropdownTwo.open).toBe(true);
+    await expect.element(dropdownOne).toHaveProperty("open", false);
+    await expect.element(dropdownTwo).toHaveProperty("open", true);
 
     await userEvent.click(outside);
 
-    expect(dropdownTwo.open).toBe(false);
+    await expect.element(dropdownTwo).toHaveProperty("open", false);
   });
 });
 
@@ -2865,7 +2926,7 @@ describe("scrolling", () => {
 
       // no scroller should be present when max-items === items
       const scroller = page.getByRole("menu").element();
-      expect(scroller.scrollHeight).toBe(scroller.clientHeight);
+      await expect.element(scroller).toHaveProperty("scrollHeight", scroller.clientHeight);
     });
 
     it("does not display a scrollbar on subsequent opens when maxItems matches the number of items", async () => {

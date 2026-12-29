@@ -1,12 +1,31 @@
-import { beforeAll, beforeEach, afterEach, vi } from "vitest";
-import { css } from "../../support/formatting";
+import { beforeAll, beforeEach, afterEach, expect, vi } from "vitest";
+import { css } from "./utils/formatting";
+import type { E2EElement } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { type Locator, locators } from "vitest/browser";
+import { toEqualValidity, toHaveFocus, toHaveValidity, toBeInteger, toBeNumber } from "./utils/matchers";
+
+expect.extend({
+  toEqualValidity,
+  toHaveValidity,
+  toBeInteger,
+  toBeNumber,
+
+  // built-in overrides
+  toHaveFocus,
+});
 
 locators.extend({
   getBySelector(selector: string): string {
     return selector;
   },
 });
+
+declare module "vitest" {
+  interface Assertion<R, T> {
+    // Keep Lumina's Puppeteer matcher from hiding browser attribute-value assertions.
+    toHaveAttribute: T extends E2EElement ? Matchers<R, T>["toHaveAttribute"] : (name: string, value?: unknown) => R;
+  }
+}
 
 declare module "vitest/browser" {
   interface LocatorSelectors {

@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FocusTrap } from "focus-trap";
 import type { GlobalTestProps } from "../tests/utils/types";
-import { type CalciteConfig, clearConfig, defaultConfig, getConfig, stampVersion } from "./config";
+import { type CalciteConfig, clearConfig, defaultConfig, getConfig } from "./config";
 import { logger } from "./logger";
+import { stampVersion } from "./version";
 
 type TestGlobal = GlobalTestProps<{ calciteConfig?: Partial<CalciteConfig> }>;
 

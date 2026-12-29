@@ -61,7 +61,7 @@ export class Menu extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) layout: Layout = "horizontal";
+  @property({ reflect: true, useDefault: true }) layout: Layout = "horizontal";
 
   /**
    * @public
@@ -73,7 +73,7 @@ export class Menu extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   //#endregion
 

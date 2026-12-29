@@ -26,7 +26,6 @@ import {
   t9n,
   themed,
 } from "../../tests/common";
-import { toBeInteger, toBeNumber } from "../../tests/utils/matchers";
 import { mockConsole } from "../../tests/utils/logging";
 import type { ColorValue, HSV } from "./types";
 import {
@@ -48,7 +47,10 @@ import { afterNextFrame } from "../../tests/utils/timing";
 import { focusElement } from "../../utils/dom";
 import { logger } from "../../utils/logger";
 
-vi.mock("es-toolkit", { spy: true });
+vi.mock("es-toolkit", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("es-toolkit")>();
+  return { ...actual, throttle: vi.fn(actual.throttle) };
+});
 
 mockConsole();
 
@@ -1305,9 +1307,9 @@ describe("color inputs", () => {
         await updateColorWithAllInputs((value: ColorValue) => {
           expect(value).not.toMatchObject(rgbObject);
           expect(value).toMatchObject({
-            r: toBeInteger(),
-            g: toBeInteger(),
-            b: toBeInteger(),
+            r: expect.toBeInteger(),
+            g: expect.toBeInteger(),
+            b: expect.toBeInteger(),
           });
         });
 
@@ -1322,9 +1324,9 @@ describe("color inputs", () => {
         await updateColorWithAllInputs((value: ColorValue) => {
           expect(value).not.toMatchObject(hslObject);
           expect(value).toMatchObject({
-            h: toBeInteger(),
-            s: toBeInteger(),
-            l: toBeInteger(),
+            h: expect.toBeInteger(),
+            s: expect.toBeInteger(),
+            l: expect.toBeInteger(),
           });
         });
 
@@ -1339,9 +1341,9 @@ describe("color inputs", () => {
         await updateColorWithAllInputs((value: ColorValue) => {
           expect(value).not.toMatchObject(hsvObject);
           expect(value).toMatchObject({
-            h: toBeInteger(),
-            s: toBeInteger(),
-            v: toBeInteger(),
+            h: expect.toBeInteger(),
+            s: expect.toBeInteger(),
+            v: expect.toBeInteger(),
           });
         });
 
@@ -1813,10 +1815,10 @@ describe("color inputs", () => {
         await updateColorWithAllInputs(async (value: ColorValue) => {
           expect(value).not.toMatchObject(rgbObject);
           expect(value).toMatchObject({
-            r: toBeInteger(),
-            g: toBeInteger(),
-            b: toBeInteger(),
-            a: toBeNumber(),
+            r: expect.toBeInteger(),
+            g: expect.toBeInteger(),
+            b: expect.toBeInteger(),
+            a: expect.toBeNumber(),
           });
         });
 
@@ -1831,10 +1833,10 @@ describe("color inputs", () => {
         await updateColorWithAllInputs(async (value: ColorValue) => {
           expect(value).not.toMatchObject(rgbaObject);
           expect(value).toMatchObject({
-            r: toBeInteger(),
-            g: toBeInteger(),
-            b: toBeInteger(),
-            a: toBeNumber(),
+            r: expect.toBeInteger(),
+            g: expect.toBeInteger(),
+            b: expect.toBeInteger(),
+            a: expect.toBeNumber(),
           });
         });
 
@@ -1849,10 +1851,10 @@ describe("color inputs", () => {
         await updateColorWithAllInputs(async (value: ColorValue) => {
           expect(value).not.toMatchObject(hslObject);
           expect(value).toMatchObject({
-            h: toBeInteger(),
-            s: toBeInteger(),
-            l: toBeInteger(),
-            a: toBeNumber(),
+            h: expect.toBeInteger(),
+            s: expect.toBeInteger(),
+            l: expect.toBeInteger(),
+            a: expect.toBeNumber(),
           });
         });
 
@@ -1867,10 +1869,10 @@ describe("color inputs", () => {
         await updateColorWithAllInputs(async (value: ColorValue) => {
           expect(value).not.toMatchObject(hslaObject);
           expect(value).toMatchObject({
-            h: toBeInteger(),
-            s: toBeInteger(),
-            l: toBeInteger(),
-            a: toBeNumber(),
+            h: expect.toBeInteger(),
+            s: expect.toBeInteger(),
+            l: expect.toBeInteger(),
+            a: expect.toBeNumber(),
           });
         });
 
@@ -1885,9 +1887,9 @@ describe("color inputs", () => {
         await updateColorWithAllInputs(async (value: ColorValue) => {
           expect(value).not.toMatchObject(hsvObject);
           expect(value).toMatchObject({
-            h: toBeInteger(),
-            s: toBeInteger(),
-            v: toBeInteger(),
+            h: expect.toBeInteger(),
+            s: expect.toBeInteger(),
+            v: expect.toBeInteger(),
           });
         });
 
@@ -1902,10 +1904,10 @@ describe("color inputs", () => {
         await updateColorWithAllInputs(async (value: ColorValue) => {
           expect(value).not.toMatchObject(hsvaObject);
           expect(value).toMatchObject({
-            h: toBeInteger(),
-            s: toBeInteger(),
-            v: toBeInteger(),
-            a: toBeNumber(),
+            h: expect.toBeInteger(),
+            s: expect.toBeInteger(),
+            v: expect.toBeInteger(),
+            a: expect.toBeNumber(),
           });
         });
 

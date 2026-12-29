@@ -23,7 +23,7 @@ import {
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
 import { defaultValidity } from "../../tests/common/defaults";
-import { FloatingCSS } from "../../utils/floating-ui";
+import { FloatingCSS } from "../../controllers/useFloatingUi";
 import { afterNextTask } from "../../tests/utils/timing";
 import { CSS as CLEAR_BUTTON_CSS } from "../functional/ClearButton";
 import { CSS as MONTH_CSS } from "../date-picker-month/resources";
@@ -58,6 +58,10 @@ describe("defaults", () => {
       },
       {
         propertyName: "clearable",
+        defaultValue: false,
+      },
+      {
+        propertyName: "open",
         defaultValue: false,
       },
       {
@@ -196,9 +200,7 @@ describe("focus-trap behavior", () => {
     // focus-trap delays focus handling by default -- https://github.com/focus-trap/focus-trap/#delayinitialfocus
     await afterNextTask();
 
-    await expect
-      .poll(() => document)
-      .toHaveProperty("activeElement.shadowRoot.activeElement.dataset.testid", pickerTestId);
+    await expect.element(picker).toHaveFocus();
   });
 });
 
@@ -1266,9 +1268,9 @@ describe("range hover", () => {
     await mount(<calcite-input-date-picker range value={["2024-01-10", "2024-02-10"]} />);
 
     await userEvent.click(getDateInput("start"));
-    await userEvent.hover(getDayById("20240201"));
+    await pointerOverDay("20240201");
     await expect.element(getDayById("20240131")).toHaveAttribute("range-hover");
-    await userEvent.hover(getDayById("20240105"));
+    await pointerOverDay("20240105");
     await expect.element(getDayById("20240106")).toHaveAttribute("range-hover");
   });
 
@@ -1276,12 +1278,12 @@ describe("range hover", () => {
     await mount(<calcite-input-date-picker range value={["2024-01-10", "2024-02-10"]} />);
 
     await userEvent.keyboard("{Tab>2/}{ArrowDown}");
-    await userEvent.hover(getDayById("20240201"));
+    await pointerOverDay("20240201");
     await expect.element(getDayById("20240209")).toHaveAttribute("range-hover");
-    await userEvent.hover(getDayById("20240215"));
+    await pointerOverDay("20240215");
     await expect.element(getDayById("20240212")).toHaveAttribute("range-hover");
     await navigateMonth("next", true);
-    await userEvent.hover(getDayById("20240315"));
+    await pointerOverDay("20240315");
     await expect.element(getDayById("20240314")).toHaveAttribute("range-hover");
   });
 });
@@ -1595,7 +1597,7 @@ describe("localization", () => {
   });
 
   describe("regional date handling", () => {
-    it.each(["da", "de", "lv", "mk", "ro", "tr"])(
+    it.each(["da", "de", "lv", "ro", "tr"])(
       "preserves the localized selection on blur (%s)",
       async (locale) => {
         const { el } = await mount(
@@ -1735,6 +1737,10 @@ function getDayById(id: string): Locator {
   return page.getBySelector(
     `calcite-input-date-picker calcite-date-picker-day[current-month][id="${id}"]`,
   );
+}
+
+async function pointerOverDay(id: string): Promise<void> {
+  await userEvent.pointer({ target: getDayById(id) });
 }
 
 async function navigateMonth(

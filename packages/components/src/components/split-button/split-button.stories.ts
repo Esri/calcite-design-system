@@ -1,6 +1,6 @@
 import { iconNames } from "../../../.storybook/helpers";
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { SplitButton } from "./split-button";
 import "../button/button"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
@@ -228,6 +228,21 @@ export const darkModeRTL = (): string => html`
 `;
 
 darkModeRTL.parameters = { themes: modesDarkDefault };
+
+export const roundedCornersLTRAndRTL = (): string => html`
+  <div style="--calcite-split-button-corner-radius: 20px;">
+    <calcite-split-button dir="ltr" primary-text="LTR" dropdown-label="Additional options">
+      <calcite-dropdown-group selection-mode="none">
+        <calcite-dropdown-item>Option 2</calcite-dropdown-item>
+      </calcite-dropdown-group>
+    </calcite-split-button>
+    <calcite-split-button dir="rtl" primary-text="RTL" dropdown-label="Additional options">
+      <calcite-dropdown-group selection-mode="none">
+        <calcite-dropdown-item>Option 2</calcite-dropdown-item>
+      </calcite-dropdown-group>
+    </calcite-split-button>
+  </div>
+`;
 
 export const disabled = (): string => html`
   <calcite-split-button disabled>

@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Redimensionnement activé. Utilisez la touche Maj et les touches de direction pour redimensionner la boîte de dialogue."
+  "close": "Fermer",
+  "resizeEnabled": "Redimensionnement activé. Utilisez les touches de direction pour redimensionner la feuille. Maintenez la touche Maj enfoncée pour des incréments plus grands."
 }

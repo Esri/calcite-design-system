@@ -55,7 +55,7 @@ export class Graph extends LitElement {
    *
    * @internal
    */
-  @property() data: DataSeries = [];
+  @property({ useDefault: true }) data: DataSeries = [];
 
   /**
    * End of highlight color if highlighting range.

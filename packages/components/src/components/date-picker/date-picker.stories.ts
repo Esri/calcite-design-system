@@ -1,7 +1,7 @@
 import { defaultLocale, supportedLocales } from "@arcgis/toolkit/intl";
 import type { StoryContext } from "@storybook/web-components-vite";
 import { boolean, createBreakpointStories, loadStoryFonts, modesDarkDefault } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { allModes } from "../../../.storybook/modes";
 import { DatePicker } from "./date-picker";

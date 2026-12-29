@@ -64,10 +64,6 @@ function getTableCellElement(cell: Element): HTMLTableCellElement {
   return cell.shadowRoot!.querySelector<HTMLTableCellElement>("td, th")!;
 }
 
-function getFocusedElementId(): string | null {
-  return document.activeElement?.id || null;
-}
-
 describe("accessible", () => {
   describe("simple", () => {
     accessible(() =>
@@ -1061,10 +1057,10 @@ describe("sticky header", () => {
     await afterNextFrame();
 
     await userEvent.keyboard("{Tab}");
-    expect(getFocusedElementId()).toBe("head-1b");
+    await expect.element(page.getBySelector("#head-1b")).toHaveFocus();
 
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
-    expect(getFocusedElementId()).toBe("head-1a");
+    await expect.element(page.getBySelector("#head-1a")).toHaveFocus();
   });
 
   it("does not paint an extra bottom separator on rowspan body cells that reach the table bottom", async () => {
@@ -1148,8 +1144,7 @@ describe("sticky header", () => {
     )!;
 
     firstSelectionCell.click();
-    await afterNextFrame();
-    expect(firstBodyRow.selected).toBe(true);
+    await expect.element(firstBodyRow).toHaveProperty("selected", true);
   });
 });
 
@@ -1171,11 +1166,11 @@ describe("keyboard navigation", () => {
     );
 
     await userEvent.keyboard("{Tab}");
-    expect(getFocusedElementId()).toBe("head-1a");
+    await expect.element(page.getBySelector("#head-1a")).toHaveFocus();
 
     for (let rowIndex = 1; rowIndex <= 8; rowIndex++) {
       await userEvent.keyboard("{ArrowDown}");
-      expect(getFocusedElementId()).toBe(`cell-${rowIndex}a`);
+      await expect.element(page.getBySelector(`#cell-${rowIndex}a`)).toHaveFocus();
 
       const scrollContainer = getTableContainer(el);
       const activeCell = document.activeElement as HTMLElement;
@@ -1191,7 +1186,7 @@ describe("keyboard navigation", () => {
     }
 
     await userEvent.keyboard("{ArrowDown}");
-    expect(getFocusedElementId()).toBe("cell-8a");
+    await expect.element(page.getBySelector("#cell-8a")).toHaveFocus();
   });
 
   it("keeps focus on the last visible row while navigating downward in a non-sticky overflowing table with selection", async () => {
@@ -1223,14 +1218,14 @@ describe("keyboard navigation", () => {
 
     await firstCell.setFocus();
     await afterNextFrame();
-    expect(getFocusedElementId()).toBe("cell-1a");
+    await expect.element(page.getBySelector("#cell-1a")).toHaveFocus();
 
     for (let rowIndex = 2; rowIndex <= 12; rowIndex++) {
       await userEvent.keyboard("{ArrowDown}");
-      expect(getFocusedElementId()).toBe(`cell-${rowIndex}a`);
+      await expect.element(page.getBySelector(`#cell-${rowIndex}a`)).toHaveFocus();
     }
 
     await userEvent.keyboard("{ArrowDown}");
-    expect(getFocusedElementId()).toBe("cell-12a");
+    await expect.element(page.getBySelector("#cell-12a")).toHaveFocus();
   });
 });

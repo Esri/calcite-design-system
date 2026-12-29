@@ -3,6 +3,7 @@
   "clear": "Wyczyść wartość",
   "confirmInlineEditingChanges": "Zapisz",
   "enableInlineEditing": "Edycja",
+  "invalidNumber": "Wpisz liczbę.",
   "loading": "Wczytywanie",
   "required": "Wymagane"
 }

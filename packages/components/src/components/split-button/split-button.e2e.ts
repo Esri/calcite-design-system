@@ -1,6 +1,6 @@
 import { newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { expect, it } from "vitest";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 
 import { CSS as DropdownCSS } from "../dropdown/resources";
 import type { Scale } from "../types";
@@ -8,18 +8,6 @@ import { findAll } from "../../tests/utils/puppeteer";
 import { mockConsole } from "../../tests/utils/logging";
 
 mockConsole();
-
-it("renders default props when none are provided", async () => {
-  const page = await newE2EPage();
-  await page.setContent(`
-      <calcite-split-button>
-      </calcite-split-button>`);
-  const element = await page.find("calcite-split-button");
-  expect(element).toEqualAttribute("scale", "m");
-  expect(element).toEqualAttribute("kind", "brand");
-  expect(element).toEqualAttribute("dropdown-icon-type", "chevron");
-  expect(element).toEqualAttribute("width", "auto");
-});
 
 it(`should set all internal calcite-button types to 'button'`, async () => {
   const page = await newE2EPage({

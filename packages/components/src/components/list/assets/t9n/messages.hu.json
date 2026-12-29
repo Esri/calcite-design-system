@@ -1,7 +1,7 @@
 {
-  "close": "Close",
-  "collapse": "Collapse",
-  "expand": "Expand",
+  "close": "Bezárás",
+  "collapse": "Összecsukás",
+  "expand": "Kibontás",
   "filterEnabled": "Szűrő engedélyezve.",
   "total": "Összes elem: {count}."
 }

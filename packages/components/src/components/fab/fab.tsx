@@ -83,34 +83,38 @@ export class Fab extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) appearance: Extract<"solid" | "outline-fill", Appearance> = "solid";
+  @property({ reflect: true, useDefault: true }) appearance: Extract<
+    "solid" | "outline-fill",
+    Appearance
+  > = "solid";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
-
-  /**
-   * Specifies an icon to display.
-   *
-   * @public
-   */
-  @property({ reflect: true }) icon: IconName = ICONS.plus;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) icon: IconName = ICONS.plus;
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * Specifies the component's kind, which determines border and background styling.
    *
    * @public
    */
-  @property({ reflect: true }) kind: Extract<"brand" | "danger" | "inverse" | "neutral", Kind> =
-    "brand";
+  @property({ reflect: true, useDefault: true }) kind: Extract<
+    "brand" | "danger" | "inverse" | "neutral",
+    Kind
+  > = "brand";
 
   /**
    * @public
@@ -119,17 +123,16 @@ export class Fab extends LitElement {
   @property() label?: string;
 
   /**
-   * When `true`, a busy indicator is displayed.
-   *
    * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies text to accompany the component's icon.
@@ -143,7 +146,7 @@ export class Fab extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) textEnabled = false;
+  @property({ reflect: true, useDefault: true }) textEnabled = false;
 
   //#endregion
 

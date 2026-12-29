@@ -1,8 +1,19 @@
 // mixin to provide base disabled styles for interactive components
 // additional styling can be passed via @content
 @mixin disabled() {
-  :host([disabled]) {
-    @extend %disabled-host-only;
+  @include disabled-host() {
+    @content;
+  }
+
+  .interaction-container {
+    display: contents;
+  }
+}
+
+// targets the disabled host or a descendant when the host cannot carry the disabled styles
+@mixin disabled-host($selector: null) {
+  :host([disabled]) #{$selector} {
+    @extend %disabled-container;
     @content;
 
     ::slotted([calcite-hydrated][disabled]),
@@ -11,22 +22,17 @@
       opacity: var(--calcite-opacity-full);
     }
   }
-
-  .interaction-container {
-    display: contents;
-  }
 }
 
-// used for host-specific styling when the `disabled` mixin cannot be applied on the host (e.g., `display: contents`)
-%disabled-host-only {
+%disabled-container {
   opacity: var(--calcite-opacity-disabled);
   cursor: default;
   user-select: none;
 
-  @extend %non-interactive-host-contents;
+  @extend %non-interactive-contents;
 }
 
-%non-interactive-host-contents {
+%non-interactive-contents {
   *,
   ::slotted(*) {
     pointer-events: none;

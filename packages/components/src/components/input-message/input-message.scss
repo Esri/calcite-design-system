@@ -27,31 +27,22 @@
 }
 
 :host([status="invalid"]) .calcite-input-message-icon {
-  color: var(
-    --calcite-input-message-icon-color,
-    var(--calcite-icon-color, var(--calcite-ui-icon-color, var(--calcite-color-status-danger)))
-  );
+  color: var(--calcite-input-message-icon-color, var(--calcite-icon-color, var(--calcite-color-status-danger)));
 }
 
 :host([status="valid"]) .calcite-input-message-icon {
-  color: var(
-    --calcite-input-message-icon-color,
-    var(--calcite-icon-color, var(--calcite-ui-icon-color, var(--calcite-color-status-success)))
-  );
+  color: var(--calcite-input-message-icon-color, var(--calcite-icon-color, var(--calcite-color-status-success)));
 }
 
-:host([status="idle"]) .calcite-input-message-icon {
-  color: var(
-    --calcite-input-message-icon-color,
-    var(--calcite-icon-color, var(--calcite-ui-icon-color, var(--calcite-color-brand)))
-  );
+:host(:is([status="idle"], :not([status]))) .calcite-input-message-icon {
+  color: var(--calcite-input-message-icon-color, var(--calcite-icon-color, var(--calcite-color-brand)));
 }
 
 :host([scale="s"]) {
   @include shared.text-n3h();
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   @include shared.text-n2h();
 }
 

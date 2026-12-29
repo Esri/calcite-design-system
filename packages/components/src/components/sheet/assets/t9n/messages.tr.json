@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Yeniden boyutlandırma etkinleştirildi. İletişim penceresini yeniden boyutlandırmak için shift ve ok tuşlarını kullanın."
+  "close": "Kapat",
+  "resizeEnabled": "Yeniden boyutlandırma etkinleştirildi. Sayfayı yeniden boyutlandırmak için ok tuşlarını kullanın. Daha büyük artımlar için Shift tuşunu basılı tutun."
 }

@@ -2,14 +2,9 @@
 
 :host {
   @extend %component-host;
-
-  position: absolute;
-  inset: var(--calcite-space-none);
+  position: relative;
   display: flex;
-  block-size: 100%;
-  inline-size: 100%;
   flex-direction: column;
-  overflow: hidden;
   border-radius: var(--calcite-shell-corner-radius);
   box-shadow: var(--calcite-shell-shadow);
 }
@@ -27,7 +22,6 @@
 
 .content {
   display: flex;
-  block-size: 100%;
   inline-size: 100%;
   flex-direction: column;
   flex-wrap: nowrap;
@@ -63,12 +57,6 @@
   inline-size: unset;
 }
 
-::slotted(.header .heading) {
-  @include shared.text-n2-wrap();
-
-  font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-normal));
-}
-
 slot[name="panel-start"]::slotted(calcite-shell-panel),
 slot[name="panel-end"]::slotted(calcite-shell-panel) {
   position: relative;
@@ -99,7 +87,6 @@ slot[name="panel-bottom"]::slotted(calcite-shell-panel:not([display-mode^="float
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  block-size: 100%;
   inline-size: 100%;
   min-inline-size: 0;
 }

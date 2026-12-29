@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Redimensionamento ativado. Utilize as teclas shift e de seta para redimensionar a caixa de diálogo."
+  "close": "Fechar",
+  "resizeEnabled": "Redimensionamento ativado. Utilize as teclas de seta para redimensionar a folha. Mantenha a tecla Shift premida para incrementos maiores."
 }

@@ -1,7 +1,7 @@
 {
-  "close": "Close",
-  "collapse": "Collapse",
-  "expand": "Expand",
+  "close": "Uždaryti",
+  "collapse": "Suskleisti",
+  "expand": "Išskleisti",
   "filterEnabled": "Filtras pritaikytas.",
   "total": "Iš viso: {count}."
 }

@@ -19,7 +19,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .container {
     --calcite-internal-swatch-size: var(--calcite-theme-space-2xl, var(--calcite-spacing-xxl));
   }

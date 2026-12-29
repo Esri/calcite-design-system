@@ -35,9 +35,10 @@ import {
   viewportUnitToPixel,
   whenAnimationDone,
   whenTransitionDone,
+  getTextContentFromElements,
 } from "./dom";
 import { Locator, page } from "vitest/browser";
-import { css } from "../../support/formatting";
+import { css } from "../tests/utils/formatting";
 
 const myButtonId = "my.id";
 const myButtonClass = "my-class";
@@ -1139,12 +1140,7 @@ describe(focusElementInGroup, () => {
 
     expect(focusElementInGroup(elements, elements[0], "next", true, false, true)).toBe(elements[1]);
     await expect.element(elements[1]).toHaveFocus();
-    await expect
-      .element(elements[1])
-      .toHaveProperty(
-        "shadowRoot.activeElement",
-        focusContextItems.nth(1).getByTestId("inner").element(),
-      );
+    await expect.element(focusContextItems.nth(1).getByTestId("inner")).toHaveFocus();
   });
 });
 
@@ -1423,5 +1419,25 @@ describe(queryElementRoots, () => {
     const source = page.getBySelector("span");
 
     expect(queryElementRoots(source.element(), { id: myButtonId })).toHaveTextContent(outsideHost);
+  });
+});
+
+describe(getTextContentFromElements, () => {
+  it("should return concatenated text content from an array of elements", async () => {
+    await mount(
+      html`<div>
+        <span> First </span>
+        <span> Second </span>
+        <span> Third </span>
+      </div>`,
+    );
+    const elements = page.getBySelector("span").elements();
+    const textContent = getTextContentFromElements(Array.from(elements));
+    expect(textContent).toBe("First Second Third");
+  });
+
+  it("should return empty string if no elements are provided", async () => {
+    const textContent = getTextContentFromElements([]);
+    expect(textContent).toBe("");
   });
 });

@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "Změna velikosti povolena. Velikost dialogového okna změníte pomocí klávesy Shift a šipek."
+  "close": "Zavřít",
+  "resizeEnabled": "Změna velikosti povolena. Velikost listu změníte pomocí kláves se šipkami. Pro větší přírůstky podržte klávesu Shift."
 }

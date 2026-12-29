@@ -4,7 +4,7 @@
   display: flex;
 }
 
-:host([alignment="start"]) {
+:host(:is([alignment="start"], :not([alignment]))) {
   text-align: start;
 }
 
@@ -24,7 +24,7 @@
     margin-block-end: var(--calcite-label-margin-bottom, var(--calcite-space-sm));
   }
 }
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .container {
     @include shared.text-n1h();
 
@@ -48,7 +48,7 @@
   color: var(--calcite-label-text-color, var(--calcite-color-text-1));
 }
 
-:host([layout="block"]) {
+:host(:is([layout="block"], :not([layout]))) {
   .container {
     display: flex;
     flex-direction: column;

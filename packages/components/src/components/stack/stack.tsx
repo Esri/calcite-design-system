@@ -88,7 +88,7 @@ export class Stack extends LitElement {
    * @internal
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   //#endregion
 

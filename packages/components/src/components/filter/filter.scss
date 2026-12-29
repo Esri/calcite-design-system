@@ -24,7 +24,7 @@
     padding: var(--calcite-filter-content-space, var(--calcite-theme-space-sm, var(--calcite-spacing-sm)));
   }
 }
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .container {
     padding: var(--calcite-filter-content-space, var(--calcite-theme-space-md, var(--calcite-spacing-md)));
   }

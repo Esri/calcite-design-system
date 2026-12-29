@@ -793,7 +793,6 @@
     "question": 59926,
     "question-mark": 59927,
     "quote": 59928,
-    "radial-tree-link-chart-yayout": 59929,
     "rain": 59930,
     "rain-snow": 59931,
     "rain-thunder": 59932,
@@ -1424,6 +1423,13 @@
     "block-height-short": 61961,
     "block-height-medium": 61962,
     "filter-x": 61963,
-    "diamond-gem": 61964
+    "diamond-gem": 61964,
+    "toggle-intermediate": 61965,
+    "geometry-snapping": 61966,
+    "drawing-tooltip": 61967,
+    "x-shield": 61968,
+    "partly-cloudy-night": 61969,
+    "arcgis-arcade": 61970,
+    "graph-box-mean-lines-2": 61971
   }
 }

@@ -195,7 +195,7 @@
   padding-inline-end: var(--calcite-space-2xs);
 }
 
-:host([scale="m"][layout="vertical"]) .content:not([href]) {
+:host(:is([scale="m"], :not([scale]))[layout="vertical"]) .content:not([href]) {
   padding-inline-end: var(--calcite-space-sm);
 }
 
@@ -271,10 +271,7 @@
     border-color: var(--calcite-menu-item-accent-color, var(--calcite-color-brand));
   }
   .icon {
-    --calcite-internal-menu-item-icon-color: var(
-      --calcite-icon-color,
-      var(--calcite-ui-icon-color, var(--calcite-color-brand))
-    );
+    --calcite-internal-menu-item-icon-color: var(--calcite-icon-color, var(--calcite-color-brand));
   }
 }
 
@@ -286,7 +283,7 @@
   padding-inline-start: var(--calcite-space-xl);
 }
 
-:host([slot="submenu-item"][layout="vertical"][scale="m"]) .parent--vertical {
+:host([slot="submenu-item"][layout="vertical"]:is([scale="m"], :not([scale]))) .parent--vertical {
   padding-inline-start: var(--calcite-space-2xl);
 }
 
@@ -301,10 +298,7 @@
 .icon {
   color: var(
     --calcite-menu-text-color,
-    var(
-      --calcite-icon-color,
-      var(--calcite-internal-menu-item-icon-color, var(--calcite-ui-icon-color, var(--calcite-color-text-3)))
-    )
+    var(--calcite-icon-color, var(--calcite-internal-menu-item-icon-color, var(--calcite-color-text-3)))
   );
 }
 
@@ -326,7 +320,7 @@
   padding-inline-start: var(--calcite-space-sm);
 }
 
-:host([layout="vertical"][scale="m"]) .icon--end {
+:host([layout="vertical"]:is([scale="m"], :not([scale]))) .icon--end {
   padding-inline-start: var(--calcite-space-md);
 }
 
@@ -360,7 +354,7 @@
   margin-inline-end: var(--calcite-space-none);
 }
 
-:host([scale="m"]) .icon--breadcrumb {
+:host(:is([scale="m"], :not([scale]))) .icon--breadcrumb {
   padding-inline-start: var(--calcite-space-sm);
 }
 
