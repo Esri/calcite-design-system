@@ -1,6 +1,12 @@
 import { defaultLocale, supportedLocales } from "@arcgis/toolkit/intl";
 import type { StoryContext } from "@storybook/web-components-vite";
-import { boolean, createBreakpointStories, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
+import {
+  boolean,
+  createBreakpointStories,
+  loadStoryFonts,
+  modesDarkDefault,
+  optionalAttribute,
+} from "../../../.storybook/utils";
 import { html } from "../../../support/formatting";
 import { iconNames } from "../../../.storybook/helpers";
 import { ATTRIBUTES } from "../../../.storybook/resources";
@@ -493,17 +499,12 @@ const supportedCalendarInput = {
   play: async ({ canvasElement }: StoryContext): Promise<void> => {
     const inputs = Array.from(canvasElement.querySelectorAll<InputDatePicker["el"]>("calcite-input-date-picker"));
     await Promise.all(inputs.map((el) => el.componentOnReady()));
-    const fontFamily = getComputedStyle(canvasElement).fontFamily;
     const fontText = [
       "0123456789",
       ...inputs.map((el) => new Intl.DateTimeFormat(el.lang, { dateStyle: "full" }).format(new Date(2024, 4, 23))),
     ].join(" ");
 
-    // Request localized font subsets explicitly before capturing input text.
-    await Promise.all(
-      [400, 500, 600, 700].map((weight) => document.fonts.load(`${weight} 1em ${fontFamily}`, fontText)),
-    );
-    await document.fonts.ready;
+    await loadStoryFonts(canvasElement, fontText);
   },
   parameters: {
     chromatic: { delay: 2000, cropToViewport: false },
