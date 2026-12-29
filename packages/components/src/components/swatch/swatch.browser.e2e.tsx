@@ -11,7 +11,7 @@ import {
   accessible,
   themed,
 } from "../../tests/common";
-import { CSS, IDS, SLOTS } from "./resources";
+import { CSS, SLOTS } from "./resources";
 
 describe("defaults", () => {
   defaults(() => mount("calcite-swatch"), [{ propertyName: "scale", defaultValue: "m" }]);
@@ -60,21 +60,23 @@ describe("themed", () => {
     themed(() => mount("calcite-swatch"), {
       "--calcite-swatch-corner-radius": [
         { shadowSelector: `.${CSS.container}`, targetProp: "borderRadius" },
-        { shadowSelector: `#${IDS.swatchRect}`, targetProp: "rx" },
+        { shadowSelector: `.${CSS.container}::after`, targetProp: "borderRadius" },
       ],
     });
   });
   describe("solid", () => {
     themed(() => mount(<calcite-swatch color="#ff8200" />), {
       "--calcite-swatch-corner-radius": [
-        { shadowSelector: `#${IDS.swatchSolid}`, targetProp: "rx" },
+        { shadowSelector: `.${CSS.container}`, targetProp: "borderRadius" },
+        { shadowSelector: `.${CSS.container}::after`, targetProp: "borderRadius" },
       ],
     });
   });
   describe("transparent", () => {
     themed(() => mount(<calcite-swatch color="rgba(255, 255, 255, 0.5)" />), {
       "--calcite-swatch-corner-radius": [
-        { shadowSelector: `#${IDS.swatchTransparent}`, targetProp: "rx" },
+        { shadowSelector: `.${CSS.container}`, targetProp: "borderRadius" },
+        { shadowSelector: `.${CSS.container}::after`, targetProp: "borderRadius" },
       ],
     });
   });
