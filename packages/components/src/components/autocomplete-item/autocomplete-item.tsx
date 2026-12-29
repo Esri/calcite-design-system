@@ -8,6 +8,9 @@ import { highlightText } from "../../utils/text";
 import { useInteractive } from "../../controllers/useInteractive";
 import { CSS, SLOTS, IDS } from "./resources";
 import { styles } from "./autocomplete-item.scss";
+import { createObserver } from "../../utils/observers";
+import { getTextContentFromElements, slotChangeGetAssignedElements } from "../../utils/dom";
+import { logger } from "../../utils/logger";
 
 declare global {
   interface DeclareElements {
@@ -80,6 +83,26 @@ export class AutocompleteItem extends LitElement {
   //#endregion
 
   //#region Private Properties
+
+  private descriptionSlotElements: Element[] = [];
+
+  private headingSlotElements: Element[] = [];
+
+  private headingAndDescriptionSlotObserver = createObserver("mutation", (entries) => {
+    const isHeadingUpdated = entries.some((entry) =>
+      this.headingSlotElements.some((element) => element.contains(entry.target)),
+    );
+    const isDescriptionUpdated = entries.some((entry) =>
+      this.descriptionSlotElements.some((element) => element.contains(entry.target)),
+    );
+
+    if (isDescriptionUpdated) {
+      this.updateDescription();
+    }
+    if (isHeadingUpdated) {
+      this.updateHeading();
+    }
+  });
 
   private interactiveContainer = useInteractive(this);
 
@@ -163,6 +186,19 @@ export class AutocompleteItem extends LitElement {
    */
   @property() value!: string;
 
+  /**
+   * The description text content provided via slot='description'.
+   * @internal
+   */
+  @property() slottedDescription?: string;
+
+  /**
+   * The heading text content provided via slot='heading'.
+   *
+   * @readonly
+   */
+  @property() slottedHeading?: string;
+
   //#endregion
 
   //#region Public Methods
@@ -195,6 +231,20 @@ export class AutocompleteItem extends LitElement {
 
   //#region Lifecycle
 
+  connectedCallback(): void {
+    if (this.headingSlotElements.length > 0) {
+      this.updateHeading();
+    }
+    if (this.descriptionSlotElements.length > 0) {
+      this.updateDescription();
+    }
+    this.headingAndDescriptionSlotObserver?.observe(this.el, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+  }
+
   override willUpdate(changes: PropertyValues<this>): void {
     if (
       this.hasUpdated &&
@@ -203,9 +253,23 @@ export class AutocompleteItem extends LitElement {
         changes.has("heading") ||
         changes.has("label") ||
         changes.has("selected") ||
-        changes.has("value"))
+        changes.has("value") ||
+        changes.has("slottedHeading") ||
+        changes.has("slottedDescription"))
     ) {
       this.calciteInternalAutocompleteItemChange.emit();
+    }
+  }
+
+  override disconnectedCallback(): void {
+    this.headingAndDescriptionSlotObserver?.disconnect();
+  }
+
+  loaded(): void {
+    if (!this.heading && !this.slottedHeading) {
+      logger.warn(
+        `${this.el.tagName} is missing heading. Please provide a heading as property or slot for the component to be accessible.`,
+      );
     }
   }
 
@@ -223,13 +287,38 @@ export class AutocompleteItem extends LitElement {
     this.requestSelection();
   }
 
+  private handleDescriptionSlotChange(event: Event): void {
+    this.descriptionSlotElements = slotChangeGetAssignedElements(event);
+    this.updateDescription();
+  }
+
+  private handleHeadingSlotChange(event: Event): void {
+    this.headingSlotElements = slotChangeGetAssignedElements(event);
+    this.updateHeading();
+  }
+
+  private updateDescription(): void {
+    this.slottedDescription = getTextContentFromElements(this.descriptionSlotElements);
+  }
+
+  private updateHeading(): void {
+    this.slottedHeading = getTextContentFromElements(this.headingSlotElements);
+  }
+
   //#endregion
 
   //#region Rendering
 
   override render(): JsxNode {
-    const { active, description, heading, disabled, inputValueMatchPattern } = this;
-
+    const {
+      active,
+      description,
+      heading,
+      disabled,
+      inputValueMatchPattern,
+      slottedDescription,
+      slottedHeading,
+    } = this;
     return (
       <this.interactiveContainer disabled={disabled}>
         <div
@@ -243,27 +332,22 @@ export class AutocompleteItem extends LitElement {
           {this.renderIcon("start")}
           <slot name={SLOTS.contentStart} />
           <div class={CSS.contentCenter}>
-            {heading ? (
-              <div class={CSS.heading}>
+            <div class={CSS.heading}>
+              <slot name={SLOTS.heading} onSlotChange={this.handleHeadingSlotChange}>
                 {highlightText({
-                  text: heading,
+                  text: slottedHeading || heading,
                   pattern: inputValueMatchPattern,
                 })}
-              </div>
-            ) : (
-              <slot name={SLOTS.heading} />
-            )}
-
-            {description ? (
-              <div class={CSS.description}>
+              </slot>
+            </div>
+            <div class={CSS.description}>
+              <slot name={SLOTS.description} onSlotChange={this.handleDescriptionSlotChange}>
                 {highlightText({
-                  text: description,
+                  text: slottedDescription || description,
                   pattern: inputValueMatchPattern,
                 })}
-              </div>
-            ) : (
-              <slot name={SLOTS.description} />
-            )}
+              </slot>
+            </div>
           </div>
           <slot name={SLOTS.contentEnd} />
           {this.renderIcon("end")}

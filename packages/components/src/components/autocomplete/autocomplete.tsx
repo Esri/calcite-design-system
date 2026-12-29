@@ -1216,7 +1216,7 @@ export class Autocomplete
 
   private renderListBoxOptions(): JsxNode {
     return this.items
-      .filter((item) => !!(item.label || item.heading))
+      .filter((item) => !!(item.label || item.slottedHeading || item.heading))
       .map((item) => (
         <li
           ariaDisabled={item.disabled}
@@ -1227,8 +1227,8 @@ export class Autocomplete
           role="option"
           tabIndex="-1"
         >
-          {item.heading}
-          {item.description}
+          {item.slottedHeading || item.heading}
+          {item.slottedDescription || item.description}
         </li>
       ));
   }

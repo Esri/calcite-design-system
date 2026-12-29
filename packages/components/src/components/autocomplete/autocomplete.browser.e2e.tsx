@@ -810,6 +810,31 @@ describe("keyboard selection", () => {
     await expect.element(secondOption).toHaveTextContent("Updated description");
   });
 
+  it("keeps listbox option text content in sync with slotted heading and description of item", async () => {
+    const { component, reRender } = await mount<Autocomplete>(
+      <calcite-autocomplete label="Item list" open>
+        <calcite-autocomplete-item value="one">
+          <span slot="heading">Slotted heading</span>
+          <span slot="description">Slotted description</span>
+        </calcite-autocomplete-item>
+      </calcite-autocomplete>,
+    );
+
+    const option = page.getByRole("listbox").getByRole("option").first();
+    await expect.element(option).toHaveTextContent("Slotted heading");
+    await expect.element(option).toHaveTextContent("Slotted description");
+
+    const item = component.items[0];
+    item.heading = "Property heading";
+    item.description = "Property description";
+    await reRender();
+
+    await expect.element(option).toHaveTextContent("Slotted heading");
+    await expect.element(option).toHaveTextContent("Slotted description");
+    await expect.element(option).not.toHaveTextContent("Property heading");
+    await expect.element(option).not.toHaveTextContent("Property description");
+  });
+
   it("supports keyboard navigation for shadow-projected items", async () => {
     const { component, el, reRender } = await mount(AutocompleteTestWrapper);
 
