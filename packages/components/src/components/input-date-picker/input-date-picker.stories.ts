@@ -491,10 +491,17 @@ const supportedCalendarInput = {
     </div>
   `,
   play: async ({ canvasElement }: StoryContext): Promise<void> => {
+    const inputs = Array.from(canvasElement.querySelectorAll<InputDatePicker["el"]>("calcite-input-date-picker"));
+    await Promise.all(inputs.map((el) => el.componentOnReady()));
+    const fontFamily = getComputedStyle(canvasElement).fontFamily;
+    const fontText = [
+      "0123456789",
+      ...inputs.map((el) => new Intl.DateTimeFormat(el.lang, { dateStyle: "full" }).format(new Date(2024, 4, 23))),
+    ].join(" ");
+
+    // Request localized font subsets explicitly before capturing input text.
     await Promise.all(
-      Array.from(canvasElement.querySelectorAll<InputDatePicker["el"]>("calcite-input-date-picker"), (el) =>
-        el.componentOnReady(),
-      ),
+      [400, 500, 600, 700].map((weight) => document.fonts.load(`${weight} 1em ${fontFamily}`, fontText)),
     );
     await document.fonts.ready;
   },

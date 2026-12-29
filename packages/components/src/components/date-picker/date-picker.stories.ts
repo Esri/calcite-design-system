@@ -251,10 +251,17 @@ const supportedCalendar = {
     <calcite-date-picker dir="${dir}" lang="${lang}" value="2024-02-29"></calcite-date-picker>
   `,
   play: async ({ canvasElement }: StoryContext): Promise<void> => {
+    const calendars = Array.from(canvasElement.querySelectorAll<DatePicker["el"]>("calcite-date-picker"));
+    await Promise.all(calendars.map((el) => el.componentOnReady()));
+    const fontFamily = getComputedStyle(canvasElement).fontFamily;
+    const fontText = [
+      "0123456789",
+      ...calendars.map((el) => new Intl.DateTimeFormat(el.lang, { dateStyle: "full" }).format(new Date(2024, 1, 29))),
+    ].join(" ");
+
+    // Request localized font subsets explicitly before capturing calendar text.
     await Promise.all(
-      Array.from(canvasElement.querySelectorAll<DatePicker["el"]>("calcite-date-picker"), (el) =>
-        el.componentOnReady(),
-      ),
+      [400, 500, 600, 700].map((weight) => document.fonts.load(`${weight} 1em ${fontFamily}`, fontText)),
     );
     await document.fonts.ready;
   },
