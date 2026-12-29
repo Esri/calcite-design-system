@@ -746,3 +746,13 @@ export function getAssignedTextNodesFromSlotEl(slotEl: HTMLSlotElement): Charact
       | undefined) ?? []
   );
 }
+
+/**
+ * This helper retrieves the trimmed text content from an array of elements and concatenates them with spaces.
+ *
+ * @param elements - The array of elements to extract text content from.
+ * @returns The concatenated text content of the provided elements.
+ */
+export function getTextContentFromElements(elements: Element[]): string {
+  return elements.map((el) => el.textContent?.trim()).join(" ");
+}

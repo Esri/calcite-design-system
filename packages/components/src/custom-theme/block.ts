@@ -1,6 +1,6 @@
 import "../components/block/block";
 import "../components/icon/icon";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const blockTokens = {
   calciteBlockBorderColor: "",

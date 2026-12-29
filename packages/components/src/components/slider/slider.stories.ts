@@ -1,5 +1,5 @@
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { iconNames } from "../../../.storybook/helpers";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import type { Slider } from "./slider";
@@ -169,9 +169,7 @@ export const darkModeMirroredRange = (): string => html`
   ></calcite-slider>
 `;
 
-darkModeMirroredRange.story = {
-  parameters: { themes: modesDarkDefault },
-};
+darkModeMirroredRange.parameters = { themes: modesDarkDefault };
 
 export const rangeLabeledTicks = (): string => html`
   <calcite-slider

@@ -1,5 +1,5 @@
 import "../components/navigation-user/navigation-user";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 import { boolean } from "../../.storybook/utils";
 
 export const navigationUserTokens = {

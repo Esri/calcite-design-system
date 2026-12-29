@@ -1,5 +1,5 @@
 import { Scale } from "../src/components/types";
-import { html } from "../support/formatting";
+import { html } from "../src/tests/utils/formatting";
 import { Breakpoints } from "../src/utils/responsive";
 
 export const modesDarkDefault = {

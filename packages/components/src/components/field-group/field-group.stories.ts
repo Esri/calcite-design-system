@@ -8,7 +8,7 @@ import "../label/label";
 import "../text-area/text-area";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { optionalAttribute } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 
 const { fieldLayout } = ATTRIBUTES;
 

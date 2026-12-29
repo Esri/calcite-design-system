@@ -1,6 +1,6 @@
 import { defaultLocale } from "@arcgis/toolkit/intl";
 import { boolean } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { TimePicker } from "./time-picker";
 import "./time-picker"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
