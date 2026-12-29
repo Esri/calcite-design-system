@@ -17,7 +17,7 @@ import { DatePicker } from "./date-picker";
 import { mockConsole } from "../../tests/utils/logging";
 import type { DatePickerDay } from "../date-picker-day/date-picker-day";
 import type { DatePickerMonth } from "../date-picker-month/date-picker-month";
-import { Dir } from "../types";
+import type { Dir } from "../types";
 
 describe("defaults", () => {
   defaults(
