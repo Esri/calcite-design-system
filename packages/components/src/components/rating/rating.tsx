@@ -8,6 +8,7 @@ import {
   JsxNode,
   stringOrBoolean,
 } from "@arcgis/lumina";
+import { useDirection } from "@arcgis/lumina/controllers";
 import { guid } from "../../utils/guid";
 import { getLabelText } from "../../utils/label";
 import { type LabelableComponent, useLabel } from "../../controllers/useLabel";
@@ -17,7 +18,7 @@ import { Validation } from "../functional/Validation";
 import { IconName } from "../icon/types";
 import { useT9n } from "../../controllers/useT9n";
 import type { Label } from "../label/label";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { useForm } from "../../controllers/useForm";
 import T9nStrings from "./assets/t9n/messages.en.json";
@@ -26,6 +27,8 @@ import { StarIcon } from "./functional/star";
 import { Star } from "./types";
 import { IDS, CSS } from "./resources";
 import { styles } from "./rating.scss";
+import { styles as screenReaderStyles } from "../../styles/component/screen-reader.scss";
+import { CSS_UTILITY } from "../../utils/resources";
 
 declare global {
   interface DeclareElements {
@@ -33,21 +36,85 @@ declare global {
   }
 }
 
-/**
- * @slot label-content - A slot for rendering content next to the component's `labelText`.
- */
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the amount of left and right margin spacing between each item.
+     *
+     * @public
+     */
+    "--calcite-rating-spacing": "*";
+    /**
+     * Specifies the component's item color when hovered.
+     *
+     * @public
+     */
+    "--calcite-rating-color-hover": "*";
+    /**
+     * Specifies the component's item color when active.
+     *
+     * @public
+     */
+    "--calcite-rating-color-press": "*";
+    /**
+     * Specifies the component's item color.
+     *
+     * @public
+     */
+    "--calcite-rating-color": "*";
+    /**
+     * When `average` is set, specifies the component's item color.
+     *
+     * @public
+     */
+    "--calcite-rating-average-color": "*";
+    /**
+     * When `average` is set, specifies the component's `average` text color.
+     *
+     * @public
+     */
+    "--calcite-rating-average-text-color": "*";
+    /**
+     * Specifies the component's text color for `count`.
+     *
+     * @public
+     */
+    "--calcite-rating-count-text-color": "*";
+  }
+}
+
+/** @public */
+interface RatingSlots {
+  /**
+   * A slot for rendering content next to the component's `labelText`.
+   *
+   * @public
+   */
+  "label-content": Node[];
+}
+
+/** @public */
 export class Rating extends LitElement implements LabelableComponent {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: RatingSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static formAssociated = true;
 
-  static override styles = styles;
+  static override styles = [styles, screenReaderStyles];
 
   //#endregion
 
   //#region Private Properties
 
   defaultValue?: Rating["value"];
+
+  private direction = useDirection();
 
   private emit = false;
 
@@ -74,8 +141,6 @@ export class Rating extends LitElement implements LabelableComponent {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
@@ -84,7 +149,7 @@ export class Rating extends LitElement implements LabelableComponent {
    */
   messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
 
@@ -98,63 +163,110 @@ export class Rating extends LitElement implements LabelableComponent {
 
   //#region Public Properties
 
-  /** Specifies a cumulative average from previous ratings to display. */
+  /**
+   * Specifies a cumulative average from previous ratings to display.
+   *
+   * @public
+   */
   @property({ reflect: true }) average?: number;
 
-  /** Specifies the number of previous ratings to display. */
+  /**
+   * Specifies the number of previous ratings to display.
+   *
+   * @public
+   */
   @property({ reflect: true }) count?: number;
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
-  @property({ reflect: true }) disabled = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) form?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() labelText?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides &
     Pick<typeof this.messagesCommon._overrides, "required">;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) name?: string;
 
-  /** When `true`, the component's value can be read, but cannot be modified. */
-  @property({ reflect: true }) readOnly = false;
+  /**
+   * When `true`, the component's value can be read, but cannot be modified.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
    * the component must have a value in order for the form to submit.
-   *
-   * @private
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
-  /** Specifies the size of the component. */
-  @property({ reflect: true }) scale: Scale = "m";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
-  /** When `true`, and if available, displays the `average` and/or `count` data summary in a `calcite-chip`. */
-  @property({ reflect: true }) showChip = false;
+  /**
+   * When `true`, and if available, displays the `average` and/or `count` data summary in a `calcite-chip`.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) showChip = false;
 
-  /** Specifies the status of the input field, which determines message and icons. */
-  @property({ reflect: true }) status: Status = "idle";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
-  /** Specifies the validation icon to display under the component. */
+  /**
+   * Specifies the validation icon to display under the component.
+   *
+   * @public
+   */
   @property({ reflect: true, converter: stringOrBoolean }) validationIcon?: IconName | boolean;
 
-  /** Specifies the validation message to display under the component. */
+  /**
+   * Specifies the validation message to display under the component.
+   *
+   * @public
+   */
   @property() validationMessage?: string;
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - ValidityState](https://developer.mozilla.org/en-US/docs/Web/API/ValidityState)
    */
   @property({ readOnly: true }) validity!: ValidityState;
 
-  /** The component's value. */
-  @property({ reflect: true })
+  /**
+   * Specifies the component's value.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true })
   get value(): number {
     return this._value;
   }
@@ -175,8 +287,8 @@ export class Rating extends LitElement implements LabelableComponent {
   /**
    * Sets focus on the component.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -188,7 +300,11 @@ export class Rating extends LitElement implements LabelableComponent {
 
   //#region Events
 
-  /** Fires when the component's value changes. */
+  /**
+   * Fires when the component's value changes.
+   *
+   * @public
+   */
   calciteRatingChange = createEvent({ cancelable: false });
 
   //#endregion
@@ -275,6 +391,7 @@ export class Rating extends LitElement implements LabelableComponent {
     const inputValue = this.getValueFromLabelEvent(event);
     const key = event.key;
     const numberKey = key == " " ? NaN : Number(key);
+    const isRtl = this.direction === "rtl";
 
     this.emit = true;
     if (isNaN(numberKey)) {
@@ -284,15 +401,18 @@ export class Rating extends LitElement implements LabelableComponent {
           this.value = !this.required && this.value === inputValue ? 0 : inputValue;
           break;
         case "ArrowLeft":
-          this.value = this.getPreviousRatingValue(inputValue);
+        case "ArrowRight": {
+          const isLeft = key === "ArrowLeft";
+          const shouldIncrement = isLeft === isRtl;
+
+          this.value = shouldIncrement
+            ? this.getNextRatingValue(inputValue)
+            : this.getPreviousRatingValue(inputValue);
+
           this.updateFocus();
           event.preventDefault();
           break;
-        case "ArrowRight":
-          this.value = this.getNextRatingValue(inputValue);
-          this.updateFocus();
-          event.preventDefault();
-          break;
+        }
         case "Tab":
           this.hoverValue = undefined;
           break;
@@ -382,7 +502,7 @@ export class Rating extends LitElement implements LabelableComponent {
             />
           )}
           <fieldset class={CSS.fieldSet} disabled={this.disabled}>
-            <legend class={CSS.visuallyHidden}>{this.messages.rating}</legend>
+            <legend class={CSS_UTILITY.screenReaderText}>{this.messages.rating}</legend>
             {this.starsMap.map(
               ({ average, checked, fraction, hovered, id, partial, selected, value, tabIndex }) => {
                 return (
@@ -409,7 +529,7 @@ export class Rating extends LitElement implements LabelableComponent {
                       ariaLabel={getLabelText(this)}
                       ariaRequired={this.required}
                       checked={checked}
-                      class={CSS.visuallyHidden}
+                      class={CSS_UTILITY.screenReaderText}
                       disabled={this.disabled || this.readOnly}
                       id={id}
                       name={this.guid}
@@ -424,7 +544,7 @@ export class Rating extends LitElement implements LabelableComponent {
                         <StarIcon full partial scale={this.scale} />
                       </div>
                     )}
-                    <span class={CSS.visuallyHidden}>
+                    <span class={CSS_UTILITY.screenReaderText}>
                       {this.messages.stars.replace("{num}", `${value}`)}
                     </span>
                   </label>

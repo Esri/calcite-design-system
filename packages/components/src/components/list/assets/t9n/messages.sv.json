@@ -1,4 +1,7 @@
 {
+  "close": "Stäng",
+  "collapse": "Dölj",
+  "expand": "Expandera",
   "filterEnabled": "Filter aktiverat.",
   "total": "Totalt antal objekt: {count}."
 }

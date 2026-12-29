@@ -2,5 +2,8 @@
   "cancelInlineEditing": "Avbryt",
   "clear": "Fjern verdi",
   "confirmInlineEditingChanges": "Lagre",
-  "enableInlineEditing": "Rediger"
+  "enableInlineEditing": "Rediger",
+  "invalidNumber": "Angi et tall.",
+  "loading": "Laster inn",
+  "required": "Obligatorisk"
 }

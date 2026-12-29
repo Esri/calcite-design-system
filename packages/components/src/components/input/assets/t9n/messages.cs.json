@@ -2,5 +2,8 @@
   "cancelInlineEditing": "Storno",
   "clear": "Vymazat hodnotu",
   "confirmInlineEditingChanges": "Uložit",
-  "enableInlineEditing": "Upravit"
+  "enableInlineEditing": "Upravit",
+  "invalidNumber": "Zadejte číslo.",
+  "loading": "Načítání",
+  "required": "Povinné"
 }

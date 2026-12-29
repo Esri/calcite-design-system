@@ -12,13 +12,17 @@ import {
 import { createRef } from "lit/directives/ref.js";
 import { SLOTS as ACTION_MENU_SLOTS } from "../action-menu/resources";
 import { Layout, Scale } from "../types";
-import { FlipPlacement, LogicalPlacement, OverlayPositioning } from "../../utils/floating-ui";
+import type {
+  FlipPlacement,
+  LogicalPlacement,
+  OverlayPositioning,
+} from "../../controllers/useFloatingUi";
 import { getSlotAssignedElements, slotChangeHasAssignedElement } from "../../utils/dom";
 import { useT9n } from "../../controllers/useT9n";
 import type { Action } from "../action/action";
 import { isAction } from "../action/resources";
 import type { ActionMenu } from "../action-menu/action-menu";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import { SelectionMode } from "../types";
 import { Columns } from "./types";
 import T9nStrings from "./assets/t9n/messages.en.json";
@@ -31,15 +35,75 @@ declare global {
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-action-background-color": "*";
+    /**
+     * Specifies the component's border color when used in a `calcite-action-bar` or `calcite-action-menu`.
+     *
+     * @public
+     */
+    "--calcite-action-group-border-color": "*";
+    /**
+     * When `layout` is `"grid"`, specifies the component's `grid-template-columns`.
+     *
+     * @public
+     */
+    "--calcite-action-group-columns": "*";
+    /**
+     * When `layout` is `"grid"`, specifies the component's gap.
+     *
+     * @public
+     */
+    "--calcite-action-group-gap": "*";
+  }
+}
+
+/** @public */
+interface ActionGroupSlots {
+  /**
+   * A slot for adding `calcite-action`s.
+   *
+   * @public
+   */
+  "": Node[];
+  /**
+   * A slot for adding an overflow menu with `calcite-action`s inside a `calcite-dropdown`.
+   *
+   * @public
+   */
+  "menu-actions": Node[];
+  /**
+   * A slot for adding a `calcite-tooltip` for the menu.
+   *
+   * @public
+   */
+  "menu-tooltip": Node[];
+}
+
 /**
- * @slot - A slot for adding `calcite-action`s.
- * @slot menu-actions - A slot for adding an overflow menu with `calcite-action`s inside a `calcite-dropdown`.
- * @slot menu-tooltip - A slot for adding a `calcite-tooltip` for the menu.
+ * @public
+ * @docGroup Actions
  */
 export class ActionGroup extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: ActionGroupSlots;
+
+  //#endregion
+
   //#region Static Members
 
-  static override shadowRootOptions = { mode: "open" as const, delegatesFocus: true };
+  static override shadowRootOptions = {
+    mode: "open" as const,
+    delegatesFocus: true,
+  };
 
   static override styles = styles;
 
@@ -49,18 +113,24 @@ export class ActionGroup extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>();
 
   private _actions: Action["el"][] = [];
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private defaultSlotRef = createRef<HTMLSlotElement>();
 
   private menuActionsSlotRef = createRef<HTMLSlotElement>();
+
+  private menuActions: Action["el"][] = [];
+
+  private setActionMenuEl = (actionMenu?: ActionMenu["el"]): void => {
+    this.actionMenu = actionMenu;
+  };
+
+  private _overflowActionsDisabled = false;
 
   //#endregion
 
@@ -72,13 +142,24 @@ export class ActionGroup extends LitElement {
 
   //#region Public Properties
 
-  /** Specifies the number of columns. */
+  /**
+   * Specifies the number of columns.
+   *
+   * @public
+   */
   @property({ type: Number, reflect: true }) columns?: Columns;
 
-  /** When `true`, expands the component and its contents. */
-  @property({ reflect: true }) expanded = false;
+  /**
+   * When `true`, expands the component and its contents.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) expanded = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() label?: string;
 
   /**
@@ -86,29 +167,61 @@ export class ActionGroup extends LitElement {
    *
    * @internal
    */
-  @property({ reflect: true }) layout: Extract<"horizontal" | "vertical" | "grid", Layout> =
-    "vertical";
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    "horizontal" | "vertical" | "grid",
+    Layout
+  > = "vertical";
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() menuFlipPlacements?: FlipPlacement[];
 
-  /** When `true`, the `calcite-action-menu` is open. */
-  @property({ reflect: true }) menuOpen = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
-  /** Specifies the position of the action menu. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) menuPlacement?: LogicalPlacement;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides;
 
-  /** @copyDoc */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
-  /** When `true`, the component's actions will not be overflowed into a menu by a parent `calcite-action-bar`. */
-  @property({ reflect: true }) overflowActionsDisabled = false;
+  /**
+   * When `true`, the component's actions will not be overflowed into a menu by a parent `calcite-action-bar`.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true })
+  get overflowActionsDisabled(): boolean {
+    const selectionMode = this.selectionMode || "none";
+    return selectionMode === "none" ? this._overflowActionsDisabled : true;
+  }
+  set overflowActionsDisabled(value: boolean) {
+    this._overflowActionsDisabled = value;
+  }
 
-  /** Specifies the size of the `calcite-action-menu`. */
-  @property({ reflect: true }) scale: Scale = "m";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the selection mode of the component.
@@ -117,34 +230,44 @@ export class ActionGroup extends LitElement {
    * - `"single"` allows only one selection.
    * - `"single-persist"` allows one selection and prevents de-selection.
    * - `"none"` disables selection (default).
+   *
+   * @public
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "single" | "single-persist" | "multiple" | "none",
     SelectionMode
   > = "none";
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   /**
    * Specifies the `calcite-action`s in the group.
    *
    * @internal
    */
-  @property() get actions(): Action["el"][] {
+  @property({ useDefault: true }) get actions(): Action["el"][] {
     return this._actions;
   }
 
   /**
+   * Specifies the internally rendered `calcite-action-menu`.
+   *
+   * @internal
+   */
+  @property() actionMenu?: ActionMenu["el"];
+
+  /**
    * Specifies the active actions in the group.
    *
+   * @public
    * @readonly
    */
-  @property() selectedActions: Action["el"][] = [];
+  @property({ useDefault: true }) selectedActions: Action["el"][] = [];
 
   //#endregion
 
@@ -153,8 +276,8 @@ export class ActionGroup extends LitElement {
   /**
    * Sets focus on the component's first focusable element.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -166,16 +289,30 @@ export class ActionGroup extends LitElement {
 
   //#region Events
 
-  /** Fires when the component's content area is collapsed. */
-  calciteActionGroupCollapse = createEvent({ cancelable: false });
-
-  /** Fires when the component's content area is expanded. */
-  calciteActionGroupExpand = createEvent({ cancelable: false });
-
-  /** Fires after an action's active state changes. */
+  /**
+   * Fires after an action's active state changes.
+   *
+   * @public
+   */
   calciteActionGroupChange = createEvent({ cancelable: false });
 
-  /** Fires after the component's slotted `calcite-action`s change. */
+  /**
+   * Fires when the component's content area is collapsed.
+   *
+   * @public
+   */
+  calciteActionGroupCollapse = createEvent({ cancelable: false });
+
+  /**
+   * Fires when the component's content area is expanded.
+   *
+   * @public
+   */
+  calciteActionGroupExpand = createEvent({ cancelable: false });
+
+  /**
+   * Fires after the component's slotted `calcite-action`s change.
+   */
   calciteInternalActionGroupActionsChange = createEvent({ cancelable: false });
 
   //#endregion
@@ -197,7 +334,7 @@ export class ActionGroup extends LitElement {
       this.syncSelectionState();
     }
 
-    if (changes.has("expanded")) {
+    if (changes.has("expanded") && changes.get("expanded") !== this.expanded) {
       if (this.hasUpdated || this.expanded !== false) {
         this.menuOpen = false;
       }
@@ -211,32 +348,43 @@ export class ActionGroup extends LitElement {
     }
   }
 
+  override updated(changes: PropertyValues<this>): void {
+    if (changes.get("selectionMode") !== undefined) {
+      void this.updateComplete.then(() => this.calciteInternalActionGroupActionsChange.emit());
+    }
+  }
+
   //#endregion
 
   //#region Private Methods
 
   private setActiveAction(index: number, active: Action["el"]): void {
-    const nextActive = !active.active;
+    const actions = this.getSelectableActions();
 
-    switch (this.selectionMode) {
-      case "multiple":
-        this.updateAction(active, nextActive);
-        break;
-      case "single":
-        this.actions.forEach((action, i) => this.updateAction(action, i === index && nextActive));
-        break;
-      case "single-persist":
-        if (!this.actions[index].active) {
-          this.actions.forEach((action, i) => this.updateAction(action, i === index));
-          this.updateSelectedActions([active]);
-          this.calciteActionGroupChange.emit();
-        }
-        return;
-      default:
-        return;
+    if (this.selectionMode === "multiple") {
+      const nextActive = !active.active;
+      this.updateAction(active, nextActive);
+      this.updateSelectedActions(actions.filter((action) => action.active));
+      this.calciteActionGroupChange.emit();
+      return;
+    }
+    if (this.selectionMode === "single") {
+      const nextActive = !active.active;
+      actions.forEach((action, i) => this.updateAction(action, i === index && nextActive));
+      this.updateSelectedActions(actions.filter((action) => action.active));
+      this.calciteActionGroupChange.emit();
+      return;
+    }
+    if (this.selectionMode === "single-persist") {
+      if (!actions[index].active) {
+        actions.forEach((action, i) => this.updateAction(action, i === index));
+        this.updateSelectedActions([active]);
+        this.calciteActionGroupChange.emit();
+      }
+      return;
     }
 
-    this.updateSelectedActions(this.actions.filter((action) => action.active));
+    this.updateSelectedActions(actions.filter((action) => action.active));
     this.calciteActionGroupChange.emit();
   }
 
@@ -245,6 +393,8 @@ export class ActionGroup extends LitElement {
   }
 
   private syncSelectionState(): void {
+    const selectableActions = this.getSelectableActions();
+
     if (this.selectionMode !== "none") {
       this.setRoleOnActions();
     } else {
@@ -252,14 +402,16 @@ export class ActionGroup extends LitElement {
     }
 
     if (this.selectionMode === "single" || this.selectionMode === "single-persist") {
-      const selected = this.actions.filter((action) => action.active);
+      const selected = selectableActions.filter((action) => action.active);
       if (selected.length > 1) {
-        this.actions.forEach((action) => this.updateAction(action, action === selected.at(-1)));
+        selectableActions.forEach((action) =>
+          this.updateAction(action, action === selected.at(-1)),
+        );
       }
     }
 
     this.updateSelectedActions(
-      this.selectionMode === "none" ? [] : this.actions.filter((action) => action.active),
+      this.selectionMode === "none" ? [] : selectableActions.filter((action) => action.active),
     );
   }
 
@@ -285,6 +437,11 @@ export class ActionGroup extends LitElement {
   }
 
   private handleMenuActionsSlotChange(event: Event): void {
+    const menuActions = (event.target as HTMLSlotElement)
+      .assignedElements({ flatten: true })
+      .filter((el): el is Action["el"] => isAction(el));
+
+    this.menuActions = menuActions;
     this.hasMenuActions = slotChangeHasAssignedElement(event);
     this.syncActionsAndEmitChange();
   }
@@ -295,7 +452,12 @@ export class ActionGroup extends LitElement {
     if (!target || target.disabled) {
       return;
     }
-    const index = this.actions.indexOf(target);
+
+    if (this.menuActions.includes(target)) {
+      return;
+    }
+
+    const index = this.getSelectableActions().indexOf(target);
     if (index === -1 || this.selectionMode === "none") {
       return;
     }
@@ -303,7 +465,7 @@ export class ActionGroup extends LitElement {
   }
 
   private setRoleOnActions(): void {
-    this.actions.forEach((action) => {
+    this.getSelectableActions().forEach((action) => {
       action.aria = {
         ...action.aria,
         role:
@@ -315,6 +477,10 @@ export class ActionGroup extends LitElement {
     });
   }
 
+  private getSelectableActions(): Action["el"][] {
+    return this.actions.filter((action) => !this.menuActions.includes(action));
+  }
+
   private setActionAriaChecked(action: Action["el"], checked: boolean): void {
     action.aria = {
       ...action.aria,
@@ -324,7 +490,7 @@ export class ActionGroup extends LitElement {
 
   private clearActionAriaAttributes(): void {
     if (this.selectionMode === "none") {
-      this.actions.forEach((action) => {
+      this.getSelectableActions().forEach((action) => {
         if (action.aria) {
           action.aria.checked = undefined;
           action.aria.role = undefined;
@@ -381,11 +547,12 @@ export class ActionGroup extends LitElement {
         open={menuOpen}
         overlayPositioning={overlayPositioning}
         placement={menuPlacement ?? (layout === "horizontal" ? "bottom-start" : "leading-start")}
+        ref={this.setActionMenuEl}
         scale={scale}
         topLayerDisabled={this.topLayerDisabled}
       >
         <calcite-action
-          aria={{ expanded }}
+          aria={{ expanded: menuOpen, hasPopup: "menu" }}
           icon={ICONS.menu}
           scale={scale}
           slot={ACTION_MENU_SLOTS.trigger}

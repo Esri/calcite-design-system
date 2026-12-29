@@ -2,5 +2,8 @@
   "cancelInlineEditing": "Atcelt",
   "clear": "Notīrīt vērtību",
   "confirmInlineEditingChanges": "Saglabāt",
-  "enableInlineEditing": "Rediģēt"
+  "enableInlineEditing": "Rediģēt",
+  "invalidNumber": "Lūdzu ievadiet numuru.",
+  "loading": "Ielādē",
+  "required": "Obligāts"
 }

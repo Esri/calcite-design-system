@@ -2,5 +2,8 @@
   "cancelInlineEditing": "Odustani",
   "clear": "Očisti vrijednost",
   "confirmInlineEditingChanges": "Spremi",
-  "enableInlineEditing": "Uredi"
+  "enableInlineEditing": "Uredi",
+  "invalidNumber": "Unesite broj.",
+  "loading": "Učitavanje u tijeku",
+  "required": "Potrebno"
 }

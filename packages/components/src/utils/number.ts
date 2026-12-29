@@ -53,13 +53,15 @@ export class BigDecimal {
     return `${this.isNegative ? "-" : ""}${integers}${decimals.length ? "." + decimals : ""}`;
   }
 
-  formatToParts(formatter: NumberStringFormat): Intl.NumberFormatPart[] {
+  /**
+   * Formats the number into localized parts.
+   *
+   * @param formatter - number formatter instance to localize the number value.
+   * @param includeDirectionalMarks - when true, preserves `Intl.NumberFormat` directional marks for read-only display.
+   */
+  formatToParts(formatter: NumberStringFormat, includeDirectionalMarks = false): Intl.NumberFormatPart[] {
     const { integers, decimals } = this.getIntegersAndDecimals();
-    const parts = formatter.numberFormatter.formatToParts(BigInt(integers));
-
-    if (this.isNegative) {
-      parts.unshift({ type: "minusSign", value: formatter.minusSign });
-    }
+    const parts = getLocalizedIntegerParts(formatter, integers, this.isNegative, includeDirectionalMarks);
 
     if (decimals.length) {
       parts.push({ type: "decimal", value: formatter.decimal });
@@ -69,11 +71,17 @@ export class BigDecimal {
     return parts;
   }
 
-  format(formatter: NumberStringFormat): string {
+  /**
+   * Formats the number as a localized string.
+   *
+   * @param formatter - number formatter instance to localize the number value.
+   * @param includeDirectionalMarks - when true, preserves `Intl.NumberFormat` directional marks for read-only display.
+   */
+  format(formatter: NumberStringFormat, includeDirectionalMarks = false): string {
     const { integers, decimals } = this.getIntegersAndDecimals();
-    const integersFormatted = `${this.isNegative ? formatter.minusSign : ""}${formatter.numberFormatter.format(
-      BigInt(integers),
-    )}`;
+    const integersFormatted = getLocalizedIntegerParts(formatter, integers, this.isNegative, includeDirectionalMarks)
+      .map((part) => part.value)
+      .join("");
     const decimalsFormatted = decimals.length
       ? `${formatter.decimal}${decimals
           .split("")
@@ -98,6 +106,44 @@ export class BigDecimal {
   divide(n: string): BigDecimal {
     return BigDecimal._divRound(this.value * BigDecimal.SHIFT, new BigDecimal(n).value);
   }
+}
+
+/**
+ * Gets localized integer parts while preserving the editable formatting path by default.
+ *
+ * When `includeDirectionalMarks` is true, the sign is included in the value formatted by `Intl.NumberFormat` so any
+ * directional marks emitted by the browser are preserved. Otherwise, the integer is formatted without a sign and the
+ * localized minus sign is prepended manually. Group parts use the formatter's normalized separator before decimal
+ * parts are added.
+ *
+ * @param formatter - number formatter instance to localize the integer value.
+ * @param integers - absolute integer string to format.
+ * @param isNegative - whether the formatted number should include a minus sign.
+ * @param includeDirectionalMarks - when true, preserves `Intl.NumberFormat` directional marks for read-only display.
+ */
+function getLocalizedIntegerParts(
+  formatter: NumberStringFormat,
+  integers: string,
+  isNegative: boolean,
+  includeDirectionalMarks: boolean,
+): Intl.NumberFormatPart[] {
+  const parts = formatter.numberFormatter.formatToParts(
+    includeDirectionalMarks && isNegative && integers === "0"
+      ? -0
+      : BigInt(`${includeDirectionalMarks && isNegative ? "-" : ""}${integers}`),
+  );
+
+  for (const part of parts) {
+    if (part.type === "group") {
+      part.value = formatter.group;
+    }
+  }
+
+  if (isNegative && !includeDirectionalMarks) {
+    parts.unshift({ type: "minusSign", value: formatter.minusSign });
+  }
+
+  return parts;
 }
 
 export function isValidNumber(numberString?: string | null): boolean {
@@ -136,10 +182,13 @@ const isNegativeDecimalOnlyZeros = /^-\b0\b\.?0*$/;
 const hasTrailingDecimalZeros = /0*$/;
 const charAllowlist = new Set(["e", "E", "-", ",", ".", ...numberKeys]);
 
-export const sanitizeNumberString = (numberString: string): string => {
-  const strippedInvalidCharsValue = Array.from(numberString)
+export const sanitizeNumberCharacters = (numberString: string): string =>
+  Array.from(numberString)
     .filter((char) => charAllowlist.has(char))
     .join("");
+
+export const sanitizeNumberString = (numberString: string): string => {
+  const strippedInvalidCharsValue = sanitizeNumberCharacters(numberString);
 
   return sanitizeExponentialNumberString(strippedInvalidCharsValue, (nonExpoNumString) => {
     const sanitizedValue = nonExpoNumString
@@ -176,13 +225,11 @@ export function sanitizeExponentialNumberString(numberString: string, func: (s: 
   }
 
   return numberString
-    .replace(/[eE]*$/g, "")
     .substring(0, firstE)
     .concat(numberString.slice(firstE).replace(/[eE]/g, ""))
     .split(/[eE]/)
     .map((section, i) => (i === 1 ? func(section.replace(/\./g, "")) : func(section)))
-    .join("e")
-    .replace(/^e/, "1e");
+    .join("e");
 }
 
 /**

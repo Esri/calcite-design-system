@@ -1,12 +1,121 @@
 import { h } from "@arcgis/lumina";
-import { describe } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
+import { page } from "vitest/browser";
 import { defaults, hidden, renders, disabled, themed, scalePropagates } from "../../tests/common";
 import { CSS } from "./resources";
 import { mockConsole } from "../../tests/utils/logging";
+import { TabTitle } from "./tab-title";
 
 describe("defaults", () => {
-  defaults(() => mount("calcite-tab-title"), [{ propertyName: "scale", defaultValue: "m" }]);
+  defaults(
+    () => mount("calcite-tab-title"),
+    [
+      { propertyName: "beforeClose", defaultValue: undefined },
+      { propertyName: "scale", defaultValue: "m" },
+    ],
+  );
+});
+
+describe("beforeClose", () => {
+  async function mountClosableTabs(onClose?: (event: CustomEvent) => void) {
+    const { el: tabs, reRender } = await mount(
+      <calcite-tabs last-tab-closable>
+        <calcite-tab-nav slot="title-group">
+          <calcite-tab-title
+            closable
+            id="before-close-title-1"
+            oncalciteTabsClose={onClose}
+            selected
+          >
+            First tab
+          </calcite-tab-title>
+          <calcite-tab-title closable id="before-close-title-2" oncalciteTabsClose={onClose}>
+            Second tab
+          </calcite-tab-title>
+        </calcite-tab-nav>
+        <calcite-tab id="before-close-tab-1" selected>
+          First tab content
+        </calcite-tab>
+        <calcite-tab id="before-close-tab-2">Second tab content</calcite-tab>
+      </calcite-tabs>,
+    );
+
+    return {
+      firstTitle: tabs.querySelector<TabTitle["el"]>("#before-close-title-1")!,
+      secondTitle: tabs.querySelector<TabTitle["el"]>("#before-close-title-2")!,
+      reRender,
+    };
+  }
+
+  it("waits for approval before closing and emitting close events", async () => {
+    const close = vi.fn();
+    const { firstTitle, secondTitle } = await mountClosableTabs(close);
+    const closeTitle1 = page.getBySelector("#before-close-title-1");
+    const approval = Promise.withResolvers<void>();
+    const beforeClose = vi.fn(() => approval.promise);
+    firstTitle.beforeClose = beforeClose;
+
+    await closeTitle1.getByRole("button", { name: "Close" }).click({ clickCount: 2 });
+
+    expect(beforeClose).toHaveBeenCalledTimes(1);
+    expect(firstTitle.closed).toBe(false);
+    expect(firstTitle.selected).toBe(true);
+    expect(secondTitle.selected).toBe(false);
+    expect(close).not.toHaveBeenCalled();
+
+    approval.resolve();
+
+    await expect.element(closeTitle1).toHaveAttribute("closed");
+    await expect.poll(() => close.mock.calls.length).toBe(1);
+    await expect.poll(() => secondTitle.selected).toBe(true);
+    expect(firstTitle.selected).toBe(false);
+  });
+
+  it("does not close after a pending request is superseded by reopening", async () => {
+    const close = vi.fn();
+    const { firstTitle, secondTitle, reRender } = await mountClosableTabs(close);
+    const approval = Promise.withResolvers<void>();
+    const beforeClose = vi.fn(() => approval.promise);
+    firstTitle.beforeClose = beforeClose;
+
+    await page
+      .getBySelector("#before-close-title-1")
+      .getByRole("button", { name: "Close" })
+      .click();
+    expect(beforeClose).toHaveBeenCalledTimes(1);
+
+    firstTitle.closed = false;
+    approval.resolve();
+    await reRender();
+
+    expect(firstTitle.closed).toBe(false);
+    expect(firstTitle.selected).toBe(true);
+    expect(secondTitle.selected).toBe(false);
+    expect(close).not.toHaveBeenCalled();
+    await expect.element(page.elementLocator(firstTitle)).not.toHaveAttribute("closed");
+  });
+
+  it("keeps the title open without emitting close events when approval is rejected", async () => {
+    const close = vi.fn();
+    const { firstTitle, secondTitle } = await mountClosableTabs(close);
+    const beforeClose = vi.fn(async () => {
+      throw new Error("Close canceled");
+    });
+    firstTitle.beforeClose = beforeClose;
+
+    await page
+      .getBySelector("#before-close-title-1")
+      .getByRole("button", { name: "Close" })
+      .click();
+
+    expect(beforeClose).toHaveBeenCalledTimes(1);
+    expect(firstTitle.closed).toBe(false);
+    expect(firstTitle.selected).toBe(true);
+    expect(secondTitle.selected).toBe(false);
+    await expect.element(page.elementLocator(firstTitle)).not.toHaveAttribute("closed");
+    expect(close).not.toHaveBeenCalled();
+  });
 });
 
 describe("honors hidden attribute", () => {
@@ -96,7 +205,7 @@ describe("theme", () => {
     themed(
       () =>
         mount(
-          <calcite-tab-title closable selected>
+          <calcite-tab-title closable icon-end="3d-glasses" icon-start="layers" selected>
             yeah!
           </calcite-tab-title>,
         ),
@@ -135,33 +244,35 @@ describe("theme", () => {
   });
 
   describe("start/end icons", () => {
-    themed(
-      () =>
-        mount(
-          <calcite-tab-title icon-end="3d-glasses" icon-start="banana">
-            close me
-          </calcite-tab-title>,
-        ),
-      {
-        "--calcite-tab-icon-color-start": {
-          shadowSelector: `.${CSS.iconStart}`,
-          targetProp: "color",
+    describe("icon colors", () => {
+      themed(
+        () =>
+          mount(
+            <calcite-tab-title icon-end="3d-glasses" icon-start="banana">
+              close me
+            </calcite-tab-title>,
+          ),
+        {
+          "--calcite-tab-icon-color-start": {
+            shadowSelector: `.${CSS.iconStart}`,
+            targetProp: "color",
+          },
+          "--calcite-tab-icon-color-start-press": {
+            shadowSelector: `.${CSS.iconStart}`,
+            targetProp: "color",
+            state: { press: `calcite-tab-title >>> .${CSS.container}` },
+          },
+          "--calcite-tab-icon-color-end": {
+            shadowSelector: `.${CSS.iconEnd}`,
+            targetProp: "color",
+          },
+          "--calcite-tab-icon-color-end-press": {
+            shadowSelector: `.${CSS.iconEnd}`,
+            targetProp: "color",
+            state: { press: `calcite-tab-title >>> .${CSS.container}` },
+          },
         },
-        "--calcite-tab-icon-color-start-press": {
-          shadowSelector: `.${CSS.iconStart}`,
-          targetProp: "color",
-          state: { press: `calcite-tab-title >>> .${CSS.container}` },
-        },
-        "--calcite-tab-icon-color-end": {
-          shadowSelector: `.${CSS.iconEnd}`,
-          targetProp: "color",
-        },
-        "--calcite-tab-icon-color-end-press": {
-          shadowSelector: `.${CSS.iconEnd}`,
-          targetProp: "color",
-          state: { press: `calcite-tab-title >>> .${CSS.container}` },
-        },
-      },
-    );
+      );
+    });
   });
 });

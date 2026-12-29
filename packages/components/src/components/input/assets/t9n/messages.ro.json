@@ -2,5 +2,8 @@
   "cancelInlineEditing": "Anulare",
   "clear": "Golire valoare",
   "confirmInlineEditingChanges": "Salvare",
-  "enableInlineEditing": "Editare"
+  "enableInlineEditing": "Editare",
+  "invalidNumber": "Introduceți un număr.",
+  "loading": "Se încarcă",
+  "required": "Obligatoriu"
 }

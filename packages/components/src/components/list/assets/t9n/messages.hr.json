@@ -1,4 +1,7 @@
 {
+  "close": "Zatvori",
+  "collapse": "Sažmi",
+  "expand": "Proširi",
   "filterEnabled": "Filtar omogućen.",
   "total": "Ukupno stavki: {count}."
 }

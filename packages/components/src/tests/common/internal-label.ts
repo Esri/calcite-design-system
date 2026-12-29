@@ -27,10 +27,7 @@ async function expectLabelText(expected: string): Promise<void> {
 }
 
 async function expectRequiredIndicator(): Promise<void> {
-  const indicator = page.getByTitle(`Required`);
-
-  await expect.element(indicator).not.toBeNull();
-  await expect.element(indicator).toHaveTextContent("*");
+  await expect.element(page.getByTitle("Required")).toHaveTextContent("*");
 }
 
 /**
@@ -45,7 +42,7 @@ async function expectRequiredIndicator(): Promise<void> {
  */
 export function internalLabel(setUp: () => ReturnType<typeof mount>): void {
   it("renders an internal label", async () => {
-    const { el, component, reRender } = await setUp();
+    const { el, reRender } = await setUp();
 
     if (hasLabelText(el)) {
       el.labelText = "Test Label";

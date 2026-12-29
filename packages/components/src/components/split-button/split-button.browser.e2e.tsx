@@ -123,6 +123,18 @@ describe("defaults", () => {
         propertyName: "scale",
         defaultValue: "m",
       },
+      {
+        propertyName: "kind",
+        defaultValue: "brand",
+      },
+      {
+        propertyName: "dropdownIconType",
+        defaultValue: "chevron",
+      },
+      {
+        propertyName: "width",
+        defaultValue: "auto",
+      },
     ],
   );
 });

@@ -2,5 +2,8 @@
   "cancelInlineEditing": "Tühista",
   "clear": "Eemalda väärtus",
   "confirmInlineEditingChanges": "Salvesta",
-  "enableInlineEditing": "Muuda"
+  "enableInlineEditing": "Muuda",
+  "invalidNumber": "Sisestage arv.",
+  "loading": "Laadimine",
+  "required": "Nõutud"
 }

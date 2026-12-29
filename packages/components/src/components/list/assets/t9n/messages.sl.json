@@ -1,4 +1,7 @@
 {
+  "close": "Zapri",
+  "collapse": "Strni",
+  "expand": "Razširi",
   "filterEnabled": "Filter je omogočen.",
   "total": "Skupaj elementov: {count}."
 }

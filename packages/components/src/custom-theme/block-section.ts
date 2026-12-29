@@ -1,5 +1,5 @@
 import "../components/block-section/block-section";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const blockSectionTokens = {
   calciteBlockSectionBackgroundColor: "",
@@ -11,7 +11,7 @@ export const blockSectionTokens = {
 };
 
 export const blockSection = html`
-  <calcite-block-section text="Planes" open icon-end="pen" icon-start="pen" text="a block-section">
+  <calcite-block-section text="Planes" expanded icon-end="pen" icon-start="pen" text="a block-section">
     <p>Block section content</p>
   </calcite-block-section>
 `;

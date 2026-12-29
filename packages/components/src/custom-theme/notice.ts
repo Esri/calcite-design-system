@@ -1,11 +1,10 @@
 import "../components/notice/notice";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const noticeTokens = {
   calciteNoticeBackgroundColor: "",
   calciteNoticeBorderColor: "",
   calciteNoticeCloseBackgroundColor: "",
-  calciteNoticeCloseBackgroundColorFocus: "",
   calciteNoticeCloseBackgroundColorHover: "",
   calciteNoticeCloseBackgroundColorPress: "",
   calciteNoticeCloseTextColorHover: "",

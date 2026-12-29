@@ -1,6 +1,6 @@
 import "../components/block/block";
 import "../components/icon/icon";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const blockTokens = {
   calciteBlockBorderColor: "",
@@ -8,9 +8,7 @@ export const blockTokens = {
   calciteBlockBackgroundColor: "",
   calciteBlockHeaderBackgroundColor: "",
   calciteBlockHeaderBackgroundColorHover: "",
-  calciteBlockTextColor: "",
   calciteBlockHeadingTextColor: "",
-  calciteBlockHeadingTextColorPress: "",
   calciteBlockDescriptionTextColor: "",
   calciteBlockIconColor: "",
   calciteBlockIconColorHover: "",
@@ -23,7 +21,7 @@ export const blockTokens = {
 export const block = html` <calcite-block
   heading="heading"
   description="description"
-  open
+  expanded
   expandable
   icon-end="pen"
   icon-start="pen"

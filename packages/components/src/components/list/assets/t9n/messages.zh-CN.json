@@ -1,4 +1,7 @@
 {
+  "close": "关闭",
+  "collapse": "折叠",
+  "expand": "展开",
   "filterEnabled": "已启用过滤器。",
   "total": "总项目数：{count}。"
 }

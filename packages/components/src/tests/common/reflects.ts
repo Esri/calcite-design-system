@@ -18,9 +18,9 @@ type ShorthandReflectProps<E extends HTMLElement> = {
  *
  * @example
  * describe("reflects", () => {
- *   reflects("calcite-action-bar", [
+ *   reflects(() => mount("calcite-action-bar"), [
  *     {
- *       propertyName: "expandDisabled",
+ *       propertyName: "expandToggleDisabled",
  *       value: true
  *     },
  *     {
@@ -32,8 +32,8 @@ type ShorthandReflectProps<E extends HTMLElement> = {
  *
  * @example <caption>using shorthand</caption>
  * describe("reflects", () => {
- *   reflects("calcite-action-bar", {
- *     expandDisabled: true,
+ *   reflects(() => mount("calcite-action-bar"), {
+ *     expandToggleDisabled: true,
  *     expanded: true
  *    });
  * });
@@ -51,31 +51,28 @@ export function reflects<
   const cases = propValuePairs.map(({ propertyName, value }) => [propertyName, value] as const);
 
   it.each(cases)("%s", async (propertyName, value) => {
-    const { el: setupEl, reRender } = await setUp();
+    const { el: setupEl } = await setUp();
     const el = setupEl as ElementProps;
     const attrName = propToAttr(propertyName);
 
     Object.assign(el, { [propertyName]: value });
-    await reRender();
-
-    const matches = el.matches(`[${attrName}]`);
-    expect(matches).toBe(true);
-
-    if (typeof value === "boolean") {
-      const getExpectedValue = (propValue: boolean): string | null => (propValue ? "" : null);
-      const negated = !value;
-
-      Object.assign(el, { [propertyName]: negated });
-      await reRender();
-
-      // eslint-disable-next-line vitest/no-conditional-expect -- assertion depends on test helper config
-      expect(el.getAttribute(attrName)).toBe(getExpectedValue(negated));
-
-      Object.assign(el, { [propertyName]: value });
-      await reRender();
-
-      // eslint-disable-next-line vitest/no-conditional-expect -- assertion depends on test helper config
-      expect(el.getAttribute(attrName)).toBe(getExpectedValue(value));
-    }
+    await expect.element(el).toHaveAttribute(attrName);
   });
+
+  it.each(cases.filter(([, value]) => typeof value === "boolean"))(
+    "%s reflects boolean changes",
+    async (propertyName) => {
+      const { el } = await setUp();
+      const attrName = propToAttr(propertyName);
+
+      Object.assign(el, { [propertyName]: true });
+      await expect.element(el).toHaveAttribute(attrName, "");
+
+      Object.assign(el, { [propertyName]: false });
+      await expect.element(el).not.toHaveAttribute(attrName);
+
+      Object.assign(el, { [propertyName]: true });
+      await expect.element(el).toHaveAttribute(attrName, "");
+    },
+  );
 }

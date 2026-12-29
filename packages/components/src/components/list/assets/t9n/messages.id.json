@@ -1,4 +1,7 @@
 {
+  "close": "Tutup",
+  "collapse": "Ciutkan",
+  "expand": "Bentang",
   "filterEnabled": "Filter diaktifkan",
   "total": "Item total: {count}."
 }

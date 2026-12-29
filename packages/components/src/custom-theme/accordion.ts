@@ -1,6 +1,6 @@
 import "../components/accordion-item/accordion-item";
 import "../components/accordion/accordion";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 import { accordionItem } from "./accordion-item";
 import { tree } from "./tree";
 
@@ -14,7 +14,7 @@ export const accordionTokens = {
 
 export const accordion = html`<style>
     calcite-accordion-item:hover {
-      --calcite-accordion-item-background-color: white;
+      --calcite-accordion-background-color: white;
     }
     calcite-accordion-item[expanded] {
       --calcite-accordion-item-header-background-color: #ccc;

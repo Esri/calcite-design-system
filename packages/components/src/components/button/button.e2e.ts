@@ -1,7 +1,7 @@
 import { newE2EPage, E2EElement } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { describe, expect, it } from "vitest";
 import { GlobalTestProps } from "../../tests/utils/types";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { CSS } from "./resources";
 
 it("renders child element as disabled", async () => {
@@ -29,33 +29,21 @@ it("renders child element as disabled", async () => {
   expect(await elementAsLink.getProperty("disabled")).toBeUndefined();
 });
 
-it("renders as a button with default props", async () => {
+it("renders as a button when mounted without href", async () => {
   const page = await newE2EPage();
   await page.setContent(`<calcite-button>Continue</calcite-button>`);
 
-  const element = await page.find("calcite-button");
   const elementAsButton = await page.find("calcite-button >>> button");
   const elementAsLink = await page.find("calcite-button >>> a");
   const iconStart = await page.find(`calcite-button >>> .${CSS.iconStart}`);
   const iconEnd = await page.find(`calcite-button >>> .${CSS.iconEnd}`);
   const loader = await page.find(`calcite-button >>> .${CSS.buttonLoader} calcite-loader`);
 
-  expect(element).toEqualAttribute("kind", "brand");
-  expect(element).toEqualAttribute("appearance", "solid");
-  expect(element).toEqualAttribute("scale", "m");
-  expect(element).toEqualAttribute("width", "auto");
   expect(elementAsLink).toBeNull();
   expect(elementAsButton).not.toBeNull();
   expect(iconStart).toBeNull();
   expect(iconEnd).toBeNull();
   expect(loader).toBeNull();
-});
-
-it("should have aria-live attribute set to polite by default", async () => {
-  const page = await newE2EPage();
-  await page.setContent(`<calcite-button>Continue</calcite-button>`);
-  const button = await page.find("calcite-button >>> button");
-  expect(button.getAttribute("aria-live")).toBe("polite");
 });
 
 it("should update childElType when href changes", async () => {
@@ -78,20 +66,15 @@ it("should update childElType when href changes", async () => {
   expect(elementAsLink).not.toBeNull();
 });
 
-it("renders as a link with default props", async () => {
+it("renders as a link when mounted with href", async () => {
   const page = await newE2EPage();
   await page.setContent(`<calcite-button href="/">Continue</calcite-button>`);
-  const element = await page.find("calcite-button");
   const elementAsButton = await page.find("calcite-button >>> button");
   const elementAsLink = await page.find("calcite-button >>> a");
   const iconStart = await page.find(`calcite-button >>> .${CSS.iconStart}`);
   const iconEnd = await page.find(`calcite-button >>> .${CSS.iconEnd}`);
   const loader = await page.find(`calcite-button >>> .${CSS.buttonLoader} calcite-loader`);
 
-  expect(element).toEqualAttribute("kind", "brand");
-  expect(element).toEqualAttribute("appearance", "solid");
-  expect(element).toEqualAttribute("scale", "m");
-  expect(element).toEqualAttribute("width", "auto");
   expect(elementAsLink).not.toBeNull();
   expect(elementAsButton).toBeNull();
   expect(iconStart).toBeNull();

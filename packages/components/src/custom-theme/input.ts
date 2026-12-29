@@ -1,5 +1,5 @@
 import "../components/input/input";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const inputTokens = {
   calciteInputPrefixSize: "",
@@ -23,14 +23,14 @@ export const inputTokens = {
   calciteInputPrefixTextColor: "",
   calciteInputSuffixBackgroundColor: "",
   calciteInputSuffixTextColor: "",
-  calciteInputInlineEditableBackgroundColorHover: "",
-  calciteInputInlineEditableControlBackgroundColor: "",
-  calciteInputInlineEditableControlBackgroundColorHover: "",
-  calciteInputInlineEditableControlBackgroundColorPress: "",
-  calciteInputInlineEditableControlCornerRadius: "",
-  calciteInputInlineEditableControlLoaderColor: "",
-  calciteInputInlineEditableControlTextColor: "",
-  calciteInputInlineEditableControlTextColorPress: "",
+  calciteInputInlineEditBackgroundColorHover: "",
+  calciteInputInlineEditControlBackgroundColor: "",
+  calciteInputInlineEditControlBackgroundColorHover: "",
+  calciteInputInlineEditControlBackgroundColorPress: "",
+  calciteInputInlineEditControlCornerRadius: "",
+  calciteInputInlineEditControlLoaderColor: "",
+  calciteInputInlineEditControlTextColor: "",
+  calciteInputInlineEditControlTextColorPress: "",
 };
 
 export const input = html`<calcite-input

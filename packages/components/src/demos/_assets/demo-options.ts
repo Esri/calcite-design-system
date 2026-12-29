@@ -1,4 +1,4 @@
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { DomSwapper } from "./demo-dom-swapper";
 
 class DemoOptions extends HTMLElement {
@@ -78,7 +78,8 @@ class DemoOptions extends HTMLElement {
   };
 
   handleToggleMode = (): void => {
-    document.body.classList.toggle("calcite-mode-dark");
+    const existingColorScheme = getComputedStyle(document.body).colorScheme;
+    document.body.style.colorScheme = existingColorScheme && existingColorScheme === "dark" ? "light" : "dark";
   };
 
   handleToggleDom = (event: Event): void => {

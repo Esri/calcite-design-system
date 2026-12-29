@@ -1,4 +1,4 @@
-import { CalciteIconPath, CalciteMultiPathEntry } from "@esri/calcite-ui-icons";
+import { IconPath, MultiPathEntry } from "@esri/calcite-ui-icons";
 import { PropertyValues, isServer } from "lit";
 import { LitElement, property, h, state, JsxNode } from "@arcgis/lumina";
 import { useDirection } from "@arcgis/lumina/controllers";
@@ -16,6 +16,18 @@ declare global {
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's color. Defaults to current color.
+     *
+     * @public
+     */
+    "--calcite-icon-color": "*";
+  }
+}
+
+/** @public */
 export class Icon extends LitElement {
   // #region Static Members
 
@@ -33,7 +45,7 @@ export class Icon extends LitElement {
 
   // #region State Properties
 
-  @state() private pathData?: CalciteIconPath;
+  @state() private pathData?: IconPath;
 
   @state() private visible = false;
 
@@ -41,25 +53,35 @@ export class Icon extends LitElement {
 
   // #region Public Properties
 
-  /** When `true` and the element direction is right-to-left (`"rtl"`), flips the component's `icon`. */
-  @property({
-    reflect: true,
-  })
+  /**
+   * When `true` and the element direction is right-to-left (`"rtl"`), flips the component's `icon`.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true })
   flipRtl = false;
 
   /**
-   * Specifies an icon to display.
-   *
+   * @public
+   * @copyDoc
    * @see [Calcite UI Icons](https://developers.arcgis.com/calcite-design-system/icons).
    */
   @property({ reflect: true }) icon?: IconName;
 
-  /** When `true`, preloads the `icon` data. */
-  @property({ reflect: true }) preload = false;
+  /**
+   * When `true`, preloads the `icon` data.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) preload = false;
 
-  /** Specifies the size of the component. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({
     reflect: true,
+    useDefault: true,
   })
   scale: Scale = "m";
 
@@ -67,6 +89,8 @@ export class Icon extends LitElement {
    * Specifies the component's accessible name.
    *
    * It is recommended to set this value if your icon is semantic.
+   *
+   * @public
    */
   @property() textLabel?: string;
 
@@ -181,7 +205,7 @@ export class Icon extends LitElement {
         width="100%"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {paths.map((path: string | CalciteMultiPathEntry) =>
+        {paths.map((path: string | MultiPathEntry) =>
           typeof path === "string" ? (
             <path d={path} />
           ) : (

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": false,
+    "noEmit": false,
+    "noEmitOnError": true,
+    "rootDir": "src/spriter",
+    "outDir": "lib/spriter"
+  },
+  "include": ["src/spriter/**/*.ts"]
+}

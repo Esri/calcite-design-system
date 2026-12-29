@@ -1,7 +1,7 @@
 import { newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { expect, it } from "vitest";
 
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { findAll } from "../../tests/utils/puppeteer";
 import { IDS as PanelIDS } from "../panel/resources";
 import type { Action } from "../action/action";
@@ -105,22 +105,22 @@ it("allows scrolling content", async () => {
   await page.setContent(html`
     <calcite-flow style="height: 300px">
       <calcite-flow-item heading="Flow heading" id="flowOrPanel">
-        <calcite-block heading="Block example" summary="Some subtext" expandable open>
+        <calcite-block heading="Block example" summary="Some subtext" expandable expanded>
           <calcite-notice open>
             <div slot="message">An excellent assortment of content.</div>
           </calcite-notice>
         </calcite-block>
-        <calcite-block heading="Block example" summary="Some subtext" expandable open>
+        <calcite-block heading="Block example" summary="Some subtext" expandable expanded>
           <calcite-notice open>
             <div slot="message">An excellent assortment of content.</div>
           </calcite-notice>
         </calcite-block>
-        <calcite-block heading="Block example" summary="Some subtext" expandable open>
+        <calcite-block heading="Block example" summary="Some subtext" expandable expanded>
           <calcite-notice open>
             <div slot="message">An excellent assortment of content.</div>
           </calcite-notice>
         </calcite-block>
-        <calcite-block heading="Block example" summary="Some subtext" expandable open>
+        <calcite-block heading="Block example" summary="Some subtext" expandable expanded>
           <calcite-notice open>
             <div slot="message">An excellent assortment of content.</div>
           </calcite-notice>

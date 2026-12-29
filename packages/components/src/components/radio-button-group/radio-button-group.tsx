@@ -17,7 +17,7 @@ import { Validation } from "../functional/Validation";
 import { useT9n } from "../../controllers/useT9n";
 import { IconName } from "../icon/types";
 import type { RadioButton } from "../radio-button/radio-button";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import { CSS, IDS } from "./resources";
 import T9nStrings from "./assets/t9n/messages.en.json";
 import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
@@ -30,11 +30,51 @@ declare global {
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the space between slotted components in the component.
+     *
+     * @public
+     */
+    "--calcite-radio-button-group-gap": "*";
+    /**
+     * Specifies the margin spacing at the top of the `calcite-input-message`.
+     *
+     * @public
+     */
+    "--calcite-radio-button-input-message-spacing": "*";
+  }
+}
+
+/** @public */
+interface RadioButtonGroupSlots {
+  /**
+   * A slot for adding `calcite-radio-button`s.
+   *
+   * @public
+   */
+  "": Node[];
+  /**
+   * A slot for rendering content next to the component's `labelText`.
+   *
+   * @public
+   */
+  "label-content": Node[];
+}
+
 /**
- * @slot - A slot for adding `calcite-radio-button`s.
- * @slot label-content - A slot for rendering content next to the component's `labelText`.
+ * @public
+ * @docGroup Radio Button
  */
 export class RadioButtonGroup extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: RadioButtonGroupSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = styles;
@@ -45,8 +85,6 @@ export class RadioButtonGroup extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>();
 
@@ -57,7 +95,7 @@ export class RadioButtonGroup extends LitElement {
 
   private mutationObserver = createObserver("mutation", () => this.passPropsToRadioButtons());
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private _disabled = false;
 
@@ -73,8 +111,11 @@ export class RadioButtonGroup extends LitElement {
 
   //#region Public Properties
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
-  @property({ reflect: true })
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true })
   get disabled(): boolean {
     return this._disabled;
   }
@@ -83,18 +124,31 @@ export class RadioButtonGroup extends LitElement {
     this.disabledWasSet = true;
   }
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() labelText?: string;
 
-  /** Specifies the layout of the component. */
-  @property({ reflect: true }) layout: Extract<"horizontal" | "vertical", Layout> = "horizontal";
+  /**
+   * Specifies the layout of the component.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    "horizontal" | "vertical",
+    Layout
+  > = "horizontal";
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: Pick<typeof this.messagesCommon._overrides, "required">;
 
   /**
+   * @public
    * @copyDoc
-   *
    * @required
    */
   @property({ reflect: true }) name!: string;
@@ -102,26 +156,42 @@ export class RadioButtonGroup extends LitElement {
   /**
    * When `true` and the component resides in a form,
    * the component must have a value in order for the form to submit.
+   *
+   * @public
    */
-  @property({ reflect: true }) required = false;
-
-  /** Specifies the size of the component. */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
-   * Specifies the component's selected item.
-   *
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
+
+  /**
+   * @public
    * @readonly
+   * @copyDoc
    */
   @property() selectedItem: RadioButton["el"] | null = null;
 
-  /** Specifies the status of the validation message. */
-  @property({ reflect: true }) status: Status = "idle";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
-  /** Specifies the validation icon to display under the component. */
+  /**
+   * Specifies the validation icon to display under the component.
+   *
+   * @public
+   */
   @property({ reflect: true, converter: stringOrBoolean }) validationIcon?: IconName | boolean;
 
-  /** Specifies the validation message to display under the component. */
+  /**
+   * Specifies the validation message to display under the component.
+   *
+   * @public
+   */
   @property() validationMessage?: string;
 
   //#endregion
@@ -131,8 +201,8 @@ export class RadioButtonGroup extends LitElement {
   /**
    * Sets focus on the fist focusable `calcite-radio-button` element in the component.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -148,7 +218,11 @@ export class RadioButtonGroup extends LitElement {
 
   //#region Events
 
-  /** Fires when the component has changed. */
+  /**
+   * Fires when the component has changed.
+   *
+   * @public
+   */
   calciteRadioButtonGroupChange = createEvent({ cancelable: false });
 
   //#endregion

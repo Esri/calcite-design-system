@@ -5,9 +5,7 @@
 CHANGELOG.md                                        @jcfranco @isaacbraun @geospatialem
 .github/                                            @jcfranco @isaacbraun @geospatialem @benelan
 support/                                            @jcfranco @benelan
-/packages/components-react                          @jcfranco @benelan
 /packages/eslint-plugin-components                  @jcfranco
 /packages/design-tokens                             @matgalla
-/packages/components/src/components/*/*.scss        @Esri/calcite-pes
-/packages/components/src/components/*/assets/t9n/*  @anveshmekala @benelan @jcfranco
-t9nmanifest.txt                                     @anveshmekala @benelan @jcfranco
+/packages/components/src/components/*/assets/t9n/*  @anveshmekala @jcfranco
+t9nmanifest.txt                                     @anveshmekala @jcfranco

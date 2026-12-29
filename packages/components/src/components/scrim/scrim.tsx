@@ -15,8 +15,42 @@ declare global {
   }
 }
 
-/** @slot - A slot for adding custom content, primarily loading information. */
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-scrim-background": "*";
+    /**
+     * Specifies the size of the loading indicator. When omitted, the size adapts to the component's dimensions.
+     *
+     * @public
+     */
+    "--calcite-scrim-loader-size": "*";
+  }
+}
+
+/** @public */
+interface ScrimSlots {
+  /**
+   * A slot for adding custom content, primarily loading information.
+   *
+   * @public
+   */
+  "": Node[];
+}
+
+/** @public */
 export class Scrim extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: ScrimSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = styles;
@@ -31,8 +65,6 @@ export class Scrim extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
@@ -42,17 +74,31 @@ export class Scrim extends LitElement {
 
   @state() hasContent = false;
 
-  @state() loaderScale?: Scale;
+  @state() autoLoaderScale?: Scale;
 
   //#endregion
 
   //#region Public Properties
 
-  /** When `true`, a busy indicator is displayed. */
-  @property({ reflect: true }) loading = false;
+  /**
+   * Specifies the text displayed by the loader.
+   *
+   * @public
+   */
+  @property() loaderText?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: Pick<typeof this.messagesCommon._overrides, "loading">;
+  /**
+   * When `true`, a busy indicator is displayed.
+   *
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   //#endregion
 
@@ -87,7 +133,7 @@ export class Scrim extends LitElement {
   private handleResize(): void {
     const { el } = this;
 
-    this.loaderScale = this.getScale(Math.min(el.clientHeight, el.clientWidth) ?? 0);
+    this.autoLoaderScale = this.getScale(Math.min(el.clientHeight, el.clientWidth) ?? 0);
   }
 
   //#endregion
@@ -95,16 +141,13 @@ export class Scrim extends LitElement {
   //#region Rendering
 
   override render(): JsxNode {
-    const { hasContent, loading, loaderScale } = this;
+    const { hasContent, loading, messagesCommon } = this;
+    const loaderScale = this.autoLoaderScale;
 
     return (
       <div class={CSS.scrim}>
         {loading && loaderScale ? (
-          <calcite-loader
-            label={this.messagesCommon.loading}
-            ref={this.loaderRef}
-            scale={loaderScale}
-          />
+          <calcite-loader label={messagesCommon.loading} ref={this.loaderRef} scale={loaderScale} />
         ) : null}
         <div class={CSS.content} hidden={!hasContent}>
           <slot onSlotChange={this.handleDefaultSlotChange} />

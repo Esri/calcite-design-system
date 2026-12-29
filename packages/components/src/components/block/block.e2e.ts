@@ -1,10 +1,10 @@
 import { newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { describe, expect, it } from "vitest";
 
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { skipAnimations } from "../../tests/utils/puppeteer";
 import { mockConsole } from "../../tests/utils/logging";
-import { CSS, IDS, SLOTS } from "./resources";
+import { CSS, SLOTS } from "./resources";
 
 mockConsole();
 
@@ -36,28 +36,6 @@ it("has a loading state", async () => {
   expect(await page.find("calcite-block >>> calcite-scrim")).toBeTruthy();
 });
 
-it("can display/hide content", async () => {
-  const page = await newE2EPage();
-  await page.setContent(
-    html`<calcite-block heading="heading" description="description"><div>Hello world!</div></calcite-block>`,
-  );
-  await skipAnimations(page);
-
-  const element = await page.find("calcite-block");
-  const content = await page.find(`calcite-block >>> #${IDS.content}`);
-  expect(await element.getProperty("expanded")).toBe(false);
-  expect(await content.isVisible()).toBe(false);
-
-  element.setProperty("expanded", true);
-  await page.waitForChanges();
-  expect(await content.isVisible()).toBe(true);
-
-  element.setProperty("expanded", false);
-  await page.waitForChanges();
-
-  expect(await content.isVisible()).toBe(false);
-});
-
 it("allows toggling its content", async () => {
   const heading = "heading";
   const page = await newE2EPage();
@@ -66,52 +44,33 @@ it("allows toggling its content", async () => {
   const messages = await import("../../../assets/common/t9n/messages.json");
 
   const element = await page.find("calcite-block");
-  const toggleSpy = await element.spyOnEvent("calciteBlockToggle");
-  const openSpy = await element.spyOnEvent("calciteBlockOpen");
-  const closeSpy = await element.spyOnEvent("calciteBlockClose");
+  const expandSpy = await element.spyOnEvent("calciteBlockExpand");
+  const collapseSpy = await element.spyOnEvent("calciteBlockCollapse");
 
   const toggle = await page.find(`calcite-block >>> .${CSS.toggle}`);
 
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
   expect(toggle.getAttribute("title")).toBe(messages.expand);
 
-  const openEventSpy = await element.spyOnEvent("calciteBlockOpen");
+  const expandEventSpy = await element.spyOnEvent("calciteBlockExpand");
   await toggle.click();
-  await openEventSpy.next();
+  await expandEventSpy.next();
 
-  expect(toggleSpy).toHaveReceivedEventTimes(1);
-  expect(openSpy).toHaveReceivedEventTimes(1);
+  expect(expandSpy).toHaveReceivedEventTimes(1);
+  expect(collapseSpy).toHaveReceivedEventTimes(0);
   expect(await element.getProperty("expanded")).toBe(true);
   expect(toggle.getAttribute("aria-expanded")).toBe("true");
   expect(toggle.getAttribute("title")).toBe(messages.collapse);
 
-  const closeEventSpy = await element.spyOnEvent("calciteBlockClose");
+  const collapseEventSpy = await element.spyOnEvent("calciteBlockCollapse");
   await toggle.click();
-  await closeEventSpy.next();
+  await collapseEventSpy.next();
 
-  expect(toggleSpy).toHaveReceivedEventTimes(2);
-  expect(closeSpy).toHaveReceivedEventTimes(1);
+  expect(expandSpy).toHaveReceivedEventTimes(1);
+  expect(collapseSpy).toHaveReceivedEventTimes(1);
   expect(await element.getProperty("expanded")).toBe(false);
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
   expect(toggle.getAttribute("title")).toBe(messages.expand);
-});
-
-// Broader functionality related to the 'expanded' prop is covered in the `expanded` tests.
-it("should map deprecated 'open' prop to 'expanded' prop", async () => {
-  const page = await newE2EPage({
-    html: html`<calcite-block></calcite-block>`,
-  });
-  const block = await page.find("calcite-block");
-
-  expect(await block.getProperty("expanded")).toBe(false);
-
-  block.setProperty("open", true);
-  await page.waitForChanges();
-  expect(await block.getProperty("expanded")).toBe(true);
-
-  block.setProperty("open", false);
-  await page.waitForChanges();
-  expect(await block.getProperty("expanded")).toBe(false);
 });
 
 it("should map deprecated 'collapsible' prop to 'expandable' prop", async () => {
@@ -142,7 +101,7 @@ describe("header", () => {
     expect(heading.innerText).toBe("test-heading");
 
     const description = await page.find(`calcite-block >>> .${CSS.description}`);
-    expect(description).toBeNull();
+    expect(await description.isVisible()).toBe(false);
   });
 
   it("renders a heading with optional description", async () => {

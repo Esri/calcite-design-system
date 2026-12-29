@@ -2,5 +2,8 @@
   "cancelInlineEditing": "Mégse",
   "clear": "Érték törlése",
   "confirmInlineEditingChanges": "Mentés",
-  "enableInlineEditing": "Szerkesztés"
+  "enableInlineEditing": "Szerkesztés",
+  "invalidNumber": "Adjon meg egy számot.",
+  "loading": "Betöltés",
+  "required": "Szükséges"
 }

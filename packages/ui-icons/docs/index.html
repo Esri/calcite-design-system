@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width" />
     <title>Calcite UI Icons</title>
     <meta name="description" content="Searchable library of SVG icons for the Calcite design system" />
-    <link rel="stylesheet" href="./resources/calcite-web.min.css" />
     <style>
       .icon-select * {
         pointer-events: none;
@@ -48,7 +47,7 @@
             <div class="column-12">
               <p class="trailer-half">
                 <!-- x-release-please-start-version -->
-                Version <span class="js-version margin-right-2">4.5.0</span>
+                Version <span class="js-version margin-right-2">4.6.0</span>
                 <!-- x-release-please-end -->
                 <a href="https://github.com/esri/calcite-ui-icons/" class="link-white"
                   >View on GitHub
@@ -156,10 +155,6 @@
       </div>
     </div>
 
-    <!-- get calcite-web js from the cdn (use latest version) -->
-    <script src="./resources/calcite-web.min.js"></script>
-
-    <!-- start up app -->
-    <script src="./app.js"></script>
+    <script type="module" src="./app.ts"></script>
   </body>
 </html>

@@ -2,5 +2,8 @@
   "cancelInlineEditing": "Avbryt",
   "clear": "Rensa värde",
   "confirmInlineEditingChanges": "Spara",
-  "enableInlineEditing": "Redigera"
+  "enableInlineEditing": "Redigera",
+  "invalidNumber": "Ange ett tal.",
+  "loading": "Läser in",
+  "required": "Obligatoriskt"
 }

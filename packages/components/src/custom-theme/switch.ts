@@ -1,14 +1,11 @@
 import "../components/label/label";
 import "../components/switch/switch";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const switchTokens = {
   calciteSwitchBackgroundColor: "",
   calciteSwitchBackgroundColorHover: "",
-  calciteSwitchBorderColor: "",
-  calciteSwitchHandleBorderColor: "",
   calciteSwitchHandleBackgroundColor: "",
-  calciteSwitchHandleShadow: "",
   calciteSwitchCornerRadius: "",
 };
 

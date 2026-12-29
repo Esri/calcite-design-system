@@ -1,4 +1,7 @@
 {
+  "close": "Kapat",
+  "collapse": "Daralt",
+  "expand": "Genişlet",
   "filterEnabled": "Filtre etkin.",
   "total": "Toplam öge sayısı: {count}."
 }

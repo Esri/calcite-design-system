@@ -2,5 +2,8 @@
   "cancelInlineEditing": "Отмена",
   "clear": "Очистить значение",
   "confirmInlineEditingChanges": "Сохранить",
-  "enableInlineEditing": "Редактировать"
+  "enableInlineEditing": "Редактировать",
+  "invalidNumber": "Введите число.",
+  "loading": "Загрузка",
+  "required": "Обязательное"
 }

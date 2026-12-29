@@ -2,5 +2,8 @@
   "cancelInlineEditing": "Hủy bỏ",
   "clear": "Xóa giá trị",
   "confirmInlineEditingChanges": "Lưu",
-  "enableInlineEditing": "Chỉnh sửa"
+  "enableInlineEditing": "Chỉnh sửa",
+  "invalidNumber": "Vui lòng nhập một số.",
+  "loading": "Đang tải",
+  "required": "Bắt buộc"
 }

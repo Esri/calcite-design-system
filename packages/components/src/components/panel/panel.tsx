@@ -25,12 +25,12 @@ import {
   FlipPlacement,
   LogicalPlacement,
   OverlayPositioning,
-} from "../../utils/floating-ui";
+} from "../../controllers/useFloatingUi";
 import { CollapseDirection, Scale } from "../types";
 import { useT9n } from "../../controllers/useT9n";
 import type { Alert } from "../alert/alert";
 import { isActionBar } from "../action-bar/resources";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import { IconName } from "../icon/types";
 import { styles as headerStyles } from "../../styles/component/header.scss";
 import { useInteractive } from "../../controllers/useInteractive";
@@ -46,25 +46,248 @@ declare global {
   }
 }
 
-/**
- * @slot - A slot for adding custom content.
- * @slot action-bar - A slot for adding a `calcite-action-bar` to the component.
- * @slot alerts - A slot for adding `calcite-alert`s to the component.
- * @slot content-bottom - A slot for adding content below the unnamed (default) slot and above the footer slot (if populated).
- * @slot content-top - A slot for adding content above the unnamed (default) slot and below the action-bar slot (if populated).
- * @slot header-top - A slot for adding custom content above the header actions and content.
- * @slot header-actions-start - A slot for adding actions or content to the start side of the header.
- * @slot header-actions-end - A slot for adding actions or content to the end side of the header.
- * @slot header-content - A slot for adding custom content to the header.
- * @slot header-menu-actions - A slot for adding an overflow menu with actions inside a `calcite-dropdown`.
- * @slot heading - A slot for adding content to the heading area of the default header. Takes precedence over the `heading` property.
- * @slot description - A slot for adding content to the description area of the default header. Takes precedence over the `description` property.
- * @slot fab - A slot for adding a `calcite-fab` (floating action button) to perform an action.
- * @slot footer - A slot for adding custom content to the component's footer. Should not be used with the `"footer-start"` or `"footer-end"` slots.
- * @slot footer-end - A slot for adding custom content to a trailing footer. Should not be used with the `"footer"` slot.
- * @slot footer-start - A slot for adding custom content to a leading footer. Should not be used with the `"footer"` slot.
- */
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's corner radius.
+     *
+     * @public
+     */
+    "--calcite-panel-corner-radius": "*";
+    /**
+     * Specifies the text color of the component's `heading`.
+     *
+     * @public
+     */
+    "--calcite-panel-heading-text-color": "*";
+    /**
+     * Specifies the color of the component's icon.
+     *
+     * @public
+     */
+    "--calcite-panel-icon-color": "*";
+    /**
+     * Specifies the text color of the component's `description`.
+     *
+     * @public
+     */
+    "--calcite-panel-description-text-color": "*";
+    /**
+     * Specifies the component's border color.
+     *
+     * @public
+     */
+    "--calcite-panel-border-color": "*";
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-panel-background-color": "*";
+    /**
+     * Specifies the size of the loading indicator. When omitted, the size adapts to the component's dimensions.
+     *
+     * @public
+     */
+    "--calcite-panel-loader-size": "*";
+    /**
+     * Specifies the padding of the component's `content-top` slot.
+     *
+     * @public
+     */
+    "--calcite-panel-content-top-space": "*";
+    /**
+     * Specifies the padding of the component's `content-bottom` slot.
+     *
+     * @public
+     */
+    "--calcite-panel-content-bottom-space": "*";
+    /**
+     * Specifies the padding of the component's `header-top` slot.
+     *
+     * @public
+     */
+    "--calcite-panel-header-top-space": "*";
+    /**
+     * Specifies the background color of the component's header.
+     *
+     * @public
+     */
+    "--calcite-panel-header-background-color": "*";
+    /**
+     * Specifies the background color of the component's `closable`, `collapsible`, and elements slotted in `header-menu-actions`.
+     *
+     * @public
+     */
+    "--calcite-panel-header-action-background-color": "*";
+    /**
+     * Specifies the background color of the component's `closable`, `collapsible`, and elements slotted in `header-menu-actions` when hovered.
+     *
+     * @public
+     */
+    "--calcite-panel-header-action-background-color-hover": "*";
+    /**
+     * Specifies the background color of the component's `closable`, `collapsible`, and elements slotted in `header-menu-actions` when pressed.
+     *
+     * @public
+     */
+    "--calcite-panel-header-action-background-color-press": "*";
+    /**
+     * Specifies the text color of the component's `closable`, `collapsible`, and elements slotted in `header-menu-actions`.
+     *
+     * @public
+     */
+    "--calcite-panel-header-action-text-color": "*";
+    /**
+     * Specifies the text color of the component's `closable`, `collapsible`, and elements slotted in `header-menu-actions` when pressed or hovered.
+     *
+     * @public
+     */
+    "--calcite-panel-header-action-text-color-press": "*";
+    /**
+     * Specifies the background color of the component's footer.
+     *
+     * @public
+     */
+    "--calcite-panel-footer-background-color": "*";
+    /**
+     * Specifies the padding of the component's `unnamed (default)` slot.
+     *
+     * @public
+     */
+    "--calcite-panel-space": "*";
+    /**
+     * Specifies the padding of the component's `header-content` slot.
+     *
+     * @public
+     */
+    "--calcite-panel-header-content-space": "*";
+    /**
+     * Specifies the padding of the component's footer.
+     *
+     * @public
+     */
+    "--calcite-panel-footer-space": "*";
+    /**
+     * Specifies the border color of the component's internally rendered `calcite-popover`, which is rendered within a `calcite-action` menu when slotted `calcite-action`s are present in the `header-actions-end` slot. Applies to any slotted `calcite-popover`s.
+     *
+     * @public
+     */
+    "--calcite-popover-border-color": "*";
+  }
+}
+
+/** @public */
+interface PanelSlots {
+  /**
+   * A slot for adding custom content.
+   *
+   * @public
+   */
+  "": Node[];
+  /**
+   * A slot for adding a `calcite-action-bar` to the component.
+   *
+   * @deprecated in v6.0.0, removal target v7.0.0 - Use the `content-top` slot with `--calcite-panel-content-top-space` set to `0` instead. Set `layout` to `"horizontal"` on the slotted `calcite-action-bar`.
+   * @public
+   */
+  "action-bar": Node[];
+  /**
+   * A slot for adding `calcite-alert`s to the component.
+   *
+   * @public
+   */
+  alerts: Node[];
+  /**
+   * A slot for adding content below the unnamed (default) slot and above the footer slot (if populated).
+   *
+   * @public
+   */
+  "content-bottom": Node[];
+  /**
+   * A slot for adding content above the unnamed (default) slot and below the `action-bar` slot (if populated).
+   * A directly slotted `calcite-action-bar` has an `inline-size` of `100%`. Set its `layout` to `"horizontal"` and the component's `--calcite-panel-content-top-space` to `0` to match the `action-bar` slot.
+   *
+   * @public
+   */
+  "content-top": Node[];
+  /**
+   * A slot for adding custom content above the header actions and content.
+   *
+   * @public
+   */
+  "header-top": Node[];
+  /**
+   * A slot for adding actions or content to the start side of the header.
+   *
+   * @public
+   */
+  "header-actions-start": Node[];
+  /**
+   * A slot for adding actions or content to the end side of the header.
+   *
+   * @public
+   */
+  "header-actions-end": Node[];
+  /**
+   * A slot for adding custom content to the header.
+   *
+   * @public
+   */
+  "header-content": Node[];
+  /**
+   * A slot for adding an overflow menu with actions inside a `calcite-dropdown`.
+   *
+   * @public
+   */
+  "header-menu-actions": Node[];
+  /**
+   * A slot for adding content to the heading area of the default header. Takes precedence over the `heading` property.
+   *
+   * @public
+   */
+  heading: Node[];
+  /**
+   * A slot for adding content to the description area of the default header. Takes precedence over the `description` property.
+   *
+   * @public
+   */
+  description: Node[];
+  /**
+   * A slot for adding a `calcite-fab` (floating action button) to perform an action.
+   *
+   * @public
+   */
+  fab: Node[];
+  /**
+   * A slot for adding custom content to the component's footer. Should not be used with the `"footer-start"` or `"footer-end"` slots.
+   *
+   * @public
+   */
+  footer: Node[];
+  /**
+   * A slot for adding custom content to a trailing footer. Should not be used with the `"footer"` slot.
+   *
+   * @public
+   */
+  "footer-end": Node[];
+  /**
+   * A slot for adding custom content to a leading footer. Should not be used with the `"footer"` slot.
+   *
+   * @public
+   */
+  "footer-start": Node[];
+}
+
+/** @public */
 export class Panel extends LitElement {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: PanelSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static override styles = [headerStyles, styles];
@@ -81,14 +304,12 @@ export class Panel extends LitElement {
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
   private _closed = false;
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private focusTrapController = useFocusTrap<this>({
     focusTrapOptions: {
@@ -106,6 +327,21 @@ export class Panel extends LitElement {
 
   private interactiveContainer = useInteractive(this);
 
+  private get hasHeaderRow(): boolean {
+    return (
+      this.hasHeaderContent ||
+      !!this.heading ||
+      !!this.description ||
+      this.hasHeaderHeading ||
+      this.hasHeaderDescription ||
+      this.hasStartActions ||
+      this.hasEndActions ||
+      this.collapsible ||
+      this.closable ||
+      this.hasMenuItems
+    );
+  }
+
   //#endregion
 
   //#region State Properties
@@ -115,6 +351,8 @@ export class Panel extends LitElement {
   @state() hasContentBottom = false;
 
   @state() hasContentTop = false;
+
+  @state() hasContentTopActionBar = false;
 
   @state() hasEndActions = false;
 
@@ -144,14 +382,23 @@ export class Panel extends LitElement {
 
   //#region Public Properties
 
-  /** Passes a function to run before the component closes. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() beforeClose?: () => Promise<void>;
 
-  /** @copyDoc */
-  @property({ reflect: true }) closable = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) closable = false;
 
-  /** @copyDoc */
-  @property({ reflect: true })
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true })
   get closed(): boolean {
     return this._closed;
   }
@@ -162,97 +409,151 @@ export class Panel extends LitElement {
     }
   }
 
-  /** When `collapsible` is `true`, specifies the direction of the collapse icon. */
-  @property() collapseDirection: CollapseDirection = "down";
+  /**
+   * When `collapsible` is `true`, specifies the direction of the collapse icon.
+   *
+   * @public
+   */
+  @property({ useDefault: true }) collapseDirection: CollapseDirection = "down";
 
-  /** When `true`, hides the component's content area. */
-  @property({ reflect: true }) collapsed = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) collapsed = false;
 
-  /** When `true`, the component is collapsible. */
-  @property({ reflect: true }) collapsible = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) collapsible = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() description?: string;
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
-  @property({ reflect: true }) disabled = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   * @remarks Nonempty content assigned to the `heading` slot takes precedence over this property for the rendered heading.
+   */
   @property() heading?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
-  /** Specifies an icon to display. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) icon?: IconName;
 
-  /** When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`). */
-  @property({ reflect: true }) iconFlipRtl = false;
-
-  /** When `true`, a busy indicator is displayed. */
-  @property({ reflect: true }) loading = false;
-
   /**
-   * When `true`, enables focus trapping. Focus trapping is also prevented when `closed` or when `closable` is `false`.
-   * @private
+   * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) focusTrapEnabled = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
-   * Specifies custom focus trap configuration on the component.
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) loading = false;
+
+  /**
+   * Specifies the text displayed by the loader.
    *
-   * - `"allowOutsideClick"` allows outside clicks.
-   * - `"initialFocus"` enables initial focus.
-   * - `"returnFocusOnDeactivate"` returns focus when not active.
-   * - `"extraContainers"` specifies additional focusable elements external to the trap, such as 3rd-party components appending elements to the document body.
-   * - `"setReturnFocus"` customizes the element to which focus is returned when the trap is deactivated. Return `false` to prevent focus return, or `undefined` to use the default behavior (returning focus to the element focused before activation).
-   * @private
+   * @public
+   */
+  @property() loaderText?: string;
+
+  /**
+   * When `true`, enables focus trapping and dialog semantics on behalf of a parent component.
+   *
+   * @internal
+   */
+  @property({ useDefault: true }) focusTrapEnabledByParent = false;
+
+  /**
+   * When `true`, disables focus trapping and dialog semantics.
+   *
+   * @public
+   * @since 6.0
+   */
+  @property({ useDefault: true }) focusTrapDisabled = false;
+
+  /**
+   * @copyDoc
    */
   @property() focusTrapOptions?: Partial<FocusTrapOptions>;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() menuFlipPlacements?: FlipPlacement[];
 
-  /** When `true`, the action menu items in the `header-menu-actions` slot are open. */
-  @property({ reflect: true }) menuOpen = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) menuOpen = false;
 
-  /** Determines where the action menu will be positioned. */
-  @property({ reflect: true }) menuPlacement: LogicalPlacement = defaultEndMenuPlacement;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) menuPlacement: LogicalPlacement =
+    defaultEndMenuPlacement;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: Pick<
     typeof this.messagesCommon._overrides,
     "close" | "options" | "collapse" | "expand"
   >;
 
-  /** @copyDoc */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
-
-  /** Specifies the size of the component. */
-  @property({ reflect: true }) scale: Scale = "m";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
+   * @public
    * @copyDoc
-   *
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
+
+  /**
+   * @public
+   * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
   //#endregion
 
   //#region Public Methods
 
   /**
-   * Scrolls the component's content to a specified set of coordinates.
-   *
-   * @example
-   * myCalciteFlowItem.scrollContentTo({
-   *   left: 0, // Specifies the number of pixels along the X axis to scroll the window or element.
-   *   top: 0, // Specifies the number of pixels along the Y axis to scroll the window or element
-   *   behavior: "auto" // Specifies whether the scrolling should animate smoothly (smooth), or happen instantly in a single jump (auto, the default value).
-   * });
-   * @param options - allows specific coordinates to be defined.
-   * @returns promise that resolves once the content is scrolled to.
+   * @public
+   * @copyDoc
+   * @param options
    */
   @method()
   async scrollContentTo(options?: ScrollToOptions): Promise<void> {
@@ -262,8 +563,8 @@ export class Panel extends LitElement {
   /**
    * Sets focus on the component's first focusable element.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -272,10 +573,8 @@ export class Panel extends LitElement {
   }
 
   /**
-   * Updates the element(s) that are included in the focus-trap of the component.
-   *
-   * @param extraContainers - Additional elements to include in the focus trap. This is useful for including elements that may have related parts rendered outside the main focus trapping element.
-   * @private
+   * @copyDoc
+   * @param extraContainers
    */
   @method()
   async updateFocusTrapElements(
@@ -289,19 +588,39 @@ export class Panel extends LitElement {
 
   //#region Events
 
-  /** Fires when the close button is clicked. */
+  /**
+   * Fires when the close button is clicked.
+   *
+   * @public
+   */
   calcitePanelClose = createEvent({ cancelable: true });
 
-  /** Fires when the component's content area is collapsed. */
+  /**
+   * Fires when the component's content area is collapsed.
+   *
+   * @public
+   */
   calcitePanelCollapse = createEvent({ cancelable: false });
 
-  /** Fires when the component's content area is expanded. */
+  /**
+   * Fires when the component's content area is expanded.
+   *
+   * @public
+   */
   calcitePanelExpand = createEvent({ cancelable: false });
 
-  /** Fires when the content is scrolled. */
+  /**
+   * Fires when the content is scrolled.
+   *
+   * @public
+   */
   calcitePanelScroll = createEvent({ cancelable: false });
 
-  /** Fires when the collapse button is clicked. */
+  /**
+   * Fires when the collapse button is clicked.
+   *
+   * @public
+   */
   calcitePanelToggle = createEvent({ cancelable: false });
 
   //#endregion
@@ -315,7 +634,11 @@ export class Panel extends LitElement {
   }
 
   override willUpdate(changes: PropertyValues<this>): void {
-    if (changes.has("collapsed") && this.hasUpdated) {
+    if (
+      changes.has("collapsed") &&
+      changes.get("collapsed") !== this.collapsed &&
+      this.hasUpdated
+    ) {
       if (this.collapsed) {
         this.calcitePanelCollapse.emit();
       } else {
@@ -325,8 +648,13 @@ export class Panel extends LitElement {
   }
 
   override updated(changes: PropertyValues<this>): void {
-    if (changes.has("focusTrapEnabled") || changes.has("closable") || changes.has("closed")) {
-      if (!this.closed && this.closable && this.focusTrapEnabled) {
+    if (
+      changes.has("closable") ||
+      changes.has("closed") ||
+      changes.has("focusTrapDisabled") ||
+      changes.has("focusTrapEnabledByParent")
+    ) {
+      if (this.hasDialogBehavior) {
         this.focusTrapController.activate();
       } else {
         this.focusTrapController.deactivate();
@@ -344,7 +672,13 @@ export class Panel extends LitElement {
 
   /** When defined, provides a condition to disable focus trapping. When `true`, prevents focus trapping. */
   focusTrapDisabledOverride(): boolean {
-    return !this.focusTrapEnabled || !this.closable || this.closed;
+    return this.focusTrapDisabled || !this.hasDialogBehavior;
+  }
+
+  private get hasDialogBehavior(): boolean {
+    return (
+      !this.focusTrapDisabled && !this.closed && (this.closable || this.focusTrapEnabledByParent)
+    );
   }
 
   private async setClosedState(value: boolean): Promise<void> {
@@ -356,7 +690,9 @@ export class Panel extends LitElement {
       }
     }
 
+    const oldValue = this._closed;
     this._closed = value;
+    this.requestUpdate("closed", oldValue);
   }
 
   private resizeHandler(): void {
@@ -476,6 +812,7 @@ export class Panel extends LitElement {
 
   private contentTopSlotChangeHandler(event: Event): void {
     this.hasContentTop = slotChangeHasAssignedElement(event);
+    this.hasContentTopActionBar = slotChangeGetAssignedElements(event).some(isActionBar);
   }
 
   private setPanelScrollEl(el?: HTMLElement): void {
@@ -489,21 +826,6 @@ export class Panel extends LitElement {
         (el as Alert["el"]).embedded = true;
       }
     });
-  }
-
-  private get hasHeaderRow(): boolean {
-    return (
-      this.hasHeaderContent ||
-      !!this.heading ||
-      !!this.description ||
-      this.hasHeaderHeading ||
-      this.hasHeaderDescription ||
-      this.hasStartActions ||
-      this.hasEndActions ||
-      this.collapsible ||
-      this.closable ||
-      this.hasMenuItems
-    );
   }
 
   //#endregion
@@ -536,7 +858,12 @@ export class Panel extends LitElement {
     ) : null;
 
     const headingNode = (
-      <Heading class={CSS.heading} hidden={!showHeaderHeading} level={headingLevel}>
+      <Heading
+        class={CSS.heading}
+        hidden={!showHeaderHeading}
+        id={IDS.heading}
+        level={headingLevel}
+      >
         <slot
           hidden={!hasHeaderHeading}
           name={SLOTS.heading}
@@ -559,7 +886,10 @@ export class Panel extends LitElement {
 
     return (
       <div
-        class={{ [CSS.headerContent]: true, [CSS.headerNonSlottedContent]: true }}
+        class={{
+          [CSS.headerContent]: true,
+          [CSS.headerNonSlottedContent]: true,
+        }}
         hidden={hasHeaderContent || !showHeaderTextContent}
         key="header-content"
       >
@@ -739,7 +1069,7 @@ export class Panel extends LitElement {
     this.showHeaderContent = showHeaderContent;
 
     return (
-      <header
+      <div
         class={{
           [CSS.header]: true,
           [CSS.headerNoRow]: hasHeaderTop && !this.hasHeaderRow && !hasActionBar && !hasContentTop,
@@ -761,7 +1091,7 @@ export class Panel extends LitElement {
         </div>
         {this.renderActionBar()}
         {this.renderContentTop()}
-      </header>
+      </div>
     );
   }
 
@@ -812,7 +1142,10 @@ export class Panel extends LitElement {
       <div
         class={{
           [CSS.contentTop]: true,
-          [CSS.contentTopNoBorder]: this.hasHeaderTop && !this.hasHeaderRow && !this.hasActionBar,
+          [CSS.contentTopNoBorder]:
+            !this.hasHeaderRow &&
+            !this.hasActionBar &&
+            (this.hasHeaderTop || this.hasContentTopActionBar),
         }}
         hidden={!this.hasContentTop}
       >
@@ -830,14 +1163,16 @@ export class Panel extends LitElement {
   }
 
   override render(): JsxNode {
-    const { disabled, loading, closed, heading, description, focusTrapEnabled, closable } = this;
-    const hasDialogRole = focusTrapEnabled && closable;
+    const { disabled, loading, closed, heading, description } = this;
+    const hasDialogRole = this.hasDialogBehavior;
+    const hasDialogHeading = !!heading || this.hasHeaderHeading;
 
     const panelNode = (
       <div
+        aria-labelledby={hasDialogRole && hasDialogHeading ? IDS.heading : undefined}
         ariaBusy={toAriaBoolean(loading, undefined)}
         ariaDescription={hasDialogRole && description ? description : undefined}
-        ariaLabel={hasDialogRole && heading ? heading : undefined}
+        ariaLabel={hasDialogRole && heading && !this.hasHeaderHeading ? heading : undefined}
         ariaLive={hasDialogRole ? "polite" : undefined}
         class={CSS.container}
         hidden={closed}
@@ -854,8 +1189,8 @@ export class Panel extends LitElement {
 
     return (
       <this.interactiveContainer disabled={disabled}>
-        {loading ? <calcite-scrim loading={loading} /> : null}
         {panelNode}
+        {loading ? <calcite-scrim loaderText={this.loaderText} loading={loading} /> : null}
       </this.interactiveContainer>
     );
   }

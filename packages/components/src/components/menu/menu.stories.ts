@@ -1,10 +1,11 @@
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Menu } from "./menu";
 import "./menu"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 import "../menu-item/menu-item"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 import "../panel/panel"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 import "../shell-panel/shell-panel"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
+import { modesDarkDefault } from "../../../.storybook/utils";
 
 const { layout } = ATTRIBUTES;
 
@@ -230,32 +231,21 @@ export const allScales = (): string => html`
           <calcite-menu-item icon-end="diamond" icon-start="diamond" text="Menu item" />
         </calcite-menu>
 
-        <div class="row-heading">Has children</div>
+        <div class="row-heading">Has children + Is child</div>
         <calcite-menu class="vertical-scale-s" layout="vertical" scale="s">
-          <calcite-menu-item icon-end="diamond" icon-start="diamond" text="Menu item">
+          <calcite-menu-item icon-end="diamond" icon-start="diamond" text="Menu item" open>
             <calcite-menu-item icon-end="diamond" icon-start="diamond" slot="submenu-item" text="Menu item" />
           </calcite-menu-item>
         </calcite-menu>
         <calcite-menu class="vertical-scale-m" layout="vertical">
-          <calcite-menu-item icon-end="diamond" icon-start="diamond" text="Menu item">
+          <calcite-menu-item icon-end="diamond" icon-start="diamond" text="Menu item" open>
             <calcite-menu-item icon-end="diamond" icon-start="diamond" slot="submenu-item" text="Menu item" />
           </calcite-menu-item>
         </calcite-menu>
         <calcite-menu class="vertical-scale-l" layout="vertical" scale="l">
-          <calcite-menu-item icon-end="diamond" icon-start="diamond" text="Menu item">
+          <calcite-menu-item icon-end="diamond" icon-start="diamond" text="Menu item" open>
             <calcite-menu-item icon-end="diamond" icon-start="diamond" slot="submenu-item" text="Menu item" />
           </calcite-menu-item>
-        </calcite-menu>
-
-        <div class="row-heading">Is child</div>
-        <calcite-menu class="vertical-scale-s" layout="vertical" scale="s">
-          <calcite-menu-item class="is-child" icon-end="diamond" icon-start="diamond" text="Menu item" />
-        </calcite-menu>
-        <calcite-menu class="vertical-scale-m" layout="vertical">
-          <calcite-menu-item class="is-child" icon-end="diamond" icon-start="diamond" text="Menu item" />
-        </calcite-menu>
-        <calcite-menu class="vertical-scale-l" layout="vertical" scale="l">
-          <calcite-menu-item class="is-child" icon-end="diamond" icon-start="diamond" text="Menu item" />
         </calcite-menu>
 
         <div class="row-heading">Has children + href</div>
@@ -422,66 +412,66 @@ export const darkModeRTL = (): string =>
     <calcite-menu-item text="Example item 3" text-enabled></calcite-menu-item>
   </calcite-menu>`;
 
+darkModeRTL.parameters = { themes: modesDarkDefault };
+
 export const verticalComplexUseCase = (): string =>
-  html`<calcite-shell-panel width-scale="l">
-    <calcite-panel heading="Extreme nested vertical menu">
-      <calcite-menu layout="vertical">
-        <calcite-menu-item icon-start="layer" icon-end="layer" text="Home"></calcite-menu-item>
-        <calcite-menu-item
-          icon-start="layer"
-          icon-end="layer"
-          href="#"
-          text="Example nested"
-          icon-start="layer"
-          breadcrumb
-        >
-          <calcite-menu-item icon-end="layer" icon-start="layer" slot="submenu-item" text="Capabilities">
+  html`<calcite-shell-panel collapse-disabled width="l" heading="Extreme nested vertical menu">
+    <calcite-menu layout="vertical">
+      <calcite-menu-item icon-start="layer" icon-end="layer" text="Home"></calcite-menu-item>
+      <calcite-menu-item
+        icon-start="layer"
+        icon-end="layer"
+        href="#"
+        text="Example nested"
+        icon-start="layer"
+        breadcrumb
+      >
+        <calcite-menu-item icon-end="layer" icon-start="layer" slot="submenu-item" text="Capabilities">
+        </calcite-menu-item>
+        <calcite-menu-item icon-start="layer" slot="submenu-item" title text="ArcGIS Online" breadcrumb open>
+          <calcite-menu-item icon-start="layer" slot="submenu-item" text="Capabilities">
+            <calcite-menu-item icon-start="layer" slot="submenu-item" text="Capabilities"></calcite-menu-item>
+            <calcite-menu-item icon-start="layer" slot="submenu-item" text="Capabilities"></calcite-menu-item>
+            <calcite-menu-item icon-start="layer" slot="submenu-item" text="Capabilities"></calcite-menu-item>
           </calcite-menu-item>
-          <calcite-menu-item icon-start="layer" slot="submenu-item" title text="ArcGIS Online" breadcrumb open>
-            <calcite-menu-item icon-start="layer" slot="submenu-item" text="Capabilities">
-              <calcite-menu-item icon-start="layer" slot="submenu-item" text="Capabilities"></calcite-menu-item>
-              <calcite-menu-item icon-start="layer" slot="submenu-item" text="Capabilities"></calcite-menu-item>
-              <calcite-menu-item icon-start="layer" slot="submenu-item" text="Capabilities"></calcite-menu-item>
+        </calcite-menu-item>
+      </calcite-menu-item>
+      <calcite-menu-item text="Example nested" icon-start="layer" icon-end="layer" breadcrumb open>
+        <calcite-menu-item slot="submenu-item" title text="ArcGIS Online" breadcrumb open>
+          <calcite-menu-item icon-start="layer" slot="submenu-item" text="Great examples" breadcrumb>
+          </calcite-menu-item>
+          <calcite-menu-item slot="submenu-item" text="Capabilities" open>
+            <calcite-menu-item slot="submenu-item" text="Capabilities" icon-end="layer"></calcite-menu-item>
+            <calcite-menu-item slot="submenu-item" text="Great examples" icon-end="layer"></calcite-menu-item>
+          </calcite-menu-item>
+          <calcite-menu-item slot="submenu-item" text="Something else"></calcite-menu-item>
+          <calcite-menu-item slot="submenu-item" text="Another thing">
+            <calcite-menu-item slot="submenu-item" text="Great examples">
+              <calcite-menu-item slot="submenu-item" text="Great examples" breadcrumb></calcite-menu-item>
+              <calcite-menu-item slot="submenu-item" text="Great examples" icon-end="layer"></calcite-menu-item>
+              <calcite-menu-item slot="submenu-item" text="Great examples"></calcite-menu-item>
             </calcite-menu-item>
           </calcite-menu-item>
         </calcite-menu-item>
-        <calcite-menu-item text="Example nested" icon-start="layer" icon-end="layer" breadcrumb open>
-          <calcite-menu-item slot="submenu-item" title text="ArcGIS Online" breadcrumb open>
-            <calcite-menu-item icon-start="layer" slot="submenu-item" text="Great examples" breadcrumb>
-            </calcite-menu-item>
-            <calcite-menu-item slot="submenu-item" text="Capabilities" open>
-              <calcite-menu-item slot="submenu-item" text="Capabilities" icon-end="layer"></calcite-menu-item>
-              <calcite-menu-item slot="submenu-item" text="Great examples" icon-end="layer"></calcite-menu-item>
-            </calcite-menu-item>
-            <calcite-menu-item slot="submenu-item" text="Something else"></calcite-menu-item>
-            <calcite-menu-item slot="submenu-item" text="Another thing">
-              <calcite-menu-item slot="submenu-item" text="Great examples">
-                <calcite-menu-item slot="submenu-item" text="Great examples" breadcrumb></calcite-menu-item>
-                <calcite-menu-item slot="submenu-item" text="Great examples" icon-end="layer"></calcite-menu-item>
+        <calcite-menu-item href="#" slot="submenu-item" text="It's stupendous" open>
+          <calcite-menu-item slot="submenu-item" text="Very nice example"></calcite-menu-item>
+          <calcite-menu-item icon-start="layer" slot="submenu-item" text="Short one" open>
+            <calcite-menu-item icon-start="layer" slot="submenu-item" text="Another thing" open>
+              <calcite-menu-item icon-start="layer" slot="submenu-item" text="Great examples" open>
+                <calcite-menu-item slot="submenu-item" text="Great examples"></calcite-menu-item>
+                <calcite-menu-item slot="submenu-item" text="Great examples"></calcite-menu-item>
                 <calcite-menu-item slot="submenu-item" text="Great examples"></calcite-menu-item>
               </calcite-menu-item>
             </calcite-menu-item>
           </calcite-menu-item>
-          <calcite-menu-item href="#" slot="submenu-item" text="It's stupendous" open>
-            <calcite-menu-item slot="submenu-item" text="Very nice example"></calcite-menu-item>
-            <calcite-menu-item icon-start="layer" slot="submenu-item" text="Short one" open>
-              <calcite-menu-item icon-start="layer" slot="submenu-item" text="Another thing" open>
-                <calcite-menu-item icon-start="layer" slot="submenu-item" text="Great examples" open>
-                  <calcite-menu-item slot="submenu-item" text="Great examples"></calcite-menu-item>
-                  <calcite-menu-item slot="submenu-item" text="Great examples"></calcite-menu-item>
-                  <calcite-menu-item slot="submenu-item" text="Great examples"></calcite-menu-item>
-                </calcite-menu-item>
-              </calcite-menu-item>
-            </calcite-menu-item>
-          </calcite-menu-item>
-          <calcite-menu-item slot="submenu-item" text="Capabilities"></calcite-menu-item>
         </calcite-menu-item>
         <calcite-menu-item slot="submenu-item" text="Capabilities"></calcite-menu-item>
-        <calcite-menu-item text="Reference" active></calcite-menu-item>
-        <calcite-menu-item text="Reference"></calcite-menu-item>
-        <calcite-menu-item text="Reference"></calcite-menu-item>
-      </calcite-menu>
-    </calcite-panel>
+      </calcite-menu-item>
+      <calcite-menu-item slot="submenu-item" text="Capabilities"></calcite-menu-item>
+      <calcite-menu-item text="Reference" active></calcite-menu-item>
+      <calcite-menu-item text="Reference"></calcite-menu-item>
+      <calcite-menu-item text="Reference"></calcite-menu-item>
+    </calcite-menu>
   </calcite-shell-panel>`;
 
 export const verticalLayoutInDarkModeRTL = (): string =>
@@ -490,3 +480,5 @@ export const verticalLayoutInDarkModeRTL = (): string =>
     <calcite-menu-item text="Example item 2" text-enabled active></calcite-menu-item>
     <calcite-menu-item text="Example item 3" text-enabled></calcite-menu-item>
   </calcite-menu>`;
+
+verticalLayoutInDarkModeRTL.parameters = { themes: modesDarkDefault };

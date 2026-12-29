@@ -1,7 +1,7 @@
 import { Decorator } from "@storybook/web-components-vite";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { boolean, modesDarkDefault } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import type { Scale } from "../types";
 import type { Tree } from "./tree";
 import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
@@ -223,8 +223,7 @@ export const treeItemContentIsNotClipped = (): string => html`
 
     <calcite-tree-item label="test item">
       <div>
-        <span>value</span><span>:&nbsp;</span
-        ><!-- formatting (single-lining JSON) hides the issue, so we disable it -->
+        <span>value</span><span>:&nbsp;</span><!-- formatting (single-lining JSON) hides the issue, so we disable it -->
         <!-- prettier-ignore -->
         <span class="string-value">{
           "spatialReference": {

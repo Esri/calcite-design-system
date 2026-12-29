@@ -3,7 +3,7 @@ import { ListItem } from "../list-item/list-item";
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
 import { placeholderImage } from "../../../.storybook/placeholder-image";
 import { iconNames } from "../../../.storybook/helpers";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { List } from "./list";
 import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
@@ -6554,6 +6554,25 @@ export const filterGroups = (): string =>
 
 export const emptyFixedHeight = (): string =>
   html`<calcite-list style="block-size: 600px; inline-size: 400px;" loading></calcite-list>`;
+
+export const loadingNestedContent = (): string => html`
+  <style>
+    .loading-list {
+      inline-size: 400px;
+    }
+  </style>
+  <calcite-list class="loading-list" display-mode="nested" label="Loading parent list" loading>
+    <calcite-list-item label="Expanded parent item" expanded>
+      <calcite-list label="Loading child list" loading>
+        <calcite-list-item label="Nested item one"></calcite-list-item>
+        <calcite-list-item label="Nested item two"></calcite-list-item>
+      </calcite-list>
+    </calcite-list-item>
+    <calcite-list-item label="Sibling item one"></calcite-list-item>
+    <calcite-list-item label="Sibling item two"></calcite-list-item>
+    <calcite-list-item label="Sibling item three"></calcite-list-item>
+  </calcite-list>
+`;
 
 export const emptyContent = (): string =>
   html`<h1>Empty List</h1>

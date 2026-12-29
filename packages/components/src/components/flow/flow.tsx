@@ -4,7 +4,7 @@ import { createRef } from "lit/directives/ref.js";
 import { getSlotAssignedElements, whenAnimationDone } from "../../utils/dom";
 import { createObserver } from "../../utils/observers";
 import type { FlowItem } from "../flow-item/flow-item";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import { FlowDirection, FlowItemLikeElement } from "./types";
 import { CSS, SELECTORS } from "./resources";
 import { styles } from "./flow.scss";
@@ -19,15 +19,46 @@ declare global {
   }
 }
 
-/** @slot - A slot for adding `calcite-flow-item`s to the component. */
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-flow-background-color": "*";
+  }
+}
+
+/** @public */
+interface FlowSlots {
+  /**
+   * A slot for adding `calcite-flow-item`s to the component.
+   *
+   * @public
+   */
+  "": Node[];
+}
+
+/**
+ * @public
+ * @docGroup Flow
+ */
 export class Flow extends LitElement {
-  // #region Static Members
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: FlowSlots;
+
+  //#endregion
+
+  //#region Static Members
 
   static override styles = styles;
 
-  // #endregion
+  //#endregion
 
-  // #region Private Properties
+  //#region Private Properties
 
   private frameRef = createRef<HTMLDivElement>();
 
@@ -39,32 +70,31 @@ export class Flow extends LitElement {
 
   private selectedIndex = -1;
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
-  // #endregion
+  //#endregion
 
-  // #region State Properties
+  //#region State Properties
 
   @state() flowDirection: FlowDirection = "standby";
 
-  // #endregion
+  //#endregion
 
-  // #region Public Properties
+  //#region Public Properties
 
   /**
    * This property enables the component to consider additional custom elements implementing flow-item's interface.
-   *
-   * @private
    */
   @property() customItemSelectors?: string;
 
-  // #endregion
+  //#endregion
 
-  // #region Public Methods
+  //#region Public Methods
 
   /**
    * Removes selection of the currently active `calcite-flow-item`.
    *
+   * @public
    * @returns Promise<HTMLCalciteFlowItemElement | FlowItemLikeElement | undefined>
    */
   @method()
@@ -97,8 +127,8 @@ export class Flow extends LitElement {
   /**
    * Sets focus on the component.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    * @returns Promise<void>
    */
@@ -107,9 +137,9 @@ export class Flow extends LitElement {
     return this.focusSetter(() => this.items[this.selectedIndex], options);
   }
 
-  // #endregion
+  //#endregion
 
-  // #region Lifecycle
+  //#region Lifecycle
 
   constructor() {
     super();
@@ -118,7 +148,10 @@ export class Flow extends LitElement {
   }
 
   override connectedCallback(): void {
-    this.itemMutationObserver?.observe(this.el, { childList: true, subtree: true });
+    this.itemMutationObserver?.observe(this.el, {
+      childList: true,
+      subtree: true,
+    });
   }
 
   override willUpdate(changes: PropertyValues<this>): void {
@@ -139,9 +172,9 @@ export class Flow extends LitElement {
     this.itemMutationObserver?.disconnect();
   }
 
-  // #endregion
+  //#endregion
 
-  // #region Private Methods
+  //#region Private Methods
 
   private async handleFlowDirectionChange(flowDirection: FlowDirection): Promise<void> {
     if (flowDirection === "standby" || !this.frameRef.value) {
@@ -245,9 +278,9 @@ export class Flow extends LitElement {
     }
   }
 
-  // #endregion
+  //#endregion
 
-  // #region Rendering
+  //#region Rendering
 
   override render(): JsxNode {
     const { flowDirection } = this;
@@ -265,5 +298,5 @@ export class Flow extends LitElement {
     );
   }
 
-  // #endregion
+  //#endregion
 }

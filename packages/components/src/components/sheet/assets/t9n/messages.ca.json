@@ -1,3 +1,4 @@
 {
-  "resizeEnabled": "El canvi de mida està habilitat. Utilitzeu la tecla Maj i les tecles de fletxa per canviar la mida d'un diàleg."
+  "close": "Tanca",
+  "resizeEnabled": "El canvi de mida està habilitat. Feu servir les tecles de fletxa per canviar la mida del full. Manteniu premuda la tecla Maj per aplicar increments més grans."
 }

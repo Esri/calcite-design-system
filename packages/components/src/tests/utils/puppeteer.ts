@@ -122,7 +122,7 @@ export async function dragAndDrop(
  */
 export function selectText(input: E2EElement): Promise<void> {
   // workaround for selecting text based on https://github.com/puppeteer/puppeteer/issues/1313#issuecomment-436932478
-  return input.click({ clickCount: 3 });
+  return input.click({ count: 3 });
 }
 
 /**

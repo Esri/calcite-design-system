@@ -14,56 +14,91 @@ declare global {
   }
 }
 
-/** @slot - A slot for adding custom content. */
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the vertical space between the component's content in the `default` slot.
+     *
+     * @public
+     */
+    "--calcite-tab-content-space-y": "*";
+  }
+}
+
+/** @public */
+interface TabSlots {
+  /**
+   * A slot for adding custom content.
+   *
+   * @public
+   */
+  "": Node[];
+}
+
+/**
+ * @public
+ * @docGroup Tabs
+ * @parent calcite-tabs
+ */
 export class Tab extends LitElement {
-  // #region Static Members
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: TabSlots;
+
+  //#endregion
+
+  //#region Static Members
 
   static override styles = styles;
 
-  // #endregion
+  //#endregion
 
-  // #region Private Properties
+  //#region Private Properties
 
   private guid = IDS.tabTitleId(guid());
 
   private parentTabsEl: Tabs["el"] | null = null;
 
-  // #endregion
+  //#endregion
 
-  // #region State Properties
+  //#region State Properties
 
   @state() labeledBy?: string;
 
-  // #endregion
+  //#endregion
 
-  // #region Public Properties
-
-  /**
-   * Specifies the component's size. Inherited from the parent `calcite-tabs`, defaults to `m`.
-   *
-   * @private
-   */
-  @property() scale: Scale = "m";
+  //#region Public Properties
 
   /**
-   * When `true`, the component is selected.
-   *
-   * Only one tab can be selected within the `calcite-tabs` parent.
+   * @copyDoc
    */
-  @property({ reflect: true }) selected = false;
+  @property({ useDefault: true }) scale: Scale = "m";
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) selected = false;
 
   /**
    * Specifies a unique name for the component.
    *
    * When specified, use the same value on the `calcite-tab-title`.
+   *
+   * @public
    */
   @property({ reflect: true }) tab?: string;
 
-  // #endregion
+  //#endregion
 
-  // #region Public Methods
+  //#region Public Methods
 
-  /** Returns the index of the component item within the tab array. */
+  /**
+   * Returns the index of the component item within the tab array.
+   *
+   * @public
+   */
   @method()
   async getTabIndex(): Promise<number> {
     return Array.prototype.indexOf.call(
@@ -75,16 +110,15 @@ export class Tab extends LitElement {
   /**
    * @param tabIds
    * @param titleIds
-   * @private
    */
   @method()
   _updateAriaInfo(tabIds: string[] = [], titleIds: string[] = []): void {
     this.labeledBy = titleIds[tabIds.indexOf(this.el.id)] || undefined;
   }
 
-  // #endregion
+  //#endregion
 
-  // #region Lifecycle
+  //#region Lifecycle
 
   constructor() {
     super();
@@ -108,9 +142,9 @@ export class Tab extends LitElement {
     );
   }
 
-  // #endregion
+  //#endregion
 
-  // #region Private Methods
+  //#region Private Methods
 
   private internalTabChangeHandler(event: CustomEvent<TabChangeEventDetail>): void {
     const targetTabsEl = event.composedPath().find(isTabs);
@@ -132,9 +166,9 @@ export class Tab extends LitElement {
     event.stopPropagation();
   }
 
-  // #endregion
+  //#endregion
 
-  // #region Rendering
+  //#region Rendering
 
   override render(): JsxNode {
     const id = this.el.id || this.guid;
@@ -156,5 +190,5 @@ export class Tab extends LitElement {
     );
   }
 
-  // #endregion
+  //#endregion
 }

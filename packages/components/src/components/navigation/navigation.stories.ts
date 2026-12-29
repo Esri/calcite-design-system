@@ -1,5 +1,5 @@
-import { boolean } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { boolean, modesDarkDefault } from "../../../.storybook/utils";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import type { Navigation } from "./navigation";
 import "../action/action"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
@@ -191,6 +191,8 @@ export const allSlots_darkModeRTL = (): string => html`
     </calcite-navigation>
   </div>
 `;
+
+allSlots_darkModeRTL.parameters = { themes: modesDarkDefault };
 
 export const withNavActionSlot = (): string => html`
   <calcite-navigation>

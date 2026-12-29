@@ -22,18 +22,14 @@ import {
   inRange,
 } from "../../utils/date";
 import {
-  connectFloatingUI,
   defaultMenuPlacement,
-  disconnectFloatingUI,
-  filterValidFlipPlacements,
   FlipPlacement,
   FloatingCSS,
   FloatingUIComponent,
-  hideFloatingUI,
   MenuPlacement,
   OverlayPositioning,
-  reposition,
-} from "../../utils/floating-ui";
+  useFloatingUi,
+} from "../../controllers/useFloatingUi";
 import { numberKeys } from "../../utils/key";
 import { getLabelText } from "../../utils/label";
 import { getIconScale } from "../../utils/component";
@@ -64,7 +60,7 @@ import type { DatePicker } from "../date-picker/date-picker";
 import type { InputText } from "../input-text/input-text";
 import type { Label } from "../label/label";
 import type { Input } from "../input/input";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { useTopLayer } from "../../controllers/useTopLayer";
 import { useForm } from "../../controllers/useForm";
@@ -75,6 +71,8 @@ import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { isTwoDigitYear, normalizeToCurrentCentury } from "./utils";
 import { logger } from "../../utils/logger";
 import { isSelect } from "../select/resources";
+import { CSS_UTILITY } from "../../utils/resources";
+import { styles as screenReaderStyles } from "../../styles/component/screen-reader.scss";
 
 declare global {
   interface DeclareElements {
@@ -82,17 +80,283 @@ declare global {
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's actions icon color.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-actions-icon-color": "*";
+    /**
+     * Specifies the component's actions icon color on hover.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-actions-icon-color-hover": "*";
+    /**
+     * Specifies the component's input background color.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-background-color": "*";
+    /**
+     * Specifies the component's input border color.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-border-color": "*";
+    /**
+     * Specifies the background color of the component's calendar actions.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-actions-background-color": "*";
+    /**
+     * Specifies the background color of the component's calendar actions when hovered.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-actions-background-color-hover": "*";
+    /**
+     * Specifies the background color of the component's calendar actions when pressed.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-actions-background-color-press": "*";
+    /**
+     * Specifies the text color of the component's calendar actions.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-actions-text-color": "*";
+    /**
+     * Specifies the text color of the component's calendar actions when pressed.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-actions-text-color-press": "*";
+    /**
+     * Specifies the border color of the component's calendar.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-border-color": "*";
+    /**
+     * Specifies the corner radius of the component's calendar.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-corner-radius": "*";
+    /**
+     * Specifies the text color of the component's calendar current day element.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-current-day-text-color": "*";
+    /**
+     * Specifies the background color of the component's calendar day elements.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-day-background-color": "*";
+    /**
+     * Specifies the background color of the component's calendar day elements when hovered.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-day-background-color-hover": "*";
+    /**
+     * Specifies the background color of the component's calendar selected day range.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-day-range-background-color": "*";
+    /**
+     * Specifies the text color of the component's calendar selected day range.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-day-range-text-color": "*";
+    /**
+     * Specifies the text color of component's calendar selected day.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-day-text-color-selected": "*";
+    /**
+     * Specifies the background color of the component's calendar day elements outside the current range when hovered.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-day-outside-range-background-color-hover": "*";
+    /**
+     * Specifies the text color of the component's calendar day elements outside the current range when hovered.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-day-outside-range-text-color-hover": "*";
+    /**
+     * Specifies the text color of the component's calendar day elements.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-day-text-color": "*";
+    /**
+     * Specifies the text color of the component's calendar day elements when hovered.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-day-text-color-hover": "*";
+    /**
+     * Specifies the background color of the component's calendar selected day.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-selected-background-color": "*";
+    /**
+     * Specifies the component's calendar shadow.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-shadow": "*";
+    /**
+     * Specifies the component's calendar icon color.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-icon-color": "*";
+    /**
+     * Specifies the component's calendar icon color when hovered.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-icon-color-hover": "*";
+    /**
+     * Specifies the text color of the component's calendar selected month.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-month-select-text-color": "*";
+    /**
+     * When `range` is `true`, specifies the divider color between the component's calendars.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-range-divider-color": "*";
+    /**
+     * Specifies the text color of the component's calendar week, year & suffix.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-calendar-text-color": "*";
+    /**
+     * Specifies the component's input corner radius.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-corner-radius": "*";
+    /**
+     * When `range` is `true`, specifies the component's divider color between two inputs.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-divider-color": "*";
+    /**
+     * Specifies the component's input icon color.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-icon-color": "*";
+    /**
+     * Specifies the component's input placeholder text color.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-placeholder-text-color": "*";
+    /**
+     * Specifies the component's input shadow.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-shadow": "*";
+    /**
+     * Specifies the component's input text color.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-text-color": "*";
+    /**
+     * Specifies the background color of the input's `clearable` element.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-input-action-background-color": "*";
+    /**
+     * Specifies the background color of the input's `clearable` element when hovered.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-input-action-background-color-hover": "*";
+    /**
+     * Specifies the background color of the input's `clearable` element when pressed.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-input-action-background-color-press": "*";
+    /**
+     * Specifies the icon color of the input's `clearable` and toggle elements.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-input-action-icon-color": "*";
+    /**
+     * Specifies the icon color of the input's `clearable` and toggle elements when hovered.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-input-action-icon-color-hover": "*";
+    /**
+     * Specifies the icon color of the input's `clearable` and toggle elements when pressed.
+     *
+     * @public
+     */
+    "--calcite-input-date-picker-input-action-icon-color-press": "*";
+  }
+}
+
+/** @public */
+interface InputDatePickerSlots {
+  /**
+   * A slot for rendering content next to the component's `labelText`.
+   *
+   * @public
+   */
+  "label-content": Node[];
+}
+
 /**
- * @slot label-content - A slot for rendering content next to the component's `labelText`.
+ * @public
+ * @docGroup Inputs
  */
 export class InputDatePicker extends LitElement implements FloatingUIComponent, LabelableComponent {
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: InputDatePickerSlots;
+
+  //#endregion
+
   //#region Static Members
 
   static formAssociated = true;
 
-  static override shadowRootOptions = { mode: "open" as const, delegatesFocus: true };
+  static override shadowRootOptions = {
+    mode: "open" as const,
+    delegatesFocus: true,
+  };
 
-  static override styles = styles;
+  static override styles = [styles, screenReaderStyles];
 
   //#endregion
 
@@ -110,13 +374,15 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   private dialogId = IDS.dialog(guid());
 
-  private direction = useDirection();
+  direction = useDirection();
+
+  private floatingUi = useFloatingUi<this>({
+    type: "menu",
+  })(this);
 
   private endInputRef = createRef<InputText["el"]>();
 
   private endWrapper?: HTMLDivElement;
-
-  private filteredFlipPlacements?: FlipPlacement[];
 
   floatingEl?: HTMLDivElement;
 
@@ -137,7 +403,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
       initialFocus: false,
       setReturnFocus: false,
       onDeactivate: () => {
-        this.open = false;
+        this.open &&= false;
       },
     },
   })(this);
@@ -170,8 +436,6 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   /**
    * Made into a prop for testing purposes only
-   *
-   * @private
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
@@ -180,7 +444,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
    */
   messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
 
@@ -202,46 +466,88 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   //#region Public Properties
 
-  /** When `range` is `true`, specifies the number of calendars displayed. */
-  @property({ type: Number, reflect: true }) calendars: 1 | 2 = 2;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, type: Number, useDefault: true }) calendars: 1 | 2 = 2;
 
-  /** When `true`, prevents interaction and decreases the component's opacity. */
-  @property({ reflect: true }) disabled = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
-  /** When `true`, displays a clear button when the component has a value. */
-  @property({ reflect: true }) clearable = false;
+  /**
+   * When `true`, displays a clear button when the component has a value.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) clearable = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() flipPlacements?: FlipPlacement[];
 
-  /** When `true`, prevents focus trapping. */
-  @property({ reflect: true }) focusTrapDisabled = false;
+  /**
+   * When `true`, prevents focus trapping.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) focusTrapDisabled = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) form?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() label?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() labelText?: string;
 
-  /** Defines the component's layout. */
-  @property({ reflect: true }) layout: "horizontal" | "vertical" = "horizontal";
+  /**
+   * Defines the component's layout.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) layout: "horizontal" | "vertical" = "horizontal";
 
   /**
    * When the component resides in a form,
    * specifies the latest allowed date ("yyyy-mm-dd").
+   *
+   * @public
    */
   @property({ reflect: true }) max?: string;
 
-  /** Specifies the latest allowed date as a full date object. */
+  /**
+   * Specifies the latest allowed date as a full date object.
+   *
+   * @public
+   */
   @property() maxAsDate?: Date;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() messageOverrides?: typeof this.messages._overrides &
     Pick<typeof this.messagesCommon._overrides, "clearValue" | "required"> &
     DatePicker["messageOverrides"];
@@ -249,89 +555,141 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   /**
    * When the component resides in a form,
    * specifies the earliest allowed date ("yyyy-mm-dd").
+   *
+   * @public
    */
   @property({ reflect: true }) min?: string;
 
-  /** Specifies the earliest allowed date as a full date object. */
+  /**
+   * Specifies the earliest allowed date as a full date object.
+   *
+   * @public
+   */
   @property() minAsDate?: Date;
 
-  /** Specifies the component's month style. */
-  @property() monthStyle: "abbreviated" | "wide" = "wide";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ useDefault: true }) monthStyle: "abbreviated" | "wide" = "wide";
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) name?: string;
 
-  /** Specifies the Unicode numeral system used by the component for localization. This property cannot be dynamically changed. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) numberingSystem?: NumberingSystem;
 
-  /** When `true`, displays the `calcite-date-picker` component. */
-  @property({ reflect: true }) open = false;
+  /**
+   * When `true`, displays the `calcite-date-picker` component.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) open = false;
 
-  /** @copyDoc */
-  @property({ reflect: true }) overlayPositioning: OverlayPositioning = "absolute";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) overlayPositioning: OverlayPositioning =
+    "absolute";
 
   /**
    * Specifies placeholder text for the component.
    *
+   * @public
    * @see [MDN - placeholder](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#placeholder)
    */
   @property() placeholder?: string;
 
   /**
    * Determines the `calcite-date-picker`'s placement relative to the input.
+   *
+   * @public
    */
-  @property({ reflect: true }) placement: MenuPlacement = defaultMenuPlacement;
+  @property({ reflect: true, useDefault: true }) placement: MenuPlacement = defaultMenuPlacement;
 
   /**
    * When `true`, disables the default behavior on the third click of narrowing or extending the range.
    * Instead starts a new range.
+   *
+   * @public
    */
-  @property() proximitySelectionDisabled = false;
+  @property({ useDefault: true }) proximitySelectionDisabled = false;
 
-  /** When `true`, activates a range for the component. */
-  @property({ reflect: true }) range = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) range = false;
 
   /**
    * When `true`, the component's `value` can be read, but controls are not accessible and the `value` cannot be modified.
    *
+   * @public
    * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
    * the component must have a `value` in order for the form to submit.
+   *
+   * @public
    */
-  @property({ reflect: true }) required = false;
-
-  /** Specifies the size of the component. */
-  @property({ reflect: true }) scale: "s" | "m" | "l" = "m";
-
-  /** Specifies the input field's status, which determines message and icons. */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
+   * @public
    * @copyDoc
-   *
+   */
+  @property({ reflect: true, useDefault: true }) scale: "s" | "m" | "l" = "m";
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
+
+  /**
+   * @public
+   * @copyDoc
    * @see [MDN - Top Layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer)
    */
-  @property({ reflect: true }) topLayerDisabled = false;
+  @property({ reflect: true, useDefault: true }) topLayerDisabled = false;
 
-  /** Specifies the validation icon to display under the component. */
+  /**
+   * Specifies the validation icon to display under the component.
+   *
+   * @public
+   */
   @property({ reflect: true, converter: stringOrBoolean }) validationIcon?: IconName | boolean;
 
-  /** Specifies the validation message to display under the component. */
+  /**
+   * Specifies the validation message to display under the component.
+   *
+   * @public
+   */
   @property() validationMessage?: string;
 
   /**
+   * @public
    * @copyDoc
-   *
    * @see [MDN - ValidityState](https://developer.mozilla.org/en-US/docs/Web/API/ValidityState)
    */
   @property({ readOnly: true }) validity!: ValidityState;
 
-  /** Selected date as a string in ISO format (`"yyyy-mm-dd"`). */
-  @property()
+  /**
+   * Selected date as a string in ISO format (`"yyyy-mm-dd"`).
+   *
+   * @public
+   */
+  @property({ useDefault: true })
   get value(): string | string[] {
     return this._value;
   }
@@ -347,43 +705,33 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
     }
   }
 
-  /** The component's `value` as a full date object. */
-  @property() valueAsDate?: Date | Date[];
+  /**
+   * The component's `value` as a full date object, or an array of full date objects for range values. Unselected range endpoints are `undefined`.
+   *
+   * @public
+   */
+  @property() valueAsDate?: Date | (Date | undefined)[];
 
   //#endregion
 
   //#region Public Methods
 
   /**
-   * Updates the component's position.
-   *
-   * @param delayed If true, the repositioning is delayed.
+   * @public
+   * @copyDoc
+   * @param delayed
    * @returns void
    */
   @method()
   async reposition(delayed = false): Promise<void> {
-    const { floatingEl, referenceEl, placement, overlayPositioning, filteredFlipPlacements } = this;
-
-    return reposition(
-      this,
-      {
-        direction: this.direction,
-        floatingEl,
-        referenceEl,
-        overlayPositioning,
-        placement,
-        flipPlacements: filteredFlipPlacements,
-        type: "menu",
-      },
-      delayed,
-    );
+    return this.floatingUi.reposition(delayed);
   }
 
   /**
    * Sets focus on the component.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -395,19 +743,39 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   //#region Events
 
-  /** Fires when the component is requested to be closed and before the closing transition begins. */
+  /**
+   * Fires when the component is requested to be closed and before the closing transition begins.
+   *
+   * @public
+   */
   calciteInputDatePickerBeforeClose = createEvent({ cancelable: false });
 
-  /** Fires when the component is added to the DOM but not rendered, and before the opening transition begins. */
+  /**
+   * Fires when the component is added to the DOM but not rendered, and before the opening transition begins.
+   *
+   * @public
+   */
   calciteInputDatePickerBeforeOpen = createEvent({ cancelable: false });
 
-  /** Fires when the component's `value` changes. */
+  /**
+   * Fires when the component's `value` changes.
+   *
+   * @public
+   */
   calciteInputDatePickerChange = createEvent({ cancelable: false });
 
-  /** Fires when the component is closed and animation is complete. */
+  /**
+   * Fires when the component is closed and animation is complete.
+   *
+   * @public
+   */
   calciteInputDatePickerClose = createEvent({ cancelable: false });
 
-  /** Fires when the component is opened and animation is complete. */
+  /**
+   * Fires when the component is opened and animation is complete.
+   *
+   * @public
+   */
   calciteInputDatePickerOpen = createEvent({ cancelable: false });
 
   //#endregion
@@ -428,9 +796,6 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
     if (open) {
       this.openHandler();
     }
-
-    this.setFilteredPlacements();
-    connectFloatingUI(this);
   }
 
   async load(): Promise<void> {
@@ -449,10 +814,6 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
     if (changes.has("readOnly") && (this.hasUpdated || this.readOnly !== false)) {
       this.handleDisabledAndReadOnlyChange(this.readOnly);
-    }
-
-    if (changes.has("flipPlacements")) {
-      this.flipPlacementsHandler();
     }
 
     const minSource = getMinMaxSource(changes, "min");
@@ -477,7 +838,11 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
       }
     }
 
-    if (changes.has("open") && (this.hasUpdated || this.open !== false)) {
+    if (
+      changes.has("open") &&
+      changes.get("open") !== this.open &&
+      (this.hasUpdated || this.open !== false)
+    ) {
       this.openHandler();
     }
 
@@ -508,11 +873,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   loaded(): void {
     this.localizeInputValues();
-    connectFloatingUI(this);
-  }
-
-  override disconnectedCallback(): void {
-    disconnectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   //#endregion
@@ -545,7 +906,6 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
       }
 
       if (!this.valueAsDateChangedExternally && newValueAsDate !== this.valueAsDate) {
-        // @ts-expect-error -- updating public type at v6.0.0 (see #14582)
         this.valueAsDate = newValueAsDate;
       }
 
@@ -563,11 +923,6 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
       this.value = newValue;
       this.valueAsDateChangedExternally = false;
     }
-  }
-
-  private flipPlacementsHandler(): void {
-    this.setFilteredPlacements();
-    this.reposition(true);
   }
 
   private openHandler(): void {
@@ -625,7 +980,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
         ? endWrapper || startWrapper
         : startWrapper || endWrapper;
 
-    requestAnimationFrame(() => connectFloatingUI(this));
+    requestAnimationFrame(() => this.floatingUi.connect());
   }
 
   private onInputWrapperPointerDown(): void {
@@ -704,14 +1059,6 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
     this.localizeInputValues();
   }
 
-  private setFilteredPlacements(): void {
-    const { el, flipPlacements } = this;
-
-    this.filteredFlipPlacements = flipPlacements
-      ? filterValidFlipPlacements(flipPlacements, el)
-      : undefined;
-  }
-
   onLabelClick(): void {
     this.setFocus();
   }
@@ -732,7 +1079,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   onClose(): void {
     this.calciteInputDatePickerClose.emit();
-    hideFloatingUI(this);
+    this.floatingUi.hide();
     this.focusTrap.deactivate();
     this.focusOnOpen = false;
     this.datePickerEl?.reset();
@@ -740,7 +1087,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   }
 
   private blurHandler(): void {
-    this.open = false;
+    this.open &&= false;
   }
 
   private commitValue(): void {
@@ -867,7 +1214,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
   private setFloatingEl(el: HTMLDivElement): void {
     this.floatingEl = el;
-    connectFloatingUI(this);
+    this.floatingUi.connect();
   }
 
   private setStartWrapper(el: HTMLDivElement): void {
@@ -1041,7 +1388,6 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
 
     this.userChangedValue = true;
     this.value = newValue;
-    // @ts-expect-error -- updating public type at v6.0.0 (see #14582)
     this.valueAsDate = newValue ? getValueAsDateRange(newValue) : undefined;
 
     const changeEvent = this.calciteInputDatePickerChange.emit();
@@ -1217,7 +1563,11 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
                 scale={this.scale}
                 status={this.status}
               />
-              <span ariaHidden="true" class={CSS.assistiveText} id={this.placeholderTextId}>
+              <span
+                ariaHidden="true"
+                class={CSS_UTILITY.screenReaderText}
+                id={this.placeholderTextId}
+              >
                 {this.placeholder ||
                   messages.dateFormat.replace("{format}", this.localeData?.placeholder)}
               </span>

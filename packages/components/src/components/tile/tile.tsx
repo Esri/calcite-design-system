@@ -3,7 +3,7 @@ import { Alignment, Layout, Scale, SelectionAppearance, SelectionMode } from "..
 import { slotChangeHasAssignedElement } from "../../utils/dom";
 import { SelectableComponent } from "../../utils/selectableComponent";
 import { IconName } from "../icon/types";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { Heading, HeadingLevel } from "../functional/Heading";
 import { CSS, ICONS, SLOTS } from "./resources";
@@ -16,116 +16,213 @@ declare global {
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * When the parent `calcite-tile-group` has a `selectionMode` that is not `"none"`, specifies the color of the component's selection elements, such as the radio, checkbox, and border.
+     *
+     * @public
+     */
+    "--calcite-tile-accent-color-press": "*";
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-tile-background-color": "*";
+    /**
+     * Specifies the component's border color.
+     *
+     * @public
+     */
+    "--calcite-tile-border-color": "*";
+    /**
+     * Specifies the component's corner radius.
+     *
+     * @public
+     */
+    "--calcite-tile-corner-radius": "*";
+    /**
+     * Specifies the component's `heading` text color.
+     *
+     * @public
+     */
+    "--calcite-tile-heading-text-color": "*";
+    /**
+     * When `href` is present, specifies the component's link color.
+     *
+     * @public
+     */
+    "--calcite-tile-link-color": "*";
+    /**
+     * Specifies the shadow around the component.
+     *
+     * @public
+     */
+    "--calcite-tile-shadow": "*";
+    /**
+     * Specifies the component's `description` and `icon` text color, but not the `heading` text color.
+     *
+     * @public
+     */
+    "--calcite-tile-text-color": "*";
+    /**
+     * Specifies the component's link text color.
+     *
+     * @public
+     */
+    "--calcite-tile-link-text-color": "*";
+  }
+}
+
+/** @public */
+interface TileSlots {
+  /**
+   * A slot for adding non-actionable elements above the component's content.
+   *
+   * @public
+   */
+  "content-top": Node[];
+  /**
+   * A slot for adding non-actionable elements below the component's content.
+   *
+   * @public
+   */
+  "content-bottom": Node[];
+}
+
 /**
- * @slot content-top - A slot for adding non-actionable elements above the component's content.
- * @slot content-bottom - A slot for adding non-actionable elements below the component's content.
+ * @public
+ * @docGroup Tiles
  */
 export class Tile extends LitElement implements SelectableComponent {
-  // #region Static Members
+  //#region Type-only metadata members
+
+  /** @public */
+  override ["@slots"]!: TileSlots;
+
+  //#endregion
+
+  //#region Static Members
 
   static override styles = styles;
 
-  // #endregion
+  //#endregion
 
-  // #region Private Properties
+  //#region Private Properties
 
   private containerEl?: HTMLDivElement;
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
 
-  // #endregion
+  //#endregion
 
-  // #region State Properties
+  //#region State Properties
 
   @state() hasContentBottom = false;
 
   @state() hasContentTop = false;
 
-  // #endregion
+  //#endregion
 
-  // #region Public Properties
+  //#region Public Properties
 
   /**
-   * When `true`, the component is active.
+   * Specifies alignment of the component's content.
    *
-   * @deprecated in v2.8.0, removal target v6.0.0 - No longer necessary.
+   * @public
    */
-  @property({ reflect: true }) active = false;
+  @property({ reflect: true, useDefault: true }) alignment: Exclude<Alignment, "end"> = "start";
 
-  /** Specifies alignment of the component's content. */
-  @property({ reflect: true }) alignment: Exclude<Alignment, "end"> = "start";
-
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) description?: string;
 
-  /** When `true`, interaction is prevented and the component is displayed with lower opacity. */
-  @property({ reflect: true }) disabled = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
-   * Specifies the component's embed mode.
-   *
-   * When `true`, renders without a border and padding for use by other components.
-   *
-   * @deprecated in v2.6.0, removal target v6.0.0 - No longer necessary.
+   * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) embed = false;
-
-  /** @copyDoc */
   @property({ reflect: true }) heading?: string;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ type: Number, reflect: true }) headingLevel?: HeadingLevel;
 
-  /** When embed is `false`, specifies the URL for the component. */
+  /**
+   * Specifies the URL for the component.
+   *
+   * @public
+   */
   @property({ reflect: true }) href?: string;
 
-  /** Specifies an icon to display. */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property({ reflect: true }) icon?: IconName;
 
-  /** When `true`, the icon will be flipped when the element direction is right-to-left (`"rtl"`). */
-  @property({ reflect: true }) iconFlipRtl = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * When `true`, enables the tile to be focused, and allows the `calciteTileSelect` to emit.
    * This is set to `true` by a parent Tile Group component.
-   *
-   * @private
    */
-  @property() interactive = false;
+  @property({ useDefault: true }) interactive = false;
 
-  /** @copyDoc */
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() label?: string;
 
   /**
    * Defines the layout of the component.
    *
    * Use `"horizontal"` for rows, and `"vertical"` for a single column.
-   *
-   * @private
    */
-  @property({ reflect: true }) layout: Extract<Layout, "horizontal" | "vertical"> = "horizontal";
-
-  /** Specifies the component's size. */
-  @property({ reflect: true }) scale: Scale = "m";
-
-  /** When `true` and the parent's `selectionMode` is `"single"`, `"single-persist"', or `"multiple"`, the component is selected. */
-  @property({ reflect: true }) selected = false;
+  @property({ reflect: true, useDefault: true }) layout: Extract<
+    Layout,
+    "horizontal" | "vertical"
+  > = "horizontal";
 
   /**
-   * Specifies the selection appearance.
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
+
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) selected = false;
+
+  /**
+   * Specifies the component's selection appearance.
    *
    * - `"icon"` displays a checkmark or dot.
    * - `"highlight"` changes the background color.
-   * - `"border"` displays a border. [Deprecated] in v5.0.0, removal target v6.0.0 - use `"highlight"` instead.
    *
    * This property is set by the parent tile-group.
-   *
-   * @private
    */
-  @property({ reflect: true }) selectionAppearance: Extract<
-    "icon" | "highlight" | "border",
+  @property({ reflect: true, useDefault: true }) selectionAppearance: Extract<
+    "icon" | "highlight",
     SelectionAppearance
   > = "icon";
 
@@ -138,23 +235,21 @@ export class Tile extends LitElement implements SelectableComponent {
    * - `"none"` allows no selected items.
    *
    * This property is set by the parent tile-group.
-   *
-   * @private
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "multiple" | "none" | "single" | "single-persist",
     SelectionMode
   > = "none";
 
-  // #endregion
+  //#endregion
 
-  // #region Public Methods
+  //#region Public Methods
 
   /**
    * Sets focus on the component.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()
@@ -162,25 +257,29 @@ export class Tile extends LitElement implements SelectableComponent {
     return this.focusSetter(() => (this.interactive ? this.containerEl : undefined), options);
   }
 
-  // #endregion
+  //#endregion
 
-  // #region Events
+  //#region Events
 
-  /** Fires when the selected state of the component changes. */
+  /**
+   * Fires when the selected state of the component changes.
+   *
+   * @public
+   */
   calciteTileSelect = createEvent();
 
-  // #endregion
+  //#endregion
 
-  // #region Lifecycle
+  //#region Lifecycle
 
   constructor() {
     super();
     this.listen("keydown", this.keyDownHandler);
   }
 
-  // #endregion
+  //#endregion
 
-  // #region Private Methods
+  //#region Private Methods
 
   private clickHandler(): void {
     if (this.interactive) {
@@ -216,15 +315,15 @@ export class Tile extends LitElement implements SelectableComponent {
   }
 
   private keyDownHandler(event: KeyboardEvent): void {
-    if (event.target === this.el && isActivationKey(event.key)) {
+    if (!this.href && event.target === this.el && isActivationKey(event.key)) {
       this.handleSelectEvent();
       event.preventDefault();
     }
   }
 
-  // #endregion
+  //#endregion
 
-  // #region Rendering
+  //#region Rendering
 
   private renderSelectionIcon(): JsxNode {
     const { selected, selectionAppearance, selectionMode } = this;
@@ -261,7 +360,6 @@ export class Tile extends LitElement implements SelectableComponent {
       interactive,
       selectionMode,
     } = this;
-    const isLargeVisual = heading && icon && !description;
     const disableInteraction = Boolean(this.href) || !interactive;
     const role =
       selectionMode === "multiple" && interactive
@@ -281,8 +379,6 @@ export class Tile extends LitElement implements SelectableComponent {
         class={{
           [CSS.container]: true,
           [CSS.interactive]: interactive,
-          // [Deprecated] Use the content-top slot for rendering icon with alignment="center" instead
-          [CSS.largeVisualDeprecated]: isLargeVisual,
           [CSS.row]: true,
           [CSS.selected]: this.selected,
         }}
@@ -333,5 +429,5 @@ export class Tile extends LitElement implements SelectableComponent {
     );
   }
 
-  // #endregion
+  //#endregion
 }

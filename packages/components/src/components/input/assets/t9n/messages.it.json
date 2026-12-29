@@ -2,5 +2,8 @@
   "cancelInlineEditing": "Annulla",
   "clear": "Cancella valore",
   "confirmInlineEditingChanges": "Salva",
-  "enableInlineEditing": "Modifica"
+  "enableInlineEditing": "Modifica",
+  "invalidNumber": "Immettere un numero.",
+  "loading": "Caricamento in corso",
+  "required": "Richiesti"
 }

@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { mount, RenderResult } from "@arcgis/lumina-compiler/testing";
 import { IntrinsicElementsWithProp } from "../utils/types";
 import { LitElement } from "@arcgis/lumina";
+import { getMessages } from "../utils/t9n";
 
 type TagName = keyof DeclareElements;
 
@@ -59,7 +60,7 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
 
   async function assertDefaultMessages(): Promise<void> {
     const { component } = (await setUp()) as RenderResult<ComponentWithMessageOverrides>;
-    expect(await getCurrentMessages(component)).toBeDefined();
+    expect(await getMessages(component)).toBeDefined();
   }
 
   async function assertOverrides(subComponents?: TagName[]): Promise<void> {
@@ -71,7 +72,7 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
     el.messageOverrides = messageOverride;
     await reRender();
 
-    expect(await getCurrentMessages(component)).toMatchObject({
+    expect(await getMessages(component)).toMatchObject({
       ...messages,
       ...messageOverride,
     });
@@ -86,9 +87,9 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
 
       for (const subComponentTag of subComponents) {
         const subComponentEl = findSubComponentElement(el, subComponentTag);
-        expect(subComponentEl).not.toBeNull();
-        // Assert whether parent component passed the override value to the sub-component
-        expect(subComponentEl.messageOverrides).toMatchObject(messageOverride);
+        await expect
+          .element(subComponentEl)
+          .toHaveProperty("messageOverrides", expect.objectContaining(messageOverride));
       }
     }
 
@@ -98,7 +99,7 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
 
   async function assertLangSwitch(): Promise<void> {
     const { el, component, reRender } = (await setUp()) as RenderResult<ComponentWithMessageOverrides>;
-    const enMessages = await getCurrentMessages(component);
+    const enMessages = await getMessages(component);
     const fakeBundleIdentifier = "__fake__";
 
     const originalFetch = window.fetch;
@@ -113,7 +114,7 @@ export async function t9n(setUp: () => ReturnType<typeof mount>, subComponents?:
     el.lang = "es";
     await reRender();
 
-    await expect.poll(() => getCurrentMessages(component)).toHaveProperty(fakeBundleIdentifier);
+    await expect.poll(() => component.messages).toHaveProperty(fakeBundleIdentifier);
 
     // reset test changes
     el.removeAttribute("lang");

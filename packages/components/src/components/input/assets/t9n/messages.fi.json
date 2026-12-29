@@ -2,5 +2,8 @@
   "cancelInlineEditing": "Peruuta",
   "clear": "Tyhjennä arvo",
   "confirmInlineEditingChanges": "Tallenna",
-  "enableInlineEditing": "Muokkaa"
+  "enableInlineEditing": "Muokkaa",
+  "invalidNumber": "Anna numero.",
+  "loading": "Ladataan",
+  "required": "Pakollinen"
 }

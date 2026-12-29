@@ -14,9 +14,9 @@ Users can help most by:<a href="#users-help" id="users-help" />
 
 - Adding reactions, feedback, and/or comments to [existing issues](https://github.com/Esri/calcite-design-system/issues) 👍
 - Searching and exploring existing issues, including exploration of the [before filing an issue](#before-filing-an-issue) section prior to filing a new issue 🔎
-- Reporting issues by [filing a bug issue](https://github.com/Esri/calcite-design-system/issues/new?assignees=&labels=bug%2C0+-+new%2Cneeds+triage&template=bug.yml) 🐛
-- Requesting features for existing components by [creating an enhancement issue](https://github.com/Esri/calcite-design-system/issues/new?assignees=&labels=enhancement%2C0+-+new%2Cneeds+triage&template=enhancement.yml) ⭐
-- Adding ideas for components by [creating a new component issue](https://github.com/Esri/calcite-design-system/issues/new?assignees=&labels=new+component%2C0+-+new%2Cneeds+triage&template=new-component.yml) 🆕
+- Reporting issues by [filing a bug issue](https://github.com/Esri/calcite-design-system/issues/new?assignees=&labels=bug%2C0+-+new%2Cneeds+triage&template=bug.yaml) 🐛
+- Requesting features for existing components by [creating an enhancement issue](https://github.com/Esri/calcite-design-system/issues/new?assignees=&labels=enhancement%2C0+-+new%2Cneeds+triage&template=enhancement.yaml) ⭐
+- Adding ideas for components by [creating a new component issue](https://github.com/Esri/calcite-design-system/issues/new?assignees=&labels=new+component%2C0+-+new%2Cneeds+triage&template=new-component.yaml) 🆕
 
 ### Contributors
 
@@ -33,7 +33,7 @@ To become a contributor, you must:
 - Be a member of the [Calcite Core Contributors GitHub team](https://github.com/orgs/Esri/teams/calcite-core-contributors)
   - For access, reach out to [Kitty Hurley](https://github.com/geospatialem) and/or [Juan Carlos Franco](https://github.com/jcfranco)
 
-Once access is granted to the [Calcite Core Contributors GitHub team](https://github.com/orgs/Esri/teams/calcite-core-contributors), contributors can [clone the calcite-design-system](https://github.com/Esri/calcite-design-system) repo using an SSH key on their machine, which is the required Git workflow with Calcite's Chromatic test integration suite. Explore the [getting a development environment](#getting-a-development-environment-set-up) section to setup your local environment. Contributors should also review the [visual snapshots](#visual-snapshots) section before submitting a PR to familiarize themselves with the Chromatic test integration suite.
+Once access is granted to the [Calcite Core Contributors GitHub team](https://github.com/orgs/Esri/teams/calcite-core-contributors), contributors can [clone the calcite-design-system](https://github.com/Esri/calcite-design-system) repo using an SSH key on their machine, which is the required Git workflow with Calcite's Chromatic test integration suite. Explore the [getting a development environment](#getting-a-development-environment-set-up) section to setup your local environment. Contributors should also review the [pull-requests](#pull-requests) and [visual snapshots](https://github.com/Esri/calcite-design-system/wiki/PR-Guidelines#visual-changes--snapshots) documetation before submitting a PR to familiarize themselves with the process and Chromatic test integration suite.
 
 #### I want to contribute, what should I work on?
 
@@ -43,7 +43,7 @@ Contributors can help most by:
 - Working on issues that have [low estimates](#estimates) - it is strongly recommended to work on issues with estimates of `estimate - 5` and lower
   - Ensure the issue has not been added to the [Freezer milestone](https://github.com/Esri/calcite-design-system/milestone/28)
   - **Prior to starting work on a new contribution**, please reach out to [Kitty Hurley](https://github.com/geospatialem) and/or [Juan Carlos Franco](https://github.com/jcfranco) to coordinate and align on approaches, strategies, and goals across the repository. Sometimes additional context is needed, which may not be specified in the issue. Additionally, communication is needed to ensure the issue follows [Calcite's issue lifecycle](#lifecycle) and is assigned to the proper milestone
-- If you want to help develop components, take a look at the [new component issues](https://github.com/Esri/calcite-design-system/issues?q=is%3Aopen+is%3Aissue+label%3A%22new+component%22). Before starting development and reaching out to the code owners, please review our [component conventions](packages/components/conventions/README.md) and the [Lit documentation](https://lit.dev/docs/getting-started/)
+- If you want to help develop components, take a look at the [new component issues](https://github.com/Esri/calcite-design-system/issues?q=is%3Aopen+is%3Aissue+label%3A%22new+component%22). Before starting development and reaching out to the code owners, please review our [coding conventions](https://github.com/Esri/calcite-design-system/wiki/coding-conventions) and the [Lit documentation](https://lit.dev/docs/getting-started/)
 
 If you aren't familiar with the basics of Web Components and Shadow DOM, please read through some of the following resources before contributing:
 
@@ -104,6 +104,8 @@ Certain labels indicate that an issue is not ready for development:
 
 When an issue blocks or is blocked by other GitHub issues:
 
+- Confirm the blocking decision with `@esri/calcite-pes`.
+  - If confirmed, the relevant context should be added to the issue for awareness.
 - Link the issues using GitHub's issue relationships.
 - Apply the `blocked` label to support Monday syncing.
 
@@ -131,9 +133,24 @@ When the `needs refinement` label is added to an issue, additional information o
 
 ### Milestones
 
-Milestones are used to organize issues targeted for a sprint in a planned release, and are not closed until all of the issues are verified. We have multiple milestones open at a time to help with future sprint planning. Calcite Core team members should grab issues from the current milestone when you are looking for something to work on. External contributors should ask before working on issues in upcoming milestones, since some of them need to be completed in a timely manner. There are also two constant milestones:
+Milestones are used to organize issues targeted for a sprint in a planned release, and are not closed until all of the issues are verified. We have multiple milestones open at a time to help with future sprint planning. There is one constant milestone, `Backlog`, that holds triaged issues that we plan to work on in the future. External contributors can work on issues in the Backlog milestone but should ask before working on issues in any upcoming milestones, since some of them need to be completed in a timely manner.
 
-- **Freezer:** Items that we want to look into, but do not have an immediate timeline associated. Try not to work on these issues unless they have a `help wanted` label.
+#### Development issue pickup
+
+Calcite Core team members should use the following guidelines and order to decide what to work on:
+
+> [!IMPORTANT]
+>
+> - **Highest priority issues** are indicated by the `p - [level]` labels. If an issue is in the `2 - ready for dev` state, its priority is slightly higher than its priority label.
+>
+> - **Unavailable issues** refer to issues that cannot be worked on](#issues-that-cannot-be-worked-on). Additionally, any issues in the Backlog with the `breaking changes` label should not be picked up, as they are planned ahead of time to allow for sufficient communication. If a `breaking change` issue seems like something that should be included in a breaking change release, reach out to a PE or [Juan Carlos Franco](https://github.com/jcfranco) to discuss.
+
+Issues should be prioritized in the following order:
+
+1. Work on the highest priority, [assigned issues](https://github.com/Esri/calcite-design-system/issues?q=sort%3Aupdated-desc+is%3Aissue+state%3Aopen+assignee%3A%40me) first. Refer to the "Highest priority issues" note for more context.
+2. Then, pick up the highest priority, unassigned issues from the current milestone. Refer to the "Highest priority issues" note for more context.
+3. If no issues are left in the current milestone, pick up issues from the next milestone.
+4. If nothing is available in the next milestone, pick up the highest priority issues from the Backlog (for example, [Backlog p-high](https://github.com/Esri/calcite-design-system/issues?q=sort%3Aupdated-desc%20is%3Aissue%20state%3Aopen%20milestone%3ABacklog%20label%3A%22p%20-%20high%22)). Refer to the "Highest priority issues" note for more context.
 
 ### Estimates
 
@@ -191,13 +208,13 @@ First, clone the repo and then install the NPM dependencies:
 ```sh
 git clone git@github.com:Esri/calcite-design-system.git
 cd calcite-design-system
-npm install
+pnpm install
 ```
 
 Next, start the local Vite development server on localhost:
 
 ```sh
-npm run start:components
+pnpm start:components
 ```
 
 This will open main demo page in the browser. You can edit `index.html` under [`packages/components`](packages/components) as needed. Any changes to component code in [`packages/components/src/components/`](packages/components/src/components/) will be reflected on the page automatically.
@@ -209,37 +226,57 @@ By default, the page is blank with a few controls for common test scenarios, suc
 This project uses [lint-staged](https://www.npmjs.com/package/lint-staged) to automatically format code on commit, making it easier to contribute. Each package has it's own linting NPM scripts, so check there for more options. For example, calcite-components has NPM scripts that lint by different filetypes. To run the `lint` NPM script for all packages that have one, do:
 
 ```sh
-npm run lint
+pnpm lint
 ```
 
-Or use the `--workspace` flag to lint a single package.
+Or use the `--filter` flag to lint a single package.
 
 ```sh
-npm --workspace=packages/components run lint
+pnpm --filter @esri/calcite-components lint
 ```
 
-You can avoid using the `--workspace` flag in every command by `cd`ing into the package you're working on:
+You can avoid using the `--filter` flag in every command by `cd`ing into the package you're working on:
 
 ```sh
 cd packages/components
 # the following will only lint and test calcite-components
-npm run lint
-npm test
+pnpm lint
+pnpm test
 ```
 
 ## Running the tests
 
-`npm test` will run the test suites.
+`pnpm test` will run the test suites. For Calcite Components, `test`, `test:watch`, and `test:ci` all include the Node/Puppeteer, Vitest browser-mode, and timezone browser suites.
 
 Calcite Components include [Vitest](https://vitest.dev)-based testing tools that use [Puppeteer](https://github.com/GoogleChrome/puppeteer) and [Playwright](https://playwright.dev/), including Playwright for Vitest browser mode.
 
-If you're working on writing tests for a particular component, it can be helpful to use `npm --workspace=packages/components run test:watch` to retest on file changes. If you need to run tests in interactive watch mode, you can use `npm --workspace=packages/components run test:watch:node` or `npm --workspace=packages/components run test:watch:browser`. In interactive watch mode, once the initial tests run, typing `o` at the prompt will run tests only on changed files, allowing you to quickly iterate on tests for a specific component. You can also add a pattern to the end of the command to match for a test's file path.
+If you're working on writing tests for a particular component, it can be helpful to use `pnpm --filter @esri/calcite-components test:watch` to retest on file changes. If you need to run tests in interactive watch mode, you can use `pnpm --filter @esri/calcite-components test:watch:node` or `pnpm --filter @esri/calcite-components test:watch:browser`. In interactive watch mode, once the initial tests run, typing `o` at the prompt will run tests only on changed files, allowing you to quickly iterate on tests for a specific component. You can also add a pattern to the end of the command to match for a test's file path.
 
-Please refer to Calcite's [testing conventions](./packages/components/conventions/Testing.md) for more information.
+Please refer to Calcite's [testing conventions](https://github.com/Esri/calcite-design-system/wiki/testing-conventions) for more information.
+
+### Timezone-dependent browser tests
+
+Tests requiring a specific browser timezone run separately from ordinary browser and Node tests. Name them `*.time-zone.browser.e2e.tsx` and register their include pattern and required IANA timezone names in `packages/components/src/tests/time-zone.ts`. The dedicated configuration creates named Chromium instances with those timezones and verifies the actual browser timezone before tests run. Keep component-specific expectations in the component's test fixtures.
+
+When expected values differ by timezone, keep a fixture for each registered zone and select it using `inject("timeZone")` from `vitest`. Run the same assertions against that fixture in each instance instead of scattering timezone conditionals through the tests. Throw if the fixture is missing so newly registered zones cannot silently lose coverage. Use fixed dates for date-sensitive expectations, including daylight saving time, and avoid computing expected values with the implementation being tested.
+
+For an existing example, see the [input-time-zone suite](packages/components/src/components/input-time-zone/input-time-zone.time-zone.browser.e2e.tsx) and its [timezone fixtures](packages/components/src/components/input-time-zone/time-zone-fixtures.ts). That suite selects its fixture using the browser's resolved timezone and checks the corresponding offset and label; new suites can use the injected timezone directly because the shared setup already verifies it against the browser.
+
+```sh
+# Run all registered timezone suites, or filter by component.
+pnpm --filter @esri/calcite-components test:browser:time-zone
+pnpm --filter @esri/calcite-components test:browser:time-zone src/components/input-time-zone/
+
+# Select a timezone instance, including in watch mode.
+pnpm --filter @esri/calcite-components test:browser:time-zone --project 'time-zone:America/Phoenix'
+pnpm --filter @esri/calcite-components test:watch:browser:time-zone --project 'time-zone:America/Phoenix'
+```
+
+`BROWSER_TIME_ZONE` can also select a registered timezone. These commands are optional tools for focused debugging; normal local testing with `test` or `test:watch` already includes every registered timezone suite. Component filters are forwarded to all three lanes, and aggregate commands allow lanes without matching files. Dedicated timezone and CI runs fail if no timezone tests match.
 
 ## Adding a new component
 
-Before adding a new component, please read through the [component conventions guide](./packages/components/conventions/README.md). This guide covers everything from colors to event naming syntax and will help you create a component that is consistent with those that already exist. All new components should have an [issue](https://github.com/Esri/calcite-design-system/issues/new?assignees=&labels=new+component%2C+0+-+new%2C+architecture&template=new-component.md&title=New+Component%3A+).
+Before adding a new component, please read through the [coding conventions guide](https://github.com/Esri/calcite-design-system/wiki/coding-conventions). This guide covers everything from colors to event naming syntax and will help you create a component that is consistent with those that already exist. All new components should have an [issue](https://github.com/Esri/calcite-design-system/issues/new?assignees=&labels=new+component%2C+0+-+new%2C+architecture&template=new-component.md&title=New+Component%3A+).
 
 ## Documenting a component
 
@@ -247,11 +284,11 @@ Calcite Components utilizes [JSDoc](https://jsdoc.app/about-getting-started) to 
 
 1. Create a new file inside your component directory like `X.stories.js`
 2. Write stories
-3. Run the documentation locally with `npm --workspace=packages/components run docs:preview`
+3. Run the documentation locally with `pnpm --filter @esri/calcite-components docs:preview`
 
 Calcite Component's `docs:preview` command will build and open your browser to view the storybook docs locally.
 
-Please refer to the [Documentation Conventions](./packages/components/conventions/Documentation.md) for more information.
+Please refer to the [Documentation Conventions](https://github.com/Esri/calcite-design-system/wiki/Documentation-conventions) for more information.
 
 ## Branch naming conventions
 
@@ -368,6 +405,9 @@ BREAKING CHANGE: <What the breaking change includes, why it is proposed, and mig
 
 When adding a `BREAKING CHANGE:` note to the summary block right before confirming a squash merge, remove all the info except the `BREAKING CHANGE:` note itself, or else everything ends up being added to the changelog.
 
+> [!NOTE]
+> The required Semantic PR check enforces both markers on the PR title and description: using either requires the other. Use the literal uppercase `BREAKING CHANGE:` spelling with an explanation on the same line or the next line. The declaration does not have to be the final paragraph. Examples in fenced code blocks, quoted text, and HTML comments do not count. Individual commits are not checked.
+
 ### Breaking change contribution example
 
 For instance, if adding a refactored breaking change to the Modal component, you could use the following conventional commit:
@@ -393,16 +433,4 @@ You can update the PR title at any time prior to merging. This is useful if the 
 
 By default, the PR body is used as the commit message when squash merging, so include any relevant details there.
 
-See the [PR review guidelines](https://github.com/Esri/calcite-design-system/wiki/PR-Review-Guidelines) wiki page for detailed information on how pull requests are reviewed.
-
-### Visual snapshots
-
-If the PR's linked issue contains the `visual changes` label **or** the PR contains [visual changes](#visual-changes), once you are ready to run Chromatic to create visual snapshots, add the `pr ready for visual snapshots` label to the PR. Removing and re-adding the label is required to re-run snapshots, e.g. when pushing additional updates.
-
-If visual snapshots are not necessary for the PR (e.g. changes to doc, ci, storybook, etc.), you can add the `skip visual snapshots` label instead. The `skip visual snapshots` label can also be used to prevent re-running Chromatic after pushing minor cleanup changes before merging.
-
-#### Visual changes
-
-Visual changes include issues and/or PR's that introduce a visual alteration that is not backwards compatible. If the change could prevent a visual test from passing, the change should be considered a visual change. Visual changes should be coordinated with designers and have consistency across the design system in mind.
-
-Visual changes can be a standalone change, or be introduced with breaking changes. For instance, [Split button consistent divider across appearances](https://github.com/Esri/calcite-design-system/issues/8142) and [List scales, padding, spacing, and font sizes](https://github.com/Esri/calcite-design-system/issues/7100).
+See the [PR guidelines](https://github.com/Esri/calcite-design-system/wiki/PR-Guidelines) wiki page for detailed information on the pull request process, including visual snapshot tests.

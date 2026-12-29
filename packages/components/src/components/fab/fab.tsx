@@ -3,7 +3,7 @@ import { LitElement, property, h, method, JsxNode } from "@arcgis/lumina";
 import { Appearance, Kind, Scale } from "../types";
 import { IconName } from "../icon/types";
 import type { Button } from "../button/button";
-import { useSetFocus } from "../../controllers/useSetFocus";
+import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { CSS, ICONS } from "./resources";
 import { styles } from "./fab.scss";
@@ -14,6 +14,51 @@ declare global {
   }
 }
 
+declare module "@arcgis/lumina" {
+  interface DeclareCssProperties {
+    /**
+     * Specifies the component's background color.
+     *
+     * @public
+     */
+    "--calcite-fab-background-color": "*";
+    /**
+     * Specifies the component's border color.
+     *
+     * @public
+     */
+    "--calcite-fab-border-color": "*";
+    /**
+     * Specifies the component's corner radius.
+     *
+     * @public
+     */
+    "--calcite-fab-corner-radius": "*";
+    /**
+     * Specifies the component's text color.
+     *
+     * @public
+     */
+    "--calcite-fab-text-color": "*";
+    /**
+     * Specifies the component's loader color.
+     *
+     * @public
+     */
+    "--calcite-fab-loader-color": "*";
+    /**
+     * Specifies the component's shadow.
+     *
+     * @public
+     */
+    "--calcite-fab-shadow": "*";
+  }
+}
+
+/**
+ * @public
+ * @docGroup Buttons
+ */
 export class Fab extends LitElement {
   //#region Static Members
 
@@ -25,7 +70,7 @@ export class Fab extends LitElement {
 
   private buttonRef = createRef<Button["el"]>();
 
-  private focusSetter = useSetFocus<this>()(this);
+  private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
 
@@ -33,38 +78,75 @@ export class Fab extends LitElement {
 
   //#region Public Properties
 
-  /** Specifies the component's appearance style. */
-  @property({ reflect: true }) appearance: Extract<"solid" | "outline-fill", Appearance> = "solid";
-
-  /** When `true`, prevents interaction and decreases the component's opacity. */
-  @property({ reflect: true }) disabled = false;
+  /**
+   * Specifies the component's appearance style.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) appearance: Extract<
+    "solid" | "outline-fill",
+    Appearance
+  > = "solid";
 
   /**
-   * Specifies an icon to display.
+   * @public
+   * @copyDoc
    */
-  @property({ reflect: true }) icon: IconName = ICONS.plus;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
-  /** When `true` and the element direction is right-to-left (`"rtl"`), flips the component`s `icon`. */
-  @property({ reflect: true }) iconFlipRtl = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) icon: IconName = ICONS.plus;
 
-  /** Specifies the component's kind, which determines border and background styling. */
-  @property({ reflect: true }) kind: Extract<"brand" | "danger" | "inverse" | "neutral", Kind> =
-    "brand";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
-  /** @copyDoc */
+  /**
+   * Specifies the component's kind, which determines border and background styling.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) kind: Extract<
+    "brand" | "danger" | "inverse" | "neutral",
+    Kind
+  > = "brand";
+
+  /**
+   * @public
+   * @copyDoc
+   */
   @property() label?: string;
 
-  /** When `true`, a busy indicator is displayed. */
-  @property({ reflect: true }) loading = false;
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) loading = false;
 
-  /** Specifies the size of the component. */
-  @property({ reflect: true }) scale: Scale = "m";
+  /**
+   * @public
+   * @copyDoc
+   */
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
-  /** Specifies text to accompany the component's icon. */
+  /**
+   * Specifies text to accompany the component's icon.
+   *
+   * @public
+   */
   @property() text?: string;
 
-  /** When `true`, displays the `text` value in the component. */
-  @property({ reflect: true }) textEnabled = false;
+  /**
+   * When `true`, displays the `text` value in the component.
+   *
+   * @public
+   */
+  @property({ reflect: true, useDefault: true }) textEnabled = false;
 
   //#endregion
 
@@ -73,8 +155,8 @@ export class Fab extends LitElement {
   /**
    * Sets focus on the component.
    *
+   * @public
    * @param options - When specified an optional object customizes the component's focusing process. When `preventScroll` is `true`, scrolling will not occur on the component.
-   *
    * @see [MDN - focus(options)](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#options)
    */
   @method()

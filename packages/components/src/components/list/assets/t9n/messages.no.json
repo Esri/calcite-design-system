@@ -1,4 +1,7 @@
 {
+  "close": "Lukk",
+  "collapse": "Skjul",
+  "expand": "Utvid",
   "filterEnabled": "Filter aktivert.",
   "total": "Samlet antall elementer: {count}."
 }

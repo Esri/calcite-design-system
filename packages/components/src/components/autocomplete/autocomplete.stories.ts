@@ -1,6 +1,6 @@
 import { iconNames } from "../../../.storybook/helpers";
 import { boolean, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { allModes } from "../../../.storybook/modes";
 import { Autocomplete } from "./autocomplete";
@@ -245,7 +245,7 @@ const kitchenSinkHTML = html`
       flex: 1 0 15%;
       margin: 0 25px;
       color: var(--calcite-color-text-3);
-      font-size: var(--calcite-font-size-0);
+      font-size: var(--calcite-font-size-relative-md);
       font-weight: var(--calcite-font-weight-medium);
     }
 

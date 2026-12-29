@@ -1,0 +1,48 @@
+// mixin to provide base disabled styles for interactive components
+// additional styling can be passed via @content
+@mixin disabled() {
+  @include disabled-host() {
+    @content;
+  }
+
+  .interaction-container {
+    display: contents;
+  }
+}
+
+// targets the disabled host or a descendant when the host cannot carry the disabled styles
+@mixin disabled-host($selector: null) {
+  :host([disabled]) #{$selector} {
+    @extend %disabled-container;
+    @content;
+
+    ::slotted([calcite-hydrated][disabled]),
+    [calcite-hydrated][disabled] {
+      /* prevent opacity stacking */
+      opacity: var(--calcite-opacity-full);
+    }
+  }
+}
+
+%disabled-container {
+  opacity: var(--calcite-opacity-disabled);
+  cursor: default;
+  user-select: none;
+
+  @extend %non-interactive-contents;
+}
+
+%non-interactive-contents {
+  *,
+  ::slotted(*) {
+    pointer-events: none;
+  }
+}
+
+// mixin to provide default invisibility and disabling of pointer events for components.
+@mixin calcite-hydrated-hidden() {
+  :host([calcite-hydrated-hidden]) {
+    visibility: hidden !important; // 'important' is being used here to temporarily handle precedence of visibility set with calcite-hydrated. Do not follow this pattern. See #991.
+    pointer-events: none;
+  }
+}
