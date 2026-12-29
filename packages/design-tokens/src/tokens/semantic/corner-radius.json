@@ -23,9 +23,6 @@
       "attributes": {
         "category": "corner-radius"
       },
-      "$extensions": {
-        "calcite.theme": true
-      },
       "$type": "borderRadius",
       "$value": "{core.size.default.none}",
       "$description": "Replaces `--calcite-corner-radius-sharp`"

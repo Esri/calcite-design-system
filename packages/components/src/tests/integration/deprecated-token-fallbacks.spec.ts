@@ -10,7 +10,6 @@ const deprecatedTokenMappings = {
   "--calcite-color-foreground-2": "--calcite-theme-color-surface-3",
   "--calcite-color-foreground-3": "--calcite-theme-color-surface-4",
   "--calcite-corner-radius-round": "--calcite-theme-corner-radius-sm",
-  "--calcite-corner-radius-sharp": "--calcite-theme-corner-radius-none",
   "--calcite-font-weight-normal": "--calcite-theme-font-weight-regular",
   "--calcite-spacing-none": "--calcite-theme-space-none",
   "--calcite-spacing-px": "--calcite-theme-space-px",

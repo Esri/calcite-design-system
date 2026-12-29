@@ -17462,10 +17462,7 @@ exports[`DOCS (internal) > semantic should match 1`] = `
       "filePath": "src/tokens/semantic/corner-radius.json",
       "isSource": true,
       "name": "Corner Radius None",
-      "path": ["corner-radius", "none"],
-      "theme": {
-        "name": "--calcite-theme-corner-radius-none"
-      }
+      "path": ["corner-radius", "none"]
     },
     {
       "key": "{corner-radius.xs}",
