@@ -90,7 +90,9 @@ export function globalProps<Props extends GlobalProps>(
     await reRender();
 
     for (const propertyName of propertyNames) {
-      await expect.element(targetLocator).toHaveProperty(propertyName, props[propertyName]);
+      await expect
+        .element(targetLocator)
+        .toHaveProperty<GlobalProps[GlobalProperty]>(propertyName, props[propertyName]);
     }
 
     for (const propertyName of propertyNames) {
@@ -112,7 +114,9 @@ export function globalProps<Props extends GlobalProps>(
     await reRender();
 
     for (const propertyName of propertyNames) {
-      await expect.element(targetLocator).toHaveProperty(propertyName, props[propertyName]);
+      await expect
+        .element(targetLocator)
+        .toHaveProperty<GlobalProps[GlobalProperty]>(propertyName, props[propertyName]);
     }
   });
 }

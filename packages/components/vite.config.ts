@@ -11,7 +11,7 @@ import tsconfig from "@esri/calcite-typescript-config/tsconfig.base.json" with {
 import customElementDependenciesPlugin from "./build/plugins/custom-element-dependencies.ts";
 import removeTestDataAttr from "./build/transforms/remove-test-data-attributes.ts";
 import packageJson from "./package.json" with { type: "json" };
-import { timeZoneBrowserTestMatch } from "./src/tests/time-zone.ts";
+import { timeZoneBrowserTestMatch } from "./src/tests/time-zone.js";
 
 const nonEsmDependencies = ["interactjs"];
 const runBrowserTests = process.env.BROWSER_TESTS === "true";
@@ -60,7 +60,7 @@ export function createConfig({
   });
 
   return {
-    build: { minify: false, target: tsconfig.compilerOptions.target },
+    build: { minify: false, cssMinify: "esbuild", target: tsconfig.compilerOptions.target },
     cacheDir: runBrowserTests ? undefined : "node_modules/.pnpm/.vite/puppeteer",
 
     ssr: {
@@ -101,6 +101,9 @@ export function createConfig({
       passWithNoTests: true,
       setupFiles: runBrowserTests ? "./src/tests/setup.ts" : undefined,
     },
+
+    logLevel: "info",
+
     /*
      * While useLumina() pre-configures everything for you, you can still
      * provide any Vite, Vitest, ESBuild or Rollup configuration option.
