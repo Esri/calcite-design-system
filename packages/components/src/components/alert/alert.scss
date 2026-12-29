@@ -33,7 +33,7 @@ $border-style: 1px solid var(--calcite-color-border-3);
     display: flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: min-content;
+    min-inline-size: 0;
     margin-inline: auto;
     margin-block: var(--calcite-space-none);
     padding: var(--calcite-space-none);
@@ -275,10 +275,14 @@ $border-style: 1px solid var(--calcite-color-border-3);
   @include shared.text-n1-wrap();
 
   margin: var(--calcite-space-none);
-  display: inline;
   font-weight: var(--calcite-theme-font-weight-regular, var(--calcite-font-weight-normal));
   margin-inline-end: var(--calcite-space-sm);
   color: var(--calcite-color-text-2);
+}
+
+// required for max-lines property to work as expected.
+slot[name="message"]::slotted(:not(calcite-text)) {
+  @apply inline;
 }
 
 @include shared.slotted("link", "*") {

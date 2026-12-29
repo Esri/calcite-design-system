@@ -9,6 +9,9 @@ import "../action/action"; // Force Vite to statically trace the file for Chroma
 
 const { scale, duration, kind, menuPlacement, numberingSystem, queue } = ATTRIBUTES;
 
+const textContent =
+  "In_theloveliest_town_of_all_where_the_houses_were_white_and_high_and_the_elms_trees_were_green_and_higher_than_the_houses,_where_the_front_yards_were_wide_and_pleasant_and_the_back_yards_were_bushy_and_worth_finding_out_about,_where_the_streets_sloped_down_to_the_stream.";
+
 type AlertStoryArgs = Pick<
   Alert,
   | "autoClose"
@@ -384,5 +387,27 @@ export const withQueue = (): string => html`
         document.querySelector("#three").open = true;
       }, 250);
     </script>
+  </div>
+`;
+
+export const slottedTextComponent = (): string => html`
+  ${wrapperStyles}
+  <div class="wrapper">
+    <calcite-alert icon="rangefinder" kind="brand" open label="A report alert" slot="alerts">
+      <calcite-text slot="title" truncate-position="end"> ${textContent} </calcite-text>
+      <calcite-text slot="message" truncate-position="middle"> ${textContent} </calcite-text>
+      <calcite-link slot="link">Take action</calcite-link>
+    </calcite-alert>
+  </div>
+`;
+
+export const slottedTextComponentWithMaxLines = (): string => html`
+  ${wrapperStyles}
+  <div class="wrapper">
+    <calcite-alert icon="rangefinder" kind="brand" open label="A report alert" slot="alerts">
+      <calcite-text slot="title" max-lines="2"> ${textContent} </calcite-text>
+      <calcite-text slot="message" max-lines="2"> ${textContent} </calcite-text>
+      <calcite-link slot="link">Take action</calcite-link>
+    </calcite-alert>
   </div>
 `;
