@@ -71,7 +71,7 @@ export function defaults<
   it.each(cases.filter(([propertyName]) => propertyName === "validity"))("%s", async (propertyName, defaultValue) => {
     const { el: setupEl } = await setUp();
     const el = setupEl as ElementProps;
-    expect(el[propertyName]).toEqualValidity(defaultValue);
+    expect(el[propertyName]).toEqualValidity(defaultValue as ValidityState);
   });
 
   it.each(cases.filter(([propertyName]) => propertyName !== "validity"))("%s", async (propertyName, defaultValue) => {
