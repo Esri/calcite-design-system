@@ -118,9 +118,8 @@ export class Pagination extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, number values are displayed with a group separator corresponding to the language and country format.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) groupSeparator = false;
 
