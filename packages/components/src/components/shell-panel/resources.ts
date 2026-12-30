@@ -6,6 +6,7 @@ export const CSS = {
   actionBarContainer: "action-bar-container",
   contentContainer: "content-container",
   content: "content",
+  contentActionBarExpanded: "content--action-bar-expanded",
   panel: "panel",
   contentOverlay: "content--overlay",
   floatAll: "float-all",
