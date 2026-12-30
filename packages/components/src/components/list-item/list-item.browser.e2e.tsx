@@ -18,6 +18,9 @@ import {
 import { mockConsole } from "../../tests/utils/logging";
 import { CSS, SLOTS } from "./resources";
 import type { ListItem } from "./list-item";
+import T9nStrings from "../list/assets/t9n/messages.en.json";
+import arabicMessages from "../list/assets/t9n/messages.ar.json";
+import frenchMessages from "../list/assets/t9n/messages.fr.json";
 
 describe("defaults", () => {
   defaults(
@@ -166,6 +169,34 @@ describe("top layer placement", () => {
       closeEventName: "calciteListItemSortHandleClose",
     },
   );
+});
+
+describe("translation support", () => {
+  it("uses the effective language when there is no parent list", async () => {
+    const { el } = await mount<ListItem>(<calcite-list-item closable lang="fr" />);
+    const item = page.elementLocator(el);
+
+    await expect.element(item.getByRole("button", { name: frenchMessages.close })).toBeVisible();
+    el.lang = "ar";
+    await expect.element(item.getByRole("button", { name: arabicMessages.close })).toBeVisible();
+  });
+
+  it("uses shared T9n strings list", async () => {
+    const { el, component } = await mount<ListItem>(
+      <calcite-list-item closable display-mode="nested" messageOverrides={{ close: "Dismiss" }}>
+        <calcite-list-item />
+      </calcite-list-item>,
+    );
+    const item = page.elementLocator(el);
+
+    await expect.element(item.getByRole("button", { name: "Dismiss" })).toBeVisible();
+    await expect.element(item.getByTitle(T9nStrings.expand)).toBeVisible();
+
+    el.expanded = true;
+    await component.updateComplete;
+
+    await expect.element(item.getByTitle(T9nStrings.collapse)).toBeVisible();
+  });
 });
 
 it.each(["click", "Enter"])(
