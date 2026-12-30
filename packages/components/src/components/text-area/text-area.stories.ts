@@ -156,6 +156,54 @@ export const chineseLang = (): string => html`
 export const insideContainerWithHeightAndWidth = (): string =>
   html`<div style="width:500px;height:500px"><calcite-text-area></calcite-text-area></div>`;
 
+export const inLayoutContainers = (): string => html`
+  <style>
+    .layout-examples {
+      display: flex;
+      gap: var(--calcite-spacing-lg);
+    }
+
+    .layout-example {
+      width: 320px;
+      height: 240px;
+    }
+
+    .layout-example--flex {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .layout-example--grid {
+      display: grid;
+    }
+
+    .layout-example--max-width {
+      --calcite-text-area-max-width: 240px;
+      transform: scale(0.75);
+      transform-origin: top left;
+    }
+  </style>
+  <div class="layout-examples">
+    ${["flex", "grid", "max-width"]
+      .map(
+        (layout) => html`
+          <div class="layout-example layout-example--${layout}">
+            <div>${layout} container${layout === "max-width" ? " (scaled)" : ""}</div>
+            <calcite-text-area
+              label-text="Description"
+              max-length="600"
+              rows="3"
+              status="invalid"
+              validation-message="This field is required."
+            ></calcite-text-area>
+            <div>Following content</div>
+          </div>
+        `,
+      )
+      .join("")}
+  </div>
+`;
+
 /** Adds explicit height/width for components using position:fixed per Chromatic doc <https://www.chromatic.com/docs/snapshots/#why-isn%E2%80%99t-my-modal-or-dialog-captured>. */
 const wrapperStyles = html`
   <style>
@@ -174,12 +222,16 @@ export const validationMessageAllScales = (): string => html`
   <div class="wrapper">
     <calcite-text-area
       scale="s"
+      label-text="Description"
+      max-length="600"
       status="invalid"
       validation-message="This field is required."
       validation-icon="frown"
     ></calcite-text-area>
     <calcite-text-area
       scale="m"
+      label-text="Description"
+      max-length="600"
       status="invalid"
       validation-message="Less than the minimum length of 6 characters"
       validation-icon
@@ -187,6 +239,7 @@ export const validationMessageAllScales = (): string => html`
     ></calcite-text-area>
     <calcite-text-area
       scale="l"
+      label-text="Description"
       status="invalid"
       validation-message="Exceeds the maximum length of 9 characters"
       validation-icon
