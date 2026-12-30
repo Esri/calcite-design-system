@@ -141,13 +141,18 @@ export class Scrim extends LitElement {
   //#region Rendering
 
   override render(): JsxNode {
-    const { hasContent, loading, messagesCommon } = this;
+    const { hasContent, loaderText, loading, messagesCommon } = this;
     const loaderScale = this.autoLoaderScale;
 
     return (
       <div class={CSS.scrim}>
         {loading && loaderScale ? (
-          <calcite-loader label={messagesCommon.loading} ref={this.loaderRef} scale={loaderScale} />
+          <calcite-loader
+            label={messagesCommon.loading}
+            ref={this.loaderRef}
+            scale={loaderScale}
+            text={loaderText}
+          />
         ) : null}
         <div class={CSS.content} hidden={!hasContent}>
           <slot onSlotChange={this.handleDefaultSlotChange} />
