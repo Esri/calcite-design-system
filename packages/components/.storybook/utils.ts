@@ -93,3 +93,13 @@ export const optionalAttribute = (attribute: string, value: string | number | bo
     ? ""
     : `${attribute}="${value}"`;
 };
+
+/**
+ * Loads the inherited regular, medium, semibold, and bold fonts before a story is captured.
+ * The sample text requests the font subsets needed for localized content.
+ */
+export async function loadStoryFonts(canvasElement: HTMLElement, text: string): Promise<void> {
+  const fontFamily = getComputedStyle(canvasElement).fontFamily;
+  await Promise.all([400, 500, 600, 700].map((weight) => document.fonts.load(`${weight} 1em ${fontFamily}`, text)));
+  await document.fonts.ready;
+}
