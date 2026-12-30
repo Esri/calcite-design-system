@@ -118,9 +118,8 @@ export class BlockSection extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, expands the component and its contents.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) expanded = false;
 

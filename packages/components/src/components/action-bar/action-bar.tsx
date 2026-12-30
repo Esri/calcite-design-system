@@ -405,12 +405,8 @@ export class ActionBar extends LitElement {
   @property({ reflect: true, useDefault: true }) expandToggleDisabled = false;
 
   /**
-   * When `true`, expands the component.
-   *
-   * The `expanded` or `textEnabled` state of `calcite-action`, `calcite-action-group`, and `calcite-action-menu` children is synced when this property is toggled, not during initialization.
-   * When a child `calcite-action` specifies `textEnabled` as `true`, its `text` initially displays adjacent to its `icon` regardless of expansion.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) expanded = false;
 

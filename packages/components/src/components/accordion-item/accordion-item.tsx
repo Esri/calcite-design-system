@@ -195,9 +195,8 @@ export class AccordionItem extends LitElement {
   @property() description?: string;
 
   /**
-   * When `true`, expands the component and its contents.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) expanded = false;
 

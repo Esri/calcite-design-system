@@ -270,9 +270,8 @@ export class Block extends LitElement {
   @property({ reflect: true, useDefault: true }) dragDisabled = false;
 
   /**
-   * When `true`, expands the component and its contents.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) expanded = false;
 
