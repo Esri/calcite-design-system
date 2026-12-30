@@ -3,6 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": ["CI"],
       "outputs": ["**/dist/**", "docs/**"]
     },
     "@esri/calcite-ui-icons#build": {

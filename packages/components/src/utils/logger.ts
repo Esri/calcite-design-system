@@ -1,7 +1,7 @@
 import { LuminaJsx, LitElement } from "@arcgis/lumina";
 import { getConfig } from "./config";
 
-/** @public */
+/** @internal */
 export type LogLevel = "debug" | "info" | "warn" | "error" | "trace" | "off";
 
 type Message = string;
