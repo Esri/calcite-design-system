@@ -27,7 +27,7 @@ function setMethodParameterDescriptions(
 export const config: ApiExtractorConfig = {
   strict: true,
   verify: {
-    typeCheckTypes: true,
+    typeCheckTypes: process.env.CI === "true",
   },
   documentation: {
     basePath: "/calcite-design-system/api/",
