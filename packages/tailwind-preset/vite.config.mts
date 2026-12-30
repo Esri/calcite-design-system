@@ -23,4 +23,5 @@ See https://github.com/Esri/calcite-design-system/blob/${packageJson.version}/LI
       ],
     },
   },
+  logLevel: "info",
 });

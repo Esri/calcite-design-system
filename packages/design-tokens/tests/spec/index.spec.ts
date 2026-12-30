@@ -9,7 +9,7 @@ import {
   PreprocessorDeprecatedMessage,
   registerPreprocessorDeprecatedMessage,
 } from "../../src/build/preprocessors/deprecated-message.ts";
-import type { Platform } from "../../src/types";
+import type { Platform } from "../../src/types.ts";
 
 const platforms: {
   name: Platform;

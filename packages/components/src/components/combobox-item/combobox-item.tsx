@@ -141,7 +141,7 @@ export class ComboboxItem extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) active = false;
+  @property({ reflect: true, useDefault: true }) active = false;
 
   /**
    * Specifies the parent and grandparent `calcite-combobox-item`s, which are set on `calcite-combobox`.
@@ -161,14 +161,14 @@ export class ComboboxItem extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * When `true`, omits the component from the `calcite-combobox` filtered search results.
    *
    * @public
    */
-  @property({ reflect: true }) filterDisabled = false;
+  @property({ reflect: true, useDefault: true }) filterDisabled = false;
 
   /**
    * Pattern for highlighting filter text matches.
@@ -180,7 +180,7 @@ export class ComboboxItem extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) guid = guid();
+  @property({ reflect: true, useDefault: true }) guid = guid();
 
   /**
    * @public
@@ -199,7 +199,7 @@ export class ComboboxItem extends LitElement {
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * @public
@@ -217,13 +217,13 @@ export class ComboboxItem extends LitElement {
   /**
    * @copyDoc
    */
-  @property() scale: Scale = "m";
+  @property({ useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get selected(): boolean {
     return this._selected;
   }
@@ -244,7 +244,7 @@ export class ComboboxItem extends LitElement {
    * - `"single-persist"` allows one selection and prevents de-selection.
    * - `"ancestors"` allows multiple selections, but shows ancestors of selected items as selected, with only deepest children shown in chips.
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "single" | "single-persist" | "ancestors" | "multiple",
     SelectionMode
   > = "multiple";
@@ -255,7 +255,7 @@ export class ComboboxItem extends LitElement {
    * - `"icon"` displays a radio or checkbox.
    * - `"highlight"` displays a background highlight.
    */
-  @property({ reflect: true }) selectionAppearance: Extract<
+  @property({ reflect: true, useDefault: true }) selectionAppearance: Extract<
     "icon" | "highlight",
     SelectionAppearance
   > = "icon";
@@ -287,12 +287,12 @@ export class ComboboxItem extends LitElement {
   /**
    * When `true`, the item will be hidden.
    */
-  @property({ reflect: true }) itemHidden = false;
+  @property({ reflect: true, useDefault: true }) itemHidden = false;
 
   /**
    * When `selectionMode` is `"multiple"` or `"ancestors"` and one or more, but not all `calcite-combobox-item`s are selected, displays an indeterminate "select all" checkbox.
    */
-  @property({ reflect: true }) indeterminate = false;
+  @property({ reflect: true, useDefault: true }) indeterminate = false;
 
   //#endregion
 

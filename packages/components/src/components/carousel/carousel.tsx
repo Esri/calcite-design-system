@@ -219,34 +219,34 @@ export class Carousel extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) arrowType: ArrowType = "inline";
+  @property({ reflect: true, useDefault: true }) arrowType: ArrowType = "inline";
 
   /**
    * When `true`, the carousel will autoplay and controls will be displayed. When "paused" at time of initialization, the carousel will not autoplay, but controls will be displayed.
    *
    * @public
    */
-  @property({ reflect: true }) autoplay: AutoplayType = false;
+  @property({ reflect: true, useDefault: true }) autoplay: AutoplayType = false;
 
   /**
    * When `autoplay` is `true`, specifies in milliseconds the length of time to display each Carousel Item.
    *
    * @public
    */
-  @property({ type: Number, reflect: true }) autoplayDuration = DURATION;
+  @property({ reflect: true, type: Number, useDefault: true }) autoplayDuration = DURATION;
 
   /**
    * Specifies if the component's controls are positioned absolutely on top of slotted Carousel Items.
    *
    * @public
    */
-  @property({ reflect: true }) controlOverlay = false;
+  @property({ reflect: true, useDefault: true }) controlOverlay = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
@@ -266,14 +266,14 @@ export class Carousel extends LitElement {
    *
    * @public
    */
-  @property() paginationDisabled: boolean = false;
+  @property({ useDefault: true }) paginationDisabled: boolean = false;
 
   /**
    * Specifies the position of the component's pagination controls.
    *
    * @public
    */
-  @property({ reflect: true }) paginationPosition: PaginationPosition = "bottom";
+  @property({ reflect: true, useDefault: true }) paginationPosition: PaginationPosition = "bottom";
 
   /**
    * Made into a prop for testing purposes only

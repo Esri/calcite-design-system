@@ -27,10 +27,7 @@ async function expectLabelText(expected: string): Promise<void> {
 }
 
 async function expectRequiredIndicator(): Promise<void> {
-  const indicator = page.getByTitle(`Required`);
-
-  await expect.element(indicator).not.toBeNull();
-  await expect.element(indicator).toHaveTextContent("*");
+  await expect.element(page.getByTitle("Required")).toHaveTextContent("*");
 }
 
 /**
@@ -45,7 +42,7 @@ async function expectRequiredIndicator(): Promise<void> {
  */
 export function internalLabel(setUp: () => ReturnType<typeof mount>): void {
   it("renders an internal label", async () => {
-    const { el, component, reRender } = await setUp();
+    const { el, reRender } = await setUp();
 
     if (hasLabelText(el)) {
       el.labelText = "Test Label";
@@ -79,22 +76,6 @@ export function internalLabel(setUp: () => ReturnType<typeof mount>): void {
     if (hasRequired(el) && usesRequiredLabel(el)) {
       el.required = true;
       await reRender();
-
-      type T9nComponent = IntrinsicElementsWithProp<"messages">;
-      const t9nComponent = component as T9nComponent;
-      const { messages } = t9nComponent;
-
-      // required indicator has associated tooltip, so we need to ensure messages are loaded
-      if ("_loading" in messages && messages._loading) {
-        await new Promise<void>((resolve) => {
-          const intervalId = setInterval(async () => {
-            if (!messages._loading) {
-              clearInterval(intervalId);
-              resolve();
-            }
-          }, 25);
-        });
-      }
 
       await expectRequiredIndicator();
     }

@@ -60,7 +60,7 @@ export class Progress extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) reversed = false;
+  @property({ reflect: true, useDefault: true }) reversed = false;
 
   /**
    * Text that displays under the component's indicator.
@@ -76,14 +76,15 @@ export class Progress extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) type: "indeterminate" | "determinate" = "determinate";
+  @property({ reflect: true, useDefault: true }) type: "indeterminate" | "determinate" =
+    "determinate";
 
   /**
    * When `type` is `"determinate"`, specifies the component's value with a range of 0 to 100.
    *
    * @public
    */
-  @property() value = 0;
+  @property({ useDefault: true }) value = 0;
 
   //#endregion
 

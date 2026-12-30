@@ -307,7 +307,7 @@ export class Input
   private numberButtonWrapperRef = createRef<HTMLDivElement>();
 
   /** @private */
-  @property({ attribute: false }) get affixWidth(): UseAffixWidth {
+  @property({ attribute: false, useDefault: true }) get affixWidth(): UseAffixWidth {
     return this._affixWidth;
   }
 
@@ -444,7 +444,8 @@ export class Input
    *
    * @public
    */
-  @property({ reflect: true }) alignment: Extract<"start" | "end", Alignment> = "start";
+  @property({ reflect: true, useDefault: true }) alignment: Extract<"start" | "end", Alignment> =
+    "start";
 
   /**
    * Specifies ARIA properties for the component's native input.
@@ -477,27 +478,26 @@ export class Input
    *
    * @public
    */
-  @property({ reflect: true }) clearable = false;
+  @property({ reflect: true, useDefault: true }) clearable = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) disabled = false;
+  @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) inlineEditing = false;
+  @property({ reflect: true, useDefault: true }) inlineEditing = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true, converter: inlineEditConverter }) inlineEdit:
-    | boolean
-    | "controls-disabled" = false;
+  @property({ reflect: true, converter: inlineEditConverter, useDefault: true }) inlineEdit:
+    boolean | "controls-disabled" = false;
 
   /**
    * @public
@@ -524,7 +524,7 @@ export class Input
    *
    * @public
    */
-  @property({ reflect: true }) groupSeparator = false;
+  @property({ reflect: true, useDefault: true }) groupSeparator = false;
 
   /**
    * @public
@@ -536,7 +536,7 @@ export class Input
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) iconFlipRtl = false;
+  @property({ reflect: true, useDefault: true }) iconFlipRtl = false;
 
   /**
    * @public
@@ -554,12 +554,12 @@ export class Input
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) loading = false;
+  @property({ reflect: true, useDefault: true }) loading = false;
 
   /**
    * When `true`, uses locale formatting for numbers.
    */
-  @property() localeFormat = false;
+  @property({ useDefault: true }) localeFormat = false;
 
   /**
    * When the component resides in a form,
@@ -607,7 +607,7 @@ export class Input
    * @public
    * @see [MDN - step](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/multiple)
    */
-  @property() multiple = false;
+  @property({ useDefault: true }) multiple = false;
 
   /**
    * @public
@@ -621,7 +621,7 @@ export class Input
    *
    * @public
    */
-  @property({ reflect: true }) numberButtonType: InputPlacement = "vertical";
+  @property({ reflect: true, useDefault: true }) numberButtonType: InputPlacement = "vertical";
 
   /**
    * @public
@@ -655,7 +655,7 @@ export class Input
    * @public
    * @see [MDN - readOnly](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/readonly)
    */
-  @property({ reflect: true }) readOnly = false;
+  @property({ reflect: true, useDefault: true }) readOnly = false;
 
   /**
    * When `true` and the component resides in a form,
@@ -663,19 +663,19 @@ export class Input
    *
    * @public
    */
-  @property({ reflect: true }) required = false;
+  @property({ reflect: true, useDefault: true }) required = false;
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) status: Status = "idle";
+  @property({ reflect: true, useDefault: true }) status: Status = "idle";
 
   /**
    * Specifies the granularity the component's `value` must adhere to.
@@ -698,7 +698,7 @@ export class Input
    *
    * @public
    */
-  @property({ reflect: true }) type:
+  @property({ reflect: true, useDefault: true }) type:
     | "color"
     | "date"
     | "datetime-local"
@@ -741,7 +741,7 @@ export class Input
    *
    * @public
    */
-  @property()
+  @property({ useDefault: true })
   get value(): string {
     return this._value;
   }

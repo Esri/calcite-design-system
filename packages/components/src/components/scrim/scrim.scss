@@ -37,4 +37,8 @@
   padding: var(--calcite-space-lg);
 }
 
+calcite-loader {
+  --calcite-loader-size: var(--calcite-scrim-loader-size, inherit);
+}
+
 @include shared.base-component();

@@ -65,7 +65,7 @@
       var(--calcite-spacing-xxs)
     );
   }
-  &:host([number-button-type="vertical"]) {
+  &:host(:is([number-button-type="vertical"], :not([number-button-type]))) {
     --calcite-internal-input-number-number-button-item-height: 8px;
     --calcite-internal-input-number-number-button-item-horizontal-padding: var(
       --calcite-theme-space-2xs,
@@ -75,7 +75,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-input-number-icon-padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-md));
 
   & input,
@@ -96,7 +96,7 @@
   &:host([number-button-type="horizontal"]) {
     --calcite-internal-input-number-number-button-item-horizontal-padding: var(--calcite-space-sm);
   }
-  &:host([number-button-type="vertical"]) {
+  &:host(:is([number-button-type="vertical"], :not([number-button-type]))) {
     --calcite-internal-input-number-number-button-item-height: 11px;
     --calcite-internal-input-number-number-button-item-horizontal-padding: var(--calcite-space-sm);
     --calcite-internal-input-number-number-button-item-vertical-padding: var(--calcite-space-2xs);
@@ -127,7 +127,7 @@
       var(--calcite-spacing-sm-plus)
     );
   }
-  &:host([number-button-type="vertical"]) {
+  &:host(:is([number-button-type="vertical"], :not([number-button-type]))) {
     --calcite-internal-input-number-number-button-item-height: 16px;
     --calcite-internal-input-number-number-button-item-horizontal-padding: var(
       --calcite-theme-space-sm-plus,
@@ -242,7 +242,7 @@ input {
   );
 }
 
-:host([number-button-type="vertical"]) .number-button-item[data-adjustment="down"] {
+:host(:is([number-button-type="vertical"], :not([number-button-type]))) .number-button-item[data-adjustment="down"] {
   border-block-start-width: var(--calcite-border-width-none);
   border-end-end-radius: var(
     --calcite-input-number-corner-radius,
@@ -250,7 +250,7 @@ input {
   );
 }
 
-:host([number-button-type="vertical"]) .number-button-item[data-adjustment="up"] {
+:host(:is([number-button-type="vertical"], :not([number-button-type]))) .number-button-item[data-adjustment="up"] {
   border-start-end-radius: var(
     --calcite-input-number-corner-radius,
     var(--calcite-theme-corner-radius-none, var(--calcite-corner-radius-sharp))
@@ -453,7 +453,7 @@ input[readonly]:focus {
 }
 
 // alignment type
-:host([alignment="start"]) {
+:host(:is([alignment="start"], :not([alignment]))) {
   --calcite-internal-input-number-alignment: start;
 }
 
@@ -475,12 +475,12 @@ input[readonly]:focus {
   order: 6;
 }
 
-:host([number-button-type="vertical"]) .wrapper {
+:host(:is([number-button-type="vertical"], :not([number-button-type]))) .wrapper {
   flex-direction: row;
   display: flex;
 }
 
-:host([number-button-type="vertical"]) {
+:host(:is([number-button-type="vertical"], :not([number-button-type]))) {
   & input {
     order: 2;
   }
@@ -520,11 +520,11 @@ input[readonly]:focus {
   padding-inline-end: var(--calcite-internal-input-number-number-button-item-horizontal-padding);
 }
 
-:host([number-button-type="vertical"]) .number-button-item {
+:host(:is([number-button-type="vertical"], :not([number-button-type]))) .number-button-item {
   padding-inline-end: var(--calcite-internal-input-number-number-button-item-horizontal-padding);
 }
 
-:host([number-button-type="vertical"]) .number-button-item[data-adjustment="up"] {
+:host(:is([number-button-type="vertical"], :not([number-button-type]))) .number-button-item[data-adjustment="up"] {
   border-start-end-radius: var(
     --calcite-input-number-corner-radius,
     var(--calcite-theme-corner-radius-none, var(--calcite-corner-radius-sharp))
@@ -533,7 +533,7 @@ input[readonly]:focus {
   padding-block-start: var(--calcite-internal-input-number-number-button-item-vertical-padding);
 }
 
-:host([number-button-type="vertical"]) .number-button-item[data-adjustment="down"] {
+:host(:is([number-button-type="vertical"], :not([number-button-type]))) .number-button-item[data-adjustment="down"] {
   border-block-start-width: var(--calcite-border-width-none);
   border-end-end-radius: var(
     --calcite-input-number-corner-radius,

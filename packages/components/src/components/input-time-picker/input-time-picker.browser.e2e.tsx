@@ -72,6 +72,7 @@ describe("defaults", () => {
     () => mount("calcite-input-time-picker"),
     [
       { propertyName: "clearable", defaultValue: false },
+      { propertyName: "open", defaultValue: false },
       { propertyName: "placeholder", defaultValue: undefined },
       { propertyName: "scale", defaultValue: "m" },
       { propertyName: "step", defaultValue: 60 },

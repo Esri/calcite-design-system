@@ -742,7 +742,16 @@ export function viewportUnitToPixel(value: number, viewportSize: number): number
 export function getAssignedTextNodesFromSlotEl(slotEl: HTMLSlotElement): CharacterData[] {
   return (
     (slotEl.assignedNodes({ flatten: true }).filter((node) => node.nodeType === Node.TEXT_NODE) as
-      | CharacterData[]
-      | undefined) ?? []
+      CharacterData[] | undefined) ?? []
   );
+}
+
+/**
+ * This helper retrieves the trimmed text content from an array of elements and concatenates them with spaces.
+ *
+ * @param elements - The array of elements to extract text content from.
+ * @returns The concatenated text content of the provided elements.
+ */
+export function getTextContentFromElements(elements: Element[]): string {
+  return elements.map((el) => el.textContent?.trim()).join(" ");
 }

@@ -12,7 +12,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .controls-wrapper {
     block-size: var(--calcite-space-3xl);
   }

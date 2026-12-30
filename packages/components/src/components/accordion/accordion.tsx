@@ -89,28 +89,34 @@ export class Accordion extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) appearance: Extract<"solid" | "transparent", Appearance> = "solid";
+  @property({ reflect: true, useDefault: true }) appearance: Extract<
+    "solid" | "transparent",
+    Appearance
+  > = "solid";
 
   /**
    * Specifies the position of the expand and collapse icons within `calcite-accordion-item`s
    *
    * @public
    */
-  @property({ reflect: true }) iconPosition: Extract<"start" | "end", Position> = "end";
+  @property({ reflect: true, useDefault: true }) iconPosition: Extract<"start" | "end", Position> =
+    "end";
 
   /**
    * Specifies the type of the icon in the header.
    *
    * @public
    */
-  @property({ reflect: true }) iconType: Extract<"chevron" | "caret" | "plus-minus", IconType> =
-    "chevron";
+  @property({ reflect: true, useDefault: true }) iconType: Extract<
+    "chevron" | "caret" | "plus-minus",
+    IconType
+  > = "chevron";
 
   /**
    * @public
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the selection mode of the component.
@@ -121,7 +127,7 @@ export class Accordion extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "single" | "single-persist" | "multiple",
     SelectionMode
   > = "multiple";

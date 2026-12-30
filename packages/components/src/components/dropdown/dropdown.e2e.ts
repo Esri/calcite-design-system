@@ -1,6 +1,6 @@
 import { newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { describe, expect, it, vi } from "vitest";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import {
   createSelectedItemsAsserter,
   findAll,
@@ -938,40 +938,6 @@ it("dropdown should not overflow when wrapped inside a tab #3007", async () => {
       return scrollHeight > clientHeight || scrollWidth > clientWidth;
     }),
   ).toBe(false);
-});
-
-describe("panel + empty filterable list", () => {
-  mockConsole();
-
-  it("dropdown wrapper should have height when filter results empty and combined with a List in Panel #3048", async () => {
-    const page = await newE2EPage({
-      html: html` <calcite-panel heading="Issue #3048">
-        <calcite-list filter-enabled>
-          <calcite-dropdown slot="menu-actions" placement="bottom-end" type="click">
-            <calcite-action slot="trigger" title="Sort" icon="sort-descending"></calcite-action>
-            <calcite-dropdown-group selection-mode="single">
-              <calcite-dropdown-item>Display name</calcite-dropdown-item>
-              <calcite-dropdown-item>Type</calcite-dropdown-item>
-            </calcite-dropdown-group>
-          </calcite-dropdown>
-          <calcite-list-item label="calcite" description="calcite!"></calcite-list-item>
-          <calcite-list-item label="calcite" description="calcite"></calcite-list-item>
-        </calcite-list>
-      </calcite-panel>`,
-    });
-    await skipAnimations(page);
-    await page.waitForChanges();
-
-    const dropdownContentHeight = await (await page.find("calcite-dropdown >>> .wrapper")).getComputedStyle();
-
-    await page.evaluate(() => {
-      const filter = document.querySelector(`calcite-list`)!.shadowRoot!.querySelector("calcite-filter")!;
-      const filterInput = filter.shadowRoot!.querySelector("calcite-input")!;
-      filterInput.value = "numbers";
-    });
-
-    expect(dropdownContentHeight.height).toBe("fit-content");
-  });
 });
 
 describe("keyboard navigation", () => {

@@ -93,7 +93,7 @@
   --calcite-internal-dialog-min-size-y: 140px;
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-dialog-content-padding: var(
     --calcite-dialog-content-space,
     var(--calcite-theme-space-md, var(--calcite-spacing-md))

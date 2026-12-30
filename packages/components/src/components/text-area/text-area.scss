@@ -223,7 +223,7 @@
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-text-area-padding-block: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
   --calcite-internal-text-area-padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-md));
   --calcite-internal-text-area-footer-min-height: 2.25rem;

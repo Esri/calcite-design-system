@@ -3,7 +3,7 @@
   "clear": "清除值",
   "confirmInlineEditingChanges": "保存",
   "enableInlineEditing": "编辑",
-  "invalidNumber": "Please enter a number.",
+  "invalidNumber": "请输入一个数字。",
   "loading": "正在加载",
   "required": "必需项"
 }

@@ -80,7 +80,7 @@ export class AutocompleteItemGroup extends LitElement {
   /**
    * When `true`, signifies that the group should not have extra spacing. Used for styling.
    */
-  @property() disableSpacing = false;
+  @property({ useDefault: true }) disableSpacing = false;
 
   /**
    * @public
@@ -100,19 +100,19 @@ export class AutocompleteItemGroup extends LitElement {
    *
    * @internal
    */
-  @property() position: number = 0;
+  @property({ useDefault: true }) position: number = 0;
 
   /**
    * @copyDoc
    */
-  @property() scale: Scale = "m";
+  @property({ useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the `calcite-autocomplete-item`s in the group.
    *
    * @internal
    */
-  @property() get items(): AutocompleteItem["el"][] {
+  @property({ useDefault: true }) get items(): AutocompleteItem["el"][] {
     return this._items;
   }
 

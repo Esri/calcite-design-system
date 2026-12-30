@@ -1,7 +1,9 @@
 import { Fragment, h } from "@arcgis/lumina";
-import { describe } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import { mount } from "@arcgis/lumina-compiler/testing";
 import { defaults, reflects, hidden, renders, scalePropagates, themed } from "../../tests/common";
+import { afterNextFrame } from "../../tests/utils/timing";
 import { CSS as ACCORDION_ITEM_CSS } from "../accordion-item/resources";
 import { CSS } from "./resources";
 
@@ -84,6 +86,64 @@ describe("honors hidden attribute", () => {
 describe("renders", () => {
   renders(() => mount("calcite-accordion"), { display: "block" });
 });
+
+it.each(["single", "single-persist"] as const)(
+  "only collapses the previously expanded item when selecting another in %s mode",
+  async (selectionMode) => {
+    const collapseHandler = vi.fn();
+    const unchangedCollapseHandler = vi.fn();
+    await mount(
+      <calcite-accordion selection-mode={selectionMode}>
+        <calcite-accordion-item heading="First">First content</calcite-accordion-item>
+        <calcite-accordion-item
+          expanded
+          heading="Second"
+          oncalciteAccordionItemCollapse={collapseHandler}
+        >
+          Second content
+        </calcite-accordion-item>
+        <calcite-accordion-item
+          heading="Third"
+          oncalciteAccordionItemCollapse={unchangedCollapseHandler}
+        >
+          Third content
+        </calcite-accordion-item>
+      </calcite-accordion>,
+    );
+
+    const first = page.getByRole("button", { name: "First" });
+    const second = page.getByRole("button", { name: "Second" });
+    const third = page.getByRole("button", { name: "Third" });
+    const content = page.getBySelector(`calcite-accordion-item .${ACCORDION_ITEM_CSS.content}`);
+    const firstContent = content.nth(0);
+    const secondContent = content.nth(1);
+    const thirdContent = content.nth(2);
+
+    await first.click();
+    await expect.element(first).toHaveAttribute("aria-expanded", "true");
+    await expect.element(second).toHaveAttribute("aria-expanded", "false");
+    await expect.element(third).toHaveAttribute("aria-expanded", "false");
+    await expect.element(firstContent).toBeVisible();
+    await expect.element(secondContent).not.toBeVisible();
+    await expect.element(thirdContent).not.toBeVisible();
+    await afterNextFrame();
+
+    expect(collapseHandler).toHaveBeenCalledTimes(1);
+    expect(unchangedCollapseHandler).not.toHaveBeenCalled();
+
+    await third.click();
+    await expect.element(first).toHaveAttribute("aria-expanded", "false");
+    await expect.element(third).toHaveAttribute("aria-expanded", "true");
+    await expect.element(firstContent).not.toBeVisible();
+    await expect.element(thirdContent).toBeVisible();
+
+    await third.click();
+    await afterNextFrame();
+    const persists = selectionMode === "single-persist";
+    await expect.element(third).toHaveAttribute("aria-expanded", String(persists));
+    expect(unchangedCollapseHandler).toHaveBeenCalledTimes(persists ? 0 : 1);
+  },
+);
 
 describe("propagates", () => {
   scalePropagates(

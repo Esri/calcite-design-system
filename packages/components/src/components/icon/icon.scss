@@ -15,7 +15,7 @@ $icon-size-l: 32px;
   min-block-size: $icon-size-s;
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   inline-size: $icon-size-m;
   block-size: $icon-size-m;
   min-inline-size: $icon-size-m;

@@ -3,7 +3,7 @@
   "clear": "Очистить значение",
   "confirmInlineEditingChanges": "Сохранить",
   "enableInlineEditing": "Редактировать",
-  "invalidNumber": "Please enter a number.",
+  "invalidNumber": "Введите число.",
   "loading": "Загрузка",
   "required": "Обязательное"
 }

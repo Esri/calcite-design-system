@@ -1,7 +1,7 @@
 import { defaultLocale } from "@arcgis/toolkit/intl";
 import { defaultNumberingSystem } from "../../utils/locale";
 import { boolean, createBreakpointStories, modesDarkDefault } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { Pagination } from "./pagination";
 import "./pagination"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
@@ -82,11 +82,13 @@ const getResponsiveTemplate = ({
       numbering-system="${defaultNumberingSystem}"
       total-items="${totalItems}"
       page-size="${pageSize}"
-      start-item="${type === "last"
-        ? totalItems - pageSize + 1
-        : type === "middle"
-          ? totalItems / 2 - Math.max(pageSize / 2, 1) + 1
-          : 1}"
+      start-item="${
+        type === "last"
+          ? totalItems - pageSize + 1
+          : type === "middle"
+            ? totalItems / 2 - Math.max(pageSize / 2, 1) + 1
+            : 1
+      }"
       scale="{scale}"
     ></calcite-pagination>
   `;

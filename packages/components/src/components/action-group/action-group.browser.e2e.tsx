@@ -48,6 +48,10 @@ describe("defaults", () => {
     () => mount("calcite-action-group"),
     [
       {
+        propertyName: "expanded",
+        defaultValue: false,
+      },
+      {
         propertyName: "layout",
         defaultValue: "vertical",
       },
@@ -302,7 +306,7 @@ it("preserves explicitly slotted menu actions when selection mode is enabled", a
   await expect.element(menuAction).toHaveProperty("active", true);
 });
 
-it("should emit expanded/collapsed events when toggled", async () => {
+it("emits expansion events and closes the menu only when expansion changes", async () => {
   const collapseEventHandler = vi.fn();
   const expandEventHandler = vi.fn();
   const { el, reRender } = await mount<ActionGroup>(
@@ -310,12 +314,26 @@ it("should emit expanded/collapsed events when toggled", async () => {
       label="Test"
       oncalciteActionGroupCollapse={collapseEventHandler}
       oncalciteActionGroupExpand={expandEventHandler}
-    />,
+    >
+      <calcite-action slot="menu-actions" text="Add" />
+    </calcite-action-group>,
   );
+  const menu = page.getByRole("button", { name: "More" });
+
+  await userEvent.click(menu);
+  await expect.element(menu).toHaveAttribute("aria-expanded", "true");
+
+  el.expanded = false;
+  await reRender();
+
+  await expect.element(el).toHaveProperty("menuOpen", true);
+  await expect.element(menu).toHaveAttribute("aria-expanded", "true");
+  expect(collapseEventHandler).not.toHaveBeenCalled();
 
   el.expanded = true;
   await reRender();
 
+  await expect.element(menu).toHaveAttribute("aria-expanded", "false");
   expect(expandEventHandler).toHaveBeenCalledTimes(1);
   expect(collapseEventHandler).toHaveBeenCalledTimes(0);
 

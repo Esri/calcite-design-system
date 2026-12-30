@@ -44,7 +44,7 @@
     padding-block-start: var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
   }
 }
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   .container {
     padding-inline: var(--calcite-theme-space-md, var(--calcite-spacing-md));
   }
@@ -55,7 +55,7 @@
       var(--calcite-theme-space-sm, var(--calcite-spacing-sm));
   }
 }
-:host([scale="m"]:not(:first-child)) {
+:host(:is([scale="m"], :not([scale])):not(:first-child)) {
   .container {
     padding-block-start: var(--calcite-theme-space-md, var(--calcite-spacing-md));
   }

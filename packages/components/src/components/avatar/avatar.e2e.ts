@@ -2,7 +2,7 @@ import { newE2EPage } from "@arcgis/lumina-compiler/puppeteerTesting";
 import { expect, it } from "vitest";
 
 import { placeholderImage } from "../../../.storybook/placeholder-image";
-import { html } from "../../../support/formatting";
+import { html } from "../../tests/utils/formatting";
 import { CSS } from "./resources";
 
 const placeholderUrl = placeholderImage({

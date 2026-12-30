@@ -47,7 +47,10 @@ import { afterNextFrame } from "../../tests/utils/timing";
 import { focusElement } from "../../utils/dom";
 import { logger } from "../../utils/logger";
 
-vi.mock("es-toolkit", { spy: true });
+vi.mock("es-toolkit", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("es-toolkit")>();
+  return { ...actual, throttle: vi.fn(actual.throttle) };
+});
 
 mockConsole();
 
@@ -377,9 +380,7 @@ function getElementXY(hostSelector: string, shadowSelector: string): [number, nu
 
 async function selectText(element: HTMLElement): Promise<void> {
   const input = page.elementLocator(element).getByRole("textbox").first().element() as
-    | HTMLInputElement
-    | HTMLTextAreaElement
-    | null;
+    HTMLInputElement | HTMLTextAreaElement | null;
 
   if (input) {
     input.focus();

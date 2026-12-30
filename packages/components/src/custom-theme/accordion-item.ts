@@ -1,6 +1,6 @@
 import "../components/accordion-item/accordion-item";
 import { placeholderImage } from "../../.storybook/placeholder-image";
-import { html } from "../../support/formatting";
+import { html } from "../tests/utils/formatting";
 
 export const accordionItemTokens = {
   calciteAccordionItemContentSpace: "",

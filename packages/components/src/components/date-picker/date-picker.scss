@@ -18,19 +18,24 @@
   max-inline-size: 380px;
 }
 
-:host([scale="s"][range][layout="horizontal"][calendars="2"]) {
+:host([scale="s"][range]:is([layout="horizontal"], :not([layout])):is([calendars="2"], :not([calendars]))) {
   inline-size: 480px;
   min-inline-size: 432px;
   max-inline-size: 772px;
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   inline-size: 298px;
   min-inline-size: 272px;
   max-inline-size: 480px;
 }
 
-:host([scale="m"][layout="horizontal"][range][calendars="2"]) {
+:host(
+  :is([scale="m"], :not([scale])):is([layout="horizontal"], :not([layout]))[range]:is(
+      [calendars="2"],
+      :not([calendars])
+    )
+) {
   inline-size: 608px;
   min-inline-size: 544px;
   max-inline-size: 972px;
@@ -42,7 +47,7 @@
   max-inline-size: 600px;
 }
 
-:host([scale="l"][layout="horizontal"][range][calendars="2"]) {
+:host([scale="l"]:is([layout="horizontal"], :not([layout]))[range]:is([calendars="2"], :not([calendars]))) {
   inline-size: 684px;
   min-inline-size: 640px;
   max-inline-size: 1212px;

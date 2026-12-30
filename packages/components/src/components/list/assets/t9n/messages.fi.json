@@ -1,7 +1,7 @@
 {
-  "close": "Close",
-  "collapse": "Collapse",
-  "expand": "Expand",
+  "close": "Sulje",
+  "collapse": "Kutista",
+  "expand": "Laajenna",
   "filterEnabled": "Suodatus käytössä.",
   "total": "Kohteita yhteensä: {count}."
 }

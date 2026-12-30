@@ -21678,5 +21678,74 @@
     "category": "Generic",
     "release": "4.7.0",
     "codepoint": 61966
+  },
+  "partly-cloudy-night": {
+    "alias": [
+      "4.7.0",
+      "weather",
+      "nighttime",
+      "clouds",
+      "moon",
+      "forecast",
+      "conditions",
+      "climate",
+      "evening"
+    ],
+    "category": "Weather",
+    "release": "4.7.0",
+    "codepoint": 61969
+  },
+  "arcgis-arcade": {
+    "alias": [
+      "4.7.0",
+      "brand",
+      "scripting",
+      "expressions",
+      "coding",
+      "automation",
+      "calculation",
+      "attributes",
+      "customization"
+    ],
+    "category": "Brand",
+    "release": "4.7.0",
+    "codepoint": 61970
+  },
+  "x-shield": {
+    "alias": [
+      "4.7.0",
+      "objects",
+      "bulk",
+      "action",
+      "protection",
+      "shield",
+      "block",
+      "disable",
+      "remove",
+      "close",
+      "cancel",
+      "restricted"
+    ],
+    "category": "Objects",
+    "release": "4.7.0",
+    "codepoint": 61968
+  },
+  "graph-box-mean-lines-2": {
+    "alias": [
+      "4.7.0",
+      "charts and graphs",
+      "mapping",
+      "spatial analysis",
+      "statistics",
+      "data visualization",
+      "geographic data",
+      "analytics",
+      "measurement",
+      "values",
+      "comparison"
+    ],
+    "category": "Charts and Graphs",
+    "release": "4.7.0",
+    "codepoint": 61971
   }
 }

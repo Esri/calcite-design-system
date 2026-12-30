@@ -107,11 +107,11 @@
   border-color: var(--calcite-date-picker-range-calendar-divider-color, var(--calcite-color-border-1));
 }
 
-:host([range][layout="horizontal"][calendars="2"]) .calendar--start {
+:host([range][layout="horizontal"]:is([calendars="2"], :not([calendars]))) .calendar--start {
   border-inline-end-width: var(--calcite-border-width-sm);
 }
 
-:host([range][layout="vertical"][calendars="2"]) .calendar--start {
+:host([range][layout="vertical"]:is([calendars="2"], :not([calendars]))) .calendar--start {
   border-block-end-width: var(--calcite-border-width-sm);
 }
 

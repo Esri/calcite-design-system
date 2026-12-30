@@ -97,12 +97,12 @@ export class DropdownGroup extends LitElement {
    *
    * @internal
    */
-  @property() position: number = -1;
+  @property({ useDefault: true }) position: number = -1;
 
   /**
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the selection mode of the component.
@@ -113,7 +113,7 @@ export class DropdownGroup extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) selectionMode: Extract<
+  @property({ reflect: true, useDefault: true }) selectionMode: Extract<
     "none" | "single" | "multiple",
     SelectionMode
   > = "single";

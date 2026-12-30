@@ -78,7 +78,7 @@ export class NavigationUser extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) active = false;
+  @property({ reflect: true, useDefault: true }) active = false;
 
   /**
    * Specifies the full name of the user.
@@ -98,12 +98,12 @@ export class NavigationUser extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) textDisabled = false;
+  @property({ reflect: true, useDefault: true }) textDisabled = false;
 
   /**
    * @copyDoc
    */
-  @property({ reflect: true }) scale: Scale = "m";
+  @property({ reflect: true, useDefault: true }) scale: Scale = "m";
 
   /**
    * Specifies the `src` to an image (remember to add a token if the user is private).

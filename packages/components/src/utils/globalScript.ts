@@ -3,7 +3,7 @@
  */
 import { isServer } from "lit";
 import { initModeChangeEvent } from "./mode";
-import { stampVersion } from "./config";
+import { stampVersion } from "./version";
 
 if (!isServer) {
   if (document.readyState === "interactive") {

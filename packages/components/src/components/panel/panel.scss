@@ -27,6 +27,10 @@ slot[name="alerts"]::slotted(calcite-alert) {
   block-size: 0;
 }
 
+calcite-scrim {
+  --calcite-scrim-loader-size: var(--calcite-panel-loader-size);
+}
+
 @include shared.disabled();
 
 :host([scale="s"]) {
@@ -48,7 +52,7 @@ slot[name="alerts"]::slotted(calcite-alert) {
   }
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   --calcite-internal-panel-default-space: var(--calcite-theme-space-md, var(--calcite-spacing-md));
   --calcite-internal-panel-header-vertical-padding: var(--calcite-theme-space-md-plus, var(--calcite-spacing-md-plus));
 
@@ -67,7 +71,7 @@ slot[name="alerts"]::slotted(calcite-alert) {
   }
 }
 
-:host(:is([scale="s"], [scale="m"])) {
+:host(:is([scale="s"], :is([scale="m"], :not([scale])))) {
   --calcite-internal-panel-action-spacing: var(--calcite-theme-space-2xs, var(--calcite-spacing-xxs));
 }
 

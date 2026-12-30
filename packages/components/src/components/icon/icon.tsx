@@ -58,9 +58,7 @@ export class Icon extends LitElement {
    *
    * @public
    */
-  @property({
-    reflect: true,
-  })
+  @property({ reflect: true, useDefault: true })
   flipRtl = false;
 
   /**
@@ -75,7 +73,7 @@ export class Icon extends LitElement {
    *
    * @public
    */
-  @property({ reflect: true }) preload = false;
+  @property({ reflect: true, useDefault: true }) preload = false;
 
   /**
    * @public
@@ -83,6 +81,7 @@ export class Icon extends LitElement {
    */
   @property({
     reflect: true,
+    useDefault: true,
   })
   scale: Scale = "m";
 

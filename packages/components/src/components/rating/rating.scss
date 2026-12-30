@@ -20,7 +20,7 @@
   --calcite-internal-rating-spacing: var(--calcite-space-2xs);
 }
 
-:host([scale="m"]) {
+:host(:is([scale="m"], :not([scale]))) {
   min-block-size: var(--calcite-space-3xl);
   --calcite-internal-rating-spacing: var(--calcite-space-sm);
 }
