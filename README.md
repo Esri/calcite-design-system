@@ -185,19 +185,19 @@ We welcome contributions to this project. See [CONTRIBUTING.md](./CONTRIBUTING.m
     </a>
   </td>
   <td align="center">
-    <a href="https://github.com/kat10140">
-      <img src="https://avatars.githubusercontent.com/u/48069902?v=4" width="100;" alt="kat10140"/>
+    <a href="https://github.com/jona7150">
+      <img src="https://avatars.githubusercontent.com/u/6035795?v=4" width="100;" alt="jona7150"/>
       <br />
-      <sub><b>Katy Robinson</b></sub>
+      <sub><b>Jonathan Turpin</b></sub>
     </a>
   </td>
 </tr>
 <tr>
   <td align="center">
-    <a href="https://github.com/jona7150">
-      <img src="https://avatars.githubusercontent.com/u/6035795?v=4" width="100;" alt="jona7150"/>
+    <a href="https://github.com/kat10140">
+      <img src="https://avatars.githubusercontent.com/u/48069902?v=4" width="100;" alt="kat10140"/>
       <br />
-      <sub><b>Jonathan Turpin</b></sub>
+      <sub><b>Katy Robinson</b></sub>
     </a>
   </td>
   <td align="center">
