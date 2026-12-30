@@ -19,7 +19,6 @@ import { IconName } from "../icon/types";
 import type { RadioButton } from "../radio-button/radio-button";
 import { useFocusable } from "../../controllers/useFocusable";
 import { CSS, IDS } from "./resources";
-import T9nStrings from "./assets/t9n/messages.en.json";
 import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { styles } from "./radio-button-group.scss";
 import { clearValidationMessage, displayValidationMessage } from "../../controllers/useForm";
@@ -82,11 +81,6 @@ export class RadioButtonGroup extends LitElement {
   //#endregion
 
   //#region Private Properties
-
-  /**
-   * Made into a prop for testing purposes only
-   */
-  messages = useT9n<typeof T9nStrings>();
 
   /**
    * @private

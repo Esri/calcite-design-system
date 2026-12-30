@@ -3,7 +3,5 @@
   "clear": "Hapus nilai",
   "confirmInlineEditingChanges": "Simpan",
   "enableInlineEditing": "Edit",
-  "invalidNumber": "Harap masukkan angka.",
-  "loading": "Memuat",
-  "required": "Wajib"
+  "invalidNumber": "Harap masukkan angka."
 }

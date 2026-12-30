@@ -648,19 +648,12 @@ export class Block extends LitElement {
 
   //#region Rendering
 
-  private renderScrim(): JsxNode {
-    const { loading } = this;
-    const defaultSlot = <slot onSlotChange={this.handleDefaultSlotChange} />;
-
-    return [loading ? <calcite-scrim loading={loading} /> : null, defaultSlot];
-  }
-
   private renderLoader(): JsxNode {
-    const { loading } = this;
+    const { loading, messagesCommon } = this;
 
     return loading ? (
       <div class={CSS.icon} key="loader">
-        <calcite-loader inline label={this.messagesCommon.loading} scale={this.scale} />
+        <calcite-loader inline label={messagesCommon.loading} scale={this.scale} />
       </div>
     ) : null;
   }
@@ -750,6 +743,7 @@ export class Block extends LitElement {
       description,
       menuFlipPlacements,
       menuPlacement,
+      messagesCommon,
       moveToItems,
       addToItems,
       setPosition,
@@ -765,7 +759,7 @@ export class Block extends LitElement {
       slottedHeading,
     } = this;
 
-    const toggleLabel = expanded ? this.messagesCommon.collapse : this.messagesCommon.expand;
+    const toggleLabel = expanded ? messagesCommon.collapse : messagesCommon.expand;
     const headerHasContent = !!(
       heading ||
       description ||
@@ -862,7 +856,7 @@ export class Block extends LitElement {
         <calcite-action-menu
           flipPlacements={menuFlipPlacements ?? ["top", "bottom"]}
           hidden={!this.hasMenuActions}
-          label={this.messagesCommon.options}
+          label={messagesCommon.options}
           overlayPositioning={this.overlayPositioning}
           placement={menuPlacement}
           scale={this.scale}
