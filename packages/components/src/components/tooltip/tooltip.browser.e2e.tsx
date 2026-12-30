@@ -15,7 +15,7 @@ import {
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
 import { afterNextFrame } from "../../tests/utils/timing";
-import { css } from "../../../support/formatting";
+import { css } from "../../tests/utils/formatting";
 import {
   HOVER_OPEN_DELAY_MS,
   HOVER_CLOSE_DELAY_MS,
@@ -868,7 +868,9 @@ describe("interactions", () => {
     vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS);
     await expect.element(el).toHaveProperty("open", true);
 
-    await userEvent.hover(document.body, { position: { x: -1, y: -1 } });
+    await userEvent.pointer({
+      coords: { x: window.innerWidth + 1, y: window.innerHeight + 1 },
+    });
     vi.advanceTimersByTime(HOVER_CLOSE_DELAY_MS);
 
     await expect.element(el).toHaveProperty("open", false);

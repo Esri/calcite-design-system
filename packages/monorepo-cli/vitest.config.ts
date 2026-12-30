@@ -4,4 +4,5 @@ export default defineConfig({
   test: {
     environment: "node",
   },
+  logLevel: "info"
 });

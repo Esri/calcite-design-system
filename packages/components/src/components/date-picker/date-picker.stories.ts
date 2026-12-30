@@ -1,8 +1,9 @@
 import { defaultLocale, supportedLocales } from "@arcgis/toolkit/intl";
 import type { StoryContext } from "@storybook/web-components-vite";
-import { boolean, createBreakpointStories, modesDarkDefault } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import { boolean, createBreakpointStories, loadStoryFonts, modesDarkDefault } from "../../../.storybook/utils";
+import { html } from "../../tests/utils/formatting";
 import { ATTRIBUTES } from "../../../.storybook/resources";
+import { allModes } from "../../../.storybook/modes";
 import { DatePicker } from "./date-picker";
 import "./date-picker"; // Force Vite to statically trace the file for Chromatic's TurboSnap feature
 
@@ -243,6 +244,75 @@ localized.parameters = {
     delay: 2000,
     cropToViewport: false,
   },
+};
+
+const supportedCalendar = {
+  render: ({ lang, dir }: { lang: string; dir: string }): string => html`
+    <calcite-date-picker dir="${dir}" lang="${lang}" value="2024-02-29"></calcite-date-picker>
+  `,
+  play: async ({ canvasElement }: StoryContext): Promise<void> => {
+    const calendars = Array.from(canvasElement.querySelectorAll<DatePicker["el"]>("calcite-date-picker"));
+    await Promise.all(calendars.map((el) => el.componentOnReady()));
+    const fontText = [
+      "0123456789",
+      ...calendars.map((el) => new Intl.DateTimeFormat(el.lang, { dateStyle: "full" }).format(new Date(2024, 1, 29))),
+    ].join(" ");
+
+    await loadStoryFonts(canvasElement, fontText);
+  },
+  parameters: {
+    chromatic: { delay: 2000, cropToViewport: false },
+  },
+};
+
+export const buddhistCalendar = { ...supportedCalendar, args: { lang: "th", dir: "ltr" } };
+export const gregorianCalendar = {
+  ...supportedCalendar,
+  parameters: {
+    chromatic: {
+      ...supportedCalendar.parameters.chromatic,
+      modes: { square: allModes.square },
+    },
+  },
+  render: (): string => html`
+    <style>
+      .supported-gregorian-calendars {
+        display: grid;
+        grid-template-columns: repeat(3, 300px);
+        gap: var(--calcite-spacing-lg);
+      }
+
+      .supported-gregorian-calendar {
+        display: flex;
+        flex-direction: column;
+        gap: var(--calcite-spacing-sm);
+      }
+
+      .supported-gregorian-calendar calcite-date-picker {
+        width: 300px;
+      }
+    </style>
+    <div class="supported-gregorian-calendars">
+      ${[
+        { lang: "ja-JP", dir: "ltr" },
+        { lang: "ko-KR", dir: "ltr" },
+        { lang: "zh-HK", dir: "ltr" },
+        { lang: "zh-TW", dir: "ltr" },
+        { lang: "he-IL", dir: "rtl" },
+        { lang: "en-US", dir: "ltr" },
+        { lang: "ar", dir: "rtl" },
+      ]
+        .map(
+          ({ lang, dir }) => html`
+            <div class="supported-gregorian-calendar">
+              <strong>${lang}</strong>
+              <calcite-date-picker dir="${dir}" lang="${lang}" value="2024-02-29"></calcite-date-picker>
+            </div>
+          `,
+        )
+        .join("")}
+    </div>
+  `,
 };
 
 export const widthSetToBreakpoints = (): string =>

@@ -1,6 +1,13 @@
 import { defaultLocale, supportedLocales } from "@arcgis/toolkit/intl";
-import { boolean, createBreakpointStories, modesDarkDefault, optionalAttribute } from "../../../.storybook/utils";
-import { html } from "../../../support/formatting";
+import type { StoryContext } from "@storybook/web-components-vite";
+import {
+  boolean,
+  createBreakpointStories,
+  loadStoryFonts,
+  modesDarkDefault,
+  optionalAttribute,
+} from "../../../.storybook/utils";
+import { html } from "../../tests/utils/formatting";
 import { iconNames } from "../../../.storybook/helpers";
 import { ATTRIBUTES } from "../../../.storybook/resources";
 import { allModes } from "../../../.storybook/modes";
@@ -473,6 +480,85 @@ localized.parameters = {
     delay: 2000,
     cropToViewport: false,
   },
+};
+
+const supportedCalendarInput = {
+  render: ({ lang, dir, value }: { lang: string; dir: string; value: string }): string => html`
+    <style>
+      .supported-calendar-inputs {
+        display: flex;
+        flex-direction: column;
+        gap: var(--calcite-spacing-md);
+      }
+    </style>
+    <div class="supported-calendar-inputs">
+      <calcite-input-date-picker dir="${dir}" lang="${lang}"></calcite-input-date-picker>
+      <calcite-input-date-picker dir="${dir}" lang="${lang}" value="${value}"></calcite-input-date-picker>
+    </div>
+  `,
+  play: async ({ canvasElement }: StoryContext): Promise<void> => {
+    const inputs = Array.from(canvasElement.querySelectorAll<InputDatePicker["el"]>("calcite-input-date-picker"));
+    await Promise.all(inputs.map((el) => el.componentOnReady()));
+    const fontText = [
+      "0123456789",
+      ...inputs.map((el) => new Intl.DateTimeFormat(el.lang, { dateStyle: "full" }).format(new Date(2024, 4, 23))),
+    ].join(" ");
+
+    await loadStoryFonts(canvasElement, fontText);
+  },
+  parameters: {
+    chromatic: { delay: 2000, cropToViewport: false },
+  },
+};
+
+export const buddhistCalendar = {
+  ...supportedCalendarInput,
+  args: { lang: "th", dir: "ltr", value: "2024-05-23" },
+};
+export const gregorianCalendar = {
+  ...supportedCalendarInput,
+  parameters: {
+    chromatic: {
+      ...supportedCalendarInput.parameters.chromatic,
+      modes: { square: allModes.square },
+    },
+  },
+  render: (): string => html`
+    <style>
+      .supported-gregorian-inputs {
+        display: grid;
+        grid-template-columns: repeat(3, 300px);
+        gap: var(--calcite-spacing-lg);
+      }
+
+      .supported-gregorian-input {
+        display: flex;
+        flex-direction: column;
+        gap: var(--calcite-spacing-md);
+      }
+    </style>
+    <div class="supported-gregorian-inputs">
+      ${[
+        { lang: "ja-JP", dir: "ltr" },
+        { lang: "ko-KR", dir: "ltr" },
+        { lang: "zh-HK", dir: "ltr" },
+        { lang: "zh-TW", dir: "ltr" },
+        { lang: "he-IL", dir: "rtl" },
+        { lang: "en-US", dir: "ltr" },
+        { lang: "ar", dir: "rtl" },
+      ]
+        .map(
+          ({ lang, dir }) => html`
+            <div class="supported-gregorian-input">
+              <strong>${lang}</strong>
+              <calcite-input-date-picker dir="${dir}" lang="${lang}"></calcite-input-date-picker>
+              <calcite-input-date-picker dir="${dir}" lang="${lang}" value="2024-05-23"></calcite-input-date-picker>
+            </div>
+          `,
+        )
+        .join("")}
+    </div>
+  `,
 };
 
 export const clearableSingle = (): string => html`
