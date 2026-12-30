@@ -473,7 +473,7 @@ export class InputDatePicker extends LitElement implements FloatingUIComponent, 
   @property({ reflect: true, useDefault: true }) disabled = false;
 
   /**
-   * When `true`, displays a clear button when the component has a value.
+   * When `true` and the component has a `value`, a clear button is displayed.
    *
    * @public
    */
