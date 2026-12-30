@@ -146,7 +146,7 @@ export class BlockSection extends LitElement {
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Pick<typeof this.messagesCommon._overrides, "collapse" | "expand">;
 
   /**
    * @public

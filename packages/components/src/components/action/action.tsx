@@ -239,8 +239,6 @@ export class Action extends LitElement {
    */
   @property({ reflect: true, useDefault: true }) loading = false;
 
-  /** @copyDoc */
-
   /**
    * @public
    * @copyDoc
