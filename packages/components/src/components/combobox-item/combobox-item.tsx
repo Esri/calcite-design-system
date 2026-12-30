@@ -137,9 +137,8 @@ export class ComboboxItem extends LitElement {
   //#region Public Properties
 
   /**
-   * When `true`, the component is active.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) active = false;
 

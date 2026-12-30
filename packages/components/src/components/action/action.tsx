@@ -161,9 +161,8 @@ export class Action extends LitElement {
   >;
 
   /**
-   * When `true`, the component is highlighted.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) active = false;
 
