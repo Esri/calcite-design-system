@@ -145,9 +145,8 @@ export class Chip extends LitElement {
   //#region Public Properties
 
   /**
-   * Specifies the appearance style of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) appearance: Extract<
     "outline" | "outline-fill" | "solid",

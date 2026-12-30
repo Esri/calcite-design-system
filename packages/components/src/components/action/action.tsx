@@ -175,9 +175,8 @@ export class Action extends LitElement {
   @property({ reflect: true }) alignment?: Alignment;
 
   /**
-   * Specifies the appearance of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) appearance: Extract<
     "solid" | "transparent",

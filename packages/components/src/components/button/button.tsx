@@ -166,9 +166,8 @@ export class Button extends LitElement {
   @property({ reflect: true, useDefault: true }) alignment: ButtonAlignment = "center";
 
   /**
-   * Specifies the appearance style of the component.
-   *
    * @public
+   * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) appearance: Extract<
     "outline" | "outline-fill" | "solid" | "transparent",

@@ -30,6 +30,9 @@ export const config: ApiExtractorConfig = {
     basePath: "/calcite-design-system/api/",
     copyDocDefinitions: {
       properties: {
+        appearance: {
+          description: "Specifies the component's appearance.",
+        },
         autocomplete: {
           description:
             "Specifies the type of content to autocomplete, for use in forms. Read the native attribute's documentation on MDN for more info.",
@@ -394,8 +397,7 @@ The component should not be placed within its own \`referenceElement\` to avoid 
           const descriptionOverrides: Record<string, string> = {
             AutocompleteItem:
               "When `true`, the component is selected. The parent `calcite-autocomplete` synchronizes this property with its non-empty `value`; declarative selection is preserved when no initial value is provided, but is cleared when a controlled value is explicitly reset.",
-            Card:
-              "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
+            Card: "When `true`, the component is selected.\n\nUse a `calcite-card-group` to manage the selection of multiple `calcite-card`s easily without custom logic.",
             FlowItem: "When `true`, the component is displayed within a parent `calcite-flow`.",
             ListItem:
               'When `true` and the parent `calcite-list`\'s `selectionMode` is `"single"`, `"single-persist"`, or `"multiple"`, the component is selected.',
