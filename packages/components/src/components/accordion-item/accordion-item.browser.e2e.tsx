@@ -15,7 +15,7 @@ import {
 } from "../../tests/common";
 import { CSS, IDS, SLOTS } from "./resources";
 import type { AccordionItem } from "./accordion-item";
-import commonMessages from "../../../assets/common/t9n/messages.json";
+import { getCommonT9nMessages } from "../../tests/utils/t9n";
 
 describe("accessible", () => {
   accessible(() => mount(<calcite-accordion-item heading="My Heading" />));
@@ -160,6 +160,7 @@ it("properly uses ARIA and types", async () => {
 it("should emit expanded/collapsed events when toggled", async () => {
   const collapseHandler = vi.fn();
   const expandHandler = vi.fn();
+  const commonMessages = await getCommonT9nMessages();
   const { el, reRender } = await mount<AccordionItem>(
     <calcite-accordion-item
       heading="Test"
