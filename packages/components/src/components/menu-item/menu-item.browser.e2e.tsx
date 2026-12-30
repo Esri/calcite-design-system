@@ -1,6 +1,7 @@
-import { describe } from "vitest";
+import { describe, expect, it } from "vitest";
 import { h } from "@arcgis/lumina";
 import { mount } from "@arcgis/lumina-compiler/testing";
+import { page, userEvent } from "vitest/browser";
 import {
   focusable,
   defaults,
@@ -9,12 +10,12 @@ import {
   hidden,
   renders,
   scalePropagates,
-  t9n,
   accessible,
   themed,
 } from "../../tests/common";
 import { CSS, SLOTS } from "./resources";
 import type { Layout } from "./types";
+import T9nStrings from "../menu/assets/t9n/messages.en.json";
 
 describe("accessible", () => {
   accessible(() =>
@@ -72,7 +73,28 @@ describe("is focusable", () => {
 });
 
 describe("translation support", () => {
-  t9n(() => mount("calcite-menu-item"));
+  it("uses shared T9n strings list", async () => {
+    const { el } = await mount<"calcite-menu-item">(
+      <calcite-menu-item
+        data-testid="item"
+        href="#parent"
+        label="Parent"
+        messageOverrides={{ open: "Show" }}
+      >
+        <calcite-menu-item label="Child" slot={SLOTS.submenuItem} />
+      </calcite-menu-item>,
+    );
+    const itemLocator = page.getByTestId("item");
+    const openButton = itemLocator.getByRole("button", { name: "Show" });
+
+    await expect.element(openButton).toBeVisible();
+    await userEvent.click(openButton);
+    await expect.element(page.getByRole("menu", { name: T9nStrings.submenu })).toBeVisible();
+
+    el.messageOverrides = { submenu: "Child menu" };
+    await expect.element(itemLocator.getByRole("button", { name: T9nStrings.open })).toBeVisible();
+    await expect.element(page.getByRole("menu", { name: "Child menu" })).toBeVisible();
+  });
 });
 
 describe("theme", () => {
