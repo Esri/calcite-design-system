@@ -1,13 +1,15 @@
 import { html } from "../../tests/utils/formatting";
 import { DomSwapper } from "./demo-dom-swapper";
 
+const demoOptionsStyles = new URL("./demo-options.css", import.meta.url).href;
+
 class DemoOptions extends HTMLElement {
   constructor() {
     super();
     const shadow: ShadowRoot = this.attachShadow({ mode: "open" });
 
     shadow.innerHTML = html`
-      <link rel="stylesheet" href="/src/demos/_assets/demo-options.css" />
+      <link rel="stylesheet" href="${demoOptionsStyles}" />
       <div class="demo-switches">
         <calcite-label class="demo-switches__label" layout="inline" scale="s">
           <calcite-switch scale="s" id="toggle-dir"></calcite-switch>
