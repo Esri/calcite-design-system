@@ -14,7 +14,7 @@ import { datePicker } from "./custom-theme/date-picker";
 import { filter } from "./custom-theme/filter";
 import { input } from "./custom-theme/input";
 import { inputNumber, inputNumberWithPrefixAndSuffix } from "./custom-theme/input-number";
-import { inputText } from "./custom-theme/input-text";
+import { inputText, inputTextClearable, inputTextWithSuffixAndPrefix } from "./custom-theme/input-text";
 import { inputTimeZone } from "./custom-theme/input-time-zone";
 import { panel } from "./custom-theme/panel";
 import { progress } from "./custom-theme/progress";
@@ -142,7 +142,7 @@ const kitchenSink = () =>
         <h2>Input</h2>
         <div class="fallback-row">
           ${input} ${exposedInputCorners}
-          <div class="fallback-rtl-inputs" dir="rtl">${exposedInputCorners}</div>
+          <div class="fallback-rtl-inputs" dir="rtl">${input} ${exposedInputCorners}</div>
         </div>
       </section>
 
@@ -168,13 +168,22 @@ const kitchenSink = () =>
 
       <section>
         <h2>Input Text</h2>
-        <div class="fallback-row">${inputText}</div>
+        <div class="fallback-row">
+          ${inputText} ${inputTextWithSuffixAndPrefix} ${inputTextClearable}
+          <div class="fallback-rtl-inputs" dir="rtl">${inputTextWithSuffixAndPrefix} ${inputTextClearable}</div>
+        </div>
       </section>
 
       <section>
         <h2>Input Time Picker</h2>
         <div class="fallback-row">
           <calcite-input-time-picker label-text="Input Time Picker"></calcite-input-time-picker>
+          <calcite-input-time-picker
+            dir="rtl"
+            hour-format="12"
+            value="10:37"
+            label-text="Input Time Picker"
+          ></calcite-input-time-picker>
         </div>
       </section>
 
@@ -197,6 +206,7 @@ const kitchenSink = () =>
         <h2>Segmented Control</h2>
         <div class="fallback-row">
           ${segmentedControl}
+          <div dir="rtl">${segmentedControl}</div>
           <calcite-segmented-control appearance="outline" layout="vertical">
             <calcite-segmented-control-item value="day" checked>Day</calcite-segmented-control-item>
             <calcite-segmented-control-item value="week">Week</calcite-segmented-control-item>
