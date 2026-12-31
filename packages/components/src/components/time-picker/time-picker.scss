@@ -27,7 +27,6 @@
   .column {
     display: flex;
     flex-direction: column;
-    border-radius: inherit;
   }
 
   .meridiem--start {
@@ -60,18 +59,6 @@
         --calcite-time-picker-button-background-color-press,
         var(--calcite-theme-color-surface-4, var(--calcite-color-foreground-3))
       );
-    }
-    &.button--top-left {
-      border-start-start-radius: inherit;
-    }
-    &.button--bottom-left {
-      border-end-start-radius: inherit;
-    }
-    &.button--top-right {
-      border-start-end-radius: inherit;
-    }
-    &.button--bottom-right {
-      border-end-end-radius: inherit;
     }
     calcite-icon {
       color: var(--calcite-time-picker-icon-color, var(--calcite-color-text-3));
