@@ -17,6 +17,7 @@ import {
   themed,
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
+import { wrapActionContent } from "../../tests/utils/dom";
 import { CSS, SLOTS } from "./resources";
 import type { ActionMenu } from "./action-menu";
 import type { Action } from "../action/action";
@@ -136,32 +137,78 @@ it("applies menu item accessibility state when slotted actions change", async ()
   await expect.element(menuItem).toHaveProperty("tabIndex", -1);
 });
 
-it("updates actions when nested action-group actions change", async () => {
-  const actionsChange = vi.fn();
-
-  const { component, el } = await mount<"calcite-action-menu">(
-    <calcite-action-menu label="Test" oncalciteInternalActionMenuActionsChange={actionsChange}>
-      <calcite-action-group>
+it.for(["unwrapped", "wrapped"])(
+  "updates actions when nested action-group actions change (%s)",
+  async (mode) => {
+    const actionsChange = vi.fn();
+    const content = (
+      <calcite-action-group data-testid="group">
         <calcite-action icon="plus" text="Add" />
       </calcite-action-group>
+    );
+    const { el } = await mount<"calcite-action-menu">(
+      <calcite-action-menu label="Test" oncalciteInternalActionMenuActionsChange={actionsChange}>
+        {mode === "wrapped" ? wrapActionContent(content) : content}
+      </calcite-action-menu>,
+    );
+    const group = page.getByTestId("group").element();
+    const focusedItem = page.getByRole("menuitem").and(page.getBySelector(":focus"));
+
+    await expect.element(el).toHaveProperty("actions.length", 1);
+    await userEvent.keyboard("{Tab}{Enter}");
+    await expect.element(focusedItem).toHaveAccessibleName("Add");
+    actionsChange.mockClear();
+
+    group.insertAdjacentHTML(
+      "beforeend",
+      '<calcite-action icon="save" text="Save"></calcite-action>',
+    );
+
+    await expect.poll(() => el.actions.map((action) => action.text)).toEqual(["Add", "Save"]);
+    expect(actionsChange).toHaveBeenCalled();
+    await userEvent.keyboard("{End}");
+    await expect.element(focusedItem).toHaveAccessibleName("Save");
+
+    group.lastElementChild!.remove();
+
+    await expect.poll(() => el.actions.map((action) => action.text)).toEqual(["Add"]);
+    await expect.element(focusedItem).toHaveAccessibleName("Add");
+  },
+);
+
+it("skips hidden, inert, and inactive fallback actions inside wrappers", async () => {
+  const hiddenWrapper = wrapActionContent(<calcite-action text="Hidden" />);
+  hiddenWrapper.hidden = true;
+  const inertWrapper = wrapActionContent(<calcite-action text="Inert" />);
+  inertWrapper.inert = true;
+  const fallbackWrapper = wrapActionContent(
+    <slot>
+      <calcite-action text="Fallback" />
+    </slot>,
+  );
+  // Even whitespace assigned to a slot suppresses its fallback content.
+  const assignedText = document.createTextNode(" ");
+  fallbackWrapper.append(assignedText);
+
+  await mount(
+    <calcite-action-menu label="Test">
+      <calcite-action text="First" />
+      {hiddenWrapper}
+      {inertWrapper}
+      {fallbackWrapper}
+      <calcite-action text="Last" />
     </calcite-action-menu>,
   );
+  const focusedItem = page.getByRole("menuitem").and(page.getBySelector(":focus"));
 
-  const group = page.getBySelector("calcite-action-menu > calcite-action-group").element();
+  await userEvent.keyboard("{Tab}{Enter}");
+  await expect.element(focusedItem).toHaveAccessibleName("First");
 
-  await expect.element(el).toHaveProperty("actions.length", 1);
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(focusedItem).toHaveAccessibleName("Last");
 
-  group.innerHTML = `
-    <calcite-action icon="plus" text="Add"></calcite-action>
-    <calcite-action icon="save" text="Save"></calcite-action>
-  `;
-
-  await component.updateComplete;
-
-  expect(actionsChange).toHaveBeenCalled();
-  await expect.element(el).toHaveProperty("actions.length", 2);
-  await expect.element(el).toHaveProperty("actions.0.text", "Add");
-  await expect.element(el).toHaveProperty("actions.1.text", "Save");
+  await userEvent.keyboard("{ArrowUp}");
+  await expect.element(focusedItem).toHaveAccessibleName("First");
 });
 
 it("tracks trigger actions projected through an intermediate slot", async () => {
@@ -184,6 +231,134 @@ it("tracks trigger actions projected through an intermediate slot", async () => 
   await expect
     .element(page.getByRole("menuitem", { includeHidden: true, name: "Save" }))
     .toHaveAttribute("role", "menuitem");
+});
+
+it("uses a wrapped trigger for opening, positioning, and restoring focus", async () => {
+  const wrapper = wrapActionContent(
+    <calcite-action data-testid="trigger" icon="ellipsis" label="Options" text="Options" />,
+  );
+  wrapper.slot = SLOTS.trigger;
+  const { el } = await mount<"calcite-action-menu">(
+    <calcite-action-menu label="Test" placement="bottom">
+      {wrapper}
+      <calcite-action text="Save" />
+      <calcite-action text="Delete" />
+      <calcite-tooltip slot={SLOTS.tooltip}>Options</calcite-tooltip>
+    </calcite-action-menu>,
+  );
+  const trigger = page.getByRole("button", { name: "Options", exact: true });
+  const focusedItem = page.getByRole("menuitem").and(page.getBySelector(":focus"));
+  const action = page.getByTestId("trigger").element();
+  const tooltip = page.getBySelector("calcite-tooltip");
+
+  await expect.element(trigger).toHaveAttribute("aria-haspopup", "menu");
+  await expect.element(tooltip).toHaveProperty("referenceElement", action);
+  await expect
+    .element(page.getBySelector("calcite-popover"))
+    .toHaveProperty("referenceElement", action);
+  expect(el.actions.map((action) => action.text)).toEqual(["Options", "Save", "Delete"]);
+
+  await userEvent.keyboard("{Tab}{ArrowDown}");
+  await expect.element(focusedItem).toHaveAccessibleName("Save");
+  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect.element(tooltip).toHaveProperty("referenceElement", undefined);
+
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(focusedItem).toHaveAccessibleName("Delete");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(trigger).toHaveFocus();
+  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(tooltip).toHaveProperty("referenceElement", action);
+
+  await trigger.click();
+  await expect.element(focusedItem).toHaveAccessibleName("Save");
+  await trigger.click();
+  await expect.element(el).toHaveProperty("open", false);
+});
+
+it("updates wrapped triggers and ignores the detached trigger", async () => {
+  const wrapper = wrapActionContent(null);
+  wrapper.slot = SLOTS.trigger;
+  const { el } = await mount<"calcite-action-menu">(
+    <calcite-action-menu label="Test">
+      {wrapper}
+      <calcite-action text="Save" />
+    </calcite-action-menu>,
+  );
+  const originalTrigger = document.createElement("calcite-action");
+  originalTrigger.text = "First trigger";
+  originalTrigger.label = originalTrigger.text;
+  wrapper.shadowRoot!.append(originalTrigger);
+  const originalButton = page.getByRole("button", { name: "First trigger" });
+
+  await expect.element(originalButton).toHaveAttribute("aria-haspopup", "menu");
+  await originalButton.click();
+  await expect.element(el).toHaveProperty("open", true);
+  await userEvent.keyboard("{Escape}");
+
+  const replacement = document.createElement("calcite-action");
+  replacement.text = "Replacement trigger";
+  replacement.label = replacement.text;
+  originalTrigger.replaceWith(replacement);
+  const replacementButton = page.getByRole("button", { name: "Replacement trigger" });
+
+  await expect.element(replacementButton).toHaveAttribute("aria-haspopup", "menu");
+  await expect
+    .poll(() => el.actions.map((action) => action.text))
+    .toEqual(["Replacement trigger", "Save"]);
+  await replacementButton.click();
+  await expect
+    .element(page.getByRole("menuitem").and(page.getBySelector(":focus")))
+    .toHaveAccessibleName("Save");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(replacementButton).toHaveFocus();
+
+  // The detached trigger must no longer toggle this menu.
+  originalTrigger.click();
+  expect(el.open).toBe(false);
+});
+
+it("reassigns a wrapped trigger between forwarded slots without reconnecting it", async () => {
+  class ForwardedTriggers extends LitElement {
+    override render(): JsxNode {
+      return (
+        <>
+          <calcite-action-menu data-testid="first-menu" label="First menu">
+            <slot name="first" slot={SLOTS.trigger} />
+            <calcite-action text="First item" />
+          </calcite-action-menu>
+          <calcite-action-menu data-testid="second-menu" label="Second menu">
+            <slot name="second" slot={SLOTS.trigger} />
+            <calcite-action text="Second item" />
+          </calcite-action-menu>
+        </>
+      );
+    }
+  }
+
+  const wrapper = wrapActionContent(<calcite-action label="Options" text="Options" />);
+  wrapper.slot = "first";
+  const { el } = await mount(ForwardedTriggers);
+  el.append(wrapper);
+  const firstMenu = page.getByTestId("first-menu").element() as ActionMenu["el"];
+  const secondMenu = page.getByTestId("second-menu").element() as ActionMenu["el"];
+  const trigger = page.getByRole("button", { name: "Options", exact: true });
+
+  await expect
+    .poll(() => firstMenu.actions.map((action) => action.text))
+    .toEqual(["Options", "First item"]);
+
+  wrapper.slot = "second";
+
+  await expect.poll(() => firstMenu.actions.map((action) => action.text)).toEqual(["First item"]);
+  await expect
+    .poll(() => secondMenu.actions.map((action) => action.text))
+    .toEqual(["Options", "Second item"]);
+  await trigger.click();
+  await expect
+    .element(page.getByRole("menuitem").and(page.getBySelector(":focus")))
+    .toHaveAccessibleName("Second item");
+  expect(firstMenu.open).toBe(false);
 });
 
 describe("is focusable", () => {
@@ -590,5 +765,32 @@ describe("accessibility", () => {
     await userEvent.keyboard("{Escape}");
     await expect.element(triggerAction).toHaveFocus();
     await expect.element(el).toHaveProperty("open", false);
+  });
+
+  it("does not steal focus from a sibling in the same shadow root when closing", async () => {
+    await mount(
+      <div>
+        {wrapActionContent(
+          <>
+            <calcite-action-menu>
+              <calcite-action text="Add" />
+              <calcite-action text="Save" />
+            </calcite-action-menu>
+            <button type="button">Outside</button>
+          </>,
+        )}
+      </div>,
+    );
+    const menu = page.getBySelector("calcite-action-menu");
+    const outside = page.getByRole("button", { name: "Outside", exact: true });
+
+    await userEvent.keyboard("{Tab}{Enter}");
+    await expect.element(page.getByRole("menuitem", { name: "Add" })).toHaveFocus();
+
+    (outside.element() as HTMLButtonElement).focus();
+    (menu.element() as ActionMenu["el"]).open = false;
+
+    await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+    await expect.element(outside).toHaveFocus();
   });
 });

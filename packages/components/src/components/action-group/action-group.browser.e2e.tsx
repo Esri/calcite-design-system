@@ -18,10 +18,45 @@ import {
   themed,
 } from "../../tests/common";
 import { mockConsole } from "../../tests/utils/logging";
+import { wrapActionContent } from "../../tests/utils/dom";
 import { SLOTS } from "./resources";
 import { ActionGroup } from "./action-group";
 
 mockConsole();
+
+describe("wrapped actions", () => {
+  it("applies selection semantics to actual actions and updates selection after removal", async () => {
+    const { el } = await mount<ActionGroup>(
+      <calcite-action-group selection-mode="single-persist">
+        {wrapActionContent(<calcite-action text="First" />)}
+        {wrapActionContent(<calcite-action text="Second" />)}
+      </calcite-action-group>,
+    );
+    const first = page.getByRole("radio", { name: "First" });
+    const second = page.getByRole("radio", { name: "Second" });
+    const change = vi.fn();
+    el.addEventListener("calciteActionGroupChange", change);
+
+    await first.click();
+    await expect.element(first).toBeChecked();
+    expect(el.selectedActions).toHaveLength(1);
+
+    await second.click();
+    await expect.element(second).toBeChecked();
+    await expect.element(first).not.toBeChecked();
+    expect(el.selectedActions[0]).toHaveProperty("text", "Second");
+    expect(change).toHaveBeenCalledTimes(2);
+
+    const wrapper = el.lastElementChild!;
+    wrapper.remove();
+    await expect.poll(() => el.selectedActions).toEqual([]);
+
+    el.prepend(wrapper);
+    await expect.element(second).toBeChecked();
+    expect(el.selectedActions[0]).toHaveProperty("text", "Second");
+    expect(change).toHaveBeenCalledTimes(2);
+  });
+});
 
 function renderActionGroup(): JsxNode {
   return (
