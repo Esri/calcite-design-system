@@ -10,9 +10,9 @@
   "row": "Ред",
   "rowNumber": "Номер на ред",
   "selected": "Избрани",
-  "selectedRows": "селектирани редове",
+  "selectedRows": "избрани редове",
   "selectionColumn": "Колона за избор",
   "selectionRow": "ред",
-  "selectionSelected": "селектирани",
-  "unselected": "отказан избор"
+  "selectionSelected": "избран",
+  "unselected": "неизбран"
 }
