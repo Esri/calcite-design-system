@@ -82,11 +82,13 @@ const getResponsiveTemplate = ({
       numbering-system="${defaultNumberingSystem}"
       total-items="${totalItems}"
       page-size="${pageSize}"
-      start-item="${type === "last"
-        ? totalItems - pageSize + 1
-        : type === "middle"
-          ? totalItems / 2 - Math.max(pageSize / 2, 1) + 1
-          : 1}"
+      start-item="${
+        type === "last"
+          ? totalItems - pageSize + 1
+          : type === "middle"
+            ? totalItems / 2 - Math.max(pageSize / 2, 1) + 1
+            : 1
+      }"
       scale="{scale}"
     ></calcite-pagination>
   `;

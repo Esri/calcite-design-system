@@ -742,8 +742,7 @@ export function viewportUnitToPixel(value: number, viewportSize: number): number
 export function getAssignedTextNodesFromSlotEl(slotEl: HTMLSlotElement): CharacterData[] {
   return (
     (slotEl.assignedNodes({ flatten: true }).filter((node) => node.nodeType === Node.TEXT_NODE) as
-      | CharacterData[]
-      | undefined) ?? []
+      CharacterData[] | undefined) ?? []
   );
 }
 

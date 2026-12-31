@@ -193,8 +193,7 @@ export class Button extends LitElement {
    * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean, useDefault: true }) download:
-    | string
-    | boolean = false;
+    string | boolean = false;
 
   /**
    * @public

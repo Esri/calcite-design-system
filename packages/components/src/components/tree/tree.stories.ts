@@ -223,8 +223,7 @@ export const treeItemContentIsNotClipped = (): string => html`
 
     <calcite-tree-item label="test item">
       <div>
-        <span>value</span><span>:&nbsp;</span
-        ><!-- formatting (single-lining JSON) hides the issue, so we disable it -->
+        <span>value</span><span>:&nbsp;</span><!-- formatting (single-lining JSON) hides the issue, so we disable it -->
         <!-- prettier-ignore -->
         <span class="string-value">{
           "spatialReference": {

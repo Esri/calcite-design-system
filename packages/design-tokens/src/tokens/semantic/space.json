@@ -6,117 +6,273 @@
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-none)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "spacing",
         "$value": "{core.size.default.none}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-none` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-none` instead.",
+          "replacementToken": "{space.none}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "px": {
         "attributes": {
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-px)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "spacing",
         "$value": "{core.size.default.1}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-px` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-px` instead.",
+          "replacementToken": "{space.px}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "base": {
         "attributes": {
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-base)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "spacing",
         "$value": "{core.size.default.2}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-base` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-base` instead.",
+          "replacementToken": "{space.base}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "xxs": {
         "attributes": {
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-xxs)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "dimension",
         "$value": "{core.size.default.4}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-2xs` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-2xs` instead.",
+          "replacementToken": "{space.2xs}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "xs": {
         "attributes": {
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-xs)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "dimension",
         "$value": "{core.size.default.6}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-xs` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-xs` instead.",
+          "replacementToken": "{space.xs}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "sm": {
         "attributes": {
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-sm)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "dimension",
         "$value": "{core.size.default.8}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-sm` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-sm` instead.",
+          "replacementToken": "{space.sm}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "sm-plus": {
         "attributes": {
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-sm-plus)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "dimension",
         "$value": "{core.size.default.10}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-sm-plus` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-sm-plus` instead.",
+          "replacementToken": "{space.sm-plus}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "md": {
         "attributes": {
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-md)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "dimension",
         "$value": "{core.size.default.12}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-md` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-md` instead.",
+          "replacementToken": "{space.md}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "md-plus": {
         "attributes": {
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-md-plus)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "dimension",
         "$value": "{core.size.default.14}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-md-plus` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-md-plus` instead.",
+          "replacementToken": "{space.md-plus}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "lg": {
         "attributes": {
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-lg)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "dimension",
         "$value": "{core.size.default.16}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-lg` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-lg` instead.",
+          "replacementToken": "{space.lg}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "xl": {
         "attributes": {
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-xl)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "dimension",
         "$value": "{core.size.default.20}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-xl` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-xl` instead.",
+          "replacementToken": "{space.xl}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "xxl": {
         "attributes": {
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-xxl)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "dimension",
         "$value": "{core.size.default.24}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-2xl` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-2xl` instead.",
+          "replacementToken": "{space.2xl}",
+          "removeAfter": "v6.0.0"
+        }
       },
       "xxxl": {
         "attributes": {
           "category": "spacing",
           "docs": "deprecated"
         },
+        "$extensions": {
+          "com.figma.codeSyntax": {
+            "Web": "var(--calcite-spacing-xxxl)"
+          },
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.scopes": ["GAP"]
+        },
         "$type": "dimension",
         "$value": "{core.size.default.32}",
-        "$description": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-3xl` instead."
+        "$deprecated": {
+          "severity": "warning",
+          "message": "Deprecated in v4.0.0, removal target v6.0.0 - Use `--calcite-space-3xl` instead.",
+          "replacementToken": "{space.3xl}",
+          "removeAfter": "v6.0.0"
+        }
       }
     }
   },
@@ -126,7 +282,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-none)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.none}",
@@ -137,7 +298,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-px)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.1}",
@@ -148,7 +314,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-base)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.2}",
@@ -159,7 +330,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-2xs)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.4}",
@@ -170,7 +346,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-xs)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.6}",
@@ -181,7 +362,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-sm)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.8}",
@@ -192,7 +378,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-sm-plus)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.10}",
@@ -203,7 +394,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-md)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.12}",
@@ -214,7 +410,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-md-plus)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.14}",
@@ -225,7 +426,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-lg)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.16}",
@@ -236,7 +442,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-xl)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.20}",
@@ -247,7 +458,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-2xl)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.24}",
@@ -258,7 +474,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-3xl)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.32}",
@@ -269,7 +490,12 @@
         "category": "spacing"
       },
       "$extensions": {
-        "calcite.theme": true
+        "calcite.theme": true,
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-space-4xl)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["GAP"]
       },
       "$type": "spacing",
       "$value": "{core.size.default.44}"

@@ -380,9 +380,7 @@ function getElementXY(hostSelector: string, shadowSelector: string): [number, nu
 
 async function selectText(element: HTMLElement): Promise<void> {
   const input = page.elementLocator(element).getByRole("textbox").first().element() as
-    | HTMLInputElement
-    | HTMLTextAreaElement
-    | null;
+    HTMLInputElement | HTMLTextAreaElement | null;
 
   if (input) {
     input.focus();

@@ -268,7 +268,7 @@ describe("l10n", () => {
           for (let i = 1; i < 24; i++) {
             await userEvent.keyboard("{ArrowUp}");
 
-            await expect.element(hour).toHaveTextContent(formatTimePart(i)!);
+            await expect.element(hour).toHaveTextContent(formatTimePart(i));
           }
 
           await userEvent.keyboard("{Delete}{ArrowDown}");
@@ -276,7 +276,7 @@ describe("l10n", () => {
           for (let i = 23; i > 0; i--) {
             await userEvent.keyboard("{ArrowDown}");
 
-            await expect.element(hour).toHaveTextContent(formatTimePart(i)!);
+            await expect.element(hour).toHaveTextContent(formatTimePart(i));
           }
         });
       });

@@ -28,8 +28,8 @@ describe("flat options", () => {
     const select = await page.find("calcite-select");
     const spy = await select.spyOnEvent("calciteSelectChange");
 
-    const internalSelect = await page.evaluateHandle(
-      () => document.querySelector("calcite-select")!.shadowRoot!.querySelector("select")!,
+    const internalSelect = await page.evaluateHandle(() =>
+      document.querySelector("calcite-select")!.shadowRoot!.querySelector("select")!,
     );
 
     await internalSelect.asElement()!.select("dos");
@@ -144,8 +144,8 @@ describe("grouped options", () => {
     const select = await page.find("calcite-select");
     const spy = await select.spyOnEvent("calciteSelectChange");
 
-    const internalSelect = await page.evaluateHandle(
-      () => document.querySelector("calcite-select")!.shadowRoot!.querySelector("select")!,
+    const internalSelect = await page.evaluateHandle(() =>
+      document.querySelector("calcite-select")!.shadowRoot!.querySelector("select")!,
     );
 
     await internalSelect.asElement()!.select("c");
@@ -289,8 +289,8 @@ it("item is selected before change event", async () => {
     });
   });
 
-  const internalSelect = await page.evaluateHandle(
-    () => document.querySelector("calcite-select")!.shadowRoot!.querySelector("select")!,
+  const internalSelect = await page.evaluateHandle(() =>
+    document.querySelector("calcite-select")!.shadowRoot!.querySelector("select")!,
   );
 
   await internalSelect.asElement()!.select("dos");
@@ -320,8 +320,8 @@ it("honors empty value", async () => {
     }),
   );
 
-  const internalSelect = await page.evaluateHandle(
-    () => document.querySelector("calcite-select")!.shadowRoot!.querySelector("select")!,
+  const internalSelect = await page.evaluateHandle(() =>
+    document.querySelector("calcite-select")!.shadowRoot!.querySelector("select")!,
   );
 
   await internalSelect.asElement()!.select("");

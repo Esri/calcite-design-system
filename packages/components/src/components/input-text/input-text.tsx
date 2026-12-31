@@ -416,8 +416,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    * @copyDoc
    */
   @property({ reflect: true, converter: inlineEditConverter, useDefault: true }) inlineEdit:
-    | boolean
-    | "controls-disabled" = false;
+    boolean | "controls-disabled" = false;
 
   /**
    * @public

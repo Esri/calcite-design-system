@@ -129,9 +129,7 @@ export class Loader extends LitElement {
    * @public
    */
   @property({ reflect: true, useDefault: true }) type:
-    | "indeterminate"
-    | "determinate"
-    | "determinate-value" = "indeterminate";
+    "indeterminate" | "determinate" | "determinate-value" = "indeterminate";
 
   /**
    * The component's value. Valid only for `"determinate"` indicators. Percent complete of 100.

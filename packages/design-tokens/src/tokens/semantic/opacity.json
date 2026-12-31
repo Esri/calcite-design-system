@@ -4,12 +4,26 @@
       "attributes": {
         "category": "opacity"
       },
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-opacity-disabled)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["OPACITY", "COLOR_OPACITY"]
+      },
       "$type": "opacity",
       "$value": "{core.opacity.50}"
     },
     "light": {
       "attributes": {
         "category": "opacity"
+      },
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-opacity-light)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["OPACITY", "COLOR_OPACITY"]
       },
       "$type": "opacity",
       "$value": "{core.opacity.40}"
@@ -18,6 +32,13 @@
       "attributes": {
         "category": "opacity"
       },
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-opacity-half)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["OPACITY", "COLOR_OPACITY"]
+      },
       "$type": "opacity",
       "$value": "{core.opacity.50}"
     },
@@ -25,12 +46,26 @@
       "attributes": {
         "category": "opacity"
       },
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-opacity-dark)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["OPACITY", "COLOR_OPACITY"]
+      },
       "$type": "opacity",
       "$value": "{core.opacity.85}"
     },
     "full": {
       "attributes": {
         "category": "opacity"
+      },
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "Web": "var(--calcite-opacity-full)"
+        },
+        "com.figma.hiddenFromPublishing": false,
+        "com.figma.scopes": ["OPACITY", "COLOR_OPACITY"]
       },
       "$type": "opacity",
       "$value": "{core.opacity.100}"

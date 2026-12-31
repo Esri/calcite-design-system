@@ -497,8 +497,7 @@ export class Input
    * @copyDoc
    */
   @property({ reflect: true, converter: inlineEditConverter, useDefault: true }) inlineEdit:
-    | boolean
-    | "controls-disabled" = false;
+    boolean | "controls-disabled" = false;
 
   /**
    * @public

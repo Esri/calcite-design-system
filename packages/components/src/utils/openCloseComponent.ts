@@ -62,8 +62,7 @@ type DefaultOpenCloseComponent = OpenCloseComponent & {
 };
 
 type OpenCloseComponentState<OpenProp extends PropertyKey> =
-  | DefaultOpenCloseComponent
-  | CustomOpenCloseComponent<OpenProp>;
+  DefaultOpenCloseComponent | CustomOpenCloseComponent<OpenProp>;
 
 function isOpen<OpenProp extends PropertyKey>(component: OpenCloseComponentState<OpenProp>): boolean | undefined {
   return hasCustomOpenProp(component) ? component[component.openProp] : component.open;

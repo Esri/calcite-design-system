@@ -79,9 +79,7 @@ export class Label extends LitElement {
    * @public
    */
   @property({ reflect: true, useDefault: true }) layout:
-    | "block"
-    | "inline"
-    | "inline-space-between" = "block";
+    "block" | "inline" | "inline-space-between" = "block";
 
   /**
    * @public

@@ -454,8 +454,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
    * @copyDoc
    */
   @property({ reflect: true, converter: inlineEditConverter, useDefault: true }) inlineEdit:
-    | boolean
-    | "controls-disabled" = false;
+    boolean | "controls-disabled" = false;
 
   /**
    * @public

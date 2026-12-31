@@ -627,11 +627,11 @@ export class ColorPicker extends LitElement {
     window.removeEventListener(
       "pointermove",
       this.globalPointerMoveHandler,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
     window.removeEventListener(
       "pointerup",
       this.globalPointerUpHandler,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
     this.resizeObserver?.disconnect();
   }
 
@@ -976,10 +976,10 @@ export class ColorPicker extends LitElement {
     window.addEventListener(
       "pointermove",
       this.globalPointerMoveHandler,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
     window.addEventListener("pointerup", this.globalPointerUpHandler, {
       once: true,
-    }) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    }); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
 
     this.activeCanvasInfo = {
       context: renderingContext,

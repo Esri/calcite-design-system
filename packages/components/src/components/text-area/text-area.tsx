@@ -381,10 +381,7 @@ export class TextArea
    * @public
    */
   @property({ reflect: true, useDefault: true }) resize:
-    | "both"
-    | "horizontal"
-    | "vertical"
-    | "none" = "both";
+    "both" | "horizontal" | "vertical" | "none" = "both";
 
   /**
    * Specifies the component's number of rows.
