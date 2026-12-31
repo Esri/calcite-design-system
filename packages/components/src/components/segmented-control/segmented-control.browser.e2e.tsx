@@ -1,7 +1,7 @@
 import { h } from "@arcgis/lumina";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mount } from "@arcgis/lumina-compiler/testing";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import {
   defaults,
   disabled,
@@ -36,6 +36,64 @@ it("sets value to undefined when selectedItem is unset", async () => {
 
   await expect.element(el).toHaveProperty("value", undefined);
 });
+
+it.for(["unsetting the value", "unchecking the selected item"])(
+  "can reselect the same item after %s",
+  async (clearAction) => {
+    const changeSpy = vi.fn();
+    const { container } = await mount(
+      <form>
+        <calcite-segmented-control
+          name="choice"
+          oncalciteSegmentedControlChange={changeSpy}
+          required
+        >
+          <calcite-segmented-control-item checked value="one">
+            one
+          </calcite-segmented-control-item>
+          <calcite-segmented-control-item value="two">two</calcite-segmented-control-item>
+        </calcite-segmented-control>
+      </form>,
+    );
+    const form = container.querySelector("form")!;
+    const el = form.querySelector("calcite-segmented-control")!;
+    const [first, second] = el.querySelectorAll("calcite-segmented-control-item");
+    const secondRadio = page.getByRole("radio", { name: "two" });
+    await secondRadio.click();
+    await expect.element(secondRadio).toHaveFocus();
+    await expect.element(el).toHaveProperty("selectedItem", second);
+    expect(new FormData(form).get("choice")).toBe("two");
+    expect(changeSpy).toHaveBeenCalledTimes(1);
+
+    if (clearAction === "unsetting the value") {
+      el.value = undefined;
+    } else {
+      second.checked = false;
+    }
+
+    await expect.element(el).toHaveProperty("selectedItem", undefined);
+    await expect.element(el).toHaveProperty("value", undefined);
+    await expect.element(secondRadio).toHaveAttribute("aria-checked", "false");
+    await expect.element(first).toHaveProperty("tabIndex", 0);
+    await expect.element(second).toHaveProperty("tabIndex", -1);
+    await expect.element(secondRadio).toHaveFocus();
+    await expect.element(el).toHaveProperty("validity.valueMissing", true);
+    expect(new FormData(form).get("choice")).toBeNull();
+    expect(changeSpy).toHaveBeenCalledTimes(1);
+
+    await (clearAction === "unsetting the value"
+      ? secondRadio.click()
+      : userEvent.keyboard("{Space}"));
+    await expect.element(el).toHaveProperty("selectedItem", second);
+    await expect.element(el).toHaveProperty("value", "two");
+    await expect.element(secondRadio).toHaveAttribute("aria-checked", "true");
+    expect(changeSpy).toHaveBeenCalledTimes(2);
+
+    form.reset();
+    await expect.element(el).toHaveProperty("selectedItem", first);
+    await expect.element(el).toHaveProperty("validity.valueMissing", false);
+  },
+);
 
 describe("labelable", () => {
   labelable(
