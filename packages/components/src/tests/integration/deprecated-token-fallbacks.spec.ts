@@ -10,7 +10,7 @@ const deprecatedTokenMappings = {
   "--calcite-color-foreground-2": "--calcite-theme-color-surface-3",
   "--calcite-color-foreground-3": "--calcite-theme-color-surface-4",
   "--calcite-corner-radius-round": "--calcite-theme-corner-radius-sm",
-  "--calcite-corner-radius-sharp": "--calcite-theme-corner-radius-none",
+  "--calcite-corner-radius-sharp": "--calcite-theme-corner-radius",
   "--calcite-font-weight-normal": "--calcite-theme-font-weight-regular",
   "--calcite-spacing-none": "--calcite-theme-space-none",
   "--calcite-spacing-px": "--calcite-theme-space-px",
@@ -80,7 +80,7 @@ function getImmediateParent(call: VarCall, calls: VarCall[]): VarCall | undefine
 }
 
 describe("deprecated token migration fallbacks", () => {
-  it("places each replacement theme token immediately before its deprecated reference token", async () => {
+  it("places each theme token immediately before its deprecated fallback token", async () => {
     const files = await globby(["src/components/**/*.scss", "src/styles/**/*.scss"]);
     const violations: string[] = [];
 

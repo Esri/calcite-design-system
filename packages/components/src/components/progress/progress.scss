@@ -11,7 +11,7 @@
   position: absolute;
   inset-block-start: var(--calcite-space-none);
   block-size: 2px;
-  border-radius: var(--calcite-corner-radius);
+  border-radius: var(--calcite-theme-corner-radius, var(--calcite-corner-radius));
 }
 
 .track {

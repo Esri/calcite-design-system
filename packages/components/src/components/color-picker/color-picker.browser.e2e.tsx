@@ -380,9 +380,7 @@ function getElementXY(hostSelector: string, shadowSelector: string): [number, nu
 
 async function selectText(element: HTMLElement): Promise<void> {
   const input = page.elementLocator(element).getByRole("textbox").first().element() as
-    | HTMLInputElement
-    | HTMLTextAreaElement
-    | null;
+    HTMLInputElement | HTMLTextAreaElement | null;
 
   if (input) {
     input.focus();
@@ -2641,8 +2639,8 @@ describe("themed", () => {
         targetProp: "--calcite-tab-text-color",
       },
       "--calcite-color-picker-swatch-corner-radius": {
-        shadowSelector: `.${CSS.container} >>> calcite-swatch`,
-        targetProp: "--calcite-swatch-corner-radius",
+        shadowSelector: `.${CSS.container} >>> calcite-swatch >>> .container`,
+        targetProp: "borderRadius",
       },
       "--calcite-color-picker-action-text-color": {
         shadowSelector: `.${CSS.container} >>> calcite-button`,

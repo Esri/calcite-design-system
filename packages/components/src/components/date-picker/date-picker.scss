@@ -9,7 +9,10 @@
   border-style: solid;
   border-width: var(--calcite-border-width-sm);
   border-color: var(--calcite-date-picker-border-color, var(--calcite-color-border-3));
-  border-radius: var(--calcite-date-picker-corner-radius, var(--calcite-corner-radius));
+  border-radius: var(
+    --calcite-date-picker-corner-radius,
+    var(--calcite-theme-corner-radius, var(--calcite-corner-radius))
+  );
 }
 
 :host([scale="s"]) {

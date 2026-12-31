@@ -12,7 +12,10 @@
   );
   display: flex;
   inline-size: fit-content;
-  border-radius: var(--calcite-segmented-control-corner-radius, var(--calcite-corner-radius));
+  border-radius: var(
+    --calcite-segmented-control-corner-radius,
+    var(--calcite-theme-corner-radius, var(--calcite-corner-radius))
+  );
   box-shadow: var(--calcite-segmented-control-shadow);
 }
 
