@@ -2,8 +2,15 @@ import { makeGenericController } from "@arcgis/lumina/controllers";
 import { createFocusTrap, type FocusTrap, type Options } from "focus-trap";
 import { LitElement } from "@arcgis/lumina";
 import { SetReturnType } from "type-fest";
-import { FocusableElement, focusElement, tabbableOptions } from "../utils/dom";
+import {
+  FocusableElement,
+  focusElement,
+  getDeepActiveElement,
+  isFocusableElement,
+  tabbableOptions,
+} from "../utils/dom";
 import { getConfig } from "../utils/config";
+import { logger } from "../utils/logger";
 
 export { type FocusTrap } from "focus-trap";
 
@@ -28,7 +35,11 @@ export interface UseFocusTrap {
   readonly paused: boolean;
 
   /**
-   * Activates the focus trap.
+   * Starts library activation in request order within its stack after pending
+   * host renders. Component-specific `checkCanFocusTrap` callbacks still
+   * control when the library finishes activating. Callers are still responsible
+   * for descendant readiness, visibility, and transitions.
+   * If a pending render fails, the controller logs the error and cancels activation.
    */
   activate: () => void;
 
@@ -105,9 +116,9 @@ export type FocusTrapOptions =
     extraContainers: Parameters<FocusTrap["updateContainerElements"]>[0];
 
     /**
-     * By default, when the focus trap is deactivated, focus will return to the element that was focused before the trap was activated. This option allows customizing that behavior.
+     * By default, when the focus trap is deactivated, focus will return to the element that was focused when activation was requested. This option allows customizing that behavior.
      *
-     * Returning undefined will use the default behavior of returning focus to the element focused before activation.
+     * Returning undefined will use the default behavior.
      *
      * @public
      */
@@ -139,13 +150,57 @@ function toContainerArray(containers: FocusTrapOptions["extraContainers"] = []) 
 
 const outsideClickDeactivated = new WeakSet<HTMLElement | SVGElement>();
 
+interface ActivationRequest {
+  waitingForRender: boolean;
+  startWhenReady: () => boolean;
+  reportError: (error: unknown) => void;
+}
+
+interface ActivationQueue {
+  requests: Set<ActivationRequest>;
+  draining: boolean;
+}
+
+const activationQueues = new WeakMap<FocusTrap[], ActivationQueue>();
+
+function getActivationQueue(stack: FocusTrap[]): ActivationQueue {
+  let queue = activationQueues.get(stack);
+  if (!queue) {
+    queue = { requests: new Set(), draining: false };
+    activationQueues.set(stack, queue);
+  }
+  return queue;
+}
+
+function drainActivationQueue(queue: ActivationQueue): void {
+  if (queue.draining) {
+    return;
+  }
+
+  queue.draining = true;
+  try {
+    for (const request of queue.requests) {
+      try {
+        if (!request.startWhenReady()) {
+          break;
+        }
+      } catch (error) {
+        request.reportError(error);
+      }
+    }
+  } finally {
+    queue.draining = false;
+  }
+}
+
 /**
  * Default behavior for returning focus when the FocusTrap is deactivated.
  *
  * @see [focus-trap setReturnFocus](https://github.com/focus-trap/focus-trap#setreturnfocus)
  */
-function defaultSetReturnFocus(hostEl: HTMLElement, el: HTMLElement | SVGElement): false {
-  const hasPreviousRelatedFocusedEl = el && el !== document.body && el !== document.documentElement; // see https://developer.mozilla.org/en-US/docs/Web/API/Document/activeElement#value
+function defaultSetReturnFocus(hostEl: HTMLElement, el: HTMLElement | SVGElement | null): false {
+  const { body, documentElement } = hostEl.ownerDocument;
+  const hasPreviousRelatedFocusedEl = el && el !== body && el !== documentElement;
 
   if (!outsideClickDeactivated.has(hostEl) && hasPreviousRelatedFocusedEl) {
     focusElement(el as FocusableElement);
@@ -162,7 +217,8 @@ export function createFocusTrapOptions(
   options?: Omit<Options, "setReturnFocus"> & {
     setReturnFocus?: FocusTrapOptions["setReturnFocus"];
   },
-): Options {
+  getRequestedReturnFocus?: () => HTMLElement | SVGElement | null | undefined,
+): Options & { trapStack: FocusTrap[] } {
   const fallbackFocus = options?.fallbackFocus || hostEl;
   const clickOutsideDeactivates = options?.clickOutsideDeactivates ?? true;
   let abortController: AbortController | undefined;
@@ -215,10 +271,15 @@ export function createFocusTrapOptions(
       outsideClickDeactivated.delete(hostEl);
     },
     setReturnFocus: (el) => {
+      const requestedReturnFocus = getRequestedReturnFocus?.();
       const returnFocusTarget =
-        typeof options?.setReturnFocus === "function" ? options.setReturnFocus(el) : options?.setReturnFocus;
+        typeof options?.setReturnFocus === "function"
+          ? options.setReturnFocus(requestedReturnFocus ?? el)
+          : options?.setReturnFocus;
 
-      return returnFocusTarget === undefined ? defaultSetReturnFocus(hostEl, el) : returnFocusTarget;
+      return returnFocusTarget === undefined
+        ? defaultSetReturnFocus(hostEl, requestedReturnFocus === undefined ? el : requestedReturnFocus)
+        : returnFocusTarget;
     },
   };
 }
@@ -238,6 +299,9 @@ export const useFocusTrap = <T extends FocusTrapComponent>(
     let focusTrapEl: HTMLElement;
     let effectiveContainers: FocusTrapOptions["extraContainers"];
     let requestedActive = false;
+    let activationQueue: ActivationQueue;
+    let pendingActivation: ActivationRequest | undefined;
+    let returnFocusSnapshot: HTMLElement | SVGElement | null | undefined;
     const internalFocusTrapOptions = options.focusTrapOptions;
     const isTriggerActive = (): boolean => (options.triggerProp ? Boolean(component[options.triggerProp]) : true);
     const shouldAutoActivate = (): boolean => (options.triggerProp ? isTriggerActive() : requestedActive);
@@ -246,31 +310,108 @@ export const useFocusTrap = <T extends FocusTrapComponent>(
         ? !component.focusTrapDisabledOverride()
         : !component.focusTrapDisabled;
 
+    const clearPendingActivation = (): boolean => {
+      if (!pendingActivation) {
+        return false;
+      }
+      activationQueue.requests.delete(pendingActivation);
+      pendingActivation = undefined;
+      return true;
+    };
+
+    const cancelPendingActivation = (): void => {
+      if (clearPendingActivation()) {
+        drainActivationQueue(activationQueue);
+      }
+    };
+
     const activateTrap = (): void => {
       const targetEl = focusTrapEl || component.el;
-
-      if (!targetEl.isConnected) {
+      if (!component.el.isConnected || !targetEl.isConnected) {
+        cancelPendingActivation();
         return;
       }
 
       if (!focusTrap) {
         effectiveContainers ||= getEffectiveContainerElements(targetEl, component);
-
-        focusTrap = createFocusTrap(
-          effectiveContainers,
-          createFocusTrapOptions(targetEl, {
-            ...internalFocusTrapOptions,
-            ...component.focusTrapOptions,
-          }),
+        const trapOptions = createFocusTrapOptions(
+          targetEl,
+          { ...internalFocusTrapOptions, ...component.focusTrapOptions },
+          () => returnFocusSnapshot,
         );
+        focusTrap = createFocusTrap(effectiveContainers, trapOptions);
+        activationQueue = getActivationQueue(trapOptions.trapStack);
       }
 
-      if (canActivateTrap()) {
+      if (!canActivateTrap()) {
+        cancelPendingActivation();
+        return;
+      }
+
+      if (focusTrap.active) {
         focusTrap.activate();
+        return;
+      }
+
+      if (pendingActivation) {
+        return;
+      }
+
+      const opener = getDeepActiveElement(targetEl.ownerDocument);
+      const activation: ActivationRequest = {
+        waitingForRender: component.isUpdatePending,
+        reportError: (error) => {
+          logger.error(`[${component.el.localName}] Focus trap activation failed.`, error);
+          focusTrap.deactivate({ returnFocus: false });
+        },
+        startWhenReady: () => {
+          if (activation.waitingForRender) {
+            return false;
+          }
+          // Activating before render can make container updates scan stale DOM.
+          if (component.isUpdatePending) {
+            activation.waitingForRender = true;
+            void activateAfterRender(activation);
+            return false;
+          }
+
+          clearPendingActivation();
+          if (component.el.isConnected && targetEl.isConnected && canActivateTrap()) {
+            returnFocusSnapshot = opener === null || isFocusableElement(opener) ? opener : undefined;
+            focusTrap.activate();
+          }
+          return true;
+        },
+      };
+      pendingActivation = activation;
+      activationQueue.requests.add(activation);
+      if (activation.waitingForRender) {
+        void activateAfterRender(activation);
+      }
+      drainActivationQueue(activationQueue);
+    };
+
+    const activateAfterRender = async (activation: ActivationRequest): Promise<void> => {
+      try {
+        while (pendingActivation === activation && component.isUpdatePending) {
+          await component.updateComplete;
+        }
+      } catch (error) {
+        if (pendingActivation === activation) {
+          logger.error(`[${component.el.localName}] Focus trap activation canceled because rendering failed.`, error);
+          cancelPendingActivation();
+        }
+        return;
+      }
+
+      if (pendingActivation === activation) {
+        activation.waitingForRender = false;
+        drainActivationQueue(activationQueue);
       }
     };
 
     const deactivateTrap = (deactivateOptions?: { returnFocus?: boolean }): void => {
+      cancelPendingActivation();
       focusTrap?.deactivate(deactivateOptions ? { returnFocus: deactivateOptions.returnFocus } : undefined);
     };
 
