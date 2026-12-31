@@ -1072,13 +1072,15 @@ export class List extends LitElement {
   }
 
   private getItemData(): ItemData[] {
-    return this.listItems.map((item) => ({
-      label: item.label,
-      description: item.description,
-      metadata: item.metadata,
-      heading: this.getGroupHeading(item),
-      el: item,
-    }));
+    return this.listItems.map((item) => {
+      return {
+        label: item.label,
+        description: item.slottedDescription || item.description,
+        metadata: item.metadata,
+        heading: this.getGroupHeading(item),
+        el: item,
+      };
+    });
   }
 
   private getGroupHeading(item: ListItem["el"]): string[] {

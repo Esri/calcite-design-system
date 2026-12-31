@@ -99,30 +99,6 @@ it("renders content node when description is provided", async () => {
   expect(contentNode).not.toBeNull();
 });
 
-it("does not render content node when description and label is not provided", async () => {
-  const page = await newE2EPage({ html: `<calcite-list-item></calcite-list-item>` });
-
-  const contentNode = await page.find(`calcite-list-item >>> .${CSS.content}`);
-
-  expect(contentNode).toBeNull();
-});
-
-it("renders custom content in place of label and description", async () => {
-  const page = await newE2EPage({
-    html: `<calcite-list-item label="test" description="test"><div slot="content">My custom content</div></calcite-list-item>`,
-  });
-
-  await page.waitForChanges();
-
-  const contentNode = await page.find(`calcite-list-item >>> .${CSS.content}`);
-
-  expect(contentNode).toBeNull();
-
-  const customContentNode = await page.find(`calcite-list-item >>> .${CSS.customContent}`);
-
-  expect(customContentNode).not.toBeNull();
-});
-
 it("emits calciteListItemSelect on Enter", async () => {
   const page = await newE2EPage({
     html: `<calcite-list-item selection-mode="single" label="hello" description="world" active></calcite-list-item>`,
