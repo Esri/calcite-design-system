@@ -14,8 +14,8 @@ import {
   themed,
 } from "../../tests/common";
 import { CSS, IDS, SLOTS } from "./resources";
-import messages from "./assets/t9n/messages.json";
 import type { AccordionItem } from "./accordion-item";
+import { getCommonT9nMessages } from "../../tests/utils/t9n";
 
 describe("accessible", () => {
   accessible(() => mount(<calcite-accordion-item heading="My Heading" />));
@@ -160,6 +160,7 @@ it("properly uses ARIA and types", async () => {
 it("should emit expanded/collapsed events when toggled", async () => {
   const collapseHandler = vi.fn();
   const expandHandler = vi.fn();
+  const commonMessages = await getCommonT9nMessages();
   const { el, reRender } = await mount<AccordionItem>(
     <calcite-accordion-item
       heading="Test"
@@ -174,11 +175,11 @@ it("should emit expanded/collapsed events when toggled", async () => {
   await reRender();
   expect(expandHandler).toHaveBeenCalledTimes(1);
   expect(collapseHandler).toHaveBeenCalledTimes(0);
-  await expect.element(expandIcon).toHaveAttribute("title", messages.collapse);
+  await expect.element(expandIcon).toHaveAttribute("title", commonMessages.collapse);
 
   el.expanded = false;
   await reRender();
   expect(expandHandler).toHaveBeenCalledTimes(1);
   expect(collapseHandler).toHaveBeenCalledTimes(1);
-  await expect.element(expandIcon).toHaveAttribute("title", messages.expand);
+  await expect.element(expandIcon).toHaveAttribute("title", commonMessages.expand);
 });

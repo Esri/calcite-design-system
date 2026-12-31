@@ -17,15 +17,7 @@ export type Height = Scale;
 export type Kind = "brand" | "danger" | "info" | "inverse" | "neutral" | "warning" | "success";
 /** @public */
 export type Layout =
-  | "horizontal"
-  | "vertical"
-  | "grid"
-  | "inline"
-  | "center"
-  | "auto"
-  | "fixed"
-  | "none"
-  | "horizontal-single";
+  "horizontal" | "vertical" | "grid" | "inline" | "center" | "auto" | "fixed" | "none" | "horizontal-single";
 /** @public */
 export type LogicalFlowPosition = "inline-start" | "inline-end" | "block-start" | "block-end";
 
@@ -52,13 +44,7 @@ export interface ResizeValues {
 export type SelectionAppearance = "icon" | "border" | "neutral" | "highlight" | "brand";
 /** @public */
 export type SelectionMode =
-  | "single"
-  | "none"
-  | "children"
-  | "single-persist"
-  | "multichildren"
-  | "ancestors"
-  | "multiple";
+  "single" | "none" | "children" | "single-persist" | "multichildren" | "ancestors" | "multiple";
 /** @public */
 export type Scale = "s" | "m" | "l";
 /** @public */
@@ -88,9 +74,9 @@ type RemoveAriaPrefix<K extends string> = K extends `aria-${infer Rest}`
 
 /** @public */
 export type AriaAttributesCamelCased = {
-  [K in Exclude<keyof LuminaJsx.AriaAttributes, "role"> as CamelCase<
-    RemoveAriaPrefix<K & string>
-  >]: LuminaJsx.AriaAttributes[K];
+  [
+    K in Exclude<keyof LuminaJsx.AriaAttributes, "role"> as CamelCase<RemoveAriaPrefix<K & string>>
+  ]: LuminaJsx.AriaAttributes[K];
 };
 
 /**

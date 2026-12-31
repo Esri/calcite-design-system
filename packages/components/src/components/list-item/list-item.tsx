@@ -31,7 +31,7 @@ import { ListDisplayMode } from "../list/types";
 import { styles as sortableStyles } from "../../styles/component/sortable.scss";
 import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
-import T9nStrings from "./assets/t9n/messages.en.json";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { getDepth, getListItemChildren, listSelector } from "./utils";
 import { CSS, activeCellTestAttribute, ICONS, SLOTS } from "./resources";
 import { styles } from "./list-item.scss";
@@ -190,7 +190,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   /**
    * Made into a prop for testing purposes only
    */
-  messages = useT9n<typeof T9nStrings>();
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
   private focusSetter = useFocusable<this>()(this).setFocus;
 
@@ -300,7 +300,10 @@ export class ListItem extends LitElement implements SortableComponentItem {
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Pick<
+    typeof this.messagesCommon._overrides,
+    "close" | "expand" | "collapse"
+  >;
 
   /**
    * Provides additional metadata to the component. Primary use is for a filter on the parent `calcite-list`.
@@ -987,7 +990,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   }
 
   private renderExpanded(): JsxNode {
-    const { expanded, expandable, messages, displayMode, scale } = this;
+    const { expanded, expandable, displayMode, scale } = this;
 
     if (displayMode !== "nested") {
       return null;
@@ -1005,7 +1008,11 @@ export class ListItem extends LitElement implements SortableComponentItem {
 
     const iconScale = getIconScale(scale);
 
-    const tooltip = expandable ? (expanded ? messages.collapse : messages.expand) : undefined;
+    const tooltip = expandable
+      ? expanded
+        ? this.messagesCommon.collapse
+        : this.messagesCommon.expand
+      : undefined;
 
     const expandedClickHandler = expandable ? this.handleToggleClick : undefined;
 
@@ -1038,7 +1045,7 @@ export class ListItem extends LitElement implements SortableComponentItem {
   }
 
   private renderActionsEnd(): JsxNode {
-    const { label, hasActionsEnd, closable, messages } = this;
+    const { label, hasActionsEnd, closable } = this;
     return (
       <div
         ariaLabel={label}
@@ -1054,10 +1061,10 @@ export class ListItem extends LitElement implements SortableComponentItem {
             class={CSS.close}
             icon={ICONS.close}
             key="close-action"
-            label={messages.close}
+            label={this.messagesCommon.close}
             onClick={this.handleCloseClick}
             scale={this.scale}
-            text={messages.close}
+            text={this.messagesCommon.close}
           />
         ) : null}
       </div>

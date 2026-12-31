@@ -566,11 +566,11 @@ export class ActionMenu extends LitElement {
     menuButtonEl.addEventListener(
       "click",
       this.menuButtonClick,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
     menuButtonEl.addEventListener(
       "keydown",
       this.menuButtonKeyDown,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
   }
 
   private disconnectMenuButtonEl(): void {
@@ -585,11 +585,11 @@ export class ActionMenu extends LitElement {
     menuButtonEl.removeEventListener(
       "click",
       this.menuButtonClick,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
     menuButtonEl.removeEventListener(
       "keydown",
       this.menuButtonKeyDown,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
 
     this.menuButtonEl = undefined;
   }

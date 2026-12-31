@@ -52,8 +52,8 @@ import { useForm } from "../../controllers/useForm";
 import { type LabelableComponent, useLabel } from "../../controllers/useLabel";
 import type { UseAffixWidth } from "../../controllers/useAffixWidth";
 import { styles } from "./autocomplete.scss";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { styles as screenReaderStyles } from "../../styles/component/screen-reader.scss";
-import T9nStrings from "./assets/t9n/messages.en.json";
 import { CSS, IDS, SLOTS } from "./resources";
 import { CSS_UTILITY } from "../../utils/resources";
 
@@ -292,7 +292,7 @@ export class Autocomplete
   /**
    * Made into a prop for testing purposes only
    */
-  messages = useT9n<typeof T9nStrings>();
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
   transitionProp = "opacity" as const;
 
@@ -435,7 +435,10 @@ export class Autocomplete
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Pick<
+    typeof this.messagesCommon._overrides,
+    "clearValue" | "loading" | "required"
+  >;
 
   /**
    * @public
@@ -1101,7 +1104,7 @@ export class Autocomplete
             labelText={this.labelText}
             onClick={this.onLabelClick}
             required={this.required}
-            tooltipText={this.messages.required}
+            tooltipText={this.messagesCommon.required}
           />
         )}
         <div class={CSS.inputContainer}>
@@ -1129,7 +1132,7 @@ export class Autocomplete
             label={this.label}
             loading={this.loading}
             maxLength={this.maxLength}
-            messageOverrides={this.messages}
+            messageOverrides={this.messagesCommon}
             minLength={this.minLength}
             name={this.name}
             oncalciteInputChange={this.changeHandler}

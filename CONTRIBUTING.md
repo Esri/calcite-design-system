@@ -139,9 +139,10 @@ Milestones are used to organize issues targeted for a sprint in a planned releas
 
 Calcite Core team members should use the following guidelines and order to decide what to work on:
 
-> [!IMPORTANT]  
+> [!IMPORTANT]
+>
 > - **Highest priority issues** are indicated by the `p - [level]` labels. If an issue is in the `2 - ready for dev` state, its priority is slightly higher than its priority label.
-> 
+>
 > - **Unavailable issues** refer to issues that cannot be worked on](#issues-that-cannot-be-worked-on). Additionally, any issues in the Backlog with the `breaking changes` label should not be picked up, as they are planned ahead of time to allow for sufficient communication. If a `breaking change` issue seems like something that should be included in a breaking change release, reach out to a PE or [Juan Carlos Franco](https://github.com/jcfranco) to discuss.
 
 Issues should be prioritized in the following order:

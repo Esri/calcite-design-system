@@ -15,8 +15,8 @@ import { FlipContext, Scale } from "../types";
 import { getIconScale } from "../../utils/component";
 import { IconName } from "../icon/types";
 import { useT9n } from "../../controllers/useT9n";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { useFocusable } from "../../controllers/useFocusable";
-import T9nStrings from "./assets/t9n/messages.en.json";
 import { BlockSectionToggleDisplay } from "./types";
 import { CSS, ICONS, IDS } from "./resources";
 import { styles } from "./block-section.scss";
@@ -103,7 +103,7 @@ export class BlockSection extends LitElement {
   /**
    * Made into a prop for testing purposes only
    */
-  messages = useT9n<typeof T9nStrings>();
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
   private focusSetter = useFocusable<this>()(this).setFocus;
 
@@ -146,7 +146,7 @@ export class BlockSection extends LitElement {
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Pick<typeof this.messagesCommon._overrides, "collapse" | "expand">;
 
   /**
    * @public
@@ -278,10 +278,10 @@ export class BlockSection extends LitElement {
   }
 
   override render(): JsxNode {
-    const { messages, expanded, text, toggleDisplay } = this;
+    const { expanded, text, toggleDisplay } = this;
     const arrowIcon = expanded ? ICONS.menuExpanded : ICONS.menuCollapsed;
 
-    const toggleLabel = expanded ? messages.collapse : messages.expand;
+    const toggleLabel = expanded ? this.messagesCommon.collapse : this.messagesCommon.expand;
 
     const headerNode =
       toggleDisplay === "switch" ? (

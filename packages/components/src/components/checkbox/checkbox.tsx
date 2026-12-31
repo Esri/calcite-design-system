@@ -14,7 +14,7 @@ import { useForm } from "../../controllers/useForm";
 import { type LabelableComponent, useLabel } from "../../controllers/useLabel";
 import { CSS } from "./resources";
 import { styles } from "./checkbox.scss";
-import T9nStrings from "./assets/t9n/messages.en.json";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 
 declare global {
   interface DeclareElements {
@@ -92,7 +92,7 @@ export class Checkbox extends LitElement implements LabelableComponent {
   /**
    * Made into a prop for testing purposes only
    */
-  messages = useT9n<typeof T9nStrings>();
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
   private focusSetter = useFocusable<this>()(this).setFocus;
 
@@ -151,7 +151,7 @@ export class Checkbox extends LitElement implements LabelableComponent {
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Pick<typeof this.messagesCommon._overrides, "required">;
 
   /**
    * @public
@@ -311,7 +311,7 @@ export class Checkbox extends LitElement implements LabelableComponent {
             labelText={this.labelText}
             required={this.required}
             spacingInlineStart={true}
-            tooltipText={this.messages.required}
+            tooltipText={this.messagesCommon.required}
           />
         )}
       </this.interactiveContainer>

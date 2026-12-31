@@ -22,6 +22,7 @@ import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { useForm } from "../../controllers/useForm";
 import T9nStrings from "./assets/t9n/messages.en.json";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { StarIcon } from "./functional/star";
 import { Star } from "./types";
 import { IDS, CSS } from "./resources";
@@ -143,6 +144,11 @@ export class Rating extends LitElement implements LabelableComponent {
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
+  /**
+   * @private
+   */
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
+
   private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
@@ -193,7 +199,8 @@ export class Rating extends LitElement implements LabelableComponent {
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: typeof this.messages._overrides &
+    Pick<typeof this.messagesCommon._overrides, "required">;
 
   /**
    * @public
@@ -491,7 +498,7 @@ export class Rating extends LitElement implements LabelableComponent {
               labelText={this.labelText}
               onClick={this.onLabelClick}
               required={this.required}
-              tooltipText={this.messages.required}
+              tooltipText={this.messagesCommon.required}
             />
           )}
           <fieldset class={CSS.fieldSet} disabled={this.disabled}>

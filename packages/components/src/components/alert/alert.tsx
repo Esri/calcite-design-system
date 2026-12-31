@@ -21,7 +21,7 @@ import { IconName } from "../icon/types";
 import { useT9n } from "../../controllers/useT9n";
 import { useFocusable } from "../../controllers/useFocusable";
 import { useTopLayer } from "../../controllers/useTopLayer";
-import T9nStrings from "./assets/t9n/messages.en.json";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { AlertDuration, AlertQueue } from "./types";
 import { CSS, DURATIONS, SLOTS } from "./resources";
 import AlertManager from "./AlertManager";
@@ -142,7 +142,7 @@ export class Alert extends LitElement {
   /**
    * Made into a prop for testing purposes only
    */
-  messages = useT9n<typeof T9nStrings>();
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
   private focusSetter = useFocusable<this>()(this).setFocus;
 
@@ -224,7 +224,7 @@ export class Alert extends LitElement {
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Pick<typeof this.messagesCommon._overrides, "close">;
 
   /**
    * @public
@@ -332,7 +332,7 @@ export class Alert extends LitElement {
     }
 
     this.numberStringFormatter.numberFormatOptions = {
-      locale: this.messages._lang,
+      locale: this.messagesCommon._lang,
       numberingSystem: this.numberingSystem,
       signDisplay: "always",
     };
@@ -374,7 +374,7 @@ export class Alert extends LitElement {
       this.numberingSystemChange();
     }
 
-    if (changes.has("messages")) {
+    if (changes.has("messagesCommon")) {
       this.effectiveLocaleChange();
     }
   }
@@ -440,7 +440,7 @@ export class Alert extends LitElement {
 
   private effectiveLocaleChange(): void {
     this.numberStringFormatter.numberFormatOptions = {
-      locale: this.messages._lang,
+      locale: this.messagesCommon._lang,
       numberingSystem: this.numberingSystem,
       signDisplay: "always",
     };
@@ -448,7 +448,7 @@ export class Alert extends LitElement {
 
   private numberingSystemChange(): void {
     this.numberStringFormatter.numberFormatOptions = {
-      locale: this.messages._lang,
+      locale: this.messagesCommon._lang,
       numberingSystem: this.numberingSystem,
       signDisplay: "always",
     };
@@ -576,12 +576,12 @@ export class Alert extends LitElement {
       <calcite-action
         class={CSS.close}
         icon="x"
-        label={this.messages.close}
+        label={this.messagesCommon.close}
         onClick={this.closeAlert}
         onFocusIn={this.autoClose ? this.handleKeyBoardFocus : undefined}
         onFocusOut={this.autoClose ? this.handleKeyBoardBlur : undefined}
         scale={this.scale}
-        text={this.messages.close}
+        text={this.messagesCommon.close}
       />
     );
   }

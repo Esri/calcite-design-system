@@ -37,6 +37,7 @@ import { isActionMenu, SLOTS as ACTION_MENU_SLOTS } from "../action-menu/resourc
 import { getOverflowCount } from "../../utils/overflow";
 import { type ActionMenu } from "../action-menu/action-menu";
 import T9nStrings from "./assets/t9n/messages.en.json";
+import CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { CSS, SLOTS } from "./resources";
 import { ActionBarItem, getWrapItemCrossOffset, overflowActions, queryActions } from "./utils";
 import { styles } from "./action-bar.scss";
@@ -341,6 +342,11 @@ export class ActionBar extends LitElement {
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
+  /**
+   * @private
+   */
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
+
   private focusSetter = useFocusable<this>()(this).setFocus;
 
   private setExpandToggleEl = (el?: Action["el"]): void => {
@@ -453,7 +459,8 @@ export class ActionBar extends LitElement {
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: typeof this.messages._overrides &
+    Pick<typeof this.messagesCommon._overrides, "expand" | "collapse">;
 
   /**
    * When `true`, disables automatically overflowing `calcite-action`s that won't fit into menus.
@@ -1655,17 +1662,17 @@ export class ActionBar extends LitElement {
   }
 
   private renderExpandToggle(): JsxNode {
-    const { el, expanded, toggleExpand, messages, position, scale } = this;
+    const { el, expanded, toggleExpand, messages, messagesCommon, position, scale } = this;
 
     return (
       <ExpandToggle
         collapseLabel={messages.collapseLabel}
-        collapseText={messages.collapse}
+        collapseText={messagesCommon.collapse || ""}
         direction={this.direction}
         el={el}
         expanded={expanded}
         expandLabel={messages.expandLabel}
-        expandText={messages.expand}
+        expandText={messagesCommon.expand || ""}
         position={position}
         ref={this.setExpandToggleEl}
         scale={scale}

@@ -10,6 +10,7 @@ import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { CSS, ICONS, SLOTS } from "./resources";
 import T9nStrings from "./assets/t9n/messages.en.json";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { styles } from "./card.scss";
 import { toAriaBoolean } from "../../utils/aria";
 
@@ -145,6 +146,11 @@ export class Card extends LitElement {
    */
   messages = useT9n<typeof T9nStrings>();
 
+  /**
+   * @private
+   */
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
+
   private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
@@ -191,7 +197,8 @@ export class Card extends LitElement {
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: typeof this.messages._overrides &
+    Pick<typeof this.messagesCommon._overrides, "loading">;
 
   /**
    * @public
@@ -383,7 +390,7 @@ export class Card extends LitElement {
         >
           {this.loading ? (
             <div ariaLive="polite" class="calcite-card-loader-container">
-              <calcite-loader label={this.messages.loading} />
+              <calcite-loader label={this.messagesCommon.loading} />
             </div>
           ) : null}
           {thumbnailStart && this.renderThumbnail()}

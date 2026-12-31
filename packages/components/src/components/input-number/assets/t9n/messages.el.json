@@ -3,7 +3,5 @@
   "clear": "Απαλοιφή τιμής",
   "confirmInlineEditingChanges": "Αποθήκευση",
   "enableInlineEditing": "Επεξεργασία",
-  "invalidNumber": "Εισαγάγετε έναν αριθμό.",
-  "loading": "Φόρτωση",
-  "required": "Απαιτείται"
+  "invalidNumber": "Εισαγάγετε έναν αριθμό."
 }

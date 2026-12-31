@@ -47,6 +47,7 @@ import { type UseAffixWidth, useAffixWidth } from "../../controllers/useAffixWid
 import { ClearButton } from "../functional/ClearButton";
 import { useForm } from "../../controllers/useForm";
 import T9nStrings from "./assets/t9n/messages.en.json";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { InputPlacement, NumberNudgeDirection, SetValueOrigin } from "./types";
 import {
   CSS,
@@ -353,6 +354,11 @@ export class Input
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
+  /**
+   * @private
+   */
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
+
   private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
@@ -497,8 +503,7 @@ export class Input
    * @copyDoc
    */
   @property({ reflect: true, converter: inlineEditConverter, useDefault: true }) inlineEdit:
-    | boolean
-    | "controls-disabled" = false;
+    boolean | "controls-disabled" = false;
 
   /**
    * @public
@@ -584,7 +589,8 @@ export class Input
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: Omit<typeof this.messages._overrides, "invalidNumber">;
+  @property() messageOverrides?: typeof this.messages._overrides &
+    Pick<typeof this.messagesCommon._overrides, "loading" | "required">;
 
   /**
    * When the component resides in a form,
@@ -1522,7 +1528,7 @@ export class Input
     const dir = this.direction;
     const loader = (
       <div class={CSS.loader}>
-        <calcite-progress label={this.messages.loading} type="indeterminate" />
+        <calcite-progress label={this.messagesCommon.loading} type="indeterminate" />
       </div>
     );
 
@@ -1732,7 +1738,7 @@ export class Input
             labelText={this.labelText}
             onClick={this.onLabelClick}
             required={this.required}
-            tooltipText={this.messages.required}
+            tooltipText={this.messagesCommon.required}
           />
         )}
         <div

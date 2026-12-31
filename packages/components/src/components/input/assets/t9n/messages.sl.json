@@ -3,7 +3,5 @@
   "clear": "Počisti vrednost",
   "confirmInlineEditingChanges": "Shrani",
   "enableInlineEditing": "Uredi",
-  "invalidNumber": "Prosimo, vnesite številko.",
-  "loading": "Nalaganje",
-  "required": "Zahtevano"
+  "invalidNumber": "Prosimo, vnesite številko."
 }

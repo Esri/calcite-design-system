@@ -34,6 +34,7 @@ import { CharacterLengthObj } from "./types";
 import T9nStrings from "./assets/t9n/messages.en.json";
 import { CSS, IDS, NO_DIMENSIONS, RESIZE_TIMEOUT, SLOTS } from "./resources";
 import { styles } from "./text-area.scss";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { styles as screenReaderStyles } from "../../styles/component/screen-reader.scss";
 
 declare global {
@@ -248,6 +249,11 @@ export class TextArea
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
+  /**
+   * @private
+   */
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
+
   private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
@@ -329,7 +335,8 @@ export class TextArea
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: typeof this.messages._overrides &
+    typeof this.messagesCommon._overrides;
 
   /**
    * @public
@@ -381,10 +388,7 @@ export class TextArea
    * @public
    */
   @property({ reflect: true, useDefault: true }) resize:
-    | "both"
-    | "horizontal"
-    | "vertical"
-    | "none" = "both";
+    "both" | "horizontal" | "vertical" | "none" = "both";
 
   /**
    * Specifies the component's number of rows.
@@ -650,7 +654,7 @@ export class TextArea
     const hasFooter = this.startSlotHasElements || this.endSlotHasElements || !!this.maxLength;
     const loader = (
       <div class={CSS.loader}>
-        <calcite-progress label={this.messages.loading} type="indeterminate" />
+        <calcite-progress label={this.messagesCommon.loading} type="indeterminate" />
       </div>
     );
     return (
@@ -661,7 +665,7 @@ export class TextArea
               labelText={this.labelText}
               onClick={this.onLabelClick}
               required={this.required}
-              tooltipText={this.messages.required}
+              tooltipText={this.messagesCommon.required}
             />
           )}
           <div class={CSS.loaderContainer} ref={this.loaderContainerRef}>

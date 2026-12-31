@@ -28,7 +28,7 @@ import {
   ReferenceElementType,
   useReferenceElement,
 } from "../../controllers/useReferenceElement";
-import T9nStrings from "./assets/t9n/messages.en.json";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { CSS, defaultPopoverPlacement } from "./resources";
 import { styles } from "./popover.scss";
 
@@ -143,7 +143,7 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
   /**
    * Made into a prop for testing purposes only
    */
-  messages = useT9n<typeof T9nStrings>();
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
   private focusSetter = useFocusable<this>()(this).setFocus;
 
@@ -226,7 +226,7 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Pick<typeof this.messagesCommon._overrides, "close">;
 
   /**
    * @public
@@ -460,7 +460,7 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
   //#region Rendering
 
   private renderCloseButton(): JsxNode {
-    const { messages, closable } = this;
+    const { closable } = this;
     return closable ? (
       <div class={CSS.closeButtonContainer} key={CSS.closeButtonContainer}>
         <calcite-action
@@ -468,7 +468,7 @@ export class Popover extends LitElement implements FloatingUIComponent, Referenc
           icon="x"
           onClick={this.hide}
           scale={this.scale}
-          text={messages.close}
+          text={this.messagesCommon.close}
         />
       </div>
     ) : null;

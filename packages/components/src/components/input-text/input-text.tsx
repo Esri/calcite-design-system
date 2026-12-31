@@ -40,6 +40,7 @@ import { useFocusable } from "../../controllers/useFocusable";
 import { useInteractive } from "../../controllers/useInteractive";
 import { CSS, IDS, SLOTS } from "./resources";
 import T9nStrings from "./assets/t9n/messages.en.json";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { styles } from "./input-text.scss";
 
 declare global {
@@ -301,6 +302,11 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
+  /**
+   * @private
+   */
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
+
   private focusSetter = useFocusable<this>()(this).setFocus;
 
   private formSupport = useForm<this>({
@@ -416,8 +422,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    * @copyDoc
    */
   @property({ reflect: true, converter: inlineEditConverter, useDefault: true }) inlineEdit:
-    | boolean
-    | "controls-disabled" = false;
+    boolean | "controls-disabled" = false;
 
   /**
    * @public
@@ -475,7 +480,8 @@ export class InputText extends LitElement implements LabelableComponent, Textual
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: typeof this.messages._overrides &
+    Pick<typeof this.messagesCommon._overrides, "loading" | "required">;
 
   /**
    * @public
@@ -973,7 +979,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
     const dir = this.direction;
     const loader = (
       <div class={CSS.loader}>
-        <calcite-progress label={this.messages.loading} type="indeterminate" />
+        <calcite-progress label={this.messagesCommon.loading} type="indeterminate" />
       </div>
     );
 
@@ -1058,7 +1064,7 @@ export class InputText extends LitElement implements LabelableComponent, Textual
             labelText={this.labelText}
             onClick={this.onLabelClick}
             required={this.required}
-            tooltipText={this.messages.required}
+            tooltipText={this.messagesCommon.required}
           />
         )}
         <div

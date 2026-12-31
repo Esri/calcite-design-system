@@ -6,7 +6,7 @@ import { slotChangeHasContent } from "../../utils/dom";
 import { useT9n } from "../../controllers/useT9n";
 import type { Loader } from "../loader/loader";
 import { CSS, BREAKPOINTS } from "./resources";
-import T9nStrings from "./assets/t9n/messages.en.json";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { styles } from "./scrim.scss";
 
 declare global {
@@ -66,7 +66,7 @@ export class Scrim extends LitElement {
   /**
    * Made into a prop for testing purposes only
    */
-  messages = useT9n<typeof T9nStrings>();
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
   //#endregion
 
@@ -88,18 +88,17 @@ export class Scrim extends LitElement {
   @property() loaderText?: string;
 
   /**
+   * @public
+   * @copyDoc
+   */
+  @property() messageOverrides?: Pick<typeof this.messagesCommon._overrides, "loading">;
+  /**
    * When `true`, a busy indicator is displayed.
    *
    * @public
    * @copyDoc
    */
   @property({ reflect: true, useDefault: true }) loading = false;
-
-  /**
-   * @public
-   * @copyDoc
-   */
-  @property() messageOverrides?: typeof this.messages._overrides;
 
   //#endregion
 
@@ -142,14 +141,14 @@ export class Scrim extends LitElement {
   //#region Rendering
 
   override render(): JsxNode {
-    const { hasContent, loading, loaderText, messages } = this;
+    const { hasContent, loaderText, loading, messagesCommon } = this;
     const loaderScale = this.autoLoaderScale;
 
     return (
       <div class={CSS.scrim}>
         {loading && loaderScale ? (
           <calcite-loader
-            label={messages.loading}
+            label={messagesCommon.loading}
             ref={this.loaderRef}
             scale={loaderScale}
             text={loaderText}

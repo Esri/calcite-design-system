@@ -2350,8 +2350,7 @@ describe("slot-change action tracking", () => {
     );
 
     const action = page.getBySelector("calcite-action-bar > calcite-action").element() as
-      | Action["el"]
-      | undefined;
+      Action["el"] | undefined;
     const startMenu = page
       .getBySelector("calcite-action-bar > calcite-action-menu[slot='actions-start']")
       .element() as ActionMenu["el"];

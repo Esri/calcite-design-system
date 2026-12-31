@@ -19,7 +19,7 @@ import { IconName } from "../icon/types";
 import type { RadioButton } from "../radio-button/radio-button";
 import { useFocusable } from "../../controllers/useFocusable";
 import { CSS, IDS } from "./resources";
-import T9nStrings from "./assets/t9n/messages.en.json";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { styles } from "./radio-button-group.scss";
 import { clearValidationMessage, displayValidationMessage } from "../../controllers/useForm";
 
@@ -83,9 +83,9 @@ export class RadioButtonGroup extends LitElement {
   //#region Private Properties
 
   /**
-   * Made into a prop for testing purposes only
+   * @private
    */
-  messages = useT9n<typeof T9nStrings>();
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
   private mutationObserver = createObserver("mutation", () => this.passPropsToRadioButtons());
 
@@ -138,7 +138,7 @@ export class RadioButtonGroup extends LitElement {
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Pick<typeof this.messagesCommon._overrides, "required">;
 
   /**
    * @public
@@ -320,7 +320,7 @@ export class RadioButtonGroup extends LitElement {
           <InternalLabel
             labelText={this.labelText}
             required={this.required}
-            tooltipText={this.messages.required}
+            tooltipText={this.messagesCommon.required}
           />
         )}
         <div

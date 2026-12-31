@@ -50,6 +50,7 @@ import { useInteractive } from "../../controllers/useInteractive";
 import { useForm } from "../../controllers/useForm";
 import { CSS, ICONS, IDS, SLOTS, DIRECTION, NUDGE_DELAY_IN_MS } from "./resources";
 import T9nStrings from "./assets/t9n/messages.en.json";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { styles } from "./input-number.scss";
 import { logger } from "../../utils/logger";
 
@@ -341,6 +342,11 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
    */
   messages = useT9n<typeof T9nStrings>({ blocking: true });
 
+  /**
+   * @private
+   */
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
+
   private focusSetter = useFocusable<this>()(this).setFocus;
 
   private interactiveContainer = useInteractive(this);
@@ -454,8 +460,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
    * @copyDoc
    */
   @property({ reflect: true, converter: inlineEditConverter, useDefault: true }) inlineEdit:
-    | boolean
-    | "controls-disabled" = false;
+    boolean | "controls-disabled" = false;
 
   /**
    * @public
@@ -528,11 +533,9 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
    */
   @property({ reflect: true }) max?: number;
 
-  /**
-   * @public
-   * @copyDoc
-   */
-  @property() messageOverrides?: Omit<typeof this.messages._overrides, "invalidNumber">;
+  /** @copyDoc */
+  @property() messageOverrides?: typeof this.messages._overrides &
+    Pick<typeof this.messagesCommon._overrides, "loading" | "required">;
 
   /**
    * When the component resides in a form,
@@ -1401,7 +1404,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
     const dir = this.direction;
     const loader = (
       <div class={CSS.loader}>
-        <calcite-progress label={this.messages.loading} type="indeterminate" />
+        <calcite-progress label={this.messagesCommon.loading} type="indeterminate" />
       </div>
     );
 
@@ -1542,7 +1545,7 @@ export class InputNumber extends LitElement implements LabelableComponent, Numer
             labelText={this.labelText}
             onClick={this.onLabelClick}
             required={this.required}
-            tooltipText={this.messages.required}
+            tooltipText={this.messagesCommon.required}
           />
         )}
         <div

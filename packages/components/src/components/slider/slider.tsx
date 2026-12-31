@@ -40,7 +40,7 @@ import type {
   TickLabelLayout,
 } from "./types";
 import { styles } from "./slider.scss";
-import T9nStrings from "./assets/t9n/messages.en.json";
+import type CommonT9nStrings from "../../../assets/common/t9n/messages.en.json";
 import { isEqual } from "es-toolkit";
 import { createObserver } from "../../utils/observers";
 import { getHandleLabelOffsets, getVisibleTickLabels, type HorizontalBounds } from "./utils";
@@ -240,7 +240,7 @@ export class Slider extends LitElement implements LabelableComponent {
    */
   private formatValue = (value: number): string => {
     numberStringFormatter.numberFormatOptions = {
-      locale: this.messages._lang,
+      locale: this.messagesCommon._lang,
       numberingSystem: this.numberingSystem,
       useGrouping: this.groupSeparator,
     };
@@ -273,7 +273,7 @@ export class Slider extends LitElement implements LabelableComponent {
   /**
    * Made into a prop for testing purposes only
    */
-  messages = useT9n<typeof T9nStrings>({ blocking: true });
+  messagesCommon = useT9n<typeof CommonT9nStrings>({ name: "common" });
 
   private minHandleRef = createRef<HTMLDivElement>();
 
@@ -473,7 +473,7 @@ export class Slider extends LitElement implements LabelableComponent {
    * @public
    * @copyDoc
    */
-  @property() messageOverrides?: typeof this.messages._overrides;
+  @property() messageOverrides?: Pick<typeof this.messagesCommon._overrides, "required">;
 
   /**
    * For multiple values, the component's lower value.
@@ -939,15 +939,15 @@ export class Slider extends LitElement implements LabelableComponent {
     window.addEventListener(
       "pointermove",
       this.dragUpdate,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
     window.addEventListener(
       "pointerup",
       this.pointerUpDragEnd,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
     window.addEventListener(
       "pointercancel",
       this.dragEnd,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
   }
 
   private getDragPropValue(prop: ActiveSliderProperty): number | number[] | undefined {
@@ -973,15 +973,15 @@ export class Slider extends LitElement implements LabelableComponent {
     window.removeEventListener(
       "pointermove",
       this.dragUpdate,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
     window.removeEventListener(
       "pointerup",
       this.pointerUpDragEnd,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
     window.removeEventListener(
       "pointercancel",
       this.dragEnd,
-    ) /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */;
+    ); /* TODO: [MIGRATION] If possible, refactor to use on* JSX prop or this.listen()/this.listenOn() utils - they clean up event listeners automatically, thus prevent memory leaks */
   }
 
   /**
@@ -1386,7 +1386,7 @@ export class Slider extends LitElement implements LabelableComponent {
             labelText={this.labelText}
             onClick={this.onLabelClick}
             required={this.required}
-            tooltipText={this.messages.required}
+            tooltipText={this.messagesCommon.required}
           />
         )}
         <div

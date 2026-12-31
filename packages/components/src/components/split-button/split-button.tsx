@@ -194,8 +194,7 @@ export class SplitButton extends LitElement {
    * @copyDoc
    */
   @property({ reflect: true, converter: stringOrBoolean, useDefault: true }) download:
-    | string
-    | boolean = false;
+    string | boolean = false;
 
   /**
    * Specifies the icon used for the dropdown menu.
