@@ -103,8 +103,8 @@ catalogs:
       specifier: 5.1.0
       version: 5.1.0
     '@vitest/eslint-plugin':
-      specifier: 1.6.28
-      version: 1.6.28
+      specifier: 1.6.30
+      version: 1.6.30
     '@whitespace/storybook-addon-html':
       specifier: 9.1.0
       version: 9.1.0
@@ -569,7 +569,7 @@ importers:
         version: 5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)
       '@vitest/eslint-plugin':
         specifier: 'catalog:'
-        version: 1.6.28(@typescript-eslint/eslint-plugin@8.64.0(@typescript-eslint/parser@8.64.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.0)
+        version: 1.6.30(@typescript-eslint/eslint-plugin@8.64.0(@typescript-eslint/parser@8.64.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.0)
       '@whitespace/storybook-addon-html':
         specifier: 'catalog:'
         version: 9.1.0(prettier@3.10.3)(storybook@11.0.2(@types/react@18.3.12)(prettier@3.10.3)(react@18.3.1))
@@ -743,7 +743,7 @@ importers:
         version: 24.10.0
       '@vitest/eslint-plugin':
         specifier: 'catalog:'
-        version: 1.6.28(@typescript-eslint/eslint-plugin@8.64.0(@typescript-eslint/parser@8.64.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.0)
+        version: 1.6.30(@typescript-eslint/eslint-plugin@8.64.0(@typescript-eslint/parser@8.64.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.0)
       change-case:
         specifier: 'catalog:'
         version: 5.4.4
@@ -935,7 +935,7 @@ importers:
         version: 24.10.0
       '@vitest/eslint-plugin':
         specifier: 'catalog:'
-        version: 1.6.28(@typescript-eslint/eslint-plugin@8.64.0(@typescript-eslint/parser@8.64.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.0)
+        version: 1.6.30(@typescript-eslint/eslint-plugin@8.64.0(@typescript-eslint/parser@8.64.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.0)
       concurrently:
         specifier: 'catalog:'
         version: 9.2.5
@@ -1130,7 +1130,7 @@ packages:
 
   '@arcgis/api-extractor@6.0.0-next.80':
     resolution: {integrity: sha512-36e2mV6Sjunic33/9+D9Ruh3p6OfbiUq8hvMksI+XeBk9swZMujozjd+P1bvy5ZCXUHI40292PfU4CchceDRwA==}
-    deprecated: Upgrade to 6.0.0-next.81
+    deprecated: Upgrade to 6.0.0-next.85
     hasBin: true
     peerDependencies:
       typescript: ~6.0.3
@@ -1141,14 +1141,14 @@ packages:
 
   '@arcgis/eslint-config@6.0.0-next.80':
     resolution: {integrity: sha512-549LSoK01bOOYCPJzd4pGPNUw0dmtzsapKs3VTSKmb8b7zJNfrG1/ZphE4htZye+9zqWh6yGuy0POxnsHbWz/g==}
-    deprecated: Upgrade to 6.0.0-next.81
+    deprecated: Upgrade to 6.0.0-next.85
     peerDependencies:
       eslint: ^10.6.0
 
   '@arcgis/lumina-compiler@6.0.0-next.80':
     resolution: {integrity: sha512-fYkagt8zlN7JUNAgyRgHj2fqaXGNv1H+hcRB+O2253W3rJPzi0RXPETAv4OdnhOU1xJqTNF3728k96YwiFZrVQ==}
     engines: {node: '>=26.13.1'}
-    deprecated: Upgrade to 6.0.0-next.81
+    deprecated: Upgrade to 6.0.0-next.85
     peerDependencies:
       '@arcgis/lumina': ~6.0.0-next.80
       lit: ^3.3.0
@@ -1164,7 +1164,7 @@ packages:
 
   '@arcgis/lumina@6.0.0-next.80':
     resolution: {integrity: sha512-Mcb0QxYR9t3+3aqt54idOE4jxmKmqqaDf6ysw/4ClmJdxVbQpkFKkz61zI/Dp5q2GyKVNM6ieELn87PfvHvMfA==}
-    deprecated: Upgrade to 6.0.0-next.81
+    deprecated: Upgrade to 6.0.0-next.85
     peerDependencies:
       '@lit/context': ^1.1.6
       lit: ^3.3.0
@@ -1174,7 +1174,7 @@ packages:
 
   '@arcgis/node-toolkit@6.0.0-next.80':
     resolution: {integrity: sha512-zh3+eADl8t1m+cLuqFXPSE5jUT4pByyerOXcKylljgB3mCFZCE2rI+TUzAOsZazDPuImE28f40Fn9Wq0As221g==}
-    deprecated: Upgrade to 6.0.0-next.81
+    deprecated: Upgrade to 6.0.0-next.85
     peerDependencies:
       '@vitest/browser-playwright': ^5.1.0
     peerDependenciesMeta:
@@ -1183,7 +1183,7 @@ packages:
 
   '@arcgis/toolkit@6.0.0-next.80':
     resolution: {integrity: sha512-9E4oM6bBfKpTrxkvwd7pRpZOEfwmVWuvPTQM9NQI/HjAZR/O2R76m/AHI9kbCBISAlfMihtwY/wSSLsgKE5Nbg==}
-    deprecated: Upgrade to 6.0.0-next.81
+    deprecated: Upgrade to 6.0.0-next.85
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -2201,9 +2201,6 @@ packages:
     peerDependenciesMeta:
       '@types/node':
         optional: true
-
-  '@interactjs/types@1.10.28':
-    resolution: {integrity: sha512-vPmu4HWmsg0Fub3BPKGk7DuozkhgVK84TVkziY47v8Uh0A14gph55/vVRaQN4oZov0lGNJNK6Jyddim2qd/4vw==}
 
   '@interactjs/types@1.10.29':
     resolution: {integrity: sha512-m7GrYjsr2xI1TYukxkseshevq432tKQ9c0vwukPdiYMYF5QrWaIjHiavnHIM2KpuBdvNtp5fbW/MnPuUsp4MeQ==}
@@ -3761,8 +3758,8 @@ packages:
       '@vitest/browser':
         optional: true
 
-  '@vitest/eslint-plugin@1.6.28':
-    resolution: {integrity: sha512-2QorUqhTIR7gaDkANEBTjuG2SE5MJgFaWElINyq9bIaOEJXycZUliu5xYSzG6QRLunWopYshgcRs2vW2CTRqGA==}
+  '@vitest/eslint-plugin@1.6.30':
+    resolution: {integrity: sha512-PC8rqzXAoXGp3e9ScM6zglCh6zCKhv1ta9i/VqEWkzYcb+JLnfhrgL3dGh2LdW4GgDzpTIVcOkhT8ghPyX1XfQ==}
     engines: {node: '>=22'}
     peerDependencies:
       '@typescript-eslint/eslint-plugin': '*'
@@ -10134,8 +10131,6 @@ snapshots:
     optionalDependencies:
       '@types/node': 24.10.0
 
-  '@interactjs/types@1.10.28': {}
-
   '@interactjs/types@1.10.29': {}
 
   '@isaacs/cliui@8.0.2':
@@ -11684,7 +11679,7 @@ snapshots:
     optionalDependencies:
       '@vitest/browser': 5.1.0(vite@8.4.1(@types/node@24.10.0)(esbuild@0.28.2)(jiti@1.21.7)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))(vitest@5.1.0)
 
-  '@vitest/eslint-plugin@1.6.28(@typescript-eslint/eslint-plugin@8.64.0(@typescript-eslint/parser@8.64.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.0)':
+  '@vitest/eslint-plugin@1.6.30(@typescript-eslint/eslint-plugin@8.64.0(@typescript-eslint/parser@8.64.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.0)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.77.0
       '@typescript-eslint/utils': 8.77.0(eslint@10.10.0(jiti@1.21.7)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
